@@ -4,6 +4,7 @@ using UnityEngine;
 
 public abstract class SceneStateBase : MonoBehaviour
 {
+    protected IReadOnlyList<UISystemBase> StateModules => stateModules;
     [Header("该状态激活时打开的 UI 模块")]
     [SerializeField] List<UISystemBase> stateModules = new List<UISystemBase>();    // 进入该状态时需要显示、退出时需要隐藏的 UI 模块。
 

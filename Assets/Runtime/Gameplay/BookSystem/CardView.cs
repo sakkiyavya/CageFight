@@ -29,6 +29,9 @@ public sealed class CardView : MonoBehaviour
     private readonly List<Transform> _starSlots = new List<Transform>();
     private readonly Dictionary<string, Transform> _raceIcons = new Dictionary<string, Transform>();
     private bool _cached;
+    private int _fillVersion;
+    private Sprite _displaySprite;
+    private Texture2D _displayTexture;
 
     private Vector3 _roleOriginalScale = Vector3.one;
     private readonly List<Vector3> _starOriginalScales = new List<Vector3>();
@@ -43,6 +46,7 @@ public sealed class CardView : MonoBehaviour
     private void Awake()
     {
         CacheElements();
+
     }
 
     #region 数据填充
@@ -53,6 +57,8 @@ public sealed class CardView : MonoBehaviour
             return;
 
         CacheElements();
+        int version = ++_fillVersion;
+        if (_roleImage != null) _roleImage.enabled = false;
 
         if (_roleImage != null)
         {
@@ -61,15 +67,15 @@ public sealed class CardView : MonoBehaviour
             {
                 ResourceManager.Instance.LoadExtraResourceAsync<Sprite>(entry.roleSpriteKey, sprite =>
                 {
-                    if (sprite != null && _roleImage != null)
-                        _roleImage.sprite = sprite;
+                    if (this != null && version == _fillVersion && sprite != null && _roleImage != null)
+                        SetRoleSprite(sprite);
                 });
             }
             else
             {
                 Sprite fallback = entry.RoleEditorFallback;
                 if (fallback != null)
-                    _roleImage.sprite = fallback;
+                    SetRoleSprite(fallback);
             }
         }
 
@@ -97,6 +103,126 @@ public sealed class CardView : MonoBehaviour
         }
     }
     #endregion
+
+    private void SetRoleSprite(Sprite source)
+    {
+        ReleaseDisplaySprite();
+        _roleImage.sprite = source;
+        _roleImage.type = UnityEngine.UI.Image.Type.Simple;
+        _roleImage.preserveAspect = true;
+        _roleImage.enabled = true;
+        // 读取仅用于图鉴的副本，原动画纹理无需开启 Read/Write。
+        if (source.packed && source.packingRotation != SpritePackingRotation.None) return;
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture temporary = null;
+        try
+        {
+            Texture2D texture = source.texture;
+            Rect rect = source.textureRect;
+            temporary = RenderTexture.GetTemporary(texture.width, texture.height, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(texture, temporary);
+            RenderTexture.active = temporary;
+            _displayTexture = new Texture2D(Mathf.RoundToInt(rect.width), Mathf.RoundToInt(rect.height), TextureFormat.RGBA32, false);
+            // ReadPixels 遇到取整边界时不能留下未初始化像素。
+            _displayTexture.SetPixels32(new Color32[_displayTexture.width * _displayTexture.height]);
+            _displayTexture.Apply();
+            _displayTexture.ReadPixels(rect, 0, 0);
+            _displayTexture.Apply();
+            Color32[] pixels = _displayTexture.GetPixels32();
+            int width = _displayTexture.width, height = _displayTexture.height;
+            ClearBonzeBeardBackground(source, pixels, width, height);
+            int minX = width, minY = height, maxX = -1, maxY = -1;
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    if (pixels[y * width + x].a <= 4) continue;
+                    minX = Mathf.Min(minX, x); minY = Mathf.Min(minY, y);
+                    maxX = Mathf.Max(maxX, x); maxY = Mathf.Max(maxY, y);
+                }
+            if (maxX < minX) { ReleaseDisplaySprite(); return; }
+            // 独立存放裁后的内容，并留透明保护边。避免双线性采样跨过裁切框，
+            // 读到原帧外围白色 RGB 或纹理另一侧，出现矩形细边。
+            const int padding = 2;
+            int croppedWidth = maxX - minX + 1;
+            int croppedHeight = maxY - minY + 1;
+            int paddedWidth = croppedWidth + padding * 2;
+            int paddedHeight = croppedHeight + padding * 2;
+            var croppedPixels = new Color32[paddedWidth * paddedHeight];
+            for (int y = 0; y < croppedHeight; y++)
+                for (int x = 0; x < croppedWidth; x++)
+                {
+                    Color32 pixel = pixels[(minY + y) * width + minX + x];
+                    if (pixel.a <= 4) pixel = new Color32(0, 0, 0, 0);
+                    croppedPixels[(y + padding) * paddedWidth + x + padding] = pixel;
+                }
+            Destroy(_displayTexture);
+            _displayTexture = new Texture2D(paddedWidth, paddedHeight, TextureFormat.RGBA32, false);
+            _displayTexture.wrapMode = TextureWrapMode.Clamp;
+            _displayTexture.filterMode = FilterMode.Bilinear;
+            _displayTexture.SetPixels32(croppedPixels);
+            _displayTexture.Apply(false, true);
+            _displaySprite = Sprite.Create(_displayTexture,
+                new Rect(0, 0, paddedWidth, paddedHeight),
+                new Vector2(.5f, .5f), source.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            _roleImage.sprite = _displaySprite;
+        }
+        catch (Exception exception)
+        {
+            ReleaseDisplaySprite();
+            Debug.LogWarning($"[CardView] 立绘裁边失败，使用原图：{exception.Message}", this);
+        }
+        finally
+        {
+            RenderTexture.active = previous;
+            if (temporary != null) RenderTexture.ReleaseTemporary(temporary);
+        }
+    }
+
+    // 这帧胡子与身体之间有一块被黑色轮廓封住的白底。
+    // 仅修正图鉴副本中从该空隙连通的中性亮色，不按颜色全图删除白胡子/白袍。
+    private static void ClearBonzeBeardBackground(Sprite source, Color32[] pixels, int width, int height)
+    {
+        if (source.name != "Cat Bonze_22") return;
+
+        // 原帧 265.33 x 236，空隙内点 (122, 114)，使用比例兼容导入缩放。
+        int seedX = Mathf.Clamp(Mathf.RoundToInt(width * (122f / 265.33334f)), 0, width - 1);
+        int seedY = Mathf.Clamp(Mathf.RoundToInt(height * (114f / 236f)), 0, height - 1);
+        var visited = new bool[pixels.Length];
+        var pending = new Queue<int>();
+        pending.Enqueue(seedY * width + seedX);
+        while (pending.Count > 0)
+        {
+            int index = pending.Dequeue();
+            if (visited[index]) continue;
+            visited[index] = true;
+            Color32 pixel = pixels[index];
+            int low = Mathf.Min(pixel.r, Mathf.Min(pixel.g, pixel.b));
+            int high = Mathf.Max(pixel.r, Mathf.Max(pixel.g, pixel.b));
+            if (pixel.a == 0 || low < 128 || high - low > 20) continue;
+
+            // 白底变透明，轮廓的灰色抗锯齿改为半透明黑色，避免残留亮边。
+            pixels[index] = new Color32(0, 0, 0, (byte)(pixel.a * (255 - low) / 255));
+            int x = index % width, y = index / width;
+            if (x > 0) pending.Enqueue(index - 1);
+            if (x + 1 < width) pending.Enqueue(index + 1);
+            if (y > 0) pending.Enqueue(index - width);
+            if (y + 1 < height) pending.Enqueue(index + width);
+        }
+    }
+
+    private void ReleaseDisplaySprite()
+    {
+        if (_displaySprite != null) Destroy(_displaySprite);
+        if (_displayTexture != null) Destroy(_displayTexture);
+        _displaySprite = null;
+        _displayTexture = null;
+    }
+
+    private void OnDestroy()
+    {
+        ++_fillVersion;
+        ReleaseDisplaySprite();
+    }
 
     #region 出场 / 退场 / 切换动画
     /// <summary>出场：柔和升起 + 轻回弹定身 + 内部元素分层错峰。</summary>

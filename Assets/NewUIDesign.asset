@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76321cd5ff3800847af88a45deb3bc22, type: 3}
+  m_Name: NewUIDesign
+  m_EditorClassIdentifier: 
+  importVersion: 0
+  resolution: {x: 1280, y: 720}
+  font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  pages:
+  - id: 6989752f26644c1bb933734eeb670be4
+    name: "\u4E3B\u83DC\u5355"
+    background: {r: 0.06, g: 0.08, b: 0.13, a: 1}
+    elements:
+    - name: "\u6807\u9898"
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 130
+        width: 600
+        height: 100
+      text: CAGE FIGHT
+      color: {r: 0.18, g: 0.48, b: 0.85, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 64
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: "\u8BBE\u7F6E\u6309\u94AE"
+      kind: 3
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 330
+        width: 400
+        height: 80
+      text: "\u8BBE\u7F6E / SETTINGS"
+      color: {r: 0.18, g: 0.48, b: 0.85, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: d5b290d55980492eb9abbbac169f9424
+    - name: Panel 3
+      kind: 0
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 288
+        width: 400
+        height: 260
+      text: "\u6309\u94AE"
+      color: {r: 0.18, g: 0.48, b: 0.85, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+  - id: d5b290d55980492eb9abbbac169f9424
+    name: "\u8BBE\u7F6E"
+    background: {r: 0.06, g: 0.08, b: 0.13, a: 1}
+    elements:
+    - name: "\u8BBE\u7F6E\u6807\u9898"
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 130
+        width: 600
+        height: 100
+      text: "\u8BBE\u7F6E / SETTINGS"
+      color: {r: 0.18, g: 0.48, b: 0.85, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 48
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: "\u8FD4\u56DE\u6309\u94AE"
+      kind: 3
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 470
+        width: 400
+        height: 80
+      text: "\u8FD4\u56DE / BACK"
+      color: {r: 0.18, g: 0.48, b: 0.85, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 6989752f26644c1bb933734eeb670be4

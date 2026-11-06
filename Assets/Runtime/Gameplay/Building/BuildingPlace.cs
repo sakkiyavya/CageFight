@@ -121,6 +121,7 @@ public class BuildingPlace : MonoBehaviour
     /// <param name="initialFingerId">创建建筑时已经按下的指针编号；-1 表示等待新的有效触摸（编辑器鼠标）。</param>
     public void EnterPlaceMode(BuildingBase building, int initialFingerId = -1)
     {
+        if (building != null) building.SetPlacementPreview(true);
         // 预览即注入玩家队伍与等级上下文：拖拽期间建筑朝向/队伍即正确
         // （否则预览对象沿用预制体默认或上一轮池化的阵营，偶数队会被翻转成敌方外观）。
         // 测试工具指定过阵营时跳过注入（保留 DesiredSide）。
@@ -214,6 +215,8 @@ public class BuildingPlace : MonoBehaviour
             // 正式占用地图网格
             // 完成放置
             ApplyPlayerLevels(currentBuilding);   // 注入玩家成长等级（建筑等级缩放 + Buff 等级上下文）。
+            currentBuilding.SetPlacementPreview(false);
+            currentBuilding.RefreshOccupancy();
             currentBuilding.StartBuild();
             currentBuilding = null;
             isInPlaceMode = false;

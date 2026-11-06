@@ -7,6 +7,7 @@ public class Coins : MonoBehaviour
     public static Coins Instance { get; private set; }
 
     [SerializeField] int coins = 0;                 // 当前持有的金币数量。
+    private int _defaultStartCoins;                // 场景配置的开局余额，不能被局内收支覆盖。
     [SerializeField] int coinPerSec = 100;          // 初始阶段每秒增加的金币数量。
 
     [Header("时间阶梯产量（按局内时间递增）")]
@@ -88,6 +89,7 @@ public class Coins : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
+            _defaultStartCoins = Mathf.Max(0, coins);
         }
         else if (Instance != this)
         {
@@ -133,15 +135,14 @@ public class Coins : MonoBehaviour
     /// <summary>
     /// 应用本关的初始金币：
     ///   · 关卡勾了 `hasPlayerStartGold` → 用关卡自己的 `playerStartGold`（**每关可以不同**）；
-    ///   · 没勾 → 保持场景上 `coins` 的序列化值（全局共用，行为与以前一致）。
+    ///   · 没勾 → 恢复 Awake 时保存的场景初始金币，不继承上一局余额。
     /// 直接改余额时**手动补发一次事件**，让金币界面立刻刷新到开局值（否则要等下一次每秒结算，界面会先显示旧值）。
     /// </summary>
     private void ApplyStageStartGold(StageConfig config)
     {
-        if (config == null || !config.hasPlayerStartGold)
-            return;
-
-        int target = Mathf.Max(0, config.playerStartGold);
+        int target = config != null && config.hasPlayerStartGold
+            ? Mathf.Max(0, config.playerStartGold)
+            : _defaultStartCoins;
         if (target == coins)
             return;
 

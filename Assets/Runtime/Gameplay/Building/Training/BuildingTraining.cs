@@ -53,6 +53,8 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     public bool IsTraining => currentTroop != null;
     /// <summary>下一轮产出就绪时间（Time.time 基准）；未选择时为负无穷。</summary>
     public float ReadyTime => readyTime;
+    public float LastProductionTime { get; private set; } = float.NegativeInfinity;
+    public event System.Action<BuildingTraining> ProductionCompleted;
     public bool Selected => selected;
     /// <summary>当前建筑显示等级（1-3），读取框架数据 BuildingBase.Level（由建筑升级系统写入）。</summary>
     public int Level => buildingBase != null ? buildingBase.Level : 1;
@@ -102,6 +104,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
 
     private void OnDisable()
     {
+        LastProductionTime = float.NegativeInfinity;
         if (activeBuilding == this)
         {
             activeBuilding = null;
@@ -114,7 +117,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
         if (cooldownMaskRenderer) cooldownMaskRenderer.enabled = false;
 
         // 建筑失效/被摧毁/回收时注销兵种维护费，收入恢复全额。
-        if (Coins.Instance) Coins.Instance.UnregisterUpkeep(this);
+        TeamEconomy.UnregisterUpkeep(prop, this);
     }
 
     private void Update()
@@ -129,7 +132,10 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
         }
 
         // 冷却刷新：产出兵种并立刻进入下一轮冷却（持续产出，直到更换兵种或建筑失效）。
+        float previousProduction = LastProductionTime;
         SpawnTroops();
+        if (LastProductionTime > previousProduction)
+            ProductionCompleted?.Invoke(this);
         readyTime = Time.time + currentTroop.Cooldown;
         ApplyCooldownMask(1f);
     }
@@ -239,6 +245,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
         if (!CanTrain(troop)) return false;
         if (currentTroop == troop) return false;
         currentTroop = troop;
+        LastProductionTime = float.NegativeInfinity;
         readyTime = Time.time + troop.Cooldown;
         ApplyAvatar(troop);
         ApplyCooldownMask(1f);
@@ -297,6 +304,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
                     spawnPos = back;
             }
             unit.transform.position = spawnPos;
+            LastProductionTime = Time.time;
 
             // 等级注入：兵种继承兵营的等级上下文（兵营等级缩放 + Buff 等级），并按其缩放生命/攻击/魔攻。
             // ApplyLevelScale 内部经 CharacterHealth 受控 API 同步满血。

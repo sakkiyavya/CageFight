@@ -6,6 +6,20 @@ using UnityEngine;
 [RequireComponent(typeof(GameObjectProperty))]
 public class BuildingHealth : MonoBehaviour, ICollide
 {
+    private bool IsPlacementPreview
+    {
+        get
+        {
+            if (_buildingBase == null) _buildingBase = GetComponentInParent<BuildingBase>();
+            return _buildingBase != null && _buildingBase.IsPlacementPreview;
+        }
+    }
+
+    public void HideHealthBar()
+    {
+        hideTime = -1f;
+        SetBarActive(false);
+    }
     private int hp; public int HP => hp;                                      // 当前建筑生命值及其只读访问器。
     private float hideTime = -1f;                                             // 血条自动隐藏的游戏时间，负数表示未计时。
 
@@ -182,6 +196,11 @@ public class BuildingHealth : MonoBehaviour, ICollide
     /// <returns>写入最终伤害值后的伤害结果。</returns>
     public Damage TakeDamage(Damage damage)
     {
+        if (IsPlacementPreview)
+        {
+            damage.finalDamage = 0;
+            return damage;
+        }
         Damage d = DamageComputor.DamageCompute(damage);
         if (IsDead() || _deathEffectCoroutine != null)
             return d;
@@ -266,6 +285,7 @@ public class BuildingHealth : MonoBehaviour, ICollide
             _prop.target = null;
         }
 
+        HideHealthBar();
         StopHitEffect();
 
         _deathEffectCoroutine = StartCoroutine(DeathEffectCoroutine(damage));
@@ -621,6 +641,8 @@ public class BuildingHealth : MonoBehaviour, ICollide
     /// <param name="active">是否显示整组血条对象。</param>
     private void SetBarActive(bool active)
     {
+        active = active && !IsPlacementPreview && _deathEffectCoroutine == null
+            && (EnsureProp() == null || !_prop.isDead);
         if (HpBarUp != null)
         {
             HpBarUp.SetActive(active);

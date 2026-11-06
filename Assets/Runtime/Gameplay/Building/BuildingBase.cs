@@ -6,6 +6,37 @@ using System.Collections;
 [RequireComponent(typeof(GameObjectProperty))]
 public class BuildingBase : MonoBehaviour
 {
+    public bool IsPlacementPreview { get; private set; }
+    private bool _untargetableBeforePreview;
+    private readonly List<Collider2D> _previewColliders = new List<Collider2D>();
+
+    public void SetPlacementPreview(bool preview)
+    {
+        if (IsPlacementPreview == preview) return;
+        CacheComponents();
+        IsPlacementPreview = preview;
+        if (preview)
+        {
+            _untargetableBeforePreview = _prop.isUntargetable;
+            _prop.isUntargetable = true;
+            ClearOccupiedCells();
+            foreach (var collider in GetComponentsInChildren<Collider2D>(true))
+            {
+                if (!collider.enabled) continue;
+                _previewColliders.Add(collider);
+                collider.enabled = false;
+            }
+            foreach (var health in GetComponentsInChildren<BuildingHealth>(true))
+                health.HideHealthBar();
+        }
+        else
+        {
+            _prop.isUntargetable = _untargetableBeforePreview;
+            foreach (var collider in _previewColliders)
+                if (collider != null) collider.enabled = true;
+            _previewColliders.Clear();
+        }
+    }
     private GameObjectProperty _prop;                                                             // 建筑的占地、施工资源和时长属性。
     protected bool isCompleted = false;                                                           // 当前建筑是否已完成施工。
     protected SpriteRenderer spr;                                                                 // 建筑主体的精灵渲染器。
@@ -57,6 +88,7 @@ public class BuildingBase : MonoBehaviour
     /// </summary>
     private void OnDisable()
     {
+        SetPlacementPreview(false);
         StopBuildRoutine();
         ClearOccupiedCells();
     }
@@ -194,6 +226,7 @@ public class BuildingBase : MonoBehaviour
     /// </summary>
     public void RefreshOccupancy()
     {
+        if (IsPlacementPreview) return;
         CacheComponents();
         if (_prop == null) return;
 

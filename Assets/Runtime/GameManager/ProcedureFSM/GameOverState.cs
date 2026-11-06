@@ -21,6 +21,14 @@ public class GameOverState : SceneStateBase
     /// <returns>结算状态的进入协程。</returns>
     protected override IEnumerator OnEnter()
     {
+        var settled = new System.Collections.Generic.HashSet<GameOverRewards>();
+        foreach (var module in StateModules)
+        {
+            if (module == null) continue;
+            foreach (var rewards in module.GetComponentsInChildren<GameOverRewards>(true))
+                if (settled.Add(rewards)) rewards.BeginSettlement();
+        }
+
         bool victory = GameOverManager.Instance != null && GameOverManager.Instance.IsVictory;
 
         if (nextButton != null)

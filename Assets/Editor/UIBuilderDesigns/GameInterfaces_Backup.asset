@@ -1,0 +1,2494 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76321cd5ff3800847af88a45deb3bc22, type: 3}
+  m_Name: GameInterfaces_Backup
+  m_EditorClassIdentifier: 
+  importVersion: 0
+  resolution: {x: 1920, y: 1080}
+  font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  pages:
+  - id: 49924069db2646d0a302ec05027c87d9
+    name: "\u6E38\u620F\u4E3B\u754C\u9762"
+    background: {r: 0.06, g: 0.08, b: 0.13, a: 1}
+    elements: []
+  - id: 2ecc0134d60a497e8b789a789fe62628
+    name: "\u5546\u5E97\uFF08\u5236\u4F5C\u4E2D\uFF09"
+    background: {r: 0.06, g: 0.08, b: 0.13, a: 1}
+    elements:
+    - name: Below/Shopback
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: -760
+        y: -949
+        width: 3440
+        height: 2160
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 945346858, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Below/Table
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: -823.1007
+        y: 787.91833
+        width: 3660.0605
+        height: 398
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 2089363943, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Below/time
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: -315
+        y: 784
+        width: 256
+        height: 173
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1280362885, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Below/time/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: -262.1703
+        y: 820.50006
+        width: 169.34058
+        height: 46.069275
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Below/Business
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 50.5
+        y: 528
+        width: 395
+        height: 360
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -871119728, guid: 19b8bbb35956a8e47bdc2422b5f1c28e, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Below/Business/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 614.25
+        width: 500
+        height: 187.5
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 21300000, guid: c7a1acbf74b01774fad4d71130b8912d, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Below/Business/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 512.93365
+        y: 622.8171
+        width: 435.71637
+        height: 162.84302
+      text: New Text
+      color: {r: 0, g: 0, b: 0, a: 1}
+      textColor: {r: 0, g: 0, b: 0, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: UP L/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: -429
+        y: -102
+        width: 702
+        height: 328
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 1135645593, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: UP L/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: -347.0155
+        y: -37.03174
+        width: 529.65015
+        height: 196.66656
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 70
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: UP/Gold bar
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: -102
+        width: 424
+        height: 136
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1665456614, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: UP/Gold bar/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 624.9785
+        y: -59
+        width: 223.02148
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: UP/Diamond
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: -94.5
+        width: 420
+        height: 121
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1580053054, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: UP/Diamond/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1058.4893
+        y: -59
+        width: 223.02148
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: UP/Exit
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1580.5
+        y: -102
+        width: 187
+        height: 156
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 7107767, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: L/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: -296
+        y: 229.5
+        width: 284
+        height: 121
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 2122186266, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: L/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: -254
+        y: 265
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: L/Image (1)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: -296
+        y: 364.5
+        width: 284
+        height: 121
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 2122186266, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: L/Image (1)/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: -254
+        y: 400
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: L/Image (2)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: -296
+        y: 499.5
+        width: 284
+        height: 121
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 2122186266, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: L/Image (2)/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: -254
+        y: 535
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: L/Image (3)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: -296
+        y: 634.5
+        width: 284
+        height: 121
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 2122186266, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: L/Image (3)/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: -254
+        y: 670
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods/Price
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods/Price/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods/name
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 564.9995
+        y: 394.60217
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods/name/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 584.9995
+        y: 391.80103
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 564.68
+        y: 141.35999
+        width: 240.63995
+        height: 241.28003
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 157773237, guid: 08abb64235a072245b74fcb82e61b27e, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (1)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (1)/Price
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (1)/Price/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (1)/name
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 394.60217
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (1)/name/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 391.80103
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (1)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 964.68005
+        y: 141.35999
+        width: 240.6399
+        height: 241.28003
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 157773237, guid: 08abb64235a072245b74fcb82e61b27e, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (2)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1333
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (2)/Price
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1365
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (2)/Price/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1385
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (2)/name
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1365
+        y: 389.80115
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (2)/name/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1385
+        y: 387
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (2)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1364.68
+        y: 141.35999
+        width: 240.6399
+        height: 241.28003
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 157773237, guid: 08abb64235a072245b74fcb82e61b27e, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (3)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1733
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (3)/Price
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1765
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (3)/Price/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1785
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (3)/name
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1765
+        y: 394.60217
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (3)/name/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1785
+        y: 391.80103
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/Goods (3)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1764.6799
+        y: 141.35999
+        width: 240.64014
+        height: 241.28003
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 157773237, guid: 08abb64235a072245b74fcb82e61b27e, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/L Reverse
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 253
+        width: 104
+        height: 168
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1745766514, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/1/R Reverse
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 2058
+        y: 253
+        width: 104
+        height: 168
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1745766514, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 1
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 564.9995
+        y: 394.60217
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 584.9995
+        y: 391.80103
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (1)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (1)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (1)/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (1)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 394.60217
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (1)/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 391.80103
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (2)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1333
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (2)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1365
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (2)/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1385
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (2)/Image (1)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1365
+        y: 389.80115
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (2)/Image (1)/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1385
+        y: 387
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (3)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1733
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (3)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1765
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (3)/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1785
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (3)/Image (2)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1765
+        y: 394.60217
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/Goods (3)/Image (2)/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1785
+        y: 391.80103
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/L Reverse
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 253
+        width: 104
+        height: 168
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1745766514, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/2/R Reverse
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 2058
+        y: 253
+        width: 104
+        height: 168
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1745766514, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 564.9995
+        y: 394.60217
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 584.9995
+        y: 391.80103
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (1)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (1)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (1)/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (1)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 394.60217
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (1)/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 391.80103
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (2)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1333
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (2)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1365
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (2)/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1385
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (2)/Image (1)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1365
+        y: 389.80115
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (2)/Image (1)/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1385
+        y: 387
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (3)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1733
+        y: 93
+        width: 304
+        height: 488
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 614729409, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (3)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1765
+        y: 439
+        width: 240
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1696145999, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (3)/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1785
+        y: 462
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (3)/Image (2)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1765
+        y: 394.60217
+        width: 240
+        height: 44.397705
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 62231184, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/Goods (3)/Image (2)/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1785
+        y: 391.80103
+        width: 200
+        height: 50
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 26
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/L Reverse
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 253
+        width: 104
+        height: 168
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1745766514, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/3/R Reverse
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 2058
+        y: 253
+        width: 104
+        height: 168
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1745766514, guid: 25cf18bdf8c0dd249ba9fa3aabf68716, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 233
+        width: 416
+        height: 384
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 146845583, guid: 6e444bdb949be4044a04a65b7068be4e, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Image/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 625
+        width: 332
+        height: 136
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -626315091, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Image/Image/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 609.5
+        width: 82
+        height: 167
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 812312439, guid: 6e444bdb949be4044a04a65b7068be4e, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Image/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1119.7645
+        y: 645.9161
+        width: 174.2356
+        height: 89.26022
+      text: 999
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 50
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Image (1)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 233
+        width: 424
+        height: 384
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1252163844, guid: 6e444bdb949be4044a04a65b7068be4e, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Image (1)/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1630
+        y: 625
+        width: 332
+        height: 136
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -626315091, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Image (1)/Image/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1643
+        y: 608
+        width: 88
+        height: 170
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 1958737080, guid: 6e444bdb949be4044a04a65b7068be4e, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Image (1)/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1721.7646
+        y: 645.9161
+        width: 174.23535
+        height: 89.26022
+      text: 999
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 50
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 40
+        width: 1250
+        height: 1000
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 21300000, guid: 8d38f0774c1efa943a3cb422519e2452, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 306
+        width: 104
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 146845583, guid: 6e444bdb949be4044a04a65b7068be4e, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 549.38324
+        y: 315.94476
+        width: 295.05573
+        height: 75.58899
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 90
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text1/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 402.8028
+        y: 407.67822
+        width: 164.922
+        height: 47.62903
+      text: New Text
+      color: {r: 0.94275093, g: 0, b: 1, a: 1}
+      textColor: {r: 0.94275093, g: 0, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text1/Text (TMP) (1)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 402.8028
+        y: 460.9355
+        width: 164.922
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 0.045656387, b: 0, a: 1}
+      textColor: {r: 1, g: 0.045656387, b: 0, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text1/Text (TMP) (2)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 402.8028
+        y: 512.6855
+        width: 164.922
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 0.07073331, b: 1, a: 1}
+      textColor: {r: 0, g: 0.07073331, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text1/Text (TMP) (3)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 402.8028
+        y: 564.4355
+        width: 164.922
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 1, b: 0.016897917, a: 1}
+      textColor: {r: 0, g: 1, b: 0.016897917, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text1/Text (TMP) (4)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 402.8028
+        y: 617.1855
+        width: 164.922
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 1, b: 0.8745098, a: 1}
+      textColor: {r: 0, g: 1, b: 0.8745098, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text1/Text (TMP) (5)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 402.8028
+        y: 669.9355
+        width: 164.922
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 0.9476305, b: 0, a: 1}
+      textColor: {r: 1, g: 0.9476305, b: 0, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 2/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 775.55273
+        y: 407.41748
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0.94275093, g: 0, b: 1, a: 1}
+      textColor: {r: 0.94275093, g: 0, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 2/Text (TMP) (1)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 775.55273
+        y: 460.67474
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 0.045656387, b: 0, a: 1}
+      textColor: {r: 1, g: 0.045656387, b: 0, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 2/Text (TMP) (2)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 775.55273
+        y: 512.42474
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 0.07073331, b: 1, a: 1}
+      textColor: {r: 0, g: 0.07073331, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 2/Text (TMP) (3)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 775.55273
+        y: 564.17474
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 1, b: 0.016897917, a: 1}
+      textColor: {r: 0, g: 1, b: 0.016897917, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 2/Text (TMP) (4)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 775.55273
+        y: 616.92474
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 1, b: 0.8745098, a: 1}
+      textColor: {r: 0, g: 1, b: 0.8745098, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 2/Text (TMP) (5)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 775.55273
+        y: 669.67474
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 0.9476305, b: 0, a: 1}
+      textColor: {r: 1, g: 0.9476305, b: 0, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 3/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 586.3027
+        y: 407.41748
+        width: 164.92194
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 3/Text (TMP) (1)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 586.3027
+        y: 460.67474
+        width: 164.92194
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 3/Text (TMP) (2)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 586.3027
+        y: 512.42474
+        width: 164.92194
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 3/Text (TMP) (3)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 586.3027
+        y: 564.17474
+        width: 164.92194
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 3/Text (TMP) (4)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 586.3027
+        y: 616.92474
+        width: 164.92194
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image/Content/Text 3/Text (TMP) (5)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 586.3027
+        y: 669.67474
+        width: 164.92194
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1006
+        y: 306
+        width: 106
+        height: 96
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: -1252163844, guid: 6e444bdb949be4044a04a65b7068be4e, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1114.3833
+        y: 315.94476
+        width: 295.05566
+        height: 75.58899
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 90
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text1/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 972.05273
+        y: 407.67822
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0.94275093, g: 0, b: 1, a: 1}
+      textColor: {r: 0.94275093, g: 0, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text1/Text (TMP) (1)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 972.05273
+        y: 460.9355
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 0.045656387, b: 0, a: 1}
+      textColor: {r: 1, g: 0.045656387, b: 0, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text1/Text (TMP) (2)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 972.05273
+        y: 512.6855
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 0.07073331, b: 1, a: 1}
+      textColor: {r: 0, g: 0.07073331, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text1/Text (TMP) (3)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 972.05273
+        y: 564.4355
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 1, b: 0.016897917, a: 1}
+      textColor: {r: 0, g: 1, b: 0.016897917, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text1/Text (TMP) (4)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 972.05273
+        y: 617.1855
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 1, b: 0.8745098, a: 1}
+      textColor: {r: 0, g: 1, b: 0.8745098, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text1/Text (TMP) (5)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 972.05273
+        y: 669.9355
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 0.9476305, b: 0, a: 1}
+      textColor: {r: 1, g: 0.9476305, b: 0, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 2/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1344.8027
+        y: 407.41748
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0.94275093, g: 0, b: 1, a: 1}
+      textColor: {r: 0.94275093, g: 0, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 2/Text (TMP) (1)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1344.8027
+        y: 460.67474
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 0.045656387, b: 0, a: 1}
+      textColor: {r: 1, g: 0.045656387, b: 0, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 2/Text (TMP) (2)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1344.8027
+        y: 512.42474
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 0.07073331, b: 1, a: 1}
+      textColor: {r: 0, g: 0.07073331, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 2/Text (TMP) (3)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1344.8027
+        y: 564.17474
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 1, b: 0.016897917, a: 1}
+      textColor: {r: 0, g: 1, b: 0.016897917, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 2/Text (TMP) (4)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1344.8027
+        y: 616.92474
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 0, g: 1, b: 0.8745098, a: 1}
+      textColor: {r: 0, g: 1, b: 0.8745098, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 2/Text (TMP) (5)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1344.8027
+        y: 669.67474
+        width: 164.92212
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 0.9476305, b: 0, a: 1}
+      textColor: {r: 1, g: 0.9476305, b: 0, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 3/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1155.5527
+        y: 407.41748
+        width: 164.92188
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 3/Text (TMP) (1)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1155.5527
+        y: 460.67474
+        width: 164.92188
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 3/Text (TMP) (2)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1155.5527
+        y: 512.42474
+        width: 164.92188
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 3/Text (TMP) (3)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1155.5527
+        y: 564.17474
+        width: 164.92188
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 3/Text (TMP) (4)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1155.5527
+        y: 616.92474
+        width: 164.92188
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Image (1)/Content (1)/Text 3/Text (TMP) (5)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 1155.5527
+        y: 669.67474
+        width: 164.92188
+        height: 47.62903
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 60
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 636.3533
+        y: 112.712524
+        width: 677.65283
+        height: 103.634766
+      text: New Text
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 50
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Text (TMP)
+      kind: 2
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 767
+        width: 554.2644
+        height: 146.84052
+      text: 1.
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 36
+      sprite: {fileID: 0}
+      preserveAspect: 1
+      visible: 0
+      interactable: 1
+      targetPage: 
+    - name: Centre/4/Chance/Exit
+      kind: 1
+      rect:
+        serializedVersion: 2
+        x: 1390.94
+        y: 131.43005
+        width: 142.12012
+        height: 118.56
+      text: 
+      color: {r: 1, g: 1, b: 1, a: 1}
+      textColor: {r: 1, g: 1, b: 1, a: 1}
+      fontSize: 30
+      sprite: {fileID: 7107767, guid: 9a757a065edca9e4796d357ea6c65659, type: 3}
+      preserveAspect: 0
+      visible: 0
+      interactable: 1
+      targetPage: 
+  - id: 0968899b6cf948018681e24c9983a1cf
+    name: "\u5173\u5361\u9009\u62E9"
+    background: {r: 0.06, g: 0.08, b: 0.13, a: 1}
+    elements: []
+  - id: 5d674f9ad2714ba4adf86821afa6c793
+    name: "\u8BBE\u7F6E"
+    background: {r: 0.06, g: 0.08, b: 0.13, a: 1}
+    elements: []
+  - id: ef1f2a2768ab4d1ca83e55b72a3b3539
+    name: "\u56FE\u9274"
+    background: {r: 0.06, g: 0.08, b: 0.13, a: 1}
+    elements: []
+  - id: a05daf68390641a68a56ea720f755941
+    name: "\u5347\u7EA7"
+    background: {r: 0.06, g: 0.08, b: 0.13, a: 1}
+    elements: []
+  - id: 6d5a2bea772c4cb8bbb224e76eee5773
+    name: "\u914D\u7F6E\u9009\u62E9"
+    background: {r: 0.06, g: 0.08, b: 0.13, a: 1}
+    elements: []

@@ -269,7 +269,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.5, y: 0.5, z: 0}
-  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 4129287467912680779}
@@ -347,7 +347,7 @@ MonoBehaviour:
     maxHp: 700
     attack: 24
     attackRange: {x: 10, y: 10}
-    cost: 15000
+    cost: 1500
   - sprite: {fileID: -1123283165, guid: 545a1260c84973f4da4b7350798a7666, type: 3}
     maxHp: 1200
     attack: 42

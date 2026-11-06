@@ -434,6 +434,8 @@ public class CharacterHealth : MonoBehaviour, ICollide
 
         _prop.currentHp = 0;
         _prop.isDead = true;
+        hideTime = -1f;
+        SetBarActive(false);
         _prop.isAttack = false;
         _prop.target = null;
         if (_hitEffectCoroutine != null)
@@ -816,6 +818,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// <param name="active">是否显示整组血条对象。</param>
     private void SetBarActive(bool active)
     {
+        active = active && _prop != null && !_prop.isDead && _deathEffectCoroutine == null;
         if (HpBarUp != null) HpBarUp.SetActive(active);
         if (HpBarBottom != null) HpBarBottom.SetActive(active);
     }

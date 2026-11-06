@@ -41,8 +41,12 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
     private bool pressing;
     private bool scaled;
 
-    private void OnEnable()
+    public void BeginSettlement()
     {
+        _baseGold = 0;
+        _baseDiamond = 0;
+        _x3Used = false;
+        _rewardGranted = false;
         Refresh();
     }
 
@@ -71,8 +75,6 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
 
     private void OnDisable()
     {
-        _x3Used = false;
-        _rewardGranted = false;
         if (pressing)
         {
             RestoreScale();

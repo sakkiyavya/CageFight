@@ -216,7 +216,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 2
   side: 0
-  maxHp: 1200
+  maxHp: 1000
   defense: 0
   magicDefense: 0
   isRemoteAtk: 0
@@ -257,6 +257,13 @@ MonoBehaviour:
   currentDebuff: []
   occupySpace: {x: 1, y: 1}
   buildAnime: 
+  barracksLevel: 1
+  darkBarracksLevel: 1
+  sentryTowerLevel: 1
+  defenseMagicLevel: 1
+  attackMagicLevel: 1
+  troopTag: 0
+  threatScore: 1
 --- !u!114 &8126410015573282750
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -301,6 +308,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   HpBarUp: {fileID: 4279305142662223857}
   HpBarBottom: {fileID: 3369224750534498698}
+  alwaysShowBar: 0
+  jellyRepelReference: 1
+  jellyMaxFactor: 3
   deathAngularSpeed: 180
   deathFadeAlpha: 0.5
   deathDarkFactor: 0.4

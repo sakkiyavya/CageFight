@@ -33,12 +33,14 @@ public class LoadingState : SceneStateBase
         if (CurrentStageConfig == null)
         {
             Debug.LogError("[LoadingState] StageConfig is missing.");
+            RecoverFromLoadFailure();
             yield break;
         }
 
         if (ResourceManager.Instance == null)
         {
             Debug.LogError("[LoadingState] ResourceManager is not initialized.");
+            RecoverFromLoadFailure();
             yield break;
         }
 
@@ -47,6 +49,7 @@ public class LoadingState : SceneStateBase
         if (!ResourceManager.Instance.LoadStageResources(CurrentStageConfig))
         {
             Debug.LogError("[LoadingState] Failed to start resource loading.");
+            RecoverFromLoadFailure();
             yield break;
         }
 
@@ -56,6 +59,7 @@ public class LoadingState : SceneStateBase
         if (ResourceManager.Instance.CurrentState != ResourceState.LoadComplete)
         {
             Debug.LogError($"[LoadingState] Resource loading did not complete. Current state: {ResourceManager.Instance.CurrentState}");
+            RecoverFromLoadFailure();
             yield break;
         }
 
@@ -87,6 +91,7 @@ public class LoadingState : SceneStateBase
         if (!StageObjectInstantiator.InstantiateStage(CurrentStageConfig, friendlyMainBasePrefabKey))
         {
             Debug.LogError("[LoadingState] Failed to instantiate stage objects.");
+            RecoverFromLoadFailure();
             yield break;
         }
 
@@ -104,6 +109,13 @@ public class LoadingState : SceneStateBase
     {
         RemoteStartup.Instance?.HideLoading(this);
         yield return null;
+    }
+
+    private void RecoverFromLoadFailure()
+    {
+        GameObjectPool.Instance?.ReleaseAllActive();
+        Debug.LogWarning("[LoadingState] 加载失败，返回选关界面，请重试。");
+        SceneFSM.Instance.LoadState(GameState.StageSelect);
     }
 
     private void OnDisable()
