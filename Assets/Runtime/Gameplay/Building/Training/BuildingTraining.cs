@@ -191,7 +191,10 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     /// </summary>
     public bool CanTrain(TroopDefinition troop)
     {
-        return troop && troop.UnlockLevel <= Level && CanAffordUpkeep(troop);
+        if (!troop || troop.UnlockLevel > Level || !CanAffordUpkeep(troop)) return false;
+        int side = prop != null ? prop.side : 1;
+        return TeamRules.IsEnemySide(side) || !troop.RequiresOwnership ||
+            (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsTroopOwned(troop.Id));
     }
 
     /// <summary>

@@ -10,7 +10,7 @@ using UnityEngine.Serialization;
 [Serializable]
 public sealed class UserGlobalInfoData
 {
-    public const int CurrentSchemaVersion = 6;
+    public const int CurrentSchemaVersion = 7;
 
     [HideInInspector]
     public int schemaVersion = CurrentSchemaVersion;
@@ -48,6 +48,11 @@ public sealed class UserGlobalInfoData
 
     [Header("图鉴拥有")]
     public List<string> bookOwnedIds = new List<string>();
+
+    [Header("仓库拥有（定义稳定 ID）")]
+    public List<string> ownedTroopIds = new List<string>();
+    public List<string> ownedEngineerIds = new List<string>();
+    public List<string> ownedSpellIds = new List<string>();
 
     [Header("通关奖励进度")]
     [Tooltip("已通关（已领取奖励）的普通模式关卡 ID 列表")]

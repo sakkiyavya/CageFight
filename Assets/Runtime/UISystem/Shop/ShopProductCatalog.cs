@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public enum ShopProductKind
+{
+    Troop = 0,
+    Engineer = 1,
+    Spell = 2,
+}
+
+public enum ShopCurrency
+{
+    Diamond = 0,
+}
+
+/// <summary>商店商品的稳定数据；购买与所有权逻辑后续再接入。</summary>
+[Serializable]
+public sealed class ShopProductDefinition
+{
+    public string productId;
+    public string contentId;
+    public ShopProductKind kind;
+    public ShopCurrency currency;
+    [Min(1)] public int diamondPrice = ShopProductCatalog.DefaultDiamondPrice;
+}
+
+[Serializable]
+internal sealed class ShopProductCatalogData
+{
+    public int schemaVersion = 1;
+    public List<ShopProductDefinition> products = new List<ShopProductDefinition>();
+}
+
+/// <summary>
+/// 当前商店商品目录。内容 ID 与现有 Troop/Engineer/Spell Definition 的稳定 ID 对应。
+/// </summary>
+public static class ShopProductCatalog
+{
+    public const int DefaultDiamondPrice = 100;
+    private const string ResourcePath = "Shop/ShopProductCatalog";
+
+    private static ShopProductCatalogData data;
+    private static Dictionary<string, ShopProductDefinition> byProductId;
+
+    public static IReadOnlyList<ShopProductDefinition> Products
+    {
+        get
+        {
+            EnsureLoaded();
+            return data.products;
+        }
+    }
+
+    public static bool TryGetProduct(string productId, out ShopProductDefinition product)
+    {
+        EnsureLoaded();
+        product = null;
+        return !string.IsNullOrWhiteSpace(productId) && byProductId.TryGetValue(productId, out product);
+    }
+
+    public static IEnumerable<ShopProductDefinition> GetProducts(ShopProductKind kind)
+    {
+        EnsureLoaded();
+        for (int i = 0; i < data.products.Count; i++)
+        {
+            ShopProductDefinition product = data.products[i];
+            if (product != null && product.kind == kind)
+                yield return product;
+        }
+    }
+
+    private static void EnsureLoaded()
+    {
+        if (data != null)
+            return;
+
+        TextAsset asset = Resources.Load<TextAsset>(ResourcePath);
+        data = asset != null ? JsonUtility.FromJson<ShopProductCatalogData>(asset.text) : null;
+        if (data == null)
+        {
+            data = new ShopProductCatalogData();
+            Debug.LogError($"[ShopProductCatalog] 缺少或无法解析 Resources/{ResourcePath}.json。");
+        }
+
+        if (data.products == null)
+            data.products = new List<ShopProductDefinition>();
+
+        byProductId = new Dictionary<string, ShopProductDefinition>(StringComparer.Ordinal);
+        for (int i = 0; i < data.products.Count; i++)
+        {
+            ShopProductDefinition product = data.products[i];
+            if (product == null || string.IsNullOrWhiteSpace(product.productId) ||
+                string.IsNullOrWhiteSpace(product.contentId) || product.diamondPrice < 1)
+            {
+                Debug.LogError($"[ShopProductCatalog] 第 {i} 个商品配置无效。");
+                continue;
+            }
+
+            if (byProductId.ContainsKey(product.productId))
+                Debug.LogError($"[ShopProductCatalog] 商品 ID 重复：{product.productId}");
+            else
+                byProductId.Add(product.productId, product);
+        }
+    }
+}

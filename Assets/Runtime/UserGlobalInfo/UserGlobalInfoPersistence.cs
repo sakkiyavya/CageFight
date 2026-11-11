@@ -109,8 +109,13 @@ public sealed class UserGlobalInfoPersistence : MonoBehaviour
 
     private void StartSaveDelayed()
     {
+        if (!isActive) return;
+        if (saveRoutine != null)
+        {
+            savePending = true;
+            return;
+        }
         savePending = false;
-        if (!isActive || saveRoutine != null) return;
         saveRoutine = StartCoroutine(SaveRoutine(saveDelay));
     }
 
@@ -134,5 +139,6 @@ public sealed class UserGlobalInfoPersistence : MonoBehaviour
             string error = task.IsFaulted ? "发生异常" : task.Result.Message;
             Debug.LogError($"[UserGlobalInfoPersistence] 保存全局存档失败：{error}", this);
         }
+        if (savePending) StartSaveDelayed();
     }
 }

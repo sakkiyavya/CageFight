@@ -246,6 +246,71 @@ public sealed class UserGlobalInfo : MonoBehaviour
         return true;
     }
 
+    public bool IsProductOwned(ShopProductKind kind, string contentId)
+    {
+        contentId = NormalizeLoadoutId(contentId);
+        if (contentId.Length == 0) return false;
+        List<string> owned = OwnedIds(kind);
+        return owned != null && owned.Contains(contentId);
+    }
+
+    public bool IsTroopOwned(string troopId) => IsProductOwned(ShopProductKind.Troop, troopId);
+
+    public bool TryOwnTroop(string troopId) => TryOwnProduct(ShopProductKind.Troop, troopId);
+
+    public bool TryOwnProduct(ShopProductKind kind, string contentId)
+    {
+        contentId = NormalizeLoadoutId(contentId);
+        if (contentId.Length == 0) return false;
+        List<string> owned = EnsureOwnedIds(kind);
+        if (owned == null || owned.Contains(contentId)) return false;
+        owned.Add(contentId);
+        Changed?.Invoke();
+        return true;
+    }
+
+    /// <summary>扣除钻石并登记唯一商品；一次 Changed 触发一次存档请求。</summary>
+    public bool TryPurchaseProduct(ShopProductDefinition product)
+    {
+        if (product == null || product.currency != ShopCurrency.Diamond ||
+            product.diamondPrice < 1 || string.IsNullOrWhiteSpace(product.contentId)) return false;
+        if (!ShopProductCatalog.TryGetProduct(product.productId, out ShopProductDefinition configured) ||
+            !ReferenceEquals(configured, product)) return false;
+        List<string> owned = EnsureOwnedIds(product.kind);
+        if (owned == null || owned.Contains(product.contentId) || DiamondCount < product.diamondPrice)
+            return false;
+        data.diamondCount -= product.diamondPrice;
+        owned.Add(product.contentId);
+        Changed?.Invoke();
+        return true;
+    }
+
+    private List<string> OwnedIds(ShopProductKind kind)
+    {
+        switch (kind)
+        {
+            case ShopProductKind.Troop: return Data.ownedTroopIds;
+            case ShopProductKind.Engineer: return Data.ownedEngineerIds;
+            case ShopProductKind.Spell: return Data.ownedSpellIds;
+            default: return null;
+        }
+    }
+
+    private List<string> EnsureOwnedIds(ShopProductKind kind)
+    {
+        List<string> owned = OwnedIds(kind);
+        if (owned != null) return owned;
+        owned = new List<string>();
+        switch (kind)
+        {
+            case ShopProductKind.Troop: Data.ownedTroopIds = owned; break;
+            case ShopProductKind.Engineer: Data.ownedEngineerIds = owned; break;
+            case ShopProductKind.Spell: Data.ownedSpellIds = owned; break;
+            default: return null;
+        }
+        return owned;
+    }
+
     public bool SetSentryTowerLevel(int value)
     {
         EnsureDataExists();
@@ -573,6 +638,13 @@ public sealed class UserGlobalInfo : MonoBehaviour
                     candidate.schemaVersion = 6;
                     break;
 
+                case 6:
+                    candidate.ownedTroopIds = candidate.ownedTroopIds ?? new List<string>();
+                    candidate.ownedEngineerIds = candidate.ownedEngineerIds ?? new List<string>();
+                    candidate.ownedSpellIds = candidate.ownedSpellIds ?? new List<string>();
+                    candidate.schemaVersion = 7;
+                    break;
+
                 // 后续提升 CurrentSchemaVersion 时，必须在这里补充逐版本迁移分支。
                 default:
                     error = $"缺少从存档版本 {candidate.schemaVersion} 开始的迁移逻辑。";
@@ -591,6 +663,9 @@ public sealed class UserGlobalInfo : MonoBehaviour
         candidate.selectedSpellSlot2Id = NormalizeLoadoutId(candidate.selectedSpellSlot2Id);
         candidate.selectedRaceMainBasePrefabKey =
             NormalizeLoadoutId(candidate.selectedRaceMainBasePrefabKey);
+        candidate.ownedTroopIds = candidate.ownedTroopIds ?? new List<string>();
+        candidate.ownedEngineerIds = candidate.ownedEngineerIds ?? new List<string>();
+        candidate.ownedSpellIds = candidate.ownedSpellIds ?? new List<string>();
 
         if (candidate.defenseMagicLevel < 0)
         {
@@ -703,6 +778,9 @@ public sealed class UserGlobalInfo : MonoBehaviour
         data.selectedSpellSlot2Id = NormalizeLoadoutId(data.selectedSpellSlot2Id);
         data.selectedRaceMainBasePrefabKey =
             NormalizeLoadoutId(data.selectedRaceMainBasePrefabKey);
+        data.ownedTroopIds = data.ownedTroopIds ?? new List<string>();
+        data.ownedEngineerIds = data.ownedEngineerIds ?? new List<string>();
+        data.ownedSpellIds = data.ownedSpellIds ?? new List<string>();
     }
 
     private static string NormalizeLoadoutId(string value) => (value ?? string.Empty).Trim();
