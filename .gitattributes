@@ -1,0 +1,37 @@
+# 刻意不写 `* text=auto`：本仓库已有 6 万+ 文件、历史换行不统一，
+# 开启自动归一化会在之后每次触碰文件时产生大面积“假改动”。
+# 因此这里只声明二进制类型，换行保持现状。
+
+# ---- 真正的二进制：不做文本 diff、不做文本合并 ----
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.psd    binary
+*.tga    binary
+*.exr    binary
+*.tif    binary
+*.tiff   binary
+*.ttf    binary
+*.otf    binary
+*.wav    binary
+*.mp3    binary
+*.ogg    binary
+*.mp4    binary
+*.dll    binary
+*.so     binary
+*.a      binary
+*.bundle binary
+*.bytes  binary
+*.zip    binary
+*.7z     binary
+
+# 说明：Unity 的 .asset / .prefab / .unity / .mat / .anim / .controller
+# 都是 YAML 文本，故意不标 binary，保持可读、可 diff、可审查改动。
+#
+# 如需启用 Unity 官方场景合并工具（多人同时改场景/预制体时推荐），
+# 取消下面注释并配置 merge driver（见 Docs/FairyGUI发布流程.md 附录）：
+# *.unity  merge=unityyamlmerge eol=lf
+# *.prefab merge=unityyamlmerge eol=lf
+# *.asset  merge=unityyamlmerge eol=lf
+# *.mat    merge=unityyamlmerge eol=lf
+# *.anim   merge=unityyamlmerge eol=lf

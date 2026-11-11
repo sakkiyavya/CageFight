@@ -3,6 +3,11 @@
 !Packages/
 !ProjectSettings/
 !.gitignore
+!.gitattributes
+!Docs/
+!Tools/
+/Tools/*
+!/Tools/UnityEditorBridge.ps1
 
 # 保留目录结构
 !Assets/**

@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Remote FairyGUI
+  m_EditorClassIdentifier: 
+  m_GroupName: Remote FairyGUI
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 59bae43f3e7732d4d8e366aeaf8c6361
+  m_SerializeEntries:
+  - m_GUID: 0fe368726433fb8409cf49cc3fcfc02a
+    m_Address: Assets/FairyGUI/MenuPanels_atlas0_4.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_MenuPanels
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 172693787105af443a381996ddbe045a
+    m_Address: Assets/FairyGUI/MenuPanels_atlas0_3.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_MenuPanels
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2e48902b293b2354d9fa91eb2ce61684
+    m_Address: Assets/FairyGUI/Shop_atlas0_2.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_Shop
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4ee79d0843754754e846e3845a8e06fb
+    m_Address: Assets/FairyGUI/MenuPanels_atlas0_1.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_MenuPanels
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 609384c25ffb0884db279fc7a30c10bb
+    m_Address: Assets/FairyGUI/Shop_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_Shop
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6b2090c315d45394abbf279c9e73f39e
+    m_Address: Assets/FairyGUI/MainMenu_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_MainMenu
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 72d06f343066d48469af79ef6b143871
+    m_Address: Assets/FairyGUI/Shop_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_Shop
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9a515c9c7cf9b544499834f8cfbb57f6
+    m_Address: Assets/FairyGUI/StageSelect_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_StageSelect
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a85bbad975a821a42a7986489df5bd81
+    m_Address: Assets/FairyGUI/Shop_atlas0_1.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_Shop
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a8743e5acce39c84bada6f4b6eee2a2d
+    m_Address: Assets/FairyGUI/MenuPanels_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_MenuPanels
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ac5298ce796f29342b149a429a1f2aca
+    m_Address: Assets/FairyGUI/MenuPanels_atlas0_2.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_MenuPanels
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bb8a3353e5359cd4590c5f6308b4eded
+    m_Address: Assets/FairyGUI/MainMenu_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_MainMenu
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c736c9bbaffc83f4f858bf731ec7ca62
+    m_Address: Assets/FairyGUI/MenuPanels_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_MenuPanels
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: df9b8e1cf620b1549a26fabd616b91d7
+    m_Address: Assets/FairyGUI/MenuPanels_atlas0_5.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_MenuPanels
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e424fde5dbef8a54fbba16ec090a2961
+    m_Address: Assets/FairyGUI/StageSelect_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_StageSelect
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f836a9ad8fb87b443bf1c7bd0d9d5337
+    m_Address: Assets/FairyGUI/MainMenu_atlas0_1.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_MainMenu
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 53593a7f110604e4b8968521fddd08ae, type: 2}
+    - {fileID: 11400000, guid: 7afef2a7045cdf54aad26654dfb86b72, type: 2}

@@ -51,6 +51,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 460d057625ad6fc4fb999d2bba614715, type: 2}
   - {fileID: 11400000, guid: fada8a4304e69e1438aa34adaeb90df6, type: 2}
   - {fileID: 11400000, guid: 68b44c0955f11be4c80ef1b8890971b8, type: 2}
+  - {fileID: 11400000, guid: 574a3beab35f3194bb281f437e42563e, type: 2}
   - {fileID: 11400000, guid: 272e0b8571c2c614c818f3bb7a60f828, type: 2}
   - {fileID: 11400000, guid: 0b2c3e5af6305ef4bbafc1019eca3485, type: 2}
   - {fileID: 11400000, guid: c29efbcf6b02a84439bf85610db2270c, type: 2}
@@ -139,6 +140,10 @@ MonoBehaviour:
     m_LabelNames:
     - default
     - StartupPreload
+    - fgui_Shop
+    - fgui_MenuPanels
+    - fgui_StageSelect
+    - fgui_MainMenu
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 3faef162053be204788524aceaba87ef, type: 2}
