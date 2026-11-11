@@ -78,6 +78,13 @@ public class SceneFSM : MonoBehaviour
             return;
         }
 
+        if (!StageProgression.CanEnter(UserGlobalInfo.Instance, stageConfig.stageId,
+                GlobalRuleManager.IsMasterMode))
+        {
+            Debug.LogWarning($"[SceneFSM] 第 {stageConfig.stageId} 关当前模式尚未解锁。", this);
+            return;
+        }
+
         if (_isTransitioning || (_hasCurrentState &&
             _currentStateEnum != GameState.Menu &&
             _currentStateEnum != GameState.StageSelect))
@@ -137,6 +144,13 @@ public class SceneFSM : MonoBehaviour
     {
         if (_isTransitioning || nextConfig == null)
             return;
+
+        if (!StageProgression.CanEnter(UserGlobalInfo.Instance, nextConfig.stageId,
+                GlobalRuleManager.IsMasterMode))
+        {
+            Debug.LogWarning($"[SceneFSM] 下一关 {nextConfig.stageId} 的当前模式尚未解锁。", this);
+            return;
+        }
 
         CurrentStageConfig = nextConfig;
         if (UserGlobalInfo.Instance != null)

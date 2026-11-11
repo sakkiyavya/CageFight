@@ -55,6 +55,8 @@ public class StageButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     private void SelectStage()
     {
         if (!isActiveAndEnabled || !HasConfig) return;
+        if (!StageProgression.CanEnter(UserGlobalInfo.Instance, _config.stageId, GlobalRuleManager.IsMasterMode))
+            return;
         var fsm = SceneFSM.Instance;
         if (fsm != null && fsm.CurrentStateEnum != GameState.StageSelect) return;
         Selected?.Invoke(this);
@@ -77,6 +79,9 @@ public class StageButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     public void StartStage()
     {
         if (_config == null || SceneFSM.Instance == null)
+            return;
+
+        if (!StageProgression.CanEnter(UserGlobalInfo.Instance, _config.stageId, GlobalRuleManager.IsMasterMode))
             return;
 
         SceneFSM.Instance.BeginStageLoad(_config);

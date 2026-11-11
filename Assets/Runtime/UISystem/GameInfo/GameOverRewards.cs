@@ -128,6 +128,12 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
 
         if (master)
         {
+            if (!StageProgression.IsMasterUnlocked(info, config.stageId))
+            {
+                Debug.LogWarning($"[GameOverRewards] 普通模式第 {config.stageId} 关尚未通关，忽略非法的大师模式结算。", this);
+                return;
+            }
+
             if (!masterCleared)
             {
                 // 大师难度：补发差额 —— 普通已领过就只补「大师值 − 普通实际发的量」，没领过就发全量。
@@ -135,14 +141,18 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
                 int paidDiamond = normalCleared ? config.NormalVictoryDiamonds : 0;
                 _baseGold = Mathf.Max(0, config.VictoryGoldBars - paidGold);
                 _baseDiamond = Mathf.Max(0, config.VictoryDiamonds - paidDiamond);
-                info.MarkStageCleared(config.stageId, true);
+                StageProgression.RecordVictory(info, config.stageId, true);
             }
         }
-        else if (!normalCleared && !masterCleared)
+        else if (!normalCleared)
         {
-            _baseGold = config.NormalVictoryGoldBars;
-            _baseDiamond = config.NormalVictoryDiamonds;
-            info.MarkStageCleared(config.stageId, false);
+            // 兼容旧存档：若历史上已记录大师通关但缺少普通通关，只补普通进度，不重复发奖励。
+            if (!masterCleared)
+            {
+                _baseGold = config.NormalVictoryGoldBars;
+                _baseDiamond = config.NormalVictoryDiamonds;
+            }
+            StageProgression.RecordVictory(info, config.stageId, false);
         }
 
         if (_baseGold > 0)

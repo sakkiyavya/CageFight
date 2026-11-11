@@ -133,7 +133,13 @@ public sealed class GameOverActionButton : MonoBehaviour, IPointerDownHandler,
             }
 
             if (SceneFSM.Instance != null)
-                SceneFSM.Instance.StartNextStage(nextConfig);
+            {
+                if (StageProgression.CanEnter(UserGlobalInfo.Instance, nextConfig.stageId,
+                        GlobalRuleManager.IsMasterMode))
+                    SceneFSM.Instance.StartNextStage(nextConfig);
+                else
+                    SceneFSM.Instance.LoadState(GameState.Menu);
+            }
         });
     }
 }
