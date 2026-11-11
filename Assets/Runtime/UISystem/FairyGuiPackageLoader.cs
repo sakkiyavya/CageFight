@@ -1,0 +1,119 @@
+using System;
+using System.Collections.Generic;
+using FairyGUI;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+
+/// <summary>
+/// 从 Addressables 远程资源加载已发布的 FairyGUI 包（bytes + atlas 纹理），
+/// 避免把体积巨大的 atlas 打进首包。资源在 Addressables 组 "Remote FairyGUI" 中，
+/// 每个包打一个标签 <c>fgui_包名</c>。
+/// </summary>
+public static class FairyGuiPackageLoader
+{
+    private sealed class PackageState
+    {
+        public bool Ready;
+        public bool Failed;
+        public string Error;
+        public bool Warned;
+        public readonly Dictionary<string, Texture2D> Textures =
+            new Dictionary<string, Texture2D>(StringComparer.Ordinal);
+    }
+
+    private sealed class ResourceResolver
+    {
+        private readonly PackageState _state;
+
+        public ResourceResolver(PackageState state) { _state = state; }
+
+        public object Load(string name, string extension, Type type, out DestroyMethod destroyMethod)
+        {
+            destroyMethod = DestroyMethod.None;
+            if (name != null && _state.Textures.TryGetValue(name, out Texture2D texture))
+                return texture;
+            Debug.LogError("[FairyGuiPackageLoader] 包内缺少资源：" + name + extension);
+            return null;
+        }
+    }
+
+    private static readonly Dictionary<string, PackageState> States =
+        new Dictionary<string, PackageState>(StringComparer.Ordinal);
+
+    /// <summary>包是否已加入 UIPackage 并可直接创建对象。</summary>
+    public static bool IsReady(string package) => UIPackage.GetByName(package) != null;
+
+    /// <summary>
+    /// 确保包可用。尚未加载时会在后台发起 Addressables 请求并返回 false，
+    /// 调用方应下一帧重试（现有的 bridge 都有重试循环）。
+    /// </summary>
+    public static bool EnsureReady(string package)
+    {
+        if (UIPackage.GetByName(package) != null) return true;
+
+        if (!States.TryGetValue(package, out PackageState state))
+        {
+            BeginLoad(package);
+            return false;
+        }
+        if (state.Ready) return true;
+        if (state.Failed && !state.Warned)
+        {
+            state.Warned = true;
+            Debug.LogError("[FairyGuiPackageLoader] " + package + " 加载失败：" + state.Error);
+        }
+        return false;
+    }
+
+    /// <summary>立刻发起加载（重复调用无副作用）。</summary>
+    public static void BeginLoad(string package)
+    {
+        if (States.ContainsKey(package)) return;
+        var state = new PackageState();
+        States[package] = state;
+        Debug.Log("[FairyGuiPackageLoader] 请求远程包 " + package);
+
+        AsyncOperationHandle<IList<UnityEngine.Object>> handle =
+            Addressables.LoadAssetsAsync<UnityEngine.Object>("fgui_" + package, null, true);
+        handle.Completed += operation => Complete(package, state, operation);
+    }
+
+    private static void Complete(string package, PackageState state,
+        AsyncOperationHandle<IList<UnityEngine.Object>> handle)
+    {
+        if (handle.Status != AsyncOperationStatus.Succeeded)
+        {
+            state.Failed = true;
+            state.Error = handle.OperationException != null
+                ? handle.OperationException.Message
+                : "Addressables 返回失败（标签 fgui_" + package + " 是否已配置？）";
+            return;
+        }
+
+        try
+        {
+            byte[] description = null;
+            foreach (UnityEngine.Object asset in handle.Result)
+            {
+                if (asset is TextAsset text && text.name.EndsWith("_fui", StringComparison.Ordinal))
+                    description = text.bytes;
+                else if (asset is Texture2D texture)
+                    state.Textures[texture.name] = texture;
+            }
+            if (description == null) throw new InvalidOperationException("未找到 " + package + "_fui.bytes");
+            if (UIPackage.GetByName(package) == null)
+            {
+                var resolver = new ResourceResolver(state);
+                UIPackage.AddPackage(description, package, resolver.Load);
+            }
+            state.Ready = true;
+            Debug.Log("[FairyGuiPackageLoader] " + package + " 就绪（纹理 " + state.Textures.Count + " 张）");
+        }
+        catch (Exception error)
+        {
+            state.Failed = true;
+            state.Error = error.Message;
+        }
+    }
+}

@@ -52,7 +52,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             _services=FairyGuiMenuServices.Ensure();
             if(_services.Data==null||_services.Data.bookCatalog==null)throw new InvalidOperationException("Missing FairyGUI/MenuData asset: run dependency migration");
             RegisterFont();GRoot.inst.SetContentScaleFactor(1920,824,UIContentScaler.ScreenMatchMode.MatchWidthOrHeight);
-            foreach(string name in new[]{"Shop","MenuPanels","StageSelect","MainMenu"})if(UIPackage.GetByName(name)==null)UIPackage.AddPackage("FairyGUI/"+name);
+            foreach(string name in new[]{"Shop","MenuPanels","StageSelect","MainMenu"})if(!FairyGuiPackageLoader.EnsureReady(name))return false;
             _view=UIPackage.CreateObject("MainMenu","MenuMain")?.asCom;if(_view==null)throw new InvalidOperationException("Missing MainMenu/MenuMain");
             _leftEntryDesignX.Clear();
             foreach(string name in new[]{"RaceButton","Magic_ChooseButton"})

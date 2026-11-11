@@ -85,19 +85,12 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private bool EnsureView()
     {
         if (_view != null) return true;
-        if (Resources.Load<TextAsset>("FairyGUI/StageSelect_fui") == null)
-        {
-            if (!_warned)
-                Debug.LogWarning("[StageSelect] 缺少发布资源，请在 FairyGUI 编辑器发布 StageSelect 包。");
-            _warned = true;
-            return false;
-        }
+        // 远程 Addressables 加载：未就绪时返回 false，由外层重试循环下一帧再试。
+        if (!FairyGuiPackageLoader.EnsureReady("StageSelect")) return false;
         try
         {
             RegisterFont();
             GRoot.inst.SetContentScaleFactor(1920, 824, UIContentScaler.ScreenMatchMode.MatchWidthOrHeight);
-            if (UIPackage.GetByName("StageSelect") == null)
-                UIPackage.AddPackage("FairyGUI/StageSelect");
             _view = UIPackage.CreateObject("StageSelect", "MainRoute")?.asCom;
             if (_view == null)
                 throw new InvalidOperationException("请重新发布含 MainRoute 的 StageSelect 包。");

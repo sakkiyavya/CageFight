@@ -1,0 +1,1848 @@
+{
+  "panels": [
+    {
+      "actions": [
+        {
+          "nativeName": "1",
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/1",
+          "target": "Action0"
+        },
+        {
+          "nativeName": "2",
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/2",
+          "target": "Action1"
+        },
+        {
+          "nativeName": "3",
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/3",
+          "target": "Action2"
+        },
+        {
+          "nativeName": "4",
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/4",
+          "target": "Action3"
+        },
+        {
+          "nativeName": "5",
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/5",
+          "target": "Action4"
+        },
+        {
+          "nativeName": "R",
+          "path": "Canvases/Select the configuration Canvas/R",
+          "target": "Action5"
+        },
+        {
+          "nativeName": "L",
+          "path": "Canvases/Select the configuration Canvas/L",
+          "target": "Action6"
+        },
+        {
+          "nativeName": "R (1)",
+          "path": "Canvases/Select the configuration Canvas/R (1)",
+          "target": "Action7"
+        },
+        {
+          "nativeName": "L (1)",
+          "path": "Canvases/Select the configuration Canvas/L (1)",
+          "target": "Action8"
+        },
+        {
+          "nativeName": "Exit",
+          "path": "Canvases/Select the configuration Canvas/Exit",
+          "target": "Action9"
+        }
+      ],
+      "name": "Engineer",
+      "source": "Canvases/Select the configuration Canvas",
+      "visuals": [
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back",
+          "target": "Visual0"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/1",
+          "target": "Visual1"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/1/PortraitFrame",
+          "target": "Visual2"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/2",
+          "target": "Visual3"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/2/PortraitFrame",
+          "target": "Visual4"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/3",
+          "target": "Visual5"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/3/PortraitFrame",
+          "target": "Visual6"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/4",
+          "target": "Visual7"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/4/PortraitFrame",
+          "target": "Visual8"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/4/LoadoutSelected",
+          "target": "Visual9"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/5",
+          "target": "Visual10"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Engineer/5/PortraitFrame",
+          "target": "Visual11"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Select the configuration back/Text (TMP)",
+          "target": "Visual12"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/R",
+          "target": "Visual13"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/L",
+          "target": "Visual14"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/R (1)",
+          "target": "Visual15"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/L (1)",
+          "target": "Visual16"
+        },
+        {
+          "path": "Canvases/Select the configuration Canvas/Exit",
+          "target": "Visual17"
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "nativeName": "Exit",
+          "path": "Canvases/Set Canvas/Back/Help/Help Image/Exit",
+          "target": "Action0"
+        }
+      ],
+      "name": "Help",
+      "source": "Canvases/Set Canvas",
+      "visuals": [
+        {
+          "path": "Canvases/Set Canvas/Back/Help/Help Image",
+          "target": "Visual0"
+        },
+        {
+          "path": "Canvases/Set Canvas/Back/Help/Help Image/Exit",
+          "target": "Visual1"
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "nativeName": "Build UP",
+          "path": "Canvases/Upgrade Canvas/Build UP",
+          "target": "Action0"
+        },
+        {
+          "nativeName": "Magic UP",
+          "path": "Canvases/Upgrade Canvas/Magic UP",
+          "target": "Action1"
+        },
+        {
+          "nativeName": "PWUP",
+          "path": "Canvases/Upgrade Canvas/Magic/PWUP",
+          "target": "Action2"
+        },
+        {
+          "nativeName": "GDUP",
+          "path": "Canvases/Upgrade Canvas/Magic/GDUP",
+          "target": "Action3"
+        },
+        {
+          "nativeName": "Exit",
+          "path": "Canvases/Upgrade Canvas/Exit",
+          "target": "Action4"
+        }
+      ],
+      "name": "MagicUpgrade",
+      "source": "Canvases/Upgrade Canvas",
+      "visuals": [
+        {
+          "path": "Canvases/Upgrade Canvas/Build UP",
+          "target": "Visual0"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Magic UP",
+          "target": "Visual1"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Upgradeback",
+          "target": "Visual2"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Base LV",
+          "target": "Visual3"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Base LV/Text (TMP)",
+          "target": "Visual4"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Magic/PW",
+          "target": "Visual5"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Magic/PWUP",
+          "target": "Visual6"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Magic/PWUP",
+          "target": "Visual7"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Magic/PWintroduce",
+          "target": "Visual8"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Magic/PWintroduce/Text (TMP)",
+          "target": "Visual9"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Magic/GD",
+          "target": "Visual10"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Magic/GDUP",
+          "target": "Visual11"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Magic/GDUP",
+          "target": "Visual12"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Magic/GDintroduce",
+          "target": "Visual13"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Magic/GDintroduce/Text (TMP)",
+          "target": "Visual14"
+        },
+        {
+          "path": "Canvases/Upgrade Canvas/Exit",
+          "target": "Visual15"
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "nativeName": "R",
+          "path": "Canvases/Book Canvas/R",
+          "target": "Action0"
+        },
+        {
+          "nativeName": "L",
+          "path": "Canvases/Book Canvas/L",
+          "target": "Action1"
+        },
+        {
+          "nativeName": "mouse label",
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Action2"
+        },
+        {
+          "nativeName": "cat label",
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Action3"
+        },
+        {
+          "nativeName": "chicken label",
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Action4"
+        },
+        {
+          "nativeName": "goat label",
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Action5"
+        },
+        {
+          "nativeName": "Magic label",
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Action6"
+        },
+        {
+          "nativeName": "en label",
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Action7"
+        },
+        {
+          "nativeName": "Example1",
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Action8"
+        },
+        {
+          "nativeName": "Example2",
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Action9"
+        },
+        {
+          "nativeName": "Example3",
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Action10"
+        },
+        {
+          "nativeName": "Example4",
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Action11"
+        },
+        {
+          "nativeName": "Example5",
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Action12"
+        },
+        {
+          "nativeName": "Example6",
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Action13"
+        },
+        {
+          "nativeName": "Example7",
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Action14"
+        },
+        {
+          "nativeName": "Example8",
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Action15"
+        },
+        {
+          "nativeName": "Example9",
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Action16"
+        },
+        {
+          "nativeName": "Example10",
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Action17"
+        },
+        {
+          "nativeName": "Example11",
+          "path": "Canvases/Book Canvas/Example11",
+          "target": "Action18"
+        },
+        {
+          "nativeName": "Example12",
+          "path": "Canvases/Book Canvas/Example12",
+          "target": "Action19"
+        },
+        {
+          "nativeName": "Exit",
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Action20"
+        }
+      ],
+      "name": "BookPage0",
+      "source": "Canvases/Book Canvas",
+      "visuals": [
+        {
+          "path": "Canvases/Book Canvas/Bookback",
+          "target": "Visual0"
+        },
+        {
+          "path": "Canvases/Book Canvas/R",
+          "target": "Visual1"
+        },
+        {
+          "path": "Canvases/Book Canvas/L",
+          "target": "Visual2"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Visual3"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label/Image",
+          "target": "Visual4"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Visual5"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label/Image",
+          "target": "Visual6"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Visual7"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label/Image",
+          "target": "Visual8"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Visual9"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label/Image",
+          "target": "Visual10"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Visual11"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label/Image",
+          "target": "Visual12"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Visual13"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label/Image",
+          "target": "Visual14"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Visual15"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Visual16"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Visual17"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Visual18"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Visual19"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Visual20"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Visual21"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Visual22"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Visual23"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Visual24"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example11",
+          "target": "Visual25"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example12",
+          "target": "Visual26"
+        },
+        {
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Visual27"
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "nativeName": "R",
+          "path": "Canvases/Book Canvas/R",
+          "target": "Action0"
+        },
+        {
+          "nativeName": "L",
+          "path": "Canvases/Book Canvas/L",
+          "target": "Action1"
+        },
+        {
+          "nativeName": "mouse label",
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Action2"
+        },
+        {
+          "nativeName": "cat label",
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Action3"
+        },
+        {
+          "nativeName": "chicken label",
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Action4"
+        },
+        {
+          "nativeName": "goat label",
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Action5"
+        },
+        {
+          "nativeName": "Magic label",
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Action6"
+        },
+        {
+          "nativeName": "en label",
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Action7"
+        },
+        {
+          "nativeName": "Example1",
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Action8"
+        },
+        {
+          "nativeName": "Example2",
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Action9"
+        },
+        {
+          "nativeName": "Example3",
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Action10"
+        },
+        {
+          "nativeName": "Example4",
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Action11"
+        },
+        {
+          "nativeName": "Example5",
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Action12"
+        },
+        {
+          "nativeName": "Example6",
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Action13"
+        },
+        {
+          "nativeName": "Example7",
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Action14"
+        },
+        {
+          "nativeName": "Example8",
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Action15"
+        },
+        {
+          "nativeName": "Example9",
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Action16"
+        },
+        {
+          "nativeName": "Example10",
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Action17"
+        },
+        {
+          "nativeName": "Example11",
+          "path": "Canvases/Book Canvas/Example11",
+          "target": "Action18"
+        },
+        {
+          "nativeName": "Example12",
+          "path": "Canvases/Book Canvas/Example12",
+          "target": "Action19"
+        },
+        {
+          "nativeName": "Exit",
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Action20"
+        }
+      ],
+      "name": "BookPage1",
+      "source": "Canvases/Book Canvas",
+      "visuals": [
+        {
+          "path": "Canvases/Book Canvas/Bookback",
+          "target": "Visual0"
+        },
+        {
+          "path": "Canvases/Book Canvas/R",
+          "target": "Visual1"
+        },
+        {
+          "path": "Canvases/Book Canvas/L",
+          "target": "Visual2"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Visual3"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label/Image",
+          "target": "Visual4"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Visual5"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label/Image",
+          "target": "Visual6"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Visual7"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label/Image",
+          "target": "Visual8"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Visual9"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label/Image",
+          "target": "Visual10"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Visual11"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label/Image",
+          "target": "Visual12"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Visual13"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label/Image",
+          "target": "Visual14"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Visual15"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Visual16"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Visual17"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Visual18"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Visual19"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Visual20"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Visual21"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Visual22"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Visual23"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Visual24"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example11",
+          "target": "Visual25"
+        },
+        {
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Visual26"
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "nativeName": "R",
+          "path": "Canvases/Book Canvas/R",
+          "target": "Action0"
+        },
+        {
+          "nativeName": "L",
+          "path": "Canvases/Book Canvas/L",
+          "target": "Action1"
+        },
+        {
+          "nativeName": "mouse label",
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Action2"
+        },
+        {
+          "nativeName": "cat label",
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Action3"
+        },
+        {
+          "nativeName": "chicken label",
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Action4"
+        },
+        {
+          "nativeName": "goat label",
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Action5"
+        },
+        {
+          "nativeName": "Magic label",
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Action6"
+        },
+        {
+          "nativeName": "en label",
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Action7"
+        },
+        {
+          "nativeName": "Example1",
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Action8"
+        },
+        {
+          "nativeName": "Example2",
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Action9"
+        },
+        {
+          "nativeName": "Example3",
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Action10"
+        },
+        {
+          "nativeName": "Example4",
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Action11"
+        },
+        {
+          "nativeName": "Example5",
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Action12"
+        },
+        {
+          "nativeName": "Example6",
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Action13"
+        },
+        {
+          "nativeName": "Example7",
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Action14"
+        },
+        {
+          "nativeName": "Example8",
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Action15"
+        },
+        {
+          "nativeName": "Example9",
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Action16"
+        },
+        {
+          "nativeName": "Example10",
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Action17"
+        },
+        {
+          "nativeName": "Example11",
+          "path": "Canvases/Book Canvas/Example11",
+          "target": "Action18"
+        },
+        {
+          "nativeName": "Example12",
+          "path": "Canvases/Book Canvas/Example12",
+          "target": "Action19"
+        },
+        {
+          "nativeName": "Exit",
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Action20"
+        }
+      ],
+      "name": "BookPage2",
+      "source": "Canvases/Book Canvas",
+      "visuals": [
+        {
+          "path": "Canvases/Book Canvas/Bookback",
+          "target": "Visual0"
+        },
+        {
+          "path": "Canvases/Book Canvas/R",
+          "target": "Visual1"
+        },
+        {
+          "path": "Canvases/Book Canvas/L",
+          "target": "Visual2"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Visual3"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label/Image",
+          "target": "Visual4"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Visual5"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label/Image",
+          "target": "Visual6"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Visual7"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label/Image",
+          "target": "Visual8"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Visual9"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label/Image",
+          "target": "Visual10"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Visual11"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label/Image",
+          "target": "Visual12"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Visual13"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label/Image",
+          "target": "Visual14"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Visual15"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Visual16"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Visual17"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Visual18"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Visual19"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Visual20"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Visual21"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Visual22"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Visual23"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Visual24"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example11",
+          "target": "Visual25"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example12",
+          "target": "Visual26"
+        },
+        {
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Visual27"
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "nativeName": "R",
+          "path": "Canvases/Book Canvas/R",
+          "target": "Action0"
+        },
+        {
+          "nativeName": "L",
+          "path": "Canvases/Book Canvas/L",
+          "target": "Action1"
+        },
+        {
+          "nativeName": "mouse label",
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Action2"
+        },
+        {
+          "nativeName": "cat label",
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Action3"
+        },
+        {
+          "nativeName": "chicken label",
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Action4"
+        },
+        {
+          "nativeName": "goat label",
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Action5"
+        },
+        {
+          "nativeName": "Magic label",
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Action6"
+        },
+        {
+          "nativeName": "en label",
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Action7"
+        },
+        {
+          "nativeName": "Example1",
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Action8"
+        },
+        {
+          "nativeName": "Example2",
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Action9"
+        },
+        {
+          "nativeName": "Example3",
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Action10"
+        },
+        {
+          "nativeName": "Example4",
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Action11"
+        },
+        {
+          "nativeName": "Example5",
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Action12"
+        },
+        {
+          "nativeName": "Example6",
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Action13"
+        },
+        {
+          "nativeName": "Example7",
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Action14"
+        },
+        {
+          "nativeName": "Example8",
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Action15"
+        },
+        {
+          "nativeName": "Example9",
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Action16"
+        },
+        {
+          "nativeName": "Example10",
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Action17"
+        },
+        {
+          "nativeName": "Example11",
+          "path": "Canvases/Book Canvas/Example11",
+          "target": "Action18"
+        },
+        {
+          "nativeName": "Example12",
+          "path": "Canvases/Book Canvas/Example12",
+          "target": "Action19"
+        },
+        {
+          "nativeName": "Exit",
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Action20"
+        }
+      ],
+      "name": "BookPage3",
+      "source": "Canvases/Book Canvas",
+      "visuals": [
+        {
+          "path": "Canvases/Book Canvas/Bookback",
+          "target": "Visual0"
+        },
+        {
+          "path": "Canvases/Book Canvas/R",
+          "target": "Visual1"
+        },
+        {
+          "path": "Canvases/Book Canvas/L",
+          "target": "Visual2"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Visual3"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label/Image",
+          "target": "Visual4"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Visual5"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label/Image",
+          "target": "Visual6"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Visual7"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label/Image",
+          "target": "Visual8"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Visual9"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label/Image",
+          "target": "Visual10"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Visual11"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label/Image",
+          "target": "Visual12"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Visual13"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label/Image",
+          "target": "Visual14"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Visual15"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Visual16"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Visual17"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Visual18"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Visual19"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Visual20"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Visual21"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Visual22"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Visual23"
+        },
+        {
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Visual24"
+        },
+        {
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Visual25"
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "nativeName": "R",
+          "path": "Canvases/Book Canvas/R",
+          "target": "Action0"
+        },
+        {
+          "nativeName": "L",
+          "path": "Canvases/Book Canvas/L",
+          "target": "Action1"
+        },
+        {
+          "nativeName": "mouse label",
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Action2"
+        },
+        {
+          "nativeName": "cat label",
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Action3"
+        },
+        {
+          "nativeName": "chicken label",
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Action4"
+        },
+        {
+          "nativeName": "goat label",
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Action5"
+        },
+        {
+          "nativeName": "Magic label",
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Action6"
+        },
+        {
+          "nativeName": "en label",
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Action7"
+        },
+        {
+          "nativeName": "Example1",
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Action8"
+        },
+        {
+          "nativeName": "Example2",
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Action9"
+        },
+        {
+          "nativeName": "Example3",
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Action10"
+        },
+        {
+          "nativeName": "Example4",
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Action11"
+        },
+        {
+          "nativeName": "Example5",
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Action12"
+        },
+        {
+          "nativeName": "Example6",
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Action13"
+        },
+        {
+          "nativeName": "Example7",
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Action14"
+        },
+        {
+          "nativeName": "Example8",
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Action15"
+        },
+        {
+          "nativeName": "Example9",
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Action16"
+        },
+        {
+          "nativeName": "Example10",
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Action17"
+        },
+        {
+          "nativeName": "Example11",
+          "path": "Canvases/Book Canvas/Example11",
+          "target": "Action18"
+        },
+        {
+          "nativeName": "Example12",
+          "path": "Canvases/Book Canvas/Example12",
+          "target": "Action19"
+        },
+        {
+          "nativeName": "Exit",
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Action20"
+        }
+      ],
+      "name": "BookPage4",
+      "source": "Canvases/Book Canvas",
+      "visuals": [
+        {
+          "path": "Canvases/Book Canvas/Bookback",
+          "target": "Visual0"
+        },
+        {
+          "path": "Canvases/Book Canvas/R",
+          "target": "Visual1"
+        },
+        {
+          "path": "Canvases/Book Canvas/L",
+          "target": "Visual2"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Visual3"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label/Image",
+          "target": "Visual4"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Visual5"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label/Image",
+          "target": "Visual6"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Visual7"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label/Image",
+          "target": "Visual8"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Visual9"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label/Image",
+          "target": "Visual10"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Visual11"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label/Image",
+          "target": "Visual12"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Visual13"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label/Image",
+          "target": "Visual14"
+        },
+        {
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Visual15"
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "nativeName": "R",
+          "path": "Canvases/Book Canvas/R",
+          "target": "Action0"
+        },
+        {
+          "nativeName": "L",
+          "path": "Canvases/Book Canvas/L",
+          "target": "Action1"
+        },
+        {
+          "nativeName": "mouse label",
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Action2"
+        },
+        {
+          "nativeName": "cat label",
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Action3"
+        },
+        {
+          "nativeName": "chicken label",
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Action4"
+        },
+        {
+          "nativeName": "goat label",
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Action5"
+        },
+        {
+          "nativeName": "Magic label",
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Action6"
+        },
+        {
+          "nativeName": "en label",
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Action7"
+        },
+        {
+          "nativeName": "Example1",
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Action8"
+        },
+        {
+          "nativeName": "Example2",
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Action9"
+        },
+        {
+          "nativeName": "Example3",
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Action10"
+        },
+        {
+          "nativeName": "Example4",
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Action11"
+        },
+        {
+          "nativeName": "Example5",
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Action12"
+        },
+        {
+          "nativeName": "Example6",
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Action13"
+        },
+        {
+          "nativeName": "Example7",
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Action14"
+        },
+        {
+          "nativeName": "Example8",
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Action15"
+        },
+        {
+          "nativeName": "Example9",
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Action16"
+        },
+        {
+          "nativeName": "Example10",
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Action17"
+        },
+        {
+          "nativeName": "Example11",
+          "path": "Canvases/Book Canvas/Example11",
+          "target": "Action18"
+        },
+        {
+          "nativeName": "Example12",
+          "path": "Canvases/Book Canvas/Example12",
+          "target": "Action19"
+        },
+        {
+          "nativeName": "Exit",
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Action20"
+        }
+      ],
+      "name": "BookPage5",
+      "source": "Canvases/Book Canvas",
+      "visuals": [
+        {
+          "path": "Canvases/Book Canvas/Bookback",
+          "target": "Visual0"
+        },
+        {
+          "path": "Canvases/Book Canvas/R",
+          "target": "Visual1"
+        },
+        {
+          "path": "Canvases/Book Canvas/L",
+          "target": "Visual2"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Visual3"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label/Image",
+          "target": "Visual4"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Visual5"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label/Image",
+          "target": "Visual6"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Visual7"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label/Image",
+          "target": "Visual8"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Visual9"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label/Image",
+          "target": "Visual10"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Visual11"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label/Image",
+          "target": "Visual12"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Visual13"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label/Image",
+          "target": "Visual14"
+        },
+        {
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Visual15"
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "nativeName": "R",
+          "path": "Canvases/Book Canvas/R",
+          "target": "Action0"
+        },
+        {
+          "nativeName": "L",
+          "path": "Canvases/Book Canvas/L",
+          "target": "Action1"
+        },
+        {
+          "nativeName": "mouse label",
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Action2"
+        },
+        {
+          "nativeName": "cat label",
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Action3"
+        },
+        {
+          "nativeName": "chicken label",
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Action4"
+        },
+        {
+          "nativeName": "goat label",
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Action5"
+        },
+        {
+          "nativeName": "Magic label",
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Action6"
+        },
+        {
+          "nativeName": "en label",
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Action7"
+        },
+        {
+          "nativeName": "Example1",
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Action8"
+        },
+        {
+          "nativeName": "Example2",
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Action9"
+        },
+        {
+          "nativeName": "Example3",
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Action10"
+        },
+        {
+          "nativeName": "Example4",
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Action11"
+        },
+        {
+          "nativeName": "Example5",
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Action12"
+        },
+        {
+          "nativeName": "Example6",
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Action13"
+        },
+        {
+          "nativeName": "Example7",
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Action14"
+        },
+        {
+          "nativeName": "Example8",
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Action15"
+        },
+        {
+          "nativeName": "Example9",
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Action16"
+        },
+        {
+          "nativeName": "Example10",
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Action17"
+        },
+        {
+          "nativeName": "Example11",
+          "path": "Canvases/Book Canvas/Example11",
+          "target": "Action18"
+        },
+        {
+          "nativeName": "Example12",
+          "path": "Canvases/Book Canvas/Example12",
+          "target": "Action19"
+        },
+        {
+          "nativeName": "Exit",
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Action20"
+        }
+      ],
+      "name": "BookPage6",
+      "source": "Canvases/Book Canvas",
+      "visuals": [
+        {
+          "path": "Canvases/Book Canvas/Bookback",
+          "target": "Visual0"
+        },
+        {
+          "path": "Canvases/Book Canvas/R",
+          "target": "Visual1"
+        },
+        {
+          "path": "Canvases/Book Canvas/L",
+          "target": "Visual2"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Visual3"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label/Image",
+          "target": "Visual4"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Visual5"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label/Image",
+          "target": "Visual6"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Visual7"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label/Image",
+          "target": "Visual8"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Visual9"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label/Image",
+          "target": "Visual10"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Visual11"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label/Image",
+          "target": "Visual12"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Visual13"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label/Image",
+          "target": "Visual14"
+        },
+        {
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Visual15"
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "nativeName": "R",
+          "path": "Canvases/Book Canvas/R",
+          "target": "Action0"
+        },
+        {
+          "nativeName": "L",
+          "path": "Canvases/Book Canvas/L",
+          "target": "Action1"
+        },
+        {
+          "nativeName": "mouse label",
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Action2"
+        },
+        {
+          "nativeName": "cat label",
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Action3"
+        },
+        {
+          "nativeName": "chicken label",
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Action4"
+        },
+        {
+          "nativeName": "goat label",
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Action5"
+        },
+        {
+          "nativeName": "Magic label",
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Action6"
+        },
+        {
+          "nativeName": "en label",
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Action7"
+        },
+        {
+          "nativeName": "Example1",
+          "path": "Canvases/Book Canvas/Example1",
+          "target": "Action8"
+        },
+        {
+          "nativeName": "Example2",
+          "path": "Canvases/Book Canvas/Example2",
+          "target": "Action9"
+        },
+        {
+          "nativeName": "Example3",
+          "path": "Canvases/Book Canvas/Example3",
+          "target": "Action10"
+        },
+        {
+          "nativeName": "Example4",
+          "path": "Canvases/Book Canvas/Example4",
+          "target": "Action11"
+        },
+        {
+          "nativeName": "Example5",
+          "path": "Canvases/Book Canvas/Example5",
+          "target": "Action12"
+        },
+        {
+          "nativeName": "Example6",
+          "path": "Canvases/Book Canvas/Example6",
+          "target": "Action13"
+        },
+        {
+          "nativeName": "Example7",
+          "path": "Canvases/Book Canvas/Example7",
+          "target": "Action14"
+        },
+        {
+          "nativeName": "Example8",
+          "path": "Canvases/Book Canvas/Example8",
+          "target": "Action15"
+        },
+        {
+          "nativeName": "Example9",
+          "path": "Canvases/Book Canvas/Example9",
+          "target": "Action16"
+        },
+        {
+          "nativeName": "Example10",
+          "path": "Canvases/Book Canvas/Example10",
+          "target": "Action17"
+        },
+        {
+          "nativeName": "Example11",
+          "path": "Canvases/Book Canvas/Example11",
+          "target": "Action18"
+        },
+        {
+          "nativeName": "Example12",
+          "path": "Canvases/Book Canvas/Example12",
+          "target": "Action19"
+        },
+        {
+          "nativeName": "Exit",
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Action20"
+        }
+      ],
+      "name": "BookPage7",
+      "source": "Canvases/Book Canvas",
+      "visuals": [
+        {
+          "path": "Canvases/Book Canvas/Bookback",
+          "target": "Visual0"
+        },
+        {
+          "path": "Canvases/Book Canvas/R",
+          "target": "Visual1"
+        },
+        {
+          "path": "Canvases/Book Canvas/L",
+          "target": "Visual2"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label",
+          "target": "Visual3"
+        },
+        {
+          "path": "Canvases/Book Canvas/mouse label/Image",
+          "target": "Visual4"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label",
+          "target": "Visual5"
+        },
+        {
+          "path": "Canvases/Book Canvas/cat label/Image",
+          "target": "Visual6"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label",
+          "target": "Visual7"
+        },
+        {
+          "path": "Canvases/Book Canvas/chicken label/Image",
+          "target": "Visual8"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label",
+          "target": "Visual9"
+        },
+        {
+          "path": "Canvases/Book Canvas/goat label/Image",
+          "target": "Visual10"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label",
+          "target": "Visual11"
+        },
+        {
+          "path": "Canvases/Book Canvas/Magic label/Image",
+          "target": "Visual12"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label",
+          "target": "Visual13"
+        },
+        {
+          "path": "Canvases/Book Canvas/en label/Image",
+          "target": "Visual14"
+        },
+        {
+          "path": "Canvases/Book Canvas/Exit",
+          "target": "Visual15"
+        }
+      ]
+    }
+  ]
+}

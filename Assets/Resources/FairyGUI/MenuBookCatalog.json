@@ -1,0 +1,1039 @@
+{
+    "entries": [
+        {
+            "id": "Three hand",
+            "displayName": "三只手",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37246
+            },
+            "roleSprite": {
+                "instanceID": 37786
+            },
+            "avatarSpriteKey": "Mouse Troop UI_2",
+            "roleSpriteKey": "Three hand AP_4",
+            "star": 1,
+            "prefabKey": "Three hand",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "每第3段连击：300%伤害，偷取目标5%最大生命值。——\n看我干什么？我可没作弊！"
+        },
+        {
+            "id": "Scavenger",
+            "displayName": "拾荒鼠",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37788
+            },
+            "roleSprite": {
+                "instanceID": 37790
+            },
+            "avatarSpriteKey": "Mouse Troop UI_1",
+            "roleSpriteKey": "Scavenger_13",
+            "star": 1,
+            "prefabKey": "Scavenger",
+            "repelText": "1",
+            "quantityText": "2",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "有效的远程打击。——\n优秀的流浪者知道利用一切作为武器"
+        },
+        {
+            "id": "Miner rat",
+            "displayName": "矿工鼠",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37216
+            },
+            "roleSprite": {
+                "instanceID": 37792
+            },
+            "avatarSpriteKey": "Mouse Troop UI_0",
+            "roleSpriteKey": "Miner rat-attack_0",
+            "star": 1,
+            "prefabKey": "Miner rat",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "攻击会产生1金币。——\n快逃！矿工头来啦！"
+        },
+        {
+            "id": "Daidai",
+            "displayName": "呆呆",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37278
+            },
+            "roleSprite": {
+                "instanceID": 37794
+            },
+            "avatarSpriteKey": "Mouse Troop UI_3",
+            "roleSpriteKey": "Damb ass-attack_0",
+            "star": 2,
+            "prefabKey": "Damb ass",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "地下矿洞最呆的拳击手。——\n一拳...两拳...下一拳？是一拳！"
+        },
+        {
+            "id": "Miaosuan",
+            "displayName": "妙算",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37796
+            },
+            "roleSprite": {
+                "instanceID": 37798
+            },
+            "avatarSpriteKey": "Mouse Troop UI_8",
+            "roleSpriteKey": "Miaosuan AP_0",
+            "star": 2,
+            "prefabKey": "Miaosuan",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "攻击为10发散射。——\n三七二十一，四七二十八，嘿呀！"
+        },
+        {
+            "id": "Shenji",
+            "displayName": "神机",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37800
+            },
+            "roleSprite": {
+                "instanceID": 37802
+            },
+            "avatarSpriteKey": "Mouse Troop UI_7",
+            "roleSpriteKey": "Shenji AP_14",
+            "star": 2,
+            "prefabKey": "Shenji",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "攻击时获得一层“须臾之烬”——\n孩子，卦象显示你为大才！"
+        },
+        {
+            "id": "Harm eyebrow",
+            "displayName": "贼眉",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37804
+            },
+            "roleSprite": {
+                "instanceID": 37806
+            },
+            "avatarSpriteKey": "Mouse Troop UI_4",
+            "roleSpriteKey": "Harm eyebrow_0",
+            "star": 2,
+            "prefabKey": "Harm eyebrow",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "击败敌人即可获得100金币。——\n这些金币都是正规来源！\n"
+        },
+        {
+            "id": "Transparent",
+            "displayName": "透明",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37808
+            },
+            "roleSprite": {
+                "instanceID": 37810
+            },
+            "avatarSpriteKey": "Mouse Troop UI_6",
+            "roleSpriteKey": "Transparent 1_0",
+            "star": 2,
+            "prefabKey": "Transparent",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "脱战1.5s后隐身。——\n.......打你......."
+        },
+        {
+            "id": "Dice hand",
+            "displayName": "骰手",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37422
+            },
+            "roleSprite": {
+                "instanceID": 37812
+            },
+            "avatarSpriteKey": "Mouse Troop UI_5",
+            "roleSpriteKey": "Dice hand AP_11",
+            "star": 2,
+            "prefabKey": "Dice hand",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "随机1-6倍伤。1-2倍+\"颓废\"(3s)；5-6倍+\"狂暴\"3s——\n再来一把，最后一把！"
+        },
+        {
+            "id": "Mouse eyes",
+            "displayName": "鼠眼",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37826
+            },
+            "roleSprite": {
+                "instanceID": 37828
+            },
+            "avatarSpriteKey": "Mouse Troop UI_9",
+            "roleSpriteKey": "Mouse eyes-attack_1",
+            "star": 3,
+            "prefabKey": "Mouse eyes",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "攻击获得一层“精准”，箭矢可穿透一次。——\n我看到你了。"
+        },
+        {
+            "id": "BOOM brothers",
+            "displayName": "砰砰兄弟",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37822
+            },
+            "roleSprite": {
+                "instanceID": 37824
+            },
+            "avatarSpriteKey": "Mouse Troop UI_11",
+            "roleSpriteKey": "BOOM bro_18",
+            "star": 3,
+            "prefabKey": "BOOM bro",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "攻击也会给自己击飞。——\n后仰跳投."
+        },
+        {
+            "id": "Board friend",
+            "displayName": "牌友",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37814
+            },
+            "roleSprite": {
+                "instanceID": 37816
+            },
+            "avatarSpriteKey": "Mouse Troop UI_12",
+            "roleSpriteKey": "Board friend AP_0",
+            "star": 3,
+            "prefabKey": "Board friend",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "攻击随机附加\"寒冷\"\"黏黏\"\"颓废\"4s，连中3次+100金币。——\n弱小的鼠才需要第三只手。"
+        },
+        {
+            "id": "Miner head",
+            "displayName": "矿工头",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37818
+            },
+            "roleSprite": {
+                "instanceID": 37820
+            },
+            "avatarSpriteKey": "Mouse Troop UI_10",
+            "roleSpriteKey": "Miner head_8",
+            "star": 3,
+            "prefabKey": "Miner head",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "攻击为抛射一个矿工鼠。——\n干活！干活！"
+        },
+        {
+            "id": "Invincible",
+            "displayName": "不败",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37830
+            },
+            "roleSprite": {
+                "instanceID": 37832
+            },
+            "avatarSpriteKey": "Mouse Troop UI_14",
+            "roleSpriteKey": "Invincible AP_26",
+            "star": 4,
+            "prefabKey": "Invincible",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "受到的所有dbuff全部转化为愤怒3s。——\n没人可以压力我！"
+        },
+        {
+            "id": "Hege monster",
+            "displayName": "大卫-戴",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37834
+            },
+            "roleSprite": {
+                "instanceID": 37836
+            },
+            "avatarSpriteKey": "Mouse Troop UI_13",
+            "roleSpriteKey": "1_3",
+            "star": 4,
+            "prefabKey": "Huge monster",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "被击中的质量低于3的目标20%获得一层“畏惧”——\n开饭了吗？"
+        },
+        {
+            "id": "Jierui",
+            "displayName": "捷瑞",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37838
+            },
+            "roleSprite": {
+                "instanceID": 37840
+            },
+            "avatarSpriteKey": "Mouse Troop UI_18",
+            "roleSpriteKey": "jierui_0",
+            "star": 4,
+            "prefabKey": "jierui",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "攻击提升最大生命值。离场时召唤奶酪，基于自身最大生命值治疗友方。——\n听说有个唐姆在找我。"
+        },
+        {
+            "id": "Skunk",
+            "displayName": "臭鼬",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37842
+            },
+            "roleSprite": {
+                "instanceID": 37844
+            },
+            "avatarSpriteKey": "Mouse Troop UI_15",
+            "roleSpriteKey": "Skunk_8",
+            "star": 4,
+            "prefabKey": "Skunk",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "被攻击覆盖的敌人获得一层“创伤”（0.5s）。——\n萝卜，口罩。\n"
+        },
+        {
+            "id": "B-39",
+            "displayName": "B-39",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37846
+            },
+            "roleSprite": {
+                "instanceID": 37848
+            },
+            "avatarSpriteKey": "Mouse Troop UI_16",
+            "roleSpriteKey": "B-39 AP_12",
+            "star": 5,
+            "prefabKey": "B-39",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "受到的所有dbuff转化为“护甲”3s。——\n科技改变生活。"
+        },
+        {
+            "id": "Boulder",
+            "displayName": "巨石",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37850
+            },
+            "roleSprite": {
+                "instanceID": 37852
+            },
+            "avatarSpriteKey": "Mouse Troop UI_17",
+            "roleSpriteKey": "Boulder-attack 1_0",
+            "star": 5,
+            "prefabKey": "Boulder",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "给命中的质量小于4的单位50%砸扁5s。——\n够劲儿。"
+        },
+        {
+            "id": "Loser cannon",
+            "displayName": "输者大炮",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37854
+            },
+            "roleSprite": {
+                "instanceID": 37856
+            },
+            "avatarSpriteKey": "Mouse Troop UI_19",
+            "roleSpriteKey": "Loser cannon AP_0",
+            "star": 5,
+            "prefabKey": "Loser cannon",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "随机发射只有50%HP的“牌友”“骰手”“三只手”。——\n今日我做庄！"
+        },
+        {
+            "id": "DabaDoctorC1",
+            "displayName": "巴巴博士C1",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37862
+            },
+            "roleSprite": {
+                "instanceID": 37864
+            },
+            "avatarSpriteKey": "Mouse Troop UI_20",
+            "roleSpriteKey": "DabaDoctor_6",
+            "star": 6,
+            "prefabKey": "",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "使命中的所有单位获得一层“晶化”（3s）。——\n正在研究传送枪。"
+        },
+        {
+            "id": "Fortress",
+            "displayName": "堡垒",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37858
+            },
+            "roleSprite": {
+                "instanceID": 37860
+            },
+            "avatarSpriteKey": "Mouse Troop UI_22",
+            "roleSpriteKey": "Fortress AP_0",
+            "star": 6,
+            "prefabKey": "Fortress",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "具有近战刺伤能力，仅会攻击建筑。"
+        },
+        {
+            "id": "Crystallized giant beast",
+            "displayName": "晶化巨兽",
+            "categoryId": "mouse",
+            "raceId": "mouse",
+            "avatarSprite": {
+                "instanceID": 37866
+            },
+            "roleSprite": {
+                "instanceID": 37868
+            },
+            "avatarSpriteKey": "Mouse Troop UI_23",
+            "roleSpriteKey": "Crystallized giant beast_12",
+            "star": 7,
+            "prefabKey": "",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "每次被击败都会复活，直到生命值上限被彻底扣除！"
+        },
+        {
+            "id": "Cat apprentice",
+            "displayName": "学徒猫咪",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37870
+            },
+            "roleSprite": {
+                "instanceID": 37872
+            },
+            "avatarSpriteKey": "Cat Troop UI_0",
+            "roleSpriteKey": "Cat apprentice-attack_3",
+            "star": 1,
+            "prefabKey": "Cat apprentice",
+            "repelText": "1",
+            "quantityText": "3",
+            "scopeText": "2",
+            "timeText": "9",
+            "weightText": "1",
+            "coinText": "30",
+            "explainText": "只是一个普通的学徒小猫。——\n学无止境。"
+        },
+        {
+            "id": "Cat mom",
+            "displayName": "猫妈",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37874
+            },
+            "roleSprite": {
+                "instanceID": 37876
+            },
+            "avatarSpriteKey": "Cat Troop UI_6",
+            "roleSpriteKey": "Cat Mom_0",
+            "star": 1,
+            "prefabKey": "Cat Mom",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "命中目标附加10%“颓废”，持续3秒。攻击可散射并穿透——\n玩手机玩的！"
+        },
+        {
+            "id": "Cat son",
+            "displayName": "猫子",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37878
+            },
+            "roleSprite": {
+                "instanceID": 37880
+            },
+            "avatarSpriteKey": "Cat Troop UI_1",
+            "roleSpriteKey": "Cat son AP_20",
+            "star": 1,
+            "prefabKey": "Cat son",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "攻击有30%几率落空。每次落空时，自身获得“颓废”与“狂暴”，持续4秒。——\n今天不是周三对吧。"
+        },
+        {
+            "id": "Cat Bonze",
+            "displayName": "喵僧",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37882
+            },
+            "roleSprite": {
+                "instanceID": 37884
+            },
+            "avatarSpriteKey": "Cat Troop UI_5",
+            "roleSpriteKey": "Cat Bonze_0",
+            "star": 2,
+            "prefabKey": "Cat Bonze",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "攻击获得3层“护甲”5s。被攻击时消耗1层——\n仙人抚我顶 结发受长生。"
+        },
+        {
+            "id": "Cat soldier",
+            "displayName": "喵兵",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37886
+            },
+            "roleSprite": {
+                "instanceID": 37888
+            },
+            "avatarSpriteKey": "Cat Troop UI_4",
+            "roleSpriteKey": "Cat soldier_0",
+            "star": 2,
+            "prefabKey": "Cat Knight",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "移动时每秒恢复8%最大HP/s——\n一只努力的小猫"
+        },
+        {
+            "id": "Cat Mix",
+            "displayName": "猫咪混子",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37890
+            },
+            "roleSprite": {
+                "instanceID": 37892
+            },
+            "avatarSpriteKey": "Cat Troop UI_2",
+            "roleSpriteKey": "Cat Mix AP _19",
+            "star": 2,
+            "prefabKey": "Cat Mix",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "附近若有”学徒混子”离场，则会降低20%HP。——\n毛发黄黄的猫咪"
+        },
+        {
+            "id": "Iron Wall Guard",
+            "displayName": "铁壁护卫",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37894
+            },
+            "roleSprite": {
+                "instanceID": 37896
+            },
+            "avatarSpriteKey": "Cat Troop UI_3",
+            "roleSpriteKey": "Iron Wall Guard AP_22",
+            "star": 2,
+            "prefabKey": "Iron Wall Guard",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "每秒获得“坚毅”4s2层——\n听说有只鼠不用盾，用旗？"
+        },
+        {
+            "id": "Cat addict",
+            "displayName": "猫瘾",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37906
+            },
+            "roleSprite": {
+                "instanceID": 37908
+            },
+            "avatarSpriteKey": "Cat Troop UI_7",
+            "roleSpriteKey": "Cat addict_10",
+            "star": 3,
+            "prefabKey": "Cat addict",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "攻击使敌方获得“浓缩”4s；自身获得1层“狂暴”4s并治疗7%最大HP。——\n嘿，来点饮料吗？"
+        },
+        {
+            "id": "Championship",
+            "displayName": "赛冠",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37910
+            },
+            "roleSprite": {
+                "instanceID": 37912
+            },
+            "avatarSpriteKey": "Cat Troop UI_10",
+            "roleSpriteKey": "Championship AP_0",
+            "star": 3,
+            "prefabKey": "Championship",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "当敌方生命值低于15%且质量低于4时，赋予其2层“妄业之力”并立即处决——\n听说是哪个学院的班花。"
+        },
+        {
+            "id": "General Cat",
+            "displayName": "喵将",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37898
+            },
+            "roleSprite": {
+                "instanceID": 37900
+            },
+            "avatarSpriteKey": "Cat Troop UI_8",
+            "roleSpriteKey": "General Cat_4",
+            "star": 3,
+            "prefabKey": "General Cat",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "每次受到伤害，获得一层“护甲”3s——\n吃饭，睡觉，管喵兵"
+        },
+        {
+            "id": "Cat Dad",
+            "displayName": "猫爸",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37902
+            },
+            "roleSprite": {
+                "instanceID": 37904
+            },
+            "avatarSpriteKey": "Cat Troop UI_9",
+            "roleSpriteKey": "Cat dad AP_11",
+            "star": 3,
+            "prefabKey": "Cat dad",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "攻击有50%几率未命中。每次未命中时，获得1层“狂暴”，持续4秒。——\n父爱如山。"
+        },
+        {
+            "id": "Fat Cat",
+            "displayName": "月巴猫",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37914
+            },
+            "roleSprite": {
+                "instanceID": 37916
+            },
+            "avatarSpriteKey": "Cat Troop UI_11",
+            "roleSpriteKey": "Fat Cat_0",
+            "star": 4,
+            "prefabKey": "Fat Cat",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "每次攻击获得一层“虚假力量”4s——\n食物的重量。"
+        },
+        {
+            "id": "Fork apprentice",
+            "displayName": "歧路学徒",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37918
+            },
+            "roleSprite": {
+                "instanceID": 37920
+            },
+            "avatarSpriteKey": "Cat Troop UI_12",
+            "roleSpriteKey": "Fork apprentice AP_14",
+            "star": 4,
+            "prefabKey": "Fork apprentice",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "每秒+1“创伤”（最高5层）。每层增伤35%。——\n禁忌魔法..."
+        },
+        {
+            "id": "Water_breath_cat_38",
+            "displayName": "水息猫咪",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37922
+            },
+            "roleSprite": {
+                "instanceID": 37924
+            },
+            "avatarSpriteKey": "Cat Troop UI_14",
+            "roleSpriteKey": "Water breath cat-attack_7",
+            "star": 4,
+            "prefabKey": "Water breath cat",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "命中敌人时，使其获得1层“寒冷”，自身获得1层“护甲”，持续5秒。——\n双子星！"
+        },
+        {
+            "id": "Flame_cat_37",
+            "displayName": "火焰猫咪",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37926
+            },
+            "roleSprite": {
+                "instanceID": 37928
+            },
+            "avatarSpriteKey": "Cat Troop UI_13",
+            "roleSpriteKey": "Flame cat-attack_5",
+            "star": 4,
+            "prefabKey": "Flame cat",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "命中敌人使其获得一层“创伤”10s。——\n魔法学院的天才双子星！"
+        },
+        {
+            "id": "Lightning Cat",
+            "displayName": "永信猫",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37930
+            },
+            "roleSprite": {
+                "instanceID": 37932
+            },
+            "avatarSpriteKey": "Cat Troop UI_18",
+            "roleSpriteKey": "Lightning Cat_0",
+            "star": 5,
+            "prefabKey": "Lightning Cat",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "同时攻击2个且造成”麻痹“——\n“教书育人”"
+        },
+        {
+            "id": "Connect Master",
+            "displayName": "联结法师",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37934
+            },
+            "roleSprite": {
+                "instanceID": 37936
+            },
+            "avatarSpriteKey": "Cat Troop UI_15",
+            "roleSpriteKey": "Connect Master AP_10",
+            "star": 5,
+            "prefabKey": "Connect Master",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "召唤魔法阵。若场上6个法阵相互连结，清除法阵，造成200%伤害。——\n人多力量大。"
+        },
+        {
+            "id": "Hungry",
+            "displayName": "饥辘",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37938
+            },
+            "roleSprite": {
+                "instanceID": 37940
+            },
+            "avatarSpriteKey": "Cat Troop UI_16",
+            "roleSpriteKey": "Hungry AP_16",
+            "star": 5,
+            "prefabKey": "Hungry",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "附近友方+3层“虚假生命”。附近单位离场：自身+1%最大HP和攻击力。——\n有用的魔法就是好魔法。"
+        },
+        {
+            "id": "Dark cat",
+            "displayName": "黑暗猫咪",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37942
+            },
+            "roleSprite": {
+                "instanceID": 37944
+            },
+            "avatarSpriteKey": "Cat Troop UI_17",
+            "roleSpriteKey": "Dark cat-move_2",
+            "star": 5,
+            "prefabKey": "Dark cat",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "至多攻3目标，回等量HP。击杀+1“妄业之力”。\r——\n学院派太迂腐了。"
+        },
+        {
+            "id": "Ruifa",
+            "displayName": "瑞法",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37950
+            },
+            "roleSprite": {
+                "instanceID": 37952
+            },
+            "avatarSpriteKey": "Cat Troop UI_21",
+            "roleSpriteKey": "Ruifa AP_33",
+            "star": 6,
+            "prefabKey": "Ruifa",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "召唤1血分身协同进攻，每次消耗1%HP。——\n能群殴，何必单挑呢？"
+        },
+        {
+            "id": "Great Master mirror",
+            "displayName": "大法师镜像",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37946
+            },
+            "roleSprite": {
+                "instanceID": 37948
+            },
+            "avatarSpriteKey": "Cat Troop UI_19",
+            "roleSpriteKey": "Great Master mirror AP_35",
+            "star": 6,
+            "prefabKey": "Great Master mirror",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "召唤“奥术星云”——\n刚抓回两旷课的学生"
+        },
+        {
+            "id": "Thunderstorm cat",
+            "displayName": "雷霆咪",
+            "categoryId": "cat",
+            "raceId": "cat",
+            "avatarSprite": {
+                "instanceID": 37954
+            },
+            "roleSprite": {
+                "instanceID": 37956
+            },
+            "avatarSpriteKey": "Cat Troop UI_20",
+            "roleSpriteKey": "Thunderstorm cat_0",
+            "star": 6,
+            "prefabKey": "Thunderstorm cat",
+            "repelText": "",
+            "quantityText": "",
+            "scopeText": "",
+            "timeText": "",
+            "weightText": "",
+            "coinText": "",
+            "explainText": "进入雷霆状态：+200%最大HP护盾，受击反伤对敌方+“麻痹”。盾破自身“麻痹”(3s)。——\n可别欺负我身高。"
+        }
+    ]
+}

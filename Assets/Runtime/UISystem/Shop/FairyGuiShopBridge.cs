@@ -174,8 +174,9 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
                 DesignHeight,
                 UIContentScaler.ScreenMatchMode.MatchWidthOrHeight);
 
-            if (UIPackage.GetByName(PackageName) == null)
-                UIPackage.AddPackage(PackagePath);
+            // 远程 Addressables 加载：未就绪时返回 false（不要标记为失败），外层重试。
+            if (!FairyGuiPackageLoader.EnsureReady(PackageName))
+                return false;
 
             _shopView = UIPackage.CreateObject(PackageName, MainComponentName)?.asCom;
             if (_shopView == null)

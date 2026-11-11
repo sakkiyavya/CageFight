@@ -1,0 +1,374 @@
+{"panels":[
+  {
+    "name": "Settings",
+    "source": "Canvases/Set Canvas",
+    "visuals": 6,
+    "actions": [
+      {
+        "name": "MenuCanvas",
+        "path": "Canvases/Set Canvas/Back/MenuCanvas",
+        "types": "RectTransform,CanvasRenderer,Image,ReturnToMenuButton",
+        "x": 741.339111328125,
+        "y": 571.4902954101562,
+        "width": 428.50970458984375,
+        "height": 101.07991027832031,
+        "target": "ReturnToMenuButton"
+      },
+      {
+        "name": "Exit",
+        "path": "Canvases/Set Canvas/Back/Exit",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 1202.37060546875,
+        "y": 99.51100158691406,
+        "width": 93.05564880371094,
+        "height": 118.9045639038086,
+        "target": "CloseButton"
+      },
+      {
+        "name": "Help",
+        "path": "Canvases/Set Canvas/Back/Help",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 740.4751586914062,
+        "y": 463.4989318847656,
+        "width": 429.3736572265625,
+        "height": 102.80777740478516,
+        "target": "HelpButton"
+      }
+    ]
+  },
+  {
+    "name": "Book",
+    "source": "Canvases/Book Canvas",
+    "visuals": 23,
+    "actions": [
+      {
+        "name": "L",
+        "path": "Canvases/Book Canvas/L",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 402.2462158203125,
+        "y": 385.65875244140625,
+        "width": 71.8790512084961,
+        "height": 116.11231231689453,
+        "target": "PreviousPageButton"
+      },
+      {
+        "name": "mouse label",
+        "path": "Canvases/Book Canvas/mouse label",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 1084.406005859375,
+        "y": 240.5183563232422,
+        "width": 82.93736267089844,
+        "height": 82.93736267089844,
+        "target": "MouseCategoryButton"
+      },
+      {
+        "name": "cat label",
+        "path": "Canvases/Book Canvas/cat label",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 1086.4794921875,
+        "y": 327.60260009765625,
+        "width": 82.93736267089844,
+        "height": 82.93736267089844,
+        "target": "CatCategoryButton"
+      },
+      {
+        "name": "chicken label",
+        "path": "Canvases/Book Canvas/chicken label",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 1091.3175048828125,
+        "y": 491.4039001464844,
+        "width": 82.93736267089844,
+        "height": 82.93736267089844,
+        "target": "ChickenCategoryButton"
+      },
+      {
+        "name": "goat label",
+        "path": "Canvases/Book Canvas/goat label",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 1094.773193359375,
+        "y": 584.0172729492188,
+        "width": 82.93736267089844,
+        "height": 82.93736267089844,
+        "target": "GoatCategoryButton"
+      },
+      {
+        "name": "Example1",
+        "path": "Canvases/Book Canvas/Example1",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 481.4064636230469,
+        "y": 219.53170776367188,
+        "width": 104.31450653076172,
+        "height": 104.31450653076172,
+        "target": "Entry01Button"
+      },
+      {
+        "name": "Example2",
+        "path": "Canvases/Book Canvas/Example2",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 614.1062622070312,
+        "y": 219.53170776367188,
+        "width": 104.31446838378906,
+        "height": 104.31450653076172,
+        "target": "Entry02Button"
+      },
+      {
+        "name": "Example3",
+        "path": "Canvases/Book Canvas/Example3",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 481.4064636230469,
+        "y": 361.14727783203125,
+        "width": 104.31450653076172,
+        "height": 104.31450653076172,
+        "target": "Entry03Button"
+      },
+      {
+        "name": "Example4",
+        "path": "Canvases/Book Canvas/Example4",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 614.1062622070312,
+        "y": 361.14727783203125,
+        "width": 104.31446838378906,
+        "height": 104.31450653076172,
+        "target": "Entry04Button"
+      },
+      {
+        "name": "Example5",
+        "path": "Canvases/Book Canvas/Example5",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 481.4064636230469,
+        "y": 504.2142333984375,
+        "width": 104.31450653076172,
+        "height": 104.31448364257812,
+        "target": "Entry05Button"
+      },
+      {
+        "name": "Example6",
+        "path": "Canvases/Book Canvas/Example6",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 614.1062622070312,
+        "y": 504.2142333984375,
+        "width": 104.31446838378906,
+        "height": 104.31448364257812,
+        "target": "Entry06Button"
+      },
+      {
+        "name": "Example7",
+        "path": "Canvases/Book Canvas/Example7",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 794.4950561523438,
+        "y": 218.080322265625,
+        "width": 104.31442260742188,
+        "height": 104.31450653076172,
+        "target": "Entry07Button"
+      },
+      {
+        "name": "Example8",
+        "path": "Canvases/Book Canvas/Example8",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 927.19482421875,
+        "y": 218.080322265625,
+        "width": 104.31442260742188,
+        "height": 104.31450653076172,
+        "target": "Entry08Button"
+      },
+      {
+        "name": "Example9",
+        "path": "Canvases/Book Canvas/Example9",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 794.4950561523438,
+        "y": 361.14727783203125,
+        "width": 104.31442260742188,
+        "height": 104.31450653076172,
+        "target": "Entry09Button"
+      },
+      {
+        "name": "Example10",
+        "path": "Canvases/Book Canvas/Example10",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 927.19482421875,
+        "y": 361.14727783203125,
+        "width": 104.31442260742188,
+        "height": 104.31450653076172,
+        "target": "Entry10Button"
+      },
+      {
+        "name": "Example11",
+        "path": "Canvases/Book Canvas/Example11",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 794.4950561523438,
+        "y": 504.2142333984375,
+        "width": 104.31442260742188,
+        "height": 104.31448364257812,
+        "target": "Entry11Button"
+      },
+      {
+        "name": "Example12",
+        "path": "Canvases/Book Canvas/Example12",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 927.19482421875,
+        "y": 504.2142333984375,
+        "width": 104.31442260742188,
+        "height": 104.31448364257812,
+        "target": "Entry12Button"
+      },
+      {
+        "name": "Exit",
+        "path": "Canvases/Book Canvas/Exit",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 1045.563720703125,
+        "y": 120.12098693847656,
+        "width": 84.5960464477539,
+        "height": 108.09500885009766,
+        "target": "CloseButton"
+      },
+      {
+        "name": "R",
+        "path": "Canvases/Book Canvas/R",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 1325.2462158203125,
+        "y": 385.65875244140625,
+        "width": 71.8790512084961,
+        "height": 116.11231231689453,
+        "target": "NextPageButton"
+      }
+    ]
+  },
+  {
+    "name": "Mine",
+    "source": "Canvases/Hang up Canvas",
+    "visuals": 17,
+    "actions": [
+      {
+        "name": "Exit",
+        "path": "Canvases/Hang up Canvas/Exit",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 1283.234619140625,
+        "y": 98.12870788574219,
+        "width": 93.05564880371094,
+        "height": 118.9045639038086,
+        "target": "CloseButton"
+      },
+      {
+        "name": "Harvest",
+        "path": "Canvases/Hang up Canvas/Harvest",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 1278.7662353515625,
+        "y": 672.1382446289062,
+        "width": 118.57974243164062,
+        "height": 118.18574523925781,
+        "target": "HarvestButton"
+      }
+    ]
+  },
+  {
+    "name": "Upgrade",
+    "source": "Canvases/Upgrade Canvas",
+    "visuals": 24,
+    "actions": [
+      {
+        "name": "Build UP",
+        "path": "Canvases/Upgrade Canvas/Build UP",
+        "types": "RectTransform,CanvasRenderer,Image,UpgradeTabButton,UpgradeClickFeedback",
+        "x": 389.4600524902344,
+        "y": 334.5140380859375,
+        "width": 132.00863647460938,
+        "height": 93.99568176269531,
+        "target": "BuildingTabButton"
+      },
+      {
+        "name": "Magic UP",
+        "path": "Canvases/Upgrade Canvas/Magic UP",
+        "types": "RectTransform,CanvasRenderer,Image,UpgradeTabButton,UpgradeClickFeedback",
+        "x": 389.4600524902344,
+        "y": 449.6587219238281,
+        "width": 138.22894287109375,
+        "height": 96.0691146850586,
+        "target": "MagicTabButton"
+      },
+      {
+        "name": "UP",
+        "path": "Canvases/Upgrade Canvas/Build/Barracks/UP",
+        "types": "RectTransform,CanvasRenderer,Image,BuildingLevelUpButton,UpgradeClickFeedback",
+        "x": 574.3412475585938,
+        "y": 523.196533203125,
+        "width": 185.22677612304688,
+        "height": 93.99568176269531,
+        "target": "BarracksUpgradeButton"
+      },
+      {
+        "name": "UP",
+        "path": "Canvases/Upgrade Canvas/Build/Dack Barracks/UP",
+        "types": "RectTransform,CanvasRenderer,Image,BuildingLevelUpButton,UpgradeClickFeedback",
+        "x": 850.7991333007812,
+        "y": 523.196533203125,
+        "width": 185.22677612304688,
+        "height": 93.99568176269531,
+        "target": "DarkBarracksUpgradeButton"
+      },
+      {
+        "name": "UP",
+        "path": "Canvases/Upgrade Canvas/Build/Sentry tower/UP",
+        "types": "RectTransform,CanvasRenderer,Image,BuildingLevelUpButton,UpgradeClickFeedback",
+        "x": 1130.0216064453125,
+        "y": 523.196533203125,
+        "width": 185.22677612304688,
+        "height": 93.99568176269531,
+        "target": "SentryUpgradeButton"
+      },
+      {
+        "name": "Exit",
+        "path": "Canvases/Upgrade Canvas/Exit",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 1440.5667724609375,
+        "y": 204.59266662597656,
+        "width": 81.1126480102539,
+        "height": 103.64403533935547,
+        "target": "CloseButton"
+      }
+    ]
+  },
+  {
+    "name": "DailyLogin",
+    "source": "Canvases/Daily login Canvas",
+    "visuals": 5,
+    "actions": [
+      {
+        "name": "OK",
+        "path": "Canvases/Daily login Canvas/OK",
+        "types": "RectTransform,CanvasRenderer,Image,DailyLoginClaimButton,UpgradeClickFeedback",
+        "x": 839.7408447265625,
+        "y": 607.5161743164062,
+        "width": 265.3995666503906,
+        "height": 82.93736267089844,
+        "target": "ClaimButton"
+      },
+      {
+        "name": "Exit",
+        "path": "Canvases/Daily login Canvas/Exit",
+        "types": "RectTransform,CanvasRenderer,Image,Button",
+        "x": 1238.3101806640625,
+        "y": 187.97752380371094,
+        "width": 93.05564880371094,
+        "height": 118.9045639038086,
+        "target": "CloseButton"
+      }
+    ]
+  },
+  {
+    "name": "Sidebar",
+    "source": "Canvases/Cebianlan Canvas",
+    "visuals": 6,
+    "actions": [
+      {
+        "name": "Exit",
+        "path": "Canvases/Cebianlan Canvas/Exit",
+        "types": "RectTransform,CanvasRenderer,Image,ToggleVisibleOnClick",
+        "x": 1245.9127197265625,
+        "y": 172.7723388671875,
+        "width": 93.05564880371094,
+        "height": 118.9045639038086,
+        "target": "CloseButton"
+      }
+    ]
+  }
+]}

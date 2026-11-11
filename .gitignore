@@ -34,3 +34,10 @@
 /Assets/Editor/BookSystem/BookVisualEditor.meta
 /Assets/Editor/UnitSystem
 /Assets/Editor/UnitSystem.meta
+
+# 商店编辑器 / UI 编辑器（源码在仓库之外的 CageFight-Tools\Shop Editor、UI Editor）
+# 同样只排除联接本身；挂载点是 Assets\Editor 顶层，所以写在这里才管得到它们与 .meta。
+/Assets/Editor/ShopVisualEditor
+/Assets/Editor/ShopVisualEditor.meta
+/Assets/Editor/UIVisualEditor
+/Assets/Editor/UIVisualEditor.meta
