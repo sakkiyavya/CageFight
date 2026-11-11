@@ -30,6 +30,15 @@ public class StageConfigLoader : MonoBehaviour
     private Coroutine _loading;
     private AsyncOperationHandle _pending;
     private bool _allLoaded;
+    private bool _dataOnly;
+
+    /// <summary>Run on the FairyGUI service host without legacy buttons, texts or arrows.</summary>
+    public void ConfigureDataOnly()
+    {
+        _dataOnly=true; autoBindPageArrows=false; pageArrowRoot=null;
+        stageButtons=System.Array.Empty<StageButton>();
+        stageNumberTexts=System.Array.Empty<TextMeshProUGUI>();
+    }
 
     private int TotalPages => Mathf.Max(1, Mathf.CeilToInt((float)_configs.Count / ButtonsPerPage));    // 根据已加载配置计算的总页数。
 
@@ -59,6 +68,9 @@ public class StageConfigLoader : MonoBehaviour
 
     /// <summary>当前页码，零基（测试用翻页功能）。</summary>
     public int CurrentPage => _currentPage;
+
+    /// <summary>Shared stage data for alternate selection interfaces.</summary>
+    public IReadOnlyList<StageConfig> LoadedConfigs => _configs;
 
     /// <summary>总页数（测试用翻页功能）。</summary>
     public int PageCount => TotalPages;
@@ -176,6 +188,20 @@ public class StageConfigLoader : MonoBehaviour
     /// <returns>逐个等待 Addressables 加载操作完成的协程。</returns>
     private IEnumerator LoadConfigs()
     {
+#if UNITY_EDITOR
+        if(_dataOnly)
+        {
+            var assets=new List<StageConfig>();
+            foreach(string guid in UnityEditor.AssetDatabase.FindAssets("t:StageConfig",new[]{"Assets"}))
+            {
+                var config=UnityEditor.AssetDatabase.LoadAssetAtPath<StageConfig>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                if(config!=null)assets.Add(config);
+            }
+            assets.Sort((a,b)=>a.stageId.CompareTo(b.stageId));
+            foreach(var config in assets)if(!_configs.Exists(c=>c.stageId==config.stageId)){_configs.Add(config);GuideDialoguePlayer.Preload(config);}
+            _allLoaded=true;_loading=null;yield break;
+        }
+#endif
         for (int i = _configs.Count + 1; ; i++)
         {
             string key = $"Stage{i}";
@@ -248,6 +274,7 @@ public class StageConfigLoader : MonoBehaviour
         RefreshButtons();
         PageTurned?.Invoke();   // 翻页功能（测试用）：通知选中标记等视觉做清理。
     }
+
     #endregion
 
     #region 内部辅助
@@ -256,6 +283,7 @@ public class StageConfigLoader : MonoBehaviour
     /// </summary>
     private void RefreshButtons()
     {
+        if(_dataOnly)return;
         if (stageButtons == null) return;
 
         int startIndex = _currentPage * ButtonsPerPage;                                                 // 当前页第一个配置的列表索引。

@@ -1,0 +1,155 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using FairyGUI;
+using UnityEngine;
+
+/// <summary>Shared menu motion. Owns only its own tweens and never moves hit targets.</summary>
+public static class FairyGuiMotion
+{
+    static readonly ConditionalWeakTable<GComponent,Scope> Scopes=new ConditionalWeakTable<GComponent,Scope>();
+    static readonly string[] MenuPages={"","SettingsPage","ShopPage","BookPage","MinePage","UpgradePage","DailyLoginPage","SidebarPage","StageSelectPage","RacePage","SpellPage","EngineerPage","HelpPage","MagicUpgradePage"};
+    public static void Install(GComponent root,bool menu=false)
+    {
+        if(root==null||Scopes.TryGetValue(root,out _))return;
+        var scope=new Scope(root,menu);Scopes.Add(root,scope);scope.Scan(root);
+        root.onAddedToStage.Add(()=>scope.Enter(root));
+        root.onRemovedFromStage.Add(scope.Reset);
+        if(menu)
+        {
+            var controller=root.GetController("MenuPage");
+            foreach(var child in root.GetChildren())
+            {
+                var button=child.asButton;if(button==null||button.relatedController!=controller)continue;
+                int target=-1;
+                for(int i=0;i<controller.pageCount;i++)if(controller.GetPageId(i)==button.relatedPageId){target=i;break;}
+                if(target<0)continue;
+                button.relatedController=null;
+                // These two commands use the FSM and the separate shop presenter.
+                if(button.name=="BeginButton"||button.name=="ShooppingButton")continue;
+                button.onClick.Add(()=>NavigateMenu(root,target));
+            }
+            controller.onChanged.Add(()=>
+            {
+                if(controller.selectedIndex!=0)return;
+                // Older published packages replay the home entrance on every
+                // modal close. Finish it before rendering, keeping the existing
+                // background and home controls continuously visible.
+                scope.RestoreHomeEntries();
+            });
+        }
+    }
+    public static int ButtonCount(GComponent root)=>Scopes.TryGetValue(root,out var scope)?scope.Buttons:0;
+    public static void Reset(GComponent root){if(root!=null&&Scopes.TryGetValue(root,out var scope))scope.Reset();}
+    public static void Close(GComponent root,Action completed)
+    {
+        if(root==null){completed?.Invoke();return;}
+        if(!Scopes.TryGetValue(root,out var scope)){scope=new Scope(root);Scopes.Add(root,scope);}
+        scope.Exit(root,completed);
+    }
+    public static void NavigateMenu(GComponent root,int target)
+    {
+        var controller=root.GetController("MenuPage");int previous=controller.selectedIndex;
+        if(previous==target)return;
+        if(!Scopes.TryGetValue(root,out var scope)||previous==0||previous>=MenuPages.Length)
+        {controller.selectedIndex=target;return;}
+        var page=root.GetChild(MenuPages[previous])?.asCom;
+        if(page==null){controller.selectedIndex=target;return;}
+        scope.Exit(page,()=>controller.selectedIndex=target);
+    }
+    sealed class Scope
+    {
+        readonly GComponent root;
+        readonly bool mainMenu;
+        readonly Dictionary<GComponent,GTweener> enters=new Dictionary<GComponent,GTweener>();
+        readonly List<Action> buttonResets=new List<Action>();
+        GTweener exit;
+        GComponent exiting;
+        bool exitTouchable;
+        public int Buttons{get;private set;}
+        public Scope(GComponent root,bool mainMenu=false){this.root=root;this.mainMenu=mainMenu;}
+        public void RestoreHomeEntries()
+        {
+            if(!mainMenu||root.isDisposed)return;
+            // A stopped/unmounted home transition can leave individual entries at
+            // alpha zero. Completing an already stopped transition does not apply
+            // its end values, so restore the authored resting state explicitly.
+            root.GetTransition("UiHomeEnter")?.Stop(true,false);
+            root.alpha=1;
+            foreach(var child in root.GetChildren())
+            {
+                if(!(child is GButton button))continue;
+                button.GetTransition("UiPress")?.Stop(true,false);
+                button.alpha=1;
+            }
+        }
+        public void Scan(GComponent component)
+        {
+            if(component is GButton button)BindButton(button);
+            foreach(var child in component.GetChildren())
+            {
+                if(child.asCom==null&&!child.onClick.isEmpty)BindFade(child);
+                var nested=child.asCom;if(nested==null)continue;
+                if(!(nested is GButton)&&(nested.name.EndsWith("Page",StringComparison.Ordinal)||nested.name.EndsWith("Panel",StringComparison.Ordinal)))
+                    nested.onAddedToStage.Add(()=>Enter(nested));
+                Scan(nested);
+            }
+        }
+        void BindButton(GButton button)
+        {
+            Buttons++;
+            // Newly published buttons own their touch press animation in FairyGUI.
+            if(button.GetTransition("UiPress")!=null||button.GetTransition("ClickFeedback")!=null||button.GetTransition("PressPulse")!=null)return;
+            BindFade(button);
+        }
+        void BindFade(GObject button)
+        {
+            GTweener tween=null;float original=button.alpha;bool active=false;
+            Action restore=()=>{tween?.Kill(false);tween=null;if(active&&!button.isDisposed)button.alpha=original;active=false;};
+            Action<float,float> fade=(value,duration)=>
+            {
+                if(button.isDisposed||button.grayed||!button.touchable||button.alpha<.55f)return;
+                if(!active&&button.alpha<.99f)return; // do not capture a card's entrance opacity as its resting value
+                if(!active){original=button.alpha;active=true;}
+                tween?.Kill(false);tween=button.TweenFade(original*value,duration).SetIgnoreEngineTimeScale(true);
+            };
+            button.onTouchBegin.Add(()=>fade(.88f,.055f));
+            button.onTouchEnd.Add(()=>fade(1,.1f));
+            button.onRemovedFromStage.Add(()=>restore());buttonResets.Add(restore);
+        }
+        public void Enter(GComponent page)
+        {
+            if(page.isDisposed)return;
+            if(enters.TryGetValue(page,out var old))old.Kill(false);
+            page.alpha=1;
+            if(mainMenu&&ReferenceEquals(page,root)){RestoreHomeEntries();return;}
+            // Native component transitions keep editor preview and player identical.
+            if(page.GetTransition("UiEnter")!=null||page.GetTransition("UiHomeEnter")!=null)return;
+            page.alpha=0;
+            enters[page]=page.TweenFade(1,.18f).SetEase(EaseType.QuadOut).SetIgnoreEngineTimeScale(true);
+        }
+        public void Exit(GComponent page,Action completed)
+        {
+            if(exit!=null&&!exit.completed)return; // repeated clicks cannot queue exits
+            if(enters.TryGetValue(page,out var enter))enter.Kill(false);
+            exiting=page;exitTouchable=page.touchable;page.touchable=false;
+            page.GetTransition("UiEnter")?.Stop(false,false);
+            page.GetTransition("UiExit")?.Play();
+            exit=page.TweenFade(0,.12f).SetEase(EaseType.QuadIn).SetIgnoreEngineTimeScale(true).OnComplete(()=>
+            {
+                exit=null;exiting=null;
+                completed?.Invoke();
+                if(!page.isDisposed){page.alpha=1;page.touchable=exitTouchable;}
+            });
+        }
+        public void Reset()
+        {
+            exit?.Kill(false);exit=null;
+            if(exiting!=null&&!exiting.isDisposed){exiting.GetTransition("UiExit")?.Stop(false,false);exiting.alpha=1;exiting.touchable=exitTouchable;}exiting=null;
+            foreach(var item in enters){item.Value?.Kill(false);if(!item.Key.isDisposed)item.Key.alpha=1;}enters.Clear();
+            foreach(var reset in buttonResets)reset();
+            if(!root.isDisposed)root.alpha=1;
+            RestoreHomeEntries();
+        }
+    }
+}
