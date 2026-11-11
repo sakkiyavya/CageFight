@@ -1,0 +1,12 @@
+{
+  "name": "CageFight.FairyGUI.Editor",
+  "references": [
+    "CageFightRuntime",
+    "FairyGUI",
+    "Unity.TextMeshPro",
+    "Unity.Addressables",
+    "Unity.Addressables.Editor",
+    "Unity.ResourceManager"
+  ],
+  "includePlatforms": ["Editor"]
+}
