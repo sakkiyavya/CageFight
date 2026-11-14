@@ -241,7 +241,7 @@ public sealed class StageGoalTracker : MonoBehaviour
         GameObjectProperty prop = _boss.GetComponent<GameObjectProperty>();
         if (prop != null)
         {
-            // 大师难度：本局敌方等级 +1（Boss 同为敌方单位）。
+            // 大师难度：本局敌方等级 +3（Boss 同为敌方单位）。
             int levelBonus = GlobalRuleManager.EnemyLevelBonus;
 
             prop.side = 2;   // 敌方。

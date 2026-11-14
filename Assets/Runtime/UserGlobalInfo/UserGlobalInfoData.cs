@@ -28,6 +28,14 @@ public sealed class UserGlobalInfoData
     [FormerlySerializedAs("coinCount")]
     [Min(0)] public int goldBarCount;
 
+    [Header("矿洞挂机收益")]
+    [Tooltip("矿洞中已积累、待收获的金条（含小数零头）")]
+    public double mineGoldPending;
+    [Tooltip("矿洞中已积累、待收获的钻石（含小数零头）")]
+    public double mineDiamondPending;
+    [Tooltip("上次矿洞结算的 UTC 时间戳（Unix 秒；0 表示从未结算，首次进入时初始化）")]
+    public long mineLastCollectUtc;
+
     [Min(1)] public uint unlockedStage = 1;
 
     [Header("玩家设置")]

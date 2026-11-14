@@ -67,8 +67,12 @@ public class EnemyTroopUnlock
     [Tooltip("本局可训练该兵种的时间门槛（秒，关卡开始后；0 = 开局即可训练）")]
     [Min(0)] [SerializeField] private float unlockTime = 0f;
 
+    [Tooltip("此关优先：勾选后本队会优先生产该兵种（关卡编辑器的「此关优先」列）")]
+    [SerializeField] private bool preferred;
+
     public TroopDefinition Troop => troop;
     public float UnlockTime => unlockTime;
+    public bool Preferred => preferred;
 }
 
 /// <summary>

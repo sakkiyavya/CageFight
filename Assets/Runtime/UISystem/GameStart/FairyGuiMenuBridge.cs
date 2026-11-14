@@ -39,7 +39,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         if(!wanted){if(_visible)Hide();return;}
         if(_view==null){if(Time.unscaledTime<_retryAt)return;_retryAt=Time.unscaledTime+1;if(!EnsureView())return;}
         if(!_visible){GRoot.inst.AddChild(_view);_visible=true;FairyGuiCameraVisibility.Refresh();}
-        FitToScreen();RefreshMiningRat();if(Input.GetKeyDown(KeyCode.Escape))SetPage(0);
+        FitToScreen();RefreshMiningRat();if(_view.GetController("MenuPage").selectedIndex==4)RefreshMineIncome();if(Input.GetKeyDown(KeyCode.Escape))SetPage(0);
         if(_notice!=null)_notice.visible=Time.unscaledTime<_noticeUntil;
         if(Time.unscaledTime>=_refreshAt){_refreshAt=Time.unscaledTime+.15f;Refresh();}
         if(_services.Loadout!=null&&_services.Loadout.IsReady&&_services.Loadout.TryGetSelectedEngineer(out var idleEngineer))
@@ -65,7 +65,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             Bind(_view,"Get_Coin_8",()=>RewardedAd(false));Bind(_view,"Get_Diamond_10",()=>RewardedAd(true));
             BindSettings();BindUpgrades();BindLoadouts();BindBook();
             Bind(Page("DailyLogin"),"ClaimButton",ClaimLogin);Bind(Page("Sidebar"),"OK_3",()=>DouyinSidebarRevisit.Instance?.NavigateToSidebarFromUserClick());
-            Bind(Page("Mine"),"HarvestButton",()=>Notice("矿洞收益尚未配置"));
+            Bind(Page("Mine"),"HarvestButton",CollectMine);
             foreach(string name in new[]{"Settings","Book","Mine","Upgrade","DailyLogin","Sidebar","Engineer","Race","Spell"})
             {Bind(Page(name),"CloseButton",()=>SetPage(0));Bind(Page(name),"ReturnToMenuButton",()=>SetPage(0));}
             FairyGuiMotion.Install(_view,true);
@@ -213,6 +213,28 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     }
     void RefreshPortrait(string buttonName,string key)
     {var button=_view.GetChild(buttonName)?.asCom;if(button==null||button.numChildren==0)return;var sprite=ResourceManager.Instance.GetSprite(key);if(sprite==null)return;var old=button.GetChildAt(0);old.visible=false;Loader(button,"LivePortrait",old.x,old.y,old.width,old.height).texture=Texture(sprite);}
+    void CollectMine()
+    {
+        var info=UserGlobalInfo.Instance;if(info==null)return;
+        var (gold,diamond)=info.CollectMine();
+        Notice($"收获 {gold} 金条、{diamond} 钻石");
+        RefreshMineIncome();
+    }
+    void RefreshMineIncome()
+    {
+        var info=UserGlobalInfo.Instance;if(info==null)return;
+        var mine=Page("Mine");if(mine==null)return;
+        var status=info.GetMineStatus();
+        SetMineRow(mine,"GoldResourceRow",UserGlobalInfo.MineGoldPerHour,status.GoldWhole,status.GoldCapacity,status.GoldProgress);
+        SetMineRow(mine,"DiamondResourceRow",UserGlobalInfo.MineDiamondPerHour,status.DiamondWhole,status.DiamondCapacity,status.DiamondProgress);
+    }
+    static void SetMineRow(GComponent mine,string rowName,float rate,float whole,double capacity,float progress)
+    {
+        var row=mine.GetChild(rowName)?.asCom;if(row==null)return;
+        if(row.GetChild("ProductionRate") is GTextField rateText)rateText.text=$"{rate:0} / 小时";
+        if(row.GetChild("StorageValue") is GTextField valueText)valueText.text=$"库存 {whole} / {(int)capacity}";
+        var bar=row.GetChild("StorageProgress")?.asProgress;if(bar!=null)bar.value=progress*100f;
+    }
     void RefreshMiningRat()
     {
         if(_view.GetController("MenuPage").selectedIndex!=4){_mineOpen=false;return;}

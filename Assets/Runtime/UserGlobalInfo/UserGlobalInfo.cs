@@ -23,7 +23,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
     #region 不需要序列化的字段
     private StageType currentStageType;
     private int selectedGlobalRuleMask;   // 本局全局规则位掩码（选关界面选择，临时、不存档；支持多规则并存）。
-    private bool masterModeEnabled;       // 大师难度开关（选关界面 Difficult，临时、不存档；开启时本局敌方等级+1并抽取随机规则）。
+    private bool masterModeEnabled;       // 大师难度开关（选关界面 Difficult，临时、不存档；开启时本局敌方等级+3并抽取随机规则）。
     #endregion
 
     /// <summary>
@@ -337,6 +337,82 @@ public sealed class UserGlobalInfo : MonoBehaviour
         EnsureDataExists();
         return SetNonNegativeValue(ref data.goldBarCount, value, nameof(GoldBarCount));
     }
+
+    #region 矿洞挂机收益
+
+    /// <summary>矿洞每小时金条产量（默认值，后续可接升级/策划配置）。</summary>
+    public const float MineGoldPerHour = 60f;
+    /// <summary>矿洞每小时钻石产量。</summary>
+    public const float MineDiamondPerHour = 12f;
+    /// <summary>矿洞存储封顶时长：满仓后停止积累。</summary>
+    public const float MineCapHours = 8f;
+
+    /// <summary>矿洞当前累积状态的只读快照。</summary>
+    public readonly struct MineStatus
+    {
+        public readonly double GoldPending;
+        public readonly double DiamondPending;
+        public readonly double GoldCapacity;
+        public readonly double DiamondCapacity;
+
+        public MineStatus(double goldPending, double diamondPending, double goldCapacity, double diamondCapacity)
+        {
+            GoldPending = goldPending;
+            DiamondPending = diamondPending;
+            GoldCapacity = goldCapacity;
+            DiamondCapacity = diamondCapacity;
+        }
+        public float GoldWhole => (int)GoldPending;
+        public float DiamondWhole => (int)DiamondPending;
+        public float GoldProgress => GoldCapacity <= 0 ? 0f : Mathf.Clamp01((float)(GoldPending / GoldCapacity));
+        public float DiamondProgress => DiamondCapacity <= 0 ? 0f : Mathf.Clamp01((float)(DiamondPending / DiamondCapacity));
+    }
+
+    /// <summary>
+    /// 计算矿洞当前累积量：待收量 = min(封顶， 上次零头 + 距上次结算的产量)。
+    /// 首次调用时会初始化结算时间戳（避免老存档突然获得一笔巨额离线收益）。
+    /// </summary>
+    public MineStatus GetMineStatus()
+    {
+        var snapshot = Data;
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        double goldCapacity = MineGoldPerHour * MineCapHours;
+        double diamondCapacity = MineDiamondPerHour * MineCapHours;
+        if (snapshot.mineLastCollectUtc <= 0)
+        {
+            snapshot.mineLastCollectUtc = now;
+            return new MineStatus(snapshot.mineGoldPending, snapshot.mineDiamondPending, goldCapacity, diamondCapacity);
+        }
+        double elapsedHours = Math.Max(0, now - snapshot.mineLastCollectUtc) / 3600.0;
+        return new MineStatus(
+            Math.Min(goldCapacity, snapshot.mineGoldPending + elapsedHours * MineGoldPerHour),
+            Math.Min(diamondCapacity, snapshot.mineDiamondPending + elapsedHours * MineDiamondPerHour),
+            goldCapacity,
+            diamondCapacity);
+    }
+
+    /// <summary>
+    /// 收取矿洞收益：把累积量的整数部分计入货币，小数零头留在矿仓继续积累，
+    /// 并重置结算时间戳。返回 (金条, 钻石) 实收数量。
+    /// </summary>
+    public (int gold, int diamond) CollectMine()
+    {
+        var snapshot = Data;
+        MineStatus status = GetMineStatus();
+        int gold = (int)status.GoldPending;
+        int diamond = (int)status.DiamondPending;
+        snapshot.mineGoldPending = status.GoldPending - gold;
+        snapshot.mineDiamondPending = status.DiamondPending - diamond;
+        snapshot.mineLastCollectUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        if (gold > 0) SetGoldBarCount(data.goldBarCount + gold);
+        else data.goldBarCount = Mathf.Max(0, data.goldBarCount);
+        if (diamond > 0) SetDiamondCount(data.diamondCount + diamond);
+        else data.diamondCount = Mathf.Max(0, data.diamondCount);
+        Changed?.Invoke();
+        return (gold, diamond);
+    }
+
+    #endregion
 
     public bool SetUnlockedStage(uint value)
     {
@@ -762,6 +838,9 @@ public sealed class UserGlobalInfo : MonoBehaviour
         data.sentryTowerLevel = Mathf.Max(1, data.sentryTowerLevel);
         data.diamondCount = Mathf.Max(0, data.diamondCount);
         data.goldBarCount = Mathf.Max(0, data.goldBarCount);
+        data.mineGoldPending = Math.Max(0, data.mineGoldPending);
+        data.mineDiamondPending = Math.Max(0, data.mineDiamondPending);
+        data.mineLastCollectUtc = Math.Max(0, data.mineLastCollectUtc);
 
         if (data.unlockedStage < 1u)
         {

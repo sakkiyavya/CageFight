@@ -238,7 +238,7 @@ public static class StageObjectInstantiator
         if (prop == null || prop.side % 2 != 0)
             return;
 
-        // 大师难度：本局敌方等级 +1（防御/攻击魔法等级与建筑/兵种等级同步）。
+        // 大师难度：本局敌方等级 +3（防御/攻击魔法等级与建筑/兵种等级同步）。
         int levelBonus = GlobalRuleManager.EnemyLevelBonus;
 
         // Buff 等级上下文：敌方防御/攻击魔法等级（= 敌方 Buff 等级）。

@@ -87,7 +87,8 @@ public sealed class TeamCommander : MonoBehaviour
         enabled = true;
         _startTime = Time.time;
         _gold = Mathf.Max(0, config.startGold);
-        _nextTick = Time.time;
+        // 各队 Tick 相位错峰：多支敌队不在同一帧齐爆，摊平决策与扫描的帧内峰值。
+        _nextTick = Time.time + UnityEngine.Random.Range(0f, TickInterval);
         _retrySlot = -1;
         _warnedRace = false;
 
@@ -494,19 +495,18 @@ public sealed class TeamCommander : MonoBehaviour
     {
         Array.Clear(_armyRoles, 0, _armyRoles.Length);
         _friendlyDefense = 0f;
-        var map = MapCells.Instance;
-        if (map == null) return;
-        var units = new HashSet<GameObject>();
-        map.CollectOccupiersInBounds(Vector2Int.zero, new Vector2Int(map.width - 1, map.height - 1), units);
-        foreach (var unit in units)
+
+        // 复用指挥官共享快照：本周期内全图只扫描一次，多队共享。
+        TeamArmyScan.EnsureFresh(TickInterval);
+        var entries = TeamArmyScan.Entries;
+        for (int i = 0; i < entries.Count; i++)
         {
-            if (unit == null || !unit.activeInHierarchy) continue;
-            var prop = unit.GetComponent<GameObjectProperty>();
-            if (prop == null || prop.isDead || prop.isUntargetable || prop.side != TeamId) continue;
+            GameObjectProperty prop = entries[i].prop;
+            if (prop == null || prop.side != TeamId) continue;
             if ((prop.objectType & GameObjectType.Building) == 0 && (int)prop.troopTag < _armyRoles.Length)
                 _armyRoles[(int)prop.troopTag]++;
-            float dx = Mathf.Abs(unit.transform.position.x - _config.homeGridPosition.x);
-            float dy = Mathf.Abs(unit.transform.position.y - _config.homeGridPosition.y);
+            float dx = Mathf.Abs(prop.transform.position.x - _config.homeGridPosition.x);
+            float dy = Mathf.Abs(prop.transform.position.y - _config.homeGridPosition.y);
             if (dx <= _config.defendRadius && dy <= _config.defendRadius)
                 _friendlyDefense += (prop.atk + prop.magicAtk) * Mathf.Max(.5f, prop.threatScore) / (dx + 1f)
                     * (((prop.objectType & GameObjectType.Building) != 0) ? 4f : 1f);
@@ -1282,7 +1282,13 @@ public sealed class TeamCommander : MonoBehaviour
         return best;
     }
 
-    /// <summary>兵种评分：克制玩家主力 +100；每阶 +10（高阶兵种优先）；定位不与其它兵营重复 +5。</summary>
+    /// <summary>「此关优先」的评分加成：白名单里勾了 preferred 的兵种，产量上强压其它候选。</summary>
+    private const int PreferredTroopBonus = 200;
+
+    /// <summary>
+    /// 兵种评分：每阶 +6；克制玩家主力 +30；定位与其它兵营不重复 +20；前排/后排缺口加权；
+    /// 重复生产扣分；「此关优先」+200。
+    /// </summary>
     private int ScoreTroop(TroopDefinition troop, TroopTag dominantPlayerTag, HashSet<TroopTag> otherTrainedTags, BuildingTraining self)
     {
         if (troop == null)
@@ -1297,6 +1303,11 @@ public sealed class TeamCommander : MonoBehaviour
             score += 30;
         if (otherTrainedTags != null && !otherTrainedTags.Contains(troop.Tag))
             score += 20;
+
+        // 关卡编辑器里勾了「此关优先」的兵种：只要它在可训练列表内，就让 AI 优先造它。
+        // 是「优先」不是「强制」：重复生产、经济、阵型缺口的扣分仍可能把它压下去。
+        if (IsTroopPreferred(troop.Id))
+            score += PreferredTroopBonus;
 
         float[] roles = (float[])_armyRoles.Clone();
         int duplicates = 0;
@@ -1346,6 +1357,27 @@ public sealed class TeamCommander : MonoBehaviour
         return !hasValidEntry;   // 列表全是空条目 = 视为未配置白名单，全部兵种可用。
     }
 
+    /// <summary>
+    /// 兵种白名单里该兵种是否勾了「此关优先」（关卡编辑器的「此关优先」列）。
+    /// 只在 PickBestTroop 已通过 IsTroopUnlocked 的候选上调用，因此不必重复判时间门槛。
+    /// </summary>
+    private bool IsTroopPreferred(string troopId)
+    {
+        if (_config == null || _config.troopUnlocks == null || string.IsNullOrEmpty(troopId))
+            return false;
+
+        for (int i = 0; i < _config.troopUnlocks.Count; i++)
+        {
+            EnemyTroopUnlock unlock = _config.troopUnlocks[i];
+            if (unlock == null || !unlock.Preferred || unlock.Troop == null)
+                continue;
+            if (unlock.Troop.Id == troopId)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>默认克制表：攻城→近战突进、远程→肉盾、肉盾→攻城、近战→远程。</summary>
     private static TroopTag CounterTag(TroopTag tag)
     {
@@ -1363,6 +1395,7 @@ public sealed class TeamCommander : MonoBehaviour
     /// 一次遍历阵地半径内玩家单位，同时统计：
     /// threat = Σ（攻+魔攻）×威胁权重×距离衰减（建筑 ×4）；
     /// dominantTag = 数量最多的玩家定位标签。
+    /// 数据来自指挥官共享快照（<see cref="TeamArmyScan"/>），不在本方法内重复扫描全图。
     /// </summary>
     private void EvaluatePlayerPresence(out float threat, out TroopTag dominantTag)
     {
@@ -1377,11 +1410,22 @@ public sealed class TeamCommander : MonoBehaviour
         float[] counts = new float[6];
         int best = 0;
         float bestCount = 0;
+        int radius = Mathf.Max(1, Mathf.CeilToInt(_config.defendRadius));
+        Vector2Int home = _config.homeGridPosition;
 
-        ForEachPlayerInRadius(prop =>
+        var entries = TeamArmyScan.Entries;
+        for (int i = 0; i < entries.Count; i++)
         {
-            float dist = Mathf.Abs(prop.transform.position.x - _config.homeGridPosition.x);
-            float falloff = 1f / (dist + 1f);
+            GameObjectProperty prop = entries[i].prop;
+            if (prop == null || prop.side % 2 != 1)
+                continue;   // 只统计玩家（奇数队）。
+
+            float dx = Mathf.Abs(prop.transform.position.x - home.x);
+            float dy = Mathf.Abs(prop.transform.position.y - home.y);
+            if (Mathf.Max(dx, dy) > radius)
+                continue;   // 保持在阵地半径内（方形范围，与原网格遍历一致）。
+
+            float falloff = 1f / (dx + 1f);
             float score = (prop.atk + prop.magicAtk) * Mathf.Max(0.5f, prop.threatScore) * falloff;
             if ((prop.objectType & GameObjectType.Building) != 0)
                 score *= 4f;
@@ -1396,44 +1440,10 @@ public sealed class TeamCommander : MonoBehaviour
                     best = (int)prop.troopTag;
                 }
             }
-        });
+        }
 
         threat = threatAccum;
         dominantTag = (TroopTag)best;
-    }
-
-    /// <summary>遍历阵地半径内占用格上的玩家（奇数队）单位，每个对象只访问一次。</summary>
-    private void ForEachPlayerInRadius(Action<GameObjectProperty> visit)
-    {
-        if (_config == null || visit == null || MapCells.Instance == null)
-            return;
-
-        int radius = Mathf.Max(1, Mathf.CeilToInt(_config.defendRadius));
-        Vector2Int home = _config.homeGridPosition;
-        HashSet<GameObject> seen = new HashSet<GameObject>();
-
-        for (int x = home.x - radius; x <= home.x + radius; x++)
-        {
-            for (int y = home.y - radius; y <= home.y + radius; y++)
-            {
-                List<GameObject> occupiers = MapCells.Instance.GetOccupiers(x, y);
-                if (occupiers == null)
-                    continue;
-
-                for (int i = 0; i < occupiers.Count; i++)
-                {
-                    GameObject obj = occupiers[i];
-                    if (obj == null || !seen.Add(obj))
-                        continue;
-
-                    GameObjectProperty prop = obj.GetComponent<GameObjectProperty>();
-                    if (prop == null || prop.isDead || prop.isUntargetable || !obj.activeInHierarchy || prop.side % 2 != 1)
-                        continue;   // 只统计玩家（奇数队）。
-
-                    visit(prop);
-                }
-            }
-        }
     }
     #endregion
 }

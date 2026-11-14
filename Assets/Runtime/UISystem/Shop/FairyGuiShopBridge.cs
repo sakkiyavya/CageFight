@@ -200,6 +200,7 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
             // align to that visible frame rather than the transparent image box.
             _goldText = CreateCurrencyText(shell, "GoldAmount", 816, 43);
             _diamondText = CreateCurrencyText(shell, "DiamondAmount", 1120, 43);
+            BindSpellPage();
             FairyGuiMotion.Install(_shopView);
             return true;
         }
@@ -377,5 +378,266 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
         if (_diamondText != null)
             _diamondText.text = _subscribedUserInfo != null ? _subscribedUserInfo.DiamondCount.ToString() : "0";
     }
+
+    #region 法术页
+
+    private const int SpellSlotsPerPage = 3;
+    private const int SpellCategoryIndex = 3;
+
+    private GComponent _spellPage;
+    private readonly List<SpellDefinition> _spellList = new List<SpellDefinition>();
+    private readonly Dictionary<Sprite, NTexture> _spellTextures = new Dictionary<Sprite, NTexture>();
+    private int _spellPageIndex;
+
+    /// <summary>
+    /// 法术页：左侧头像框展示法术头像、框上展示名称，右侧花纹框展示详细文本，底部左右翻页。
+    /// 售价与购买按钮暂时没有数据来源（SpellDefinition 既无售价也无拥有状态），先隐藏。
+    /// </summary>
+    private void BindSpellPage()
+    {
+        _spellPage = _shopShell.GetChild("SpellPage")?.asCom;
+        if (_spellPage == null)
+            return;
+
+        Controller tabs = _shopShell.GetController("CategoryTabs");
+        if (tabs != null)
+            tabs.onChanged.Add(RefreshSpellSlotsIfVisible);
+
+        GObject previous = _spellPage.GetChild("SpellPagePrev");
+        if (previous != null)
+        {
+            previous.touchable = true;
+            previous.onClick.Add(() => TurnSpellPage(-1));
+        }
+
+        GObject next = _spellPage.GetChild("SpellPageNext");
+        if (next != null)
+        {
+            next.touchable = true;
+            next.onClick.Add(() => TurnSpellPage(1));
+        }
+
+        Controller selection = _spellPage.GetController("SpellSelection");
+        if (selection != null)
+            selection.onChanged.Add(RefreshSpellDetail);
+
+        ConfigureSpellSizing();
+        RefreshSpellSlots();
+    }
+
+    /// <summary>
+    /// 名称与详情文案长度不可控：统一让文字在超出时自动缩小字号。
+    /// 头像等比铺满金框内圈，并在 loader 本身裁切，兼容新旧包的头像层级。
+    /// </summary>
+    private void ConfigureSpellSizing()
+    {
+        if (_spellPage == null)
+            return;
+
+        for (int i = 0; i < SpellSlotsPerPage; i++)
+        {
+            GComponent slot = _spellPage.GetChild("SpellSlot" + (i + 1))?.asCom;
+            if (slot == null)
+                continue;
+            GLoader icon = SpellIconLoader(slot);
+            if (icon != null)
+            {
+                // 金边头像框.png 的透明留白也包含在控件尺寸里；可见内圈仅占
+                // 原图约 x=21%..80%、y=21%..79%，不能把整个控件当作内圈。
+                GObject frame = slot.GetChild("IconFrame");
+                GObject host = slot.GetChild("SpellIcon");
+                if (frame != null && host != null)
+                {
+                    host.SetXY(frame.x + frame.width * 0.212f, frame.y + frame.height * 0.214f);
+                    host.SetSize(frame.width * 0.586f, frame.height * 0.574f);
+                    if (host != icon)
+                    {
+                        icon.SetXY(0, 0);
+                        icon.SetSize(host.width, host.height);
+                    }
+                }
+                icon.autoSize = false;
+                icon.align = AlignType.Center;
+                icon.verticalAlign = VertAlignType.Middle;
+                icon.fill = FillType.ScaleNoBorder;
+                // ScaleNoBorder 只负责等比铺满，不会自动裁掉超出 loader 的内容。
+                // 直接在内容容器裁切，旧包没有 SpellIconClip 时也不会越界。
+                var viewport = (Container)icon.displayObject;
+                var aperture = new Shape();
+                viewport.AddChild(aperture);
+                viewport.mask = aperture;
+                Action resizeAperture = () =>
+                {
+                    float w = icon.width;
+                    float h = icon.height;
+                    float bevel = Mathf.Min(w, h) * 0.11f;
+                    aperture.SetSize(w, h);
+                    aperture.DrawPolygon(new[]
+                    {
+                        new Vector2(bevel, 0), new Vector2(w - bevel, 0),
+                        new Vector2(w, bevel), new Vector2(w, h - bevel),
+                        new Vector2(w - bevel, h), new Vector2(bevel, h),
+                        new Vector2(0, h - bevel), new Vector2(0, bevel)
+                    }, Color.white);
+                };
+                resizeAperture();
+                viewport.clipRect = new Rect(0, 0, icon.width, icon.height);
+                icon.onSizeChanged.Add(() =>
+                {
+                    viewport.clipRect = new Rect(0, 0, icon.width, icon.height);
+                    resizeAperture();
+                });
+            }
+            if (slot.GetChild("SpellName") is GTextField name)
+                name.autoSize = AutoSizeType.Shrink;
+        }
+
+        if (_spellPage.GetChild("SpellDetail") is GTextField detail)
+            detail.autoSize = AutoSizeType.Shrink;
+    }
+
+    /// <summary>头像 loader：新包是裁切容器 SpellIconClip 里的 Icon；旧包是直接挂在槽位上的 loader。</summary>
+    private static GLoader SpellIconLoader(GComponent slot)
+    {
+        GObject host = slot.GetChild("SpellIcon");
+        if (host is GLoader loader)
+            return loader;
+        return host?.asCom?.GetChild("Icon") as GLoader;
+    }
+
+    private void RefreshSpellSlotsIfVisible()
+    {
+        Controller tabs = _shopShell?.GetController("CategoryTabs");
+        if (tabs != null && tabs.selectedIndex == SpellCategoryIndex)
+            RefreshSpellSlots();
+    }
+
+    private int SpellPageCount()
+    {
+        return Mathf.Max(1, (_spellList.Count + SpellSlotsPerPage - 1) / SpellSlotsPerPage);
+    }
+
+    private void RefreshSpellSlots()
+    {
+        if (_spellPage == null)
+            return;
+
+        ResourceManager resources = ResourceManager.Instance;
+        _spellList.Clear();
+        if (resources != null)
+            _spellList.AddRange(resources.SpellDefinitions);
+
+        _spellPageIndex = Mathf.Clamp(_spellPageIndex, 0, SpellPageCount() - 1);
+
+        for (int i = 0; i < SpellSlotsPerPage; i++)
+        {
+            GComponent slot = _spellPage.GetChild("SpellSlot" + (i + 1))?.asCom;
+            if (slot == null)
+                continue;
+
+            int index = _spellPageIndex * SpellSlotsPerPage + i;
+            slot.visible = index < _spellList.Count;
+            if (!slot.visible)
+                continue;
+
+            SpellDefinition spell = _spellList[index];
+            GLoader icon = SpellIconLoader(slot);
+            if (icon != null)
+                icon.texture = SpellIconTexture(resources, spell.IconKey);
+            if (slot.GetChild("SpellName") is GTextField name)
+                name.text = spell.DisplayName;
+        }
+
+        GObject previous = _spellPage.GetChild("SpellPagePrev");
+        if (previous != null)
+            previous.visible = _spellPageIndex > 0;
+        GObject previousLabel = _spellPage.GetChild("SpellPagePrevLabel");
+        if (previousLabel != null)
+            previousLabel.visible = _spellPageIndex > 0;
+
+        GObject next = _spellPage.GetChild("SpellPageNext");
+        if (next != null)
+            next.visible = _spellPageIndex < SpellPageCount() - 1;
+        GObject nextLabel = _spellPage.GetChild("SpellPageNextLabel");
+        if (nextLabel != null)
+            nextLabel.visible = _spellPageIndex < SpellPageCount() - 1;
+
+        if (_spellPage.GetChild("SpellPageIndex") is GTextField indexText)
+            indexText.text = SpellPageCount() <= 1
+                ? string.Empty
+                : (_spellPageIndex + 1) + " / " + SpellPageCount();
+
+        Controller selection = _spellPage.GetController("SpellSelection");
+        if (selection != null && selection.selectedIndex != 0)
+            selection.selectedIndex = 0;
+
+        RefreshSpellDetail();
+    }
+
+    private void TurnSpellPage(int delta)
+    {
+        if (_spellPage == null || _spellList.Count == 0)
+            return;
+
+        int target = Mathf.Clamp(_spellPageIndex + delta, 0, SpellPageCount() - 1);
+        if (target == _spellPageIndex)
+            return;
+
+        _spellPageIndex = target;
+        Controller selection = _spellPage.GetController("SpellSelection");
+        if (selection != null)
+            selection.selectedIndex = 0;
+        RefreshSpellSlots();
+    }
+
+    private void RefreshSpellDetail()
+    {
+        if (_spellPage == null)
+            return;
+        if (!(_spellPage.GetChild("SpellDetail") is GTextField detail))
+            return;
+
+        Controller selection = _spellPage.GetController("SpellSelection");
+        int slot = selection != null ? Mathf.Clamp(selection.selectedIndex, 0, SpellSlotsPerPage - 1) : 0;
+        int index = _spellPageIndex * SpellSlotsPerPage + slot;
+        detail.text = index >= 0 && index < _spellList.Count
+            ? DescribeSpell(_spellList[index])
+            : string.Empty;
+    }
+
+    private static string DescribeSpell(SpellDefinition spell)
+    {
+        var builder = new System.Text.StringBuilder();
+        if (!string.IsNullOrWhiteSpace(spell.Description))
+            builder.Append(spell.Description.Trim()).Append('\n').Append('\n');
+        builder.Append("冷却：").Append(spell.Cooldown.ToString("0.#")).Append(" 秒\n");
+        builder.Append(spell.GoldCost <= 0 ? "施放消耗：无\n" : "施放消耗：" + spell.GoldCost + " 金币\n");
+        if (spell.DragAim)
+            builder.Append("拖拽瞄准：").Append(spell.MaxDistance.ToString("0.#")).Append(" 米\n");
+        return builder.ToString().TrimEnd('\n');
+    }
+
+    private NTexture SpellIconTexture(ResourceManager resources, string key)
+    {
+        if (resources == null || string.IsNullOrEmpty(key))
+            return null;
+
+        Sprite sprite = resources.GetSprite(key);
+        if (sprite == null)
+        {
+            // 图标没预载时先留空，异步拉一次，下次进页面就有了。
+            resources.LoadExtraResourceAsync<Sprite>(key, _ => { });
+            return null;
+        }
+
+        if (!_spellTextures.TryGetValue(sprite, out NTexture cached))
+        {
+            cached = new NTexture(sprite) { destroyMethod = DestroyMethod.None };
+            _spellTextures.Add(sprite, cached);
+        }
+        return cached;
+    }
+
+    #endregion
 
 }

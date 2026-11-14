@@ -416,7 +416,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             _view.GetChild("StageSlot" + i).y = y;
         }
         for (int i = 0; i < 4; i++)
-            DetailPart("EnemyIcon" + i).y = 322 + (i / 2) * 78 + extra * 0.5f;
+            DetailPart("EnemyIcon" + i).y = 312 + (i / 2) * 118 + extra * 0.5f;
         float cover = Mathf.Max((root.width + 4) / 1920f, (root.height + 4) / 824f);
         GObject bg = _view.GetChild("Background");
         Vector2 origin = _view.GlobalToLocal(root.LocalToGlobal(new Vector2(

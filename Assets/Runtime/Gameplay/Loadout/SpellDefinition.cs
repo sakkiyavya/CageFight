@@ -21,6 +21,10 @@ public sealed class SpellDefinition : ScriptableObject
     [ResourceKey(typeof(Sprite))]
     [SerializeField] private string iconKey;
     [SerializeField, Min(0f)] private float cooldown = 5f;
+    [Header("说明")]
+    [SerializeField, TextArea(3, 10)]
+    [Tooltip("商店法术页右侧花纹框里的详细文本。留空时只显示冷却/消耗等数值行；可视化编辑工具后续写入这里。")]
+    private string description;
     [Header("消耗")]
     [SerializeField, Min(0), Tooltip("每次施放消耗的金币；0 = 免费。按钮右下角角标实时显示该值")]
     private int goldCost;
@@ -54,6 +58,7 @@ public sealed class SpellDefinition : ScriptableObject
     public string Id => id;
     public string DisplayName => displayName;
     public string IconKey => iconKey;
+    public string Description => description;
     public float Cooldown => cooldown;
     public int GoldCost => Mathf.Max(0, goldCost);
     public string CastPrefabKey => castPrefabKey;

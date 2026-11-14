@@ -77,7 +77,7 @@ public static class GlobalRuleManager
     public const float EnemyAtkBonusPercent = 10f;
 
     /// <summary>大师难度：本局敌方等级额外增加的级数（兵营/黑暗兵营/哨塔/魔法等级与兵种缩放统一生效）。</summary>
-    public const int MasterModeEnemyLevelBonus = 2;
+    public const int MasterModeEnemyLevelBonus = 3;
 
     /// <summary>规则池的 Addressables 固定地址（由 GlobalRulePoolAutoSync 登记）。</summary>
     public const string PoolAddress = "GlobalRulePool";
