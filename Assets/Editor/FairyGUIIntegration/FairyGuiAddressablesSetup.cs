@@ -20,7 +20,7 @@ public static class FairyGuiAddressablesSetup
     private const string AssetFolder = "Assets/FairyGUI";
     private const string RequestFile = "Temp/fgui-addressables.request";
     private const string ResultFile = "Temp/fgui-addressables.result.txt";
-    private static readonly string[] Packages = { "Shop", "MenuPanels", "StageSelect", "MainMenu" };
+    private static readonly string[] Packages = { "Shop", "MenuPanels", "StageSelect", "MainMenu", "Battle" };
 
     [MenuItem("Tools/CageFight/FairyGUI 加入 Addressables 远程组")]
     public static void RunFromMenu() => Setup(true);

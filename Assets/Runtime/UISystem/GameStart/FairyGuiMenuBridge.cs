@@ -62,7 +62,8 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             foreach(string cat in Categories){var list=_services.Data.bookCatalog.GetEntriesByCategory(cat);list.Sort((a,b)=>a.star.CompareTo(b.star));_entries.AddRange(list);}
             Bind(_view,"BeginButton",()=>{SetPage(0);SceneFSM.Instance.OpenStageSelect();});
             Bind(_view,"ShooppingButton",()=>{SetPage(0);FairyGuiShopBridge.Open();});
-            Bind(_view,"Get_Coin_8",()=>RewardedAd(false));Bind(_view,"Get_Diamond_10",()=>RewardedAd(true));
+            var topBar = FairyGuiMenuTopBar.Install(_view);
+            Bind(topBar,"Get_Coin_8",()=>RewardedAd(false));Bind(topBar,"Get_Diamond_10",()=>RewardedAd(true));
             BindSettings();BindUpgrades();BindLoadouts();BindBook();
             Bind(Page("DailyLogin"),"ClaimButton",ClaimLogin);Bind(Page("Sidebar"),"OK_3",()=>DouyinSidebarRevisit.Instance?.NavigateToSidebarFromUserClick());
             Bind(Page("Mine"),"HarvestButton",CollectMine);
@@ -201,7 +202,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         var info=UserGlobalInfo.Instance;if(info==null)return;
         if(!_preloading&&_services.Loadout!=null&&_services.Loadout.IsReady)StartCoroutine(Preload());
         int page=_view.GetController("MenuPage").selectedIndex;if(page!=_page){_page=page;_bookState=-1;}
-        Text(_view,"GoldBarCount",info.GoldBarCount.ToString());Text(_view,"DiamondCount",info.DiamondCount.ToString());ApplyAudio();
+        Text(_view,"GoldBarCount",info.GoldBarCount.ToString("N0",System.Globalization.CultureInfo.InvariantCulture));Text(_view,"DiamondCount",info.DiamondCount.ToString("N0",System.Globalization.CultureInfo.InvariantCulture));ApplyAudio();
         if(page==9||page==10||page==11)RefreshLoadout(page==9?"Race":page==10?"Spell":"Engineer");if(page==3)RefreshBook();
         if(page==5){string[] names={"Text__TMP__4","Text__TMP__10","Text__TMP__16","Text__TMP__22","Text__TMP__8","Text__TMP__14","Text__TMP__20"};
             int[] values={info.TotalLevel,info.BarracksLevel,info.DarkBarracksLevel,info.SentryTowerLevel,UpgradeLevelRules.GetUpgradeCost(info.BarracksLevel),UpgradeLevelRules.GetUpgradeCost(info.DarkBarracksLevel),UpgradeLevelRules.GetUpgradeCost(info.SentryTowerLevel)};
@@ -306,6 +307,18 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         float safeLeft=Screen.safeArea.x*root.width/Mathf.Max(1,Screen.width);
         float entryLeft=_view.GlobalToLocal(root.LocalToGlobal(new Vector2(safeLeft,0))).x+12;
         foreach(var entry in _leftEntryDesignX)_view.GetChild(entry.Key).x=Mathf.Max(entry.Value,entryLeft);
+        var topBar=_view.GetChild("TopBar");
+        if(topBar!=null)
+        {
+            float safeTop=(Screen.height-Screen.safeArea.yMax)*root.height/Mathf.Max(1,Screen.height);
+            float safeRight=Screen.safeArea.xMax*root.width/Mathf.Max(1,Screen.width);
+            var topLeft=_view.GlobalToLocal(root.LocalToGlobal(new Vector2(safeLeft,safeTop)));
+            float right=_view.GlobalToLocal(root.LocalToGlobal(new Vector2(safeRight,0))).x;
+            float left=Mathf.Max(40,topLeft.x+12);
+            float headerScale=Mathf.Min(1,Mathf.Max(1,right-left-12)/FairyGuiMenuTopBar.Width);
+            topBar.SetScale(headerScale,headerScale);
+            topBar.SetXY(left,Mathf.Max(8,topLeft.y+8));
+        }
         var background=_view.GetChild("Backdrop_0");
         if(background!=null){background.SetXY(0,0);background.SetSize(1920,824);}
     }

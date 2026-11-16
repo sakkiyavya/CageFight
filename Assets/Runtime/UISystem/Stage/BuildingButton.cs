@@ -137,6 +137,8 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
     /// <param name="eventData">包含按下位置、指针编号和事件摄像机的数据。</param>
     public void OnPointerDown(PointerEventData eventData)
     {
+        UIClickFeedback.Play(this, transform);              // 按下即轻回弹 + 点击音效（不依赖本次是否成功放置）。
+
         GameObject prefab = ResolvePrefab();
         if (prefab == null || BuildingPlace.Instance == null) return;
 

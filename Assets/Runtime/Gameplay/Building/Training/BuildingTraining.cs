@@ -160,6 +160,10 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
         if (upgradeCoinMark && upgradeCoinMark.activeInHierarchy) return;
         if (!buildingBase || !buildingBase.IsCompleted) return;
         if (prop == null || prop.side != 1) return;
+
+        // 建筑本体轻微下压反馈（0.96 更含蓄，不影响选中变绿逻辑）。
+        UIClickFeedback.Play(this, body ? body.transform : transform, 0.96f);
+
         TroopTrainingPanel.Open(this);
     }
 

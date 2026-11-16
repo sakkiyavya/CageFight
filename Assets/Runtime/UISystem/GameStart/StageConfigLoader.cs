@@ -25,6 +25,7 @@ public class StageConfigLoader : MonoBehaviour
     [SerializeField] private string stageNumberChapter = "1";                                            // 关卡编号前半部分的章节号。
 
     private readonly List<AsyncOperationHandle> _handles = new List<AsyncOperationHandle>();            // 已成功加载、销毁时需要释放的 Addressables 句柄。
+    private readonly List<StageConfig> _allConfigs = new List<StageConfig>();
     private readonly List<StageConfig> _configs = new List<StageConfig>();                              // 按关卡编号顺序加载的配置列表。
     private int _currentPage;                                                                           // 当前显示页的零基索引。
     private Coroutine _loading;
@@ -71,6 +72,30 @@ public class StageConfigLoader : MonoBehaviour
 
     /// <summary>Shared stage data for alternate selection interfaces.</summary>
     public IReadOnlyList<StageConfig> LoadedConfigs => _configs;
+    public IReadOnlyList<StageConfig> AllConfigs => _allConfigs;
+    public int CurrentChapter { get; private set; } = 1;
+    public int ChapterCount
+    {
+        get
+        {
+            int count = Mathf.Max(2, StageChapterSettings.Load().chapterCount);
+            foreach (var config in _allConfigs) count = Mathf.Max(count, config.chapterId);
+            return count;
+        }
+    }
+    public void SelectChapter(int chapter)
+    {
+        CurrentChapter = Mathf.Clamp(chapter, 1, ChapterCount);
+        stageNumberChapter = CurrentChapter.ToString();
+        _currentPage = 0;
+        FilterChapter(); RefreshButtons(); PageTurned?.Invoke();
+    }
+    void FilterChapter()
+    {
+        _configs.Clear();
+        foreach (var config in _allConfigs)
+            if (Mathf.Max(1, config.chapterId) == CurrentChapter) _configs.Add(config);
+    }
 
     /// <summary>总页数（测试用翻页功能）。</summary>
     public int PageCount => TotalPages;
@@ -182,78 +207,52 @@ public class StageConfigLoader : MonoBehaviour
 
     #region 特效与协程
     /// <summary>
-    /// 按 Stage1、Stage2 等连续地址逐个加载关卡配置，先查询地址是否存在，
-    /// 遇到第一个不存在的地址后停止，避免 Addressables 输出 InvalidKeyException。
+    /// 从已上架的 StartupPreload 目录读取关卡，按全局编号排序后筛选章节。
+    /// 编辑器与发布版共用目录，地址缺口不会导致后续章节消失。
     /// </summary>
     /// <returns>逐个等待 Addressables 加载操作完成的协程。</returns>
     private IEnumerator LoadConfigs()
     {
-#if UNITY_EDITOR
-        if(_dataOnly)
+        // Use the same published catalog in Editor and Player. Scanning every project
+        // asset exposed unpublished tool drafts only in Editor; sequential key probing
+        // also hid later chapters whenever an earlier address was missing.
+        var query = Addressables.LoadResourceLocationsAsync("StartupPreload", typeof(StageConfig));
+        _pending = query;
+        yield return query;
+        if (query.Status != AsyncOperationStatus.Succeeded)
         {
-            var assets=new List<StageConfig>();
-            foreach(string guid in UnityEditor.AssetDatabase.FindAssets("t:StageConfig",new[]{"Assets"}))
-            {
-                var config=UnityEditor.AssetDatabase.LoadAssetAtPath<StageConfig>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
-                if(config!=null)assets.Add(config);
-            }
-            assets.Sort((a,b)=>a.stageId.CompareTo(b.stageId));
-            foreach(var config in assets)if(!_configs.Exists(c=>c.stageId==config.stageId)){_configs.Add(config);GuideDialoguePlayer.Preload(config);}
-            _allLoaded=true;_loading=null;yield break;
-        }
-#endif
-        for (int i = _configs.Count + 1; ; i++)
-        {
-            string key = $"Stage{i}";
-
-            // 先查询资源位置。Key 不存在时返回空列表，不会触发 InvalidKeyException。
-            var locationsHandle = Addressables.LoadResourceLocationsAsync(
-                key,
-                typeof(StageConfig));
-            _pending = locationsHandle;
-
-            yield return locationsHandle;
-
-            bool queried = locationsHandle.Status == AsyncOperationStatus.Succeeded;
-            bool exists = queried &&
-                          locationsHandle.Result != null &&
-                          locationsHandle.Result.Count > 0;
-
-            if (!queried)
-                Debug.LogError($"[StageConfigLoader] 查询关卡失败：{key}\n{locationsHandle.OperationException}");
+            Debug.LogError($"[StageConfigLoader] 查询关卡目录失败：{query.OperationException}");
             ReleasePending();
-
-            // 遇到第一个断续关卡，认为前面的配置就是全部关卡。
-            if (!exists)
-            {
-                _allLoaded = queried && _configs.Count > 0;
-                if (queried && _configs.Count == 0)
-                    Debug.LogError("[StageConfigLoader] 远程目录中没有 Stage1，无法显示可选关卡。请重新构建并发布 Addressables。");
-                break;
-            }
-
-            var assetHandle = Addressables.LoadAssetAsync<StageConfig>(key);
+            _loading = null;
+            yield break;
+        }
+        var locations = new List<UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation>(query.Result);
+        ReleasePending();
+        bool complete = true;
+        foreach (var location in locations)
+        {
+            var assetHandle = Addressables.LoadAssetAsync<StageConfig>(location);
             _pending = assetHandle;
             yield return assetHandle;
-
-            if (assetHandle.Status != AsyncOperationStatus.Succeeded)
+            if (assetHandle.Status != AsyncOperationStatus.Succeeded || assetHandle.Result == null)
             {
-                Debug.LogError(
-                    $"关卡配置加载失败：{key}\n{assetHandle.OperationException}");
-
-                ReleasePending();
-                break;
+                Debug.LogError($"[StageConfigLoader] 加载关卡失败：{location.PrimaryKey}");
+                ReleasePending(); complete = false; continue;
             }
-
-            _handles.Add(assetHandle);
-            _pending = default; // Ownership moves to _handles until this loader is destroyed.
-            _configs.Add(assetHandle.Result);
-            RefreshButtons();
-
-            // 预载该关导游对话资源（头像精灵 + 音频，幂等）：首次点击关卡即可直接弹出。
-            GuideDialoguePlayer.Preload(assetHandle.Result);
+            var config = assetHandle.Result;
+            if (config.stageId < 1 || _allConfigs.Exists(c => c.stageId == config.stageId))
+            {
+                ReleasePending(); continue;
+            }
+            _handles.Add(assetHandle); _pending = default;
+            _allConfigs.Add(config);
+            GuideDialoguePlayer.Preload(config);
         }
-
+        _allConfigs.Sort((a,b) => a.stageId.CompareTo(b.stageId));
+        FilterChapter();
+        _allLoaded = complete && _allConfigs.Count > 0;
+        if (_allConfigs.Count == 0)
+            Debug.LogError("[StageConfigLoader] 已发布目录没有关卡，请在笼斗工具中上架并重新构建 Addressables。");
         _currentPage = Mathf.Clamp(_currentPage, 0, TotalPages - 1);
         RefreshButtons();
         _loading = null;
@@ -304,7 +303,7 @@ public class StageConfigLoader : MonoBehaviour
             if (stageNumberTexts != null && i < stageNumberTexts.Length && stageNumberTexts[i] != null)
             {
                 StageConfig config = hasConfig ? _configs[configIndex] : null;
-                int number = config != null ? config.stageId : 0;
+                int number = config != null ? configIndex + 1 : 0;
                 stageNumberTexts[i].text = number > 0 ? $"{stageNumberChapter}-{number}" : string.Empty;
             }
         }

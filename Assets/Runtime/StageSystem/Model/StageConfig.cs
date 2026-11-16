@@ -161,7 +161,9 @@ public class StageConfig : ScriptableObject
 {
     [Tooltip("关卡唯一标识 ID")]
     [FormerlySerializedAs("levelId")]
-    public int stageId;                                                    // 用于存档、选关和运行时寻址的关卡唯一编号。
+    public int stageId; // 用于存档、选关和运行时寻址的全局唯一编号。
+    [Min(1), Tooltip("所属章节；旧关卡默认为第一章，ID 仍全局唯一。")]
+    public int chapterId = 1;
 
     [Tooltip("关卡玩法类型")]
     public UserGlobalInfo.StageType stageType;

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Stage1
   m_EditorClassIdentifier: 
   stageId: 1
+  chapterId: 1
   stageType: 0
   DefenseTime: 100
   icon: {fileID: 0}
@@ -87,6 +88,7 @@ MonoBehaviour:
     troopUnlocks:
     - troop: {fileID: 11400000, guid: c80465553d454c0ab887a8044cd63821, type: 2}
       unlockTime: 0
+      preferred: 0
   globalRules: []
   victoryGoldBars: 30
   victoryDiamonds: 20

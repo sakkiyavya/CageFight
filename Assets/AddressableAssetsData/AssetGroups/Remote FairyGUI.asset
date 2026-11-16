@@ -17,11 +17,23 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: 59bae43f3e7732d4d8e366aeaf8c6361
   m_SerializeEntries:
+  - m_GUID: 1d370b72cc5b4ec4a8008036cd2c5244
+    m_Address: Assets/FairyGUI/Battle_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_Battle
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2e48902b293b2354d9fa91eb2ce61684
     m_Address: Assets/FairyGUI/Shop_atlas0_2.png
     m_ReadOnly: 0
     m_SerializedLabels:
     - fgui_Shop
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 49b91f2d095d55f4495d0f976e3d2517
+    m_Address: Assets/FairyGUI/Battle_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_Battle
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4ee79d0843754754e846e3845a8e06fb
     m_Address: Assets/FairyGUI/MenuPanels_atlas0_1.png

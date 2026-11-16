@@ -46,6 +46,8 @@ public sealed class GameplaySpellBar : MonoBehaviour
     private float triangleOffset = 20f;
 
     private readonly float[] readyTimes = new float[3];
+    public float RemainingCooldown(int slot) => (uint)slot < readyTimes.Length
+        ? Mathf.Max(0f,readyTimes[slot]-Time.time) : 0f;
     private readonly List<RectTransform> _slots = new List<RectTransform>();     // 活动栏位缓存（按子物体顺序）。
     private Vector3 aimPoint;
     private bool cancelRequested;                                           // 当前指针是否位于取消区内。
@@ -305,8 +307,11 @@ public sealed class GameplaySpellBar : MonoBehaviour
     /// 面板整体展开/收起由模块自身 UISystemBase 起止配置驱动，本布局只负责排内对齐。
     /// 仅遍历直接子物体，非逐帧调用。
     /// </summary>
+    private bool externalLayout;
+    public void SetExternalLayout(bool value) { externalLayout=value; if(!value)LayoutSlots(); }
     public void LayoutSlots()
     {
+        if(externalLayout)return;
         CollectSlots();
         if (_slots.Count == 0)
             return;

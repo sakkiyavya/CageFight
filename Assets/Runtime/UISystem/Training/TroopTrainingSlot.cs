@@ -58,6 +58,10 @@ public sealed class TroopTrainingSlot : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (panel && troop) panel.SelectTroop(troop);
+        if (panel && troop)
+        {
+            UIClickFeedback.Play(this, transform);          // 头像槽位轻回弹 + 点击音效。
+            panel.SelectTroop(troop);
+        }
     }
 }

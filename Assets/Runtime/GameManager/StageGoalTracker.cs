@@ -31,6 +31,9 @@ public sealed class StageGoalTracker : MonoBehaviour
     private bool _bossSpawned;
     private float _levelStart;
     private float _timeLimit;
+    public bool HasCountdown => _config != null && _timeLimit > 0f;
+    public float RemainingSeconds => Mathf.Max(0f,_timeLimit-(Time.time-_levelStart));
+    public TMP_Text CountdownLabel => countdownText;
     private bool _finished;
 
     /// <summary>

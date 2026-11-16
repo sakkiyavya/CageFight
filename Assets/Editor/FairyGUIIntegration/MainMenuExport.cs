@@ -121,17 +121,17 @@ public static class MainMenuExport
         ExportCanvas(root, folder);
     }
 
-    public static void ExportCanvas(Canvas root, string folder)
+    public static void ExportCanvas(Canvas root, string folder, bool includeHidden = false)
     {
         var layout = new Layout { height = 1920f * Screen.height / Screen.width, root = PathOf(root.transform) };
         Directory.CreateDirectory(folder);
         Directory.CreateDirectory(Path.Combine(folder, "Art"));
         var exported = new Dictionary<Sprite, string>();
-        foreach (var graphic in root.GetComponentsInChildren<UnityEngine.UI.Graphic>(false))
+        foreach (var graphic in root.GetComponentsInChildren<UnityEngine.UI.Graphic>(includeHidden))
         {
-            if (!graphic.enabled || graphic.color.a <= 0.001f) continue;
+            if (!includeHidden && (!graphic.enabled || graphic.color.a <= 0.001f)) continue;
             Rect bounds = Bounds(graphic.rectTransform, root, layout);
-            if (bounds.width <= 0 || bounds.height <= 0) continue;
+            if (!includeHidden && (bounds.width <= 0 || bounds.height <= 0)) continue;
             var element = new Element {name = graphic.name, path = PathOf(graphic.transform), x=bounds.x,y=bounds.y,
                 width=bounds.width,height=bounds.height,color=graphic.color,order=graphic.depth};
             if (graphic is UnityEngine.UI.Image image && image.sprite != null)
@@ -157,8 +157,14 @@ public static class MainMenuExport
                 element.kind="text"; element.text=text.text;
                 element.fontSize=text.fontSize*graphic.rectTransform.lossyScale.y*1920/Screen.width;
             }
+            else if (graphic is UnityEngine.UI.Text legacyText)
+            {
+                element.kind="text"; element.text=legacyText.text;
+                element.fontSize=legacyText.fontSize*graphic.rectTransform.lossyScale.y*1920/Screen.width;
+            }
             else if (graphic is UnityEngine.UI.Image) element.kind = "shape";
             else continue;
+            element.width = Mathf.Max(1, element.width); element.height = Mathf.Max(1, element.height);
             layout.elements.Add(element);
         }
         foreach (var rect in root.GetComponentsInChildren<RectTransform>(false))

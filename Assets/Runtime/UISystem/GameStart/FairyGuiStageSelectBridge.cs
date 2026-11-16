@@ -11,11 +11,13 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private static FairyGuiStageSelectBridge _instance;
     private readonly Dictionary<Sprite, NTexture> _textures = new Dictionary<Sprite, NTexture>();
     private GComponent _view;
+    private FairyGuiChapterSelect _chapters;
     private StageConfigLoader _loader;
     private StageConfig _selected;
     private GuideDialoguePlayer _guide;
     private int _page = -1;
     private int _count = -1;
+    private int _chapter = -1;
     private bool _visible;
     private bool _warned;
     private float _retryAt;
@@ -25,7 +27,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private NTexture _numberPlate;
     private float _nextProgressRefresh;
     private bool _lastProgressMaster;
-    private readonly float[] _stageBaseY = new float[7];
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() { _instance = null; }
 
@@ -71,9 +73,10 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         UpdateSelectionFramePosition();
         LoadNumberPlate();
         if (_loader == null) _loader=FairyGuiMenuServices.Ensure().Stages;
-        if (_loader != null && (_page != _loader.CurrentPage || _count != _loader.LoadedConfigs.Count))
+        if (_loader != null && (_chapter != _loader.CurrentChapter || _page != _loader.CurrentPage || _count != _loader.LoadedConfigs.Count))
             RefreshStages();
         RefreshMode();
+        _chapters?.Update(_loader);
         if (Time.unscaledTime >= _nextProgressRefresh || _lastProgressMaster != GlobalRuleManager.IsMasterMode)
         {
             _nextProgressRefresh = Time.unscaledTime + 0.25f;
@@ -106,7 +109,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             {
                 int slot = i;
                 GObject button = _view.GetChild("StageSlot" + i);
-                _stageBaseY[i] = button.y;
+
                 button.visible = false;
                 button.onClick.Add(() => SelectSlot(slot));
             }
@@ -114,6 +117,11 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             RefreshDetails();
             GlobalRuleManager.LoadMasterRulePool();
             FairyGuiMotion.Install(_view);
+            _chapters=new FairyGuiChapterSelect(_view,()=>
+            {
+                while(_loader!=null&&_loader.CanTurnPage(false))_loader.TurnPage(false);
+                ClearSelection();RefreshStages();
+            });
             return true;
         }
         catch (Exception error)
@@ -146,7 +154,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private void RefreshStages()
     {
-        bool pageChanged = _page != _loader.CurrentPage;
+        bool pageChanged = _page != _loader.CurrentPage || _chapter != _loader.CurrentChapter;
+        _chapter = _loader.CurrentChapter;
         _page = _loader.CurrentPage;
         _count = _loader.LoadedConfigs.Count;
         if (pageChanged)
@@ -202,7 +211,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             GTextField label = StagePart("StageNumber", i).asTextField;
             label.color = config != null && config == _selected
                 ? new Color(0.65f, 0.17f, 0.03f) : new Color(0.15f, 0.09f, 0.04f);
-            label.text = config != null ? "1-" + config.stageId : "";
+            label.text = config != null ? _loader.CurrentChapter + "-" + (_loader.CurrentPage * 7 + i + 1) : "";
         }
         GTextField pageNumber = _view.GetChild("PageNumber")?.asTextField;
         if (pageNumber != null)
@@ -263,7 +272,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         {
             GTextField number = StagePart("StageNumber", i).asTextField;
             number.color = i == slot ? new Color(0.65f, 0.17f, 0.03f) : new Color(0.25f, 0.15f, 0.06f);
-            number.text = ConfigAt(i) == null ? "" : "1-" + ConfigAt(i).stageId;
+            number.text = ConfigAt(i) == null ? "" : _loader.CurrentChapter + "-" + (_loader.CurrentPage * 7 + i + 1);
         }
         RefreshDetails();
         _guide?.PlayStage(config);
@@ -295,9 +304,31 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         }
     }
 
+    private static string ChineseChapterNumber(int chapter)
+    {
+        const string digits = "零一二三四五六七八九";
+        chapter = Mathf.Max(1, chapter);
+        if (chapter < 10) return digits[chapter].ToString();
+        if (chapter < 100)
+            return (chapter < 20 ? "" : digits[chapter / 10].ToString()) + "十"
+                + (chapter % 10 == 0 ? "" : digits[chapter % 10].ToString());
+        return chapter.ToString();
+    }
+
     private void RefreshDetails()
     {
-        DetailPart("StageTitle").asTextField.text = _selected != null ? "第1—" + _selected.stageId + "关" : "选择关卡";
+        GTextField stageTitle = DetailPart("StageTitle").asTextField;
+        stageTitle.autoSize = AutoSizeType.Shrink;
+        stageTitle.text = "选择关卡";
+        if (_selected != null && _loader != null)
+        {
+            for (int i = 0; i < _loader.LoadedConfigs.Count; i++)
+            {
+                if (_loader.LoadedConfigs[i] != _selected) continue;
+                stageTitle.text = "第" + ChineseChapterNumber(_loader.CurrentChapter) + "章 第" + (i + 1) + "关";
+                break;
+            }
+        }
         string type = "";
         if (_selected != null)
             type = _selected.stageType == UserGlobalInfo.StageType.Defense ? "防御关" :
@@ -370,7 +401,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     }
 
     private void TurnPage(bool next) { if (_loader != null) _loader.TurnPage(next); }
-    private void Back() { SceneFSM.Instance.LoadState(GameState.Menu); }
+    private void Back() { if(_chapters!=null&&_chapters.IsOpen){_chapters.Close();return;}SceneFSM.Instance.LoadState(GameState.Menu); }
     private void StartStage()
     {
         if (IsAvailable(UserGlobalInfo.Instance, _selected, GlobalRuleManager.IsMasterMode) &&
@@ -389,44 +420,38 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         float rx = root.width / Mathf.Max(1, Screen.width), ry = root.height / Mathf.Max(1, Screen.height);
         Rect safe = new Rect(pixels.x * rx, (Screen.height - pixels.yMax) * ry, pixels.width * rx, pixels.height * ry);
         if (safe.width <= 0 || safe.height <= 0) safe = new Rect(0, 0, root.width, root.height);
-        float scale = Mathf.Min(safe.width / 1920f, safe.height / 824f);
+        // The package is the layout authority. Fit its complete design canvas;
+        // never stretch or reposition individual children for a device aspect ratio.
+        float designWidth = _view.sourceWidth > 0 ? _view.sourceWidth : 1920f;
+        float designHeight = _view.sourceHeight > 0 ? _view.sourceHeight : 824f;
+        float scale = Mathf.Min(safe.width / designWidth, safe.height / designHeight);
         _view.SetScale(scale, scale);
-        _view.SetXY(safe.x + (safe.width - 1920 * scale) / 2, safe.y);
-        float extra = Mathf.Max(0, safe.height / scale - 824);
-        // Texture alpha borders were trimmed; keep the original on-screen
-        // parchment bounds while extending the layout for tablet screens.
-        float mapHeight = 650 + extra;
-        _view.GetChild("Map").SetXY(135 + 1235f * 12 / 1915, 100 + mapHeight * 13 / 821);
-        _view.GetChild("Map").SetSize(1235f * 1888 / 1915, mapHeight * 794 / 821);
-        // The animation uses a centered pivot; resizing must retain the authored top-left position.
-        _view.GetChild("DetailPanel").SetSize(450, 685 + extra, true);
-        float panelHeight = 685 + extra;
-        DetailPart("Details").SetXY(0, panelHeight * 3 / 1536);
-        DetailPart("Details").SetSize(450f * 1000 / 1024, panelHeight * 1533 / 1536);
-        DetailPart("StageTitle").y = 67 * panelHeight / 685;
-        DetailPart("StageType").y = 142 * panelHeight / 685;
-        DetailPart("Start").y = 557 + extra;
-        _view.GetChild("Previous").y = _view.GetChild("Next").y = 310 + extra * 0.5f;
-        DetailPart("EnemyTitle").y = 252 + extra * 0.4f;
-        DetailPart("Divider").y = 298 + extra * 0.4f;
-        DetailPart("Hint").y = 477 + extra;
-        for (int i = 0; i < _stageBaseY.Length; i++)
-        {
-            float y = _stageBaseY[i] + extra * (_stageBaseY[i] - 100) / 550f;
-            _view.GetChild("StageSlot" + i).y = y;
-        }
-        for (int i = 0; i < 4; i++)
-            DetailPart("EnemyIcon" + i).y = 312 + (i / 2) * 118 + extra * 0.5f;
-        float cover = Mathf.Max((root.width + 4) / 1920f, (root.height + 4) / 824f);
-        GObject bg = _view.GetChild("Background");
-        Vector2 origin = _view.GlobalToLocal(root.LocalToGlobal(new Vector2(
-            (root.width - 1920 * cover) / 2, (root.height - 824 * cover) / 2)));
-        bg.SetSize(1920 * cover / scale, 824 * cover / scale);
-        bg.SetXY(origin.x, origin.y);
+        _view.SetXY(safe.x + (safe.width - designWidth * scale) / 2,
+            safe.y + (safe.height - designHeight * scale) / 2);
+        FitViewportBackground(_view);
+    }
+
+    // Only the decorative background bleeds beyond the design canvas. Controls
+    // remain at their authored rectangles within the safe-area fitted page.
+    internal static void FitViewportBackground(GComponent page)
+    {
+        GObject background=page.GetChild("Background");
+        if(background==null||page.parent==null)return;
+        GRoot root=GRoot.inst;
+        Vector2 topLeft=page.GlobalToLocal(root.LocalToGlobal(Vector2.zero));
+        Vector2 bottomRight=page.GlobalToLocal(root.LocalToGlobal(root.size));
+        float designWidth=page.sourceWidth>0?page.sourceWidth:1920f;
+        float designHeight=page.sourceHeight>0?page.sourceHeight:824f;
+        float cover=Mathf.Max((bottomRight.x-topLeft.x+4)/designWidth,
+            (bottomRight.y-topLeft.y+4)/designHeight);
+        background.SetSize(designWidth*cover,designHeight*cover);
+        background.SetXY((topLeft.x+bottomRight.x-background.width)/2,
+            (topLeft.y+bottomRight.y-background.height)/2);
     }
 
     private void Hide()
     {
+        _chapters?.Close();
         FairyGuiMotion.Reset(_view);
         _view?.RemoveFromParent();
         _guide?.SetFairyGuiPresentation(false);
@@ -437,6 +462,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private void OnDestroy()
     {
         Hide();
+        _chapters?.Dispose();
         _view?.Dispose();
         foreach (NTexture texture in _textures.Values) texture.Dispose();
         if (_instance == this) _instance = null;

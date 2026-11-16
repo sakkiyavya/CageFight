@@ -421,6 +421,19 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
         if (selection != null)
             selection.onChanged.Add(RefreshSpellDetail);
 
+        for (int i = 0; i < SpellSlotsPerPage; i++)
+        {
+            // Older packages contain a second selection frame on the page itself.
+            // Let the radio button own the highlight so page resets and clicks agree.
+            _spellPage.GetChild("SelectedSlot" + (i + 1))?.Dispose();
+            GButton button = _spellPage.GetChild("SpellSlot" + (i + 1))?.asButton;
+            if (button == null || selection == null) continue;
+            button.mode = ButtonMode.Radio;
+            button.relatedController = selection;
+            button.relatedPageId = selection.GetPageId(i);
+            button.selected = selection.selectedIndex == i;
+        }
+
         ConfigureSpellSizing();
         RefreshSpellSlots();
     }

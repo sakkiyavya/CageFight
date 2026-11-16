@@ -116,7 +116,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         if (!enabled && _fairyView != null)
         {
             StopSequence();
-            _fairyView.visible = false;
+            if (!_fairyView.isDisposed) _fairyView.visible = false;
             _fairyView = null;
             _fairyAvatar = null;
             _fairyBubble = null;
@@ -593,20 +593,20 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
 
     private void HideAll()
     {
-        if (_fairyAvatar != null)
+        if (_fairyAvatar != null && !_fairyAvatar.isDisposed)
         {
             _fairyAvatar.visible = false;
             _fairyAvatar.SetScale(1f, 1f);
             _fairyAvatar.rotation = 0f;
         }
-        if (_fairyBubble != null)
+        if (_fairyBubble != null && !_fairyBubble.isDisposed)
         {
             _fairyBubble.visible = false;
             _fairyBubble.alpha = 1f;
             _fairyBubble.SetScale(1f, 1f);
             _fairyBubble.SetXY(_fairyBubbleBaseX, _fairyBubbleBaseY);
         }
-        if (_fairyView != null)
+        if (_fairyView != null && !_fairyView.isDisposed)
             _fairyView.visible = false;
         if (guideAvatar != null)
             guideAvatar.gameObject.SetActive(false);

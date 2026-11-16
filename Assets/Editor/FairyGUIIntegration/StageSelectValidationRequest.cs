@@ -20,7 +20,7 @@ public static class StageSelectValidationRequest
             string command = File.ReadAllText(path).Trim();
             File.Delete(path);
             if (command == "export-menu") { MainMenuExport.Start(); return; }
-            if (command != "battle" && command != "panels") return;
+            if (command != "battle" && command != "panels" && command != "chapters" && command != "battle-ui") return;
             SessionState.SetString("CageFight.ValidationCommand", command);
             SessionState.SetBool(Pending, true);
             if (EditorApplication.isPlayingOrWillChangePlaymode) EditorApplication.ExitPlaymode();
@@ -36,7 +36,11 @@ public static class StageSelectValidationRequest
         }
         if (EditorApplication.timeSinceStartup < _readyAt) return;
         SessionState.SetBool(Pending, false);
-        if (SessionState.GetString("CageFight.ValidationCommand", "battle") == "panels") MenuPanelsExport.StartInteractive();
+        string requested=SessionState.GetString("CageFight.ValidationCommand", "battle");
+        if(requested=="battle-ui")BattleUIValidation.RunInteractive();
+        else if(requested=="chapters")
+            File.WriteAllText(Path.Combine(Application.dataPath,"../Temp/ChapterValidation.request"),"");
+        else if(requested=="panels")MenuPanelsExport.StartInteractive();
         else StageSelectValidation.RunBattle();
     }
 }
