@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Stage22
   m_EditorClassIdentifier: 
   stageId: 22
+  chapterId: 1
   stageType: 0
   DefenseTime: 500
   icon: {fileID: 0}
@@ -43,7 +44,7 @@ MonoBehaviour:
     stepInterval: 10
     stepAmount: 10
   hasPlayerStartGold: 1
-  playerStartGold: 4000
+  playerStartGold: 100000
   enemyBarracksLevel: 15
   enemyDarkBarracksLevel: 15
   enemySentryTowerLevel: 15
@@ -99,22 +100,31 @@ MonoBehaviour:
     troopUnlocks:
     - troop: {fileID: 11400000, guid: 1dcc8a68ee6d41c88d3c618294578a0b, type: 2}
       unlockTime: 0
+      preferred: 0
     - troop: {fileID: 11400000, guid: 9eca568aa08c47fb9761384d9766fc9d, type: 2}
       unlockTime: 37
+      preferred: 0
     - troop: {fileID: 11400000, guid: be5d4a3c7a2b44649646f6f7d15af9b0, type: 2}
       unlockTime: 74
+      preferred: 0
     - troop: {fileID: 11400000, guid: 8edda74ef25f48d9aeb54a0acc858dc6, type: 2}
       unlockTime: 111
+      preferred: 0
     - troop: {fileID: 11400000, guid: 9cb6e31f0a0d47c4b47a7277d5336d66, type: 2}
       unlockTime: 148
+      preferred: 0
     - troop: {fileID: 11400000, guid: 3071e56d01cd4ef0baf80bdab986e96d, type: 2}
       unlockTime: 185
+      preferred: 0
     - troop: {fileID: 11400000, guid: c53d72be022d44f9a9edf95c4a65b3a5, type: 2}
       unlockTime: 222
+      preferred: 0
     - troop: {fileID: 11400000, guid: a232f8922195f33418bb445cb87404b3, type: 2}
       unlockTime: 259
+      preferred: 0
     - troop: {fileID: 11400000, guid: ada45bfd0eb84bbebbe18b8d615e751b, type: 2}
       unlockTime: 296
+      preferred: 0
   globalRules: []
   victoryGoldBars: 30
   victoryDiamonds: 20

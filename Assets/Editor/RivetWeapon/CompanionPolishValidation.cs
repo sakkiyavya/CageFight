@@ -60,7 +60,7 @@ public static class CompanionPolishValidation
         catch (Exception error)
         {
             Failure(error); (checks as IDisposable)?.Dispose(); checks = null;
-            Time.timeScale = 1;
+            Time.timeScale = 1; Time.captureFramerate = 0;
             if (Application.isBatchMode) EditorApplication.Exit(1); else EditorApplication.ExitPlaymode();
         }
     }
@@ -147,7 +147,7 @@ public static class CompanionPolishValidation
                 Time.timeScale = 0; double pause = EditorApplication.timeSinceStartup + .25;
                 while (EditorApplication.timeSinceStartup < pause) yield return null;
                 Check(fx.body.position == pos && fx.body.rotation == rotation, "Rig " + i + ": pause freezes motion");
-                Time.timeScale = 1;
+                Time.timeScale = 1; Time.captureFramerate = 0;
                 weapon.enabled = false;
                 var shotPrefab = (GameObject)types[i].GetField("projectilePrefab").GetValue(weapon);
                 var shot = pool.Get(shotPrefab);
@@ -163,7 +163,7 @@ public static class CompanionPolishValidation
         }
         finally
         {
-            Time.timeScale = 1;
+            Time.timeScale = 1; Time.captureFramerate = 0;
             if (engineer) pool.Release(engineer);
             if (target) UnityEngine.Object.DestroyImmediate(target);
         }
@@ -191,6 +191,7 @@ public static class CompanionPolishValidation
         }
     }
 }
+
 
 
 

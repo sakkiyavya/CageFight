@@ -22,6 +22,14 @@ public static class RivetWeaponValidation
         Directory.CreateDirectory("output/RivetWeapon"); File.WriteAllText(Report, "");
         SessionState.SetBool(Key, true); EditorApplication.EnterPlaymode();
     }
+    public static void RunBatchVerify()
+    {
+        if (!Application.isBatchMode) throw new InvalidOperationException("Batch entry requires a separate batch Editor.");
+
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/ToolTest 1.unity");
+        Directory.CreateDirectory("output/RivetWeapon"); File.WriteAllText(Report, "");
+        SessionState.SetBool(Key, true); EditorApplication.EnterPlaymode();
+    }
     static void Tick()
     {
         if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
@@ -254,4 +262,5 @@ public static class RivetWeaponValidation
         }
     }
 }
+
 
