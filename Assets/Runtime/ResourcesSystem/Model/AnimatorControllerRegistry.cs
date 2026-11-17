@@ -23,7 +23,7 @@ public class AnimatorControllerMapping
 /// 同时通过条件编译宏包裹原本的硬引用，确保在编辑器下免打包预览。
 /// </summary>
 [CreateAssetMenu(fileName = "AnimatorControllerRegistry", menuName = "ResourcesSystem/AnimatorController Registry")]
-public class AnimatorControllerRegistry : ScriptableObject
+public class AnimatorControllerRegistry : ScriptableObject, IResourceRegistry
 {
     public List<AnimatorControllerMapping> mappings = new List<AnimatorControllerMapping>();    // Inspector 中配置的全部动画控制器键与资源引用。
 
@@ -31,6 +31,19 @@ public class AnimatorControllerRegistry : ScriptableObject
 
 #if UNITY_EDITOR
     private Dictionary<string, RuntimeAnimatorController> _dictEditor;                          // 编辑器中按逻辑键查询控制器强引用的预览索引。
+#endif
+
+    public void InvalidateCache()
+    {
+        _dictReference = null;
+#if UNITY_EDITOR
+        _dictEditor = null;
+#endif
+    }
+
+    private void OnEnable() => InvalidateCache();
+#if UNITY_EDITOR
+    private void OnValidate() => InvalidateCache();
 #endif
 
     #region 索引初始化
@@ -72,6 +85,7 @@ public class AnimatorControllerRegistry : ScriptableObject
     /// <returns>对应的 Addressables 引用；键不存在时返回 <see langword="null"/>。</returns>
     public AssetReferenceT<RuntimeAnimatorController> GetReference(string key)
     {
+        if (string.IsNullOrEmpty(key)) return null;
         if (_dictReference == null) Initialize();
         
         if (_dictReference.TryGetValue(key, out var reference))
@@ -89,6 +103,7 @@ public class AnimatorControllerRegistry : ScriptableObject
     /// <returns>编辑器预览用控制器；键不存在或运行于玩家构建时返回 <see langword="null"/>。</returns>
     public RuntimeAnimatorController GetAsset(string key)
     {
+        if (string.IsNullOrEmpty(key)) return null;
 #if UNITY_EDITOR
         if (_dictEditor == null) Initialize();
         

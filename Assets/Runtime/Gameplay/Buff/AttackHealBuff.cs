@@ -1,53 +1,78 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-
-/// <summary>
-/// 触发类buff实例，此buff为攻击时回血buff
-/// </summary>
+/// <summary>攻击回血定义；每个目标独立保存层数、事件订阅和到期时间。</summary>
 public class AttackHealBuff : BuffBase
 {
-    public override bool isDeBuff => false;          // 增益Buff
-    public override float buffSustainTime => 10f;    // 持续时间10s
-    int value = 10;                                  // 回血值
-    CharacterHealth charHeak;                        // 当前 Buff 目标的生命组件。
-    #region 公开接口
-    /// <summary>
-    /// 获取目标的生命组件，并订阅其攻击事件，使目标每次攻击时恢复固定生命值。
-    /// </summary>
-    /// <param name="prop">需要获得攻击回血效果的目标属性组件。</param>
-    /// <returns>目标存在生命组件并成功订阅攻击事件时返回 <see langword="true"/>。</returns>
+    public override bool isDeBuff => false;
+    public override float buffSustainTime => 10f;
+
     protected override bool ApplyBuffInternal(GameObjectProperty prop)
     {
-        charHeak = prop.gameObject.GetComponent<CharacterHealth>();
-        if(!charHeak)
-            return false;
-
-        prop.OnAtt += OnAttack;
+        var health = prop.GetComponent<CharacterHealth>();
+        if (!health) return false;
+        var state = prop.GetComponent<AttackHealState>();
+        if (!state) state = prop.gameObject.AddComponent<AttackHealState>();
+        state.Add(this, 10, buffSustainTime);
         return true;
     }
 
-
-    /// <summary>
-    /// 解除目标攻击事件上的回血回调，停止后续攻击治疗。
-    /// </summary>
-    /// <param name="prop">需要移除攻击回血效果的目标属性组件。</param>
-    /// <returns>解除事件订阅后返回 <see langword="true"/>。</returns>
     public override bool CancelBuff(GameObjectProperty prop)
     {
-        prop.OnAtt -= OnAttack;
-        return true;
+        if (!prop) return false;
+        var state = prop.GetComponent<AttackHealState>();
+        return state && state.Remove(this);
     }
-    #endregion
+}
 
-    #region 生命周期与回调
-    /// <summary>
-    /// 响应目标攻击事件，通过缓存的生命组件恢复配置的生命值。
-    /// </summary>
-    public void OnAttack()
+internal sealed class AttackHealState : MonoBehaviour
+{
+    struct Layer { public AttackHealBuff source; public int amount; public float expires; }
+    readonly List<Layer> layers = new List<Layer>();
+    GameObjectProperty prop;
+    CharacterHealth health;
+
+    void Awake() { prop = GetComponent<GameObjectProperty>(); health = GetComponent<CharacterHealth>(); }
+    void OnEnable() { prop.OnAtt += OnAttack; }
+    void OnDisable()
     {
-        charHeak.Heal(value);
+        prop.OnAtt -= OnAttack;
+        foreach (var layer in layers) health.RemoveBuff(layer.source);
+        layers.Clear();
     }
-    #endregion
+    public void Add(AttackHealBuff source, int amount, float duration)
+    {
+        enabled = true;
+        layers.Add(new Layer { source = source, amount = amount, expires = Time.time + duration });
+    }
+    public bool Remove(AttackHealBuff source)
+    {
+        for (int i = 0; i < layers.Count; i++)
+            if (layers[i].source == source) { RemoveAt(i); return true; }
+        return false;
+    }
+    bool HasSource(AttackHealBuff source)
+    {
+        foreach (var layer in layers) if (layer.source == source) return true;
+        return false;
+    }
+    void Update()
+    {
+        for (int i = layers.Count - 1; i >= 0; i--)
+            if (Time.time >= layers[i].expires) RemoveAt(i);
+    }
+    void RemoveAt(int index)
+    {
+        var source = layers[index].source;
+        layers.RemoveAt(index);
+        if (!HasSource(source)) health.RemoveBuff(source);
+        if (layers.Count == 0) enabled = false;
+    }
+    void OnAttack()
+    {
+        int amount = 0;
+        foreach (var layer in layers)
+            if (Time.time < layer.expires) amount += layer.amount;
+        if (amount > 0 && !prop.isDead) health.Heal(amount);
+    }
 }

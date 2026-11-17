@@ -97,7 +97,7 @@ public static class StageExporter
         string fullPath = $"{savePath}/Stage{stageId}.asset";
         
         AssetDatabase.CreateAsset(config, fullPath);
-        AssetDatabase.SaveAssets();
+        AssetDatabase.SaveAssetIfDirty(config);
         AssetDatabase.Refresh();
 
         EditorUtility.DisplayDialog("导出成功",

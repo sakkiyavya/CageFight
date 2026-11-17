@@ -38,6 +38,9 @@ public sealed class TeamCommander : MonoBehaviour
     private readonly HashSet<int> _builtOrSkippedSlots = new HashSet<int>();
     private readonly HashSet<int> _warnedInvalidSlots = new HashSet<int>();   // 已警告过的持续非法槽位（一次性日志）。
     private readonly List<int> _slotOrder = new List<int>();   // 本局槽位建造顺序（可选随机打乱）。
+    private readonly List<Vector2Int> _buildCandidates = new List<Vector2Int>(6);
+    private readonly List<int> _rowOffsets = new List<int>();
+    private readonly List<int> _rowOrder = new List<int>();
     private float _nextBuildTime;                              // 下一次允许开工的时间（随机间隔）。
     private int _retrySlot = -1;
     private float _retryTime;
@@ -73,7 +76,9 @@ public sealed class TeamCommander : MonoBehaviour
     /// <summary>配置本指挥官（进入局内时由 GameplayState 调用）；config 为空则停用。</summary>
     public void Configure(EnemyTeamConfig config, StageConfig stageConfig)
     {
+        UnregisterTeam();
         ClearRound();
+        TeamId = -1;
 
         _config = config;
         _stageConfig = stageConfig;
@@ -117,10 +122,15 @@ public sealed class TeamCommander : MonoBehaviour
         Commanders[TeamId] = this;
     }
 
-    private void OnDisable()
+    private void UnregisterTeam()
     {
         if (TeamId >= 0 && Commanders.TryGetValue(TeamId, out TeamCommander existing) && existing == this)
             Commanders.Remove(TeamId);
+    }
+
+    private void OnDisable()
+    {
+        UnregisterTeam();
         ClearRound();
     }
 
@@ -759,7 +769,8 @@ public sealed class TeamCommander : MonoBehaviour
         int maxSteps = Mathf.Max(4, anchor.x - minX + 2);
 
         // 候选收集：锚点由近及远；每步内的行扫描顺序随机（错落感来源之一）。
-        var candidates = new List<Vector2Int>();
+        var candidates = _buildCandidates;
+        candidates.Clear();
         const int maxCandidates = 6;
         for (int step = 1; step <= maxSteps && candidates.Count < maxCandidates; step++)
         {
@@ -803,7 +814,8 @@ public sealed class TeamCommander : MonoBehaviour
         MapCells map = MapCells.Instance;
         int height = map != null ? map.height : 8;
 
-        var offsets = new List<int>();
+        var offsets = _rowOffsets;
+        offsets.Clear();
         int maxOffset = Mathf.Max(4, height);
         for (int d = 1; d <= maxOffset; d++)
         {
@@ -819,7 +831,8 @@ public sealed class TeamCommander : MonoBehaviour
             offsets[j] = tmp;
         }
 
-        var rows = new List<int>();
+        var rows = _rowOrder;
+        rows.Clear();
         if (centerY >= 0 && centerY < height)
             rows.Add(centerY);
 

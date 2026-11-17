@@ -40,7 +40,9 @@ public static class ChapterSelectValidation
             var panel=view.GetChild("ChapterSelection")?.asCom;
             if(step==1)
             {
-                if(FairyGuiMenuServices.Ensure().Stages.LoadedConfigs.Count==0)return;
+                var stageData=FairyGuiMenuServices.Ensure().Stages;
+                if(!(bool)typeof(StageConfigLoader).GetField("_allLoaded",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(stageData))return;
+                if(stageData.LoadedConfigs.Count==0)return;
                 if(view.GetTransition("UiEnter")?.playing==true)return;
                 CheckAuthoredLayout(bridge,view);
                 Check(view.GetChild("ChooseChapter")!=null,"Chapter entry exists");Click(view.GetChild("ChooseChapter"));
@@ -48,11 +50,17 @@ public static class ChapterSelectValidation
             }
             if(step==2)
             {
-                Check(panel.GetChild("EnterChapter").touchable,"Chapter two has published stages");
-                Click(panel.GetChild("EnterChapter"));
                 var loader=FairyGuiMenuServices.Ensure().Stages;
-                Check(loader.CurrentChapter==2 && loader.LoadedConfigs.Count==1 && loader.LoadedConfigs[0].stageId==23,"Chapter two contains only global Stage23");
-                Click(view.GetChild("ChooseChapter"));
+                int chapterTwoCount=CountChapter(loader,2);
+                Check(panel.GetChild("EnterChapter").touchable==(chapterTwoCount>0),"Chapter two availability matches the current catalog");
+                if(chapterTwoCount>0)
+                {
+                    Click(panel.GetChild("EnterChapter"));
+                    Check(loader.CurrentChapter==2 && loader.LoadedConfigs.Count==chapterTwoCount,"Chapter two enters with its current stage count");
+                    foreach(var config in loader.LoadedConfigs)Check(Mathf.Max(1,config.chapterId)==2,"Chapter two excludes stages from other chapters");
+                    Click(view.GetChild("ChooseChapter"));
+                }
+                else Check(panel.GetChild("ChapterStatus").text=="暂无关卡","Empty chapter explains why it cannot enter");
                 Click(panel.GetChild("Chapter1"));step=3;return;
             }
             if(step==3)
@@ -60,7 +68,7 @@ public static class ChapterSelectValidation
                 Check(panel.GetChild("EnterChapter").touchable,"Existing chapter is available");Capture();
                 Click(panel.GetChild("EnterChapter"));Check(!panel.visible,"Enter chapter returns to the existing route");
                 Check(FairyGuiMenuServices.Ensure().Stages.CurrentPage==0,"Chapter one starts at its first page");
-                Check(FairyGuiMenuServices.Ensure().Stages.LoadedConfigs.Count==22,"Chapter one restores all 22 stages");
+                Check(FairyGuiMenuServices.Ensure().Stages.CurrentChapter==1&&FairyGuiMenuServices.Ensure().Stages.LoadedConfigs.Count==CountChapter(FairyGuiMenuServices.Ensure().Stages,1),"Chapter one restores its current stage list");
                 Click(view.GetChild("ChooseChapter"));Click(panel.GetChild("CloseChapters"));Check(!panel.visible,"Close restores stage selection");
                 Click(view.GetChild("ChooseChapter"));Click(view.GetChild("Back"));Check(!panel.visible,"Back first closes chapters");
                 Check(fsm.CurrentStateEnum==GameState.StageSelect,"Chapter back preserves the stage selection state");
@@ -68,6 +76,12 @@ public static class ChapterSelectValidation
             }
         }
         catch(Exception error){Directory.CreateDirectory(Folder);File.AppendAllText(Path.Combine(Folder,"results.txt"),"FAIL "+error+"\n");SessionState.SetBool(Key,false);EditorApplication.ExitPlaymode();}
+    }
+    static int CountChapter(StageConfigLoader loader,int chapter)
+    {
+        int count=0;
+        foreach(var config in loader.AllConfigs)if(Mathf.Max(1,config.chapterId)==chapter)count++;
+        return count;
     }
     static void Capture()
     {

@@ -23,7 +23,7 @@ public class SpriteMapping
 /// 支持多图切片的子图资源，保留原始 rect、pivot、border、pixelsPerUnit 等信息。
 /// </summary>
 [CreateAssetMenu(fileName = "SpriteRegistry", menuName = "ResourcesSystem/Sprite Registry")]
-public class SpriteRegistry : ScriptableObject
+public class SpriteRegistry : ScriptableObject, IResourceRegistry
 {
     public List<SpriteMapping> mappings = new List<SpriteMapping>();       // Inspector 中配置的全部精灵键与资源引用。
 
@@ -31,6 +31,19 @@ public class SpriteRegistry : ScriptableObject
 
 #if UNITY_EDITOR
     private Dictionary<string, Sprite> _dictEditor;                        // 编辑器中按逻辑键查询精灵强引用的预览索引。
+#endif
+
+    public void InvalidateCache()
+    {
+        _dictReference = null;
+#if UNITY_EDITOR
+        _dictEditor = null;
+#endif
+    }
+
+    private void OnEnable() => InvalidateCache();
+#if UNITY_EDITOR
+    private void OnValidate() => InvalidateCache();
 #endif
 
     #region 索引初始化
@@ -72,6 +85,7 @@ public class SpriteRegistry : ScriptableObject
     /// <returns>对应的 Addressables 引用；键不存在时返回 <see langword="null"/>。</returns>
     public AssetReferenceT<Sprite> GetReference(string key)
     {
+        if (string.IsNullOrEmpty(key)) return null;
         if (_dictReference == null) Initialize();
 
         if (_dictReference.TryGetValue(key, out var reference))
@@ -89,6 +103,7 @@ public class SpriteRegistry : ScriptableObject
     /// <returns>编辑器预览用精灵；键不存在或运行于玩家构建时返回 <see langword="null"/>。</returns>
     public Sprite GetAsset(string key)
     {
+        if (string.IsNullOrEmpty(key)) return null;
 #if UNITY_EDITOR
         if (_dictEditor == null) Initialize();
 

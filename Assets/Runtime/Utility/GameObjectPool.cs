@@ -6,18 +6,14 @@ using UnityEngine;
 /// </summary>
 public class GameObjectPool : MonoBehaviour
 {
-    private class PoolData
-    {
-        public Queue<GameObject> queue = new Queue<GameObject>();                                                  // 当前预制体对应的空闲实例队列。
-        public Transform subRoot;                                                                                  // 当前预制体实例在层级中的收纳节点。
-    }
-
     public static GameObjectPool Instance { get; private set; }
 
     private Dictionary<GameObject, Queue<GameObject>> _pools = new Dictionary<GameObject, Queue<GameObject>>();    // 预制体到空闲实例队列的映射。
     private Dictionary<GameObject, GameObject> _instanceToPrefab = new Dictionary<GameObject, GameObject>();       // 池化实例到来源预制体的反向映射。
     private Dictionary<GameObject, Transform> _poolSubRoots = new Dictionary<GameObject, Transform>();             // 预制体到专用层级节点的映射。
     private Transform _poolRoot;                                                                                   // 所有池化对象的根节点。
+    private readonly HashSet<GameObject> _idleInstances = new HashSet<GameObject>();
+    private bool _isDestroying;
 
     #region 生命周期与回调
     /// <summary>
@@ -37,6 +33,14 @@ public class GameObjectPool : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
+    private void OnDestroy()
+    {
+        if (Instance != this) return;
+        _isDestroying = true;
+        Instance = null;
+        if (_poolRoot != null) Destroy(_poolRoot.gameObject);
+    }
     #endregion
 
     #region 公开接口
@@ -47,7 +51,7 @@ public class GameObjectPool : MonoBehaviour
     /// <param name="count">需要预先创建的实例数量。</param>
     public void InitPool(GameObject prefab, int count)
     {
-        if (prefab == null) return;
+        if (_isDestroying || prefab == null) return;
 
         EnsurePoolExists(prefab);
 
@@ -65,19 +69,20 @@ public class GameObjectPool : MonoBehaviour
     /// <returns>可立即使用的激活实例；预制体为空时返回 <see langword="null"/>。</returns>
     public GameObject Get(GameObject prefab)
     {
-        if (prefab == null) return null;
+        if (_isDestroying || prefab == null) return null;
 
         EnsurePoolExists(prefab);
 
-        GameObject obj;                                                                                            // 本次返回的实例。
-        if (_pools[prefab].Count > 0)
+        GameObject obj = null;
+        var queue = _pools[prefab];
+        while (queue.Count > 0 && obj == null)
         {
-            obj = _pools[prefab].Dequeue();
+            obj = queue.Dequeue();
+            _idleInstances.Remove(obj);
+            // Scene cleanup or an external owner may have destroyed an idle object.
+            if (obj == null) _instanceToPrefab.Remove(obj);
         }
-        else
-        {
-            obj = CreateNewInstance(prefab);
-        }
+        if (obj == null) obj = CreateNewInstance(prefab);
 
         // obj.transform.SetParent(null);
         obj.SetActive(true);
@@ -90,10 +95,18 @@ public class GameObjectPool : MonoBehaviour
     /// <param name="obj">需要回收的对象实例。</param>
     public void Release(GameObject obj)
     {
-        if (obj == null) return;
+        if (_isDestroying || obj == null) return;
 
         if (_instanceToPrefab.TryGetValue(obj, out GameObject prefab))
         {
+            if (prefab == null)
+            {
+                _instanceToPrefab.Remove(obj);
+                _idleInstances.Remove(obj);
+                Destroy(obj);
+                return;
+            }
+            EnsurePoolExists(prefab);
             RecycleToPool(prefab, obj);
         }
         else
@@ -138,12 +151,11 @@ public class GameObjectPool : MonoBehaviour
     /// <param name="prefab">需要清理对象池的预制体。</param>
     public void ClearPool(GameObject prefab)
     {
-        if (prefab == null || !_pools.ContainsKey(prefab)) return;
-
-        var queue = _pools[prefab];
+        if (ReferenceEquals(prefab, null) || !_pools.TryGetValue(prefab, out var queue)) return;
         while (queue.Count > 0)
         {
             GameObject obj = queue.Dequeue();                                                                      // 待销毁的空闲实例。
+            _idleInstances.Remove(obj);
             _instanceToPrefab.Remove(obj);
             Destroy(obj);
         }
@@ -151,33 +163,28 @@ public class GameObjectPool : MonoBehaviour
 
         if (_poolSubRoots.TryGetValue(prefab, out Transform subRoot))
         {
-            Destroy(subRoot.gameObject);
+            if (subRoot != null)
+            {
+                // Checked-out instances still belong to the pool but must outlive idle cleanup.
+                for (int i = subRoot.childCount - 1; i >= 0; i--)
+                {
+                    Transform child = subRoot.GetChild(i);
+                    if (_instanceToPrefab.ContainsKey(child.gameObject))
+                        child.SetParent(_poolRoot, true);
+                }
+                Destroy(subRoot.gameObject);
+            }
             _poolSubRoots.Remove(prefab);
         }
     }
 
     /// <summary>
-    /// 销毁所有空闲实例及其层级节点，并清空对象池的全部索引。
+    /// 清理全部空闲池；已借出的实例继续有效，归还时自动重建对应池。
     /// </summary>
     public void ClearAll()
     {
-        foreach (var prefab in _pools.Keys)
-        {
-            var queue = _pools[prefab];
-            while (queue.Count > 0)
-            {
-                GameObject obj = queue.Dequeue();                                                                  // 待销毁的空闲实例。
-                Destroy(obj);
-            }
-        }
-        _pools.Clear();
-        _instanceToPrefab.Clear();
-
-        foreach (var subRoot in _poolSubRoots.Values)
-        {
-            Destroy(subRoot.gameObject);
-        }
-        _poolSubRoots.Clear();
+        var prefabs = new List<GameObject>(_pools.Keys);
+        foreach (var prefab in prefabs) ClearPool(prefab);
     }
     #endregion
 
@@ -218,6 +225,8 @@ public class GameObjectPool : MonoBehaviour
     /// <param name="obj">需要放回对象池的实例。</param>
     private void RecycleToPool(GameObject prefab, GameObject obj)
     {
+        // Mark before OnDisable runs: cleanup callbacks may release the same object again.
+        if (!_idleInstances.Add(obj)) return;
         obj.SetActive(false);
         obj.transform.SetParent(_poolSubRoots[prefab]);
         _pools[prefab].Enqueue(obj);

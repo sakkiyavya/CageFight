@@ -65,6 +65,8 @@ public class ResourceManager : MonoBehaviour
     [SerializeField] private List<string> commonAnimatorControllers = new List<string> { "Build Animation AC" };
     [SerializeField] private List<string> commonSprites = new List<string> { "Build Animation_6", "State1 AP_1", "State1 AP_32", "State1 AP_6", "Bullet3 AP_1", "Buff1 AP_0" };
 
+    private int _stageGeneration;
+
     public ResourceState CurrentState { get; private set; } = ResourceState.None;                                                           // 当前关卡资源加载或卸载所处的阶段。
     public bool IsLoadoutRegistryReady => loadoutDefinitionRegistry != null;
 
@@ -84,6 +86,21 @@ public class ResourceManager : MonoBehaviour
     // 统一管理所有加载成功后的句柄，以便统一释放
     private List<AsyncOperationHandle> _handlesToRelease = new List<AsyncOperationHandle>();                                                // 由本管理器持有、卸载关卡时必须释放的 Addressables 句柄。
     private readonly List<AsyncOperationHandle> _persistentAudioHandles = new List<AsyncOperationHandle>();
+    private readonly List<AsyncOperationHandle> _registryHandles = new List<AsyncOperationHandle>();
+    private readonly List<AsyncOperationHandle> _pendingHandles = new List<AsyncOperationHandle>();
+
+    // Register ownership before yielding, including multiple acquisitions of the same handle.
+    private IEnumerator AwaitOwnedOperation(AsyncOperationHandle handle)
+    {
+        _pendingHandles.Add(handle);
+        return AwaitCompletion(handle);
+    }
+
+    private IEnumerator AwaitCompletion(AsyncOperationHandle handle)
+    {
+        yield return handle;
+        _pendingHandles.Remove(handle);
+    }
 
     private static IEnumerable<string> MergeKeys(List<string> stageKeys, List<string> commonKeys)
     {
@@ -98,7 +115,7 @@ public class ResourceManager : MonoBehaviour
         string key, object addressableKey, Type resourceType, Action<IResourceLocation> onResolved)
     {
         var handle = Addressables.LoadResourceLocationsAsync(addressableKey, resourceType);
-        yield return handle;
+        yield return AwaitOwnedOperation(handle);
         IResourceLocation location = null;
         if (handle.Status == AsyncOperationStatus.Succeeded && handle.Result != null && handle.Result.Count > 0)
             location = handle.Result[0];
@@ -202,6 +219,12 @@ public class ResourceManager : MonoBehaviour
     private void OnDestroy()
     {
         RemoteStartup.Instance?.HideLoading(this);
+        StopAllCoroutines();
+        ReleaseOwnedHandles(_pendingHandles);
+        ReleaseOwnedHandles(_handlesToRelease);
+        ReleaseOwnedHandles(_persistentAudioHandles);
+        ReleaseOwnedHandles(_registryHandles);
+        _persistentAudioDict.Clear();
         if (Instance == this)
             Instance = null;
     }
@@ -269,15 +292,16 @@ public class ResourceManager : MonoBehaviour
     {
         string key = typeof(T).Name;                                                                                                        // 注册表使用的 Addressables 键。
         var handle = Addressables.LoadAssetAsync<T>(key);
-        yield return handle;
+        yield return AwaitOwnedOperation(handle);
         if (handle.Status == AsyncOperationStatus.Succeeded)
         {
-            _handlesToRelease.Add(handle);
+            _registryHandles.Add(handle);
             onDone?.Invoke(handle.Result);
         }
         else
         {
             Debug.LogError($"[ResourceManager] Runtime: 加载 {key} 失败！请确认 Addressables 中已配置该 Key。");
+            if (handle.IsValid()) Addressables.Release(handle);
             onDone?.Invoke(null);
         }
 
@@ -322,7 +346,7 @@ public class ResourceManager : MonoBehaviour
             yield return ResolveResourceLocation(key, ResolveRegisteredKey<AudioClip>(key), typeof(AudioClip), result => location = result);
             if (location == null) continue;
             var handle = Addressables.LoadAssetAsync<AudioClip>(location);
-            yield return handle;
+            yield return AwaitOwnedOperation(handle);
             if (handle.Status == AsyncOperationStatus.Succeeded)
             {
                 _persistentAudioDict[key] = handle.Result;
@@ -469,7 +493,7 @@ public class ResourceManager : MonoBehaviour
         yield return ResolveResourceLocation(key, reference, typeof(GameObject), result => location = result);
         if (location == null) yield break;
         var handle = Addressables.LoadAssetAsync<GameObject>(location);
-        yield return handle;
+        yield return AwaitOwnedOperation(handle);
         if (handle.Status == AsyncOperationStatus.Succeeded)
         {
             _gameObjectDict[key] = handle.Result;
@@ -515,7 +539,7 @@ public class ResourceManager : MonoBehaviour
         yield return ResolveResourceLocation(key, reference, typeof(Sprite), result => location = result);
         if (location == null) yield break;
         var handle = Addressables.LoadAssetAsync<Sprite>(location);
-        yield return handle;
+        yield return AwaitOwnedOperation(handle);
         if (handle.Status == AsyncOperationStatus.Succeeded)
         {
             _spriteDict[key] = handle.Result;
@@ -562,21 +586,22 @@ public class ResourceManager : MonoBehaviour
         UnloadStageResource();
         CurrentState = ResourceState.Loading;
         RemoteStartup.GetForStageLoading()?.ShowLoading(this);
-        StartCoroutine(CoLoadStageResourcesWithOverlay(stage));
+        StartCoroutine(CoLoadStageResourcesWithOverlay(stage, _stageGeneration));
         return true;
     }
 
-    private IEnumerator CoLoadStageResourcesWithOverlay(StageConfig stage)
+    private IEnumerator CoLoadStageResourcesWithOverlay(StageConfig stage, int generation)
     {
         try
         {
             // 先显示一帧加载动画，再开始目录检查和资源加载。
             yield return null;
-            yield return CoLoadStageResources(stage);
+            if (generation != _stageGeneration) yield break;
+            yield return CoLoadStageResources(stage, generation);
         }
         finally
         {
-            RemoteStartup.Instance?.HideLoading(this);
+            if (generation == _stageGeneration) RemoteStartup.Instance?.HideLoading(this);
         }
     }
 
@@ -586,18 +611,23 @@ public class ResourceManager : MonoBehaviour
     /// </summary>
     /// <param name="stage">提供全部关卡对象及资源键的关卡配置。</param>
     /// <returns>等待 Catalog 更新和所有资源加载完成的协程。</returns>
-    private IEnumerator CoLoadStageResources(StageConfig stage)
+    private IEnumerator CoLoadStageResources(StageConfig stage, int generation)
     {
         // 0. Catalog 热更新检查
         Debug.Log("[ResourceManager] 开始检查 Catalog 更新...");
         var checkHandle = Addressables.CheckForCatalogUpdates(false);
-        yield return checkHandle;
+        yield return AwaitOwnedOperation(checkHandle);
+        if (generation != _stageGeneration)
+        {
+            if (checkHandle.IsValid()) Addressables.Release(checkHandle);
+            yield break;
+        }
 
         if (checkHandle.Status == AsyncOperationStatus.Succeeded && checkHandle.Result.Count > 0)
         {
             Debug.Log($"[ResourceManager] 发现 {checkHandle.Result.Count} 个 Catalog 更新，开始下载...");
             var updateHandle = Addressables.UpdateCatalogs(checkHandle.Result, false);
-            yield return updateHandle;
+            yield return AwaitOwnedOperation(updateHandle);
             
             if (updateHandle.Status == AsyncOperationStatus.Succeeded)
             {
@@ -610,6 +640,7 @@ public class ResourceManager : MonoBehaviour
             Addressables.Release(updateHandle);
         }
         Addressables.Release(checkHandle);
+        if (generation != _stageGeneration) yield break;
 
         // 初始化所有已配置的注册表
         if (prefabRegistry != null) prefabRegistry.Initialize();
@@ -619,101 +650,23 @@ public class ResourceManager : MonoBehaviour
         if (animatorControllerRegistry != null) animatorControllerRegistry.Initialize();
         if (spriteRegistry != null) spriteRegistry.Initialize();
 
-        // 1. 根据 StageConfig 的 5 个分类列表，收集所有资源 Key 并通过对应的 Registry 解析真实句柄
-        Dictionary<string, Type> keysWithTypes = new Dictionary<string, Type>();                                                            // 每个逻辑资源键期望加载成的 Unity 资源类型。
-        Dictionary<string, object> keysWithAddressableKeys = new Dictionary<string, object>();                                              // 逻辑资源键对应的 Addressables 运行时键或安全引用。
+        // A logical name may identify different types. Include the type in every
+        // stage request key so (for example) a sound cannot replace a prefab.
+        var requests = new Dictionary<ResourceDependency, object>();
+        AddStageRequests<GameObject>(requests, MergeKeys(stage.prefabs, commonPrefabs));
+        AddStageRequests<AudioClip>(requests, MergeKeys(stage.audios, commonAudios));
+        AddStageRequests<Texture2D>(requests, MergeKeys(stage.textures, null));
+        AddStageRequests<AnimationClip>(requests, MergeKeys(stage.animationClips, null));
+        AddStageRequests<RuntimeAnimatorController>(requests, MergeKeys(stage.animatorControllers, commonAnimatorControllers));
+        AddStageRequests<Sprite>(requests, MergeKeys(stage.sprites, commonSprites));
 
-        // 处理 Prefabs (GameObject)
-        foreach (string key in MergeKeys(stage.prefabs, commonPrefabs))
+        var validLocations = new Dictionary<ResourceDependency, IResourceLocation>();
+        foreach (var kvp in requests)
         {
-            if (string.IsNullOrEmpty(key)) continue;
-            keysWithTypes[key] = typeof(GameObject);
-
-            object addressableKey = key;
-            if (prefabRegistry != null && prefabRegistry.GetReference(key) is { } prefabRef && prefabRef.RuntimeKeyIsValid())
-            {
-                addressableKey = prefabRef;
-            }
-            keysWithAddressableKeys[key] = addressableKey;
-        }
-
-        // 处理 Audios (AudioClip)
-        foreach (string key in MergeKeys(stage.audios, commonAudios))
-        {
-            if (string.IsNullOrEmpty(key)) continue;
-            keysWithTypes[key] = typeof(AudioClip);
-
-            object addressableKey = key;
-            if (audioRegistry != null && audioRegistry.GetReference(key) is { } audioRef && audioRef.RuntimeKeyIsValid())
-            {
-                addressableKey = audioRef;
-            }
-            keysWithAddressableKeys[key] = addressableKey;
-        }
-
-        // 处理 Textures (Texture2D)
-        foreach (string key in MergeKeys(stage.textures, null))
-        {
-            if (string.IsNullOrEmpty(key)) continue;
-            keysWithTypes[key] = typeof(Texture2D);
-
-            object addressableKey = key;
-            if (textureRegistry != null && textureRegistry.GetReference(key) is { } textureRef && textureRef.RuntimeKeyIsValid())
-            {
-                addressableKey = textureRef;
-            }
-            keysWithAddressableKeys[key] = addressableKey;
-        }
-
-        // 处理 AnimationClips (AnimationClip)
-        foreach (string key in MergeKeys(stage.animationClips, null))
-        {
-            if (string.IsNullOrEmpty(key)) continue;
-            keysWithTypes[key] = typeof(AnimationClip);
-
-            object addressableKey = key;
-            if (animationClipRegistry != null && animationClipRegistry.GetReference(key) is { } animClipRef && animClipRef.RuntimeKeyIsValid())
-            {
-                addressableKey = animClipRef;
-            }
-            keysWithAddressableKeys[key] = addressableKey;
-        }
-
-        // 处理 AnimatorControllers (RuntimeAnimatorController)
-        foreach (string key in MergeKeys(stage.animatorControllers, commonAnimatorControllers))
-        {
-            if (string.IsNullOrEmpty(key)) continue;
-            keysWithTypes[key] = typeof(RuntimeAnimatorController);
-
-            object addressableKey = key;
-            if (animatorControllerRegistry != null && animatorControllerRegistry.GetReference(key) is { } animCtrlRef && animCtrlRef.RuntimeKeyIsValid())
-            {
-                addressableKey = animCtrlRef;
-            }
-            keysWithAddressableKeys[key] = addressableKey;
-        }
-
-        // 处理 Sprites (Sprite)
-        foreach (string key in MergeKeys(stage.sprites, commonSprites))
-        {
-            if (string.IsNullOrEmpty(key)) continue;
-            keysWithTypes[key] = typeof(Sprite);
-
-            object addressableKey = key;
-            if (spriteRegistry != null && spriteRegistry.GetReference(key) is { } spriteRef && spriteRef.RuntimeKeyIsValid())
-            {
-                addressableKey = spriteRef;
-            }
-            keysWithAddressableKeys[key] = addressableKey;
-        }
-
-        var validLocations = new Dictionary<string, IResourceLocation>();
-        foreach (var kvp in keysWithTypes)
-        {
-            string key = kvp.Key;
+            string key = kvp.Key.Key;
 #if UNITY_EDITOR
             // 保留精灵直接引用快路径，避免多图切片被错误解析为主对象。
-            if (kvp.Value == typeof(Sprite) && spriteRegistry != null)
+            if (kvp.Key.ResourceType == typeof(Sprite) && spriteRegistry != null)
             {
                 Sprite editorSprite = spriteRegistry.GetAsset(key);
                 if (editorSprite != null)
@@ -724,8 +677,9 @@ public class ResourceManager : MonoBehaviour
             }
 #endif
             IResourceLocation location = null;
-            yield return ResolveResourceLocation(key, keysWithAddressableKeys[key], kvp.Value, result => location = result);
-            if (location != null) validLocations.Add(key, location);
+            yield return ResolveResourceLocation(key, kvp.Value, kvp.Key.ResourceType, result => location = result);
+            if (generation != _stageGeneration) yield break;
+            if (location != null) validLocations.Add(kvp.Key, location);
         }
         var keysToDownload = validLocations.Values.ToList();
 
@@ -735,7 +689,7 @@ public class ResourceManager : MonoBehaviour
             Debug.Log($"[ResourceManager] 开始批量下载 {keysToDownload.Count} 个资源的依赖...");
             // 只下载已验证类型的位置，缺失键不会导致整个批次失败。
             var downloadHandle = Addressables.DownloadDependenciesAsync(keysToDownload);
-            yield return downloadHandle;
+            yield return AwaitOwnedOperation(downloadHandle);
 
             if (downloadHandle.Status != AsyncOperationStatus.Succeeded)
             {
@@ -747,100 +701,57 @@ public class ResourceManager : MonoBehaviour
                 Addressables.Release(downloadHandle);
             }
 
-            // 3. 逐个将资源加载至内存并存入对应的分类字典
-            foreach (var kvp in keysWithTypes)
-            {
-                string key = kvp.Key;
-                Type resType = kvp.Value;
-                if (!validLocations.TryGetValue(key, out var addressableKey)) continue;
+            if (generation != _stageGeneration) yield break;
 
-                if (resType == typeof(GameObject))
-                {
-                    var handle = Addressables.LoadAssetAsync<GameObject>(addressableKey);
-                    yield return handle;
-                    if (handle.Status == AsyncOperationStatus.Succeeded)
-                    {
-                        _gameObjectDict[key] = handle.Result;
-                        _handlesToRelease.Add(handle);
-                    }
-                    else Debug.LogError($"[ResourceManager] 加载 GameObject 失败！Key: {key}");
-                }
-                else if (resType == typeof(AudioClip))
-                {
-                    var handle = Addressables.LoadAssetAsync<AudioClip>(addressableKey);
-                    yield return handle;
-                    if (handle.Status == AsyncOperationStatus.Succeeded)
-                    {
-                        _audioDict[key] = handle.Result;
-                        _handlesToRelease.Add(handle);
-                    }
-                    else Debug.LogError($"[ResourceManager] 加载 AudioClip 失败！Key: {key}");
-                }
-                else if (resType == typeof(Texture2D))
-                {
-                    var handle = Addressables.LoadAssetAsync<Texture2D>(addressableKey);
-                    yield return handle;
-                    if (handle.Status == AsyncOperationStatus.Succeeded)
-                    {
-                        _textureDict[key] = handle.Result;
-                        _handlesToRelease.Add(handle);
-                    }
-                    else Debug.LogError($"[ResourceManager] 加载 Texture2D 失败！Key: {key}");
-                }
-                else if (resType == typeof(AnimationClip))
-                {
-                    var handle = Addressables.LoadAssetAsync<AnimationClip>(addressableKey);
-                    yield return handle;
-                    if (handle.Status == AsyncOperationStatus.Succeeded)
-                    {
-                        _animationDict[key] = handle.Result;
-                        _handlesToRelease.Add(handle);
-                    }
-                    else Debug.LogError($"[ResourceManager] 加载 AnimationClip 失败！Key: {key}");
-                }
-                else if (resType == typeof(RuntimeAnimatorController))
-                {
-                    var handle = Addressables.LoadAssetAsync<RuntimeAnimatorController>(addressableKey);
-                    yield return handle;
-                    if (handle.Status == AsyncOperationStatus.Succeeded)
-                    {
-                        _animatorControllerDict[key] = handle.Result;
-                        _handlesToRelease.Add(handle);
-                    }
-                    else Debug.LogError($"[ResourceManager] 加载 RuntimeAnimatorController 失败！Key: {key}");
-                }
-                else if (resType == typeof(Sprite))
-                {
-#if UNITY_EDITOR
-                    // 编辑器直引快路径：按注册表的直接 sprite 引用解析，与 m_SubObjectName 无关，
-                    // 保证编辑器内测试不受注册表重载时序影响（运行时构建仍走 Addressables 子对象名）。
-                    Sprite editorSprite = spriteRegistry != null ? spriteRegistry.GetAsset(key) : null;
-                    if (editorSprite)
-                    {
-                        _spriteDict[key] = editorSprite;
-                        _spriteKeys.Add(key);
-                        continue;
-                    }
-#endif
-                    var handle = Addressables.LoadAssetAsync<Sprite>(addressableKey);
-                    yield return handle;
-                    if (handle.Status == AsyncOperationStatus.Succeeded)
-                    {
-                        _spriteDict[key] = handle.Result;
-                        _spriteKeys.Add(key);
-                        _handlesToRelease.Add(handle);
-                    }
-                    else Debug.LogError($"[ResourceManager] 加载 Sprite 失败！Key: {key}");
-                }
+            // 3. 逐个将资源加载至内存并存入对应的分类字典
+            foreach (var request in validLocations)
+            {
+                if (generation != _stageGeneration) yield break;
+                var key = request.Key.Key;
+                var type = request.Key.ResourceType;
+                var location = request.Value;
+                if (type == typeof(GameObject)) yield return LoadStageAsset<GameObject>(key, location, generation);
+                else if (type == typeof(AudioClip)) yield return LoadStageAsset<AudioClip>(key, location, generation);
+                else if (type == typeof(Texture2D)) yield return LoadStageAsset<Texture2D>(key, location, generation);
+                else if (type == typeof(AnimationClip)) yield return LoadStageAsset<AnimationClip>(key, location, generation);
+                else if (type == typeof(RuntimeAnimatorController)) yield return LoadStageAsset<RuntimeAnimatorController>(key, location, generation);
+                else if (type == typeof(Sprite)) yield return LoadStageAsset<Sprite>(key, location, generation);
             }
         }
 
         if (RemoteStartup.Instance != null)
             yield return RemoteStartup.Instance.WaitForMinimumDisplay();
 
+        if (generation != _stageGeneration) yield break;
         CurrentState = ResourceState.LoadComplete;
         Debug.Log("[ResourceManager] 关卡预加载完成！");
         OnLoadComplete?.Invoke();
+    }
+    private void AddStageRequests<T>(Dictionary<ResourceDependency, object> requests, IEnumerable<string> keys) where T : UnityEngine.Object
+    {
+        foreach (string key in keys)
+            if (!string.IsNullOrEmpty(key)) requests[new ResourceDependency(typeof(T), key)] = ResolveRegisteredKey<T>(key);
+    }
+
+    private IEnumerator LoadStageAsset<T>(string key, IResourceLocation location, int generation) where T : UnityEngine.Object
+    {
+        var handle = Addressables.LoadAssetAsync<T>(location);
+        yield return AwaitOwnedOperation(handle);
+        if (generation != _stageGeneration)
+        {
+            if (handle.IsValid()) Addressables.Release(handle);
+            yield break;
+        }
+        if (handle.Status == AsyncOperationStatus.Succeeded)
+        {
+            _handlesToRelease.Add(handle);
+            CacheLoadedAsset(key, handle.Result);
+        }
+        else
+        {
+            Debug.LogError($"[ResourceManager] 加载 {typeof(T).Name} 失败！Key: {key}");
+            if (handle.IsValid()) Addressables.Release(handle);
+        }
     }
     #endregion
 
@@ -1167,16 +1078,23 @@ public class ResourceManager : MonoBehaviour
         }
 #endif
 
+        int generation = _stageGeneration;
         IResourceLocation location = null;
         yield return ResolveResourceLocation(key, ResolveRegisteredKey<T>(key), typeof(T), result => location = result);
-        if (location == null)
+        if (generation != _stageGeneration || location == null)
         {
             onComplete?.Invoke(null);
             yield break;
         }
 
         var handle = Addressables.LoadAssetAsync<T>(location);
-        yield return handle;
+        yield return AwaitOwnedOperation(handle);
+        if (generation != _stageGeneration)
+        {
+            if (handle.IsValid()) Addressables.Release(handle);
+            onComplete?.Invoke(null);
+            yield break;
+        }
 
         if (handle.Status == AsyncOperationStatus.Succeeded)
         {
@@ -1300,6 +1218,8 @@ public class ResourceManager : MonoBehaviour
             return;
         }
 
+        unchecked { _stageGeneration++; }
+        RemoteStartup.Instance?.HideLoading(this);
         CurrentState = ResourceState.Unloading;
         Debug.Log("[ResourceManager] 开始卸载关卡资源...");
 
@@ -1310,20 +1230,26 @@ public class ResourceManager : MonoBehaviour
         _animationDict.Clear();
         _animatorControllerDict.Clear();
         _spriteDict.Clear();
+        _spriteKeys.Clear();
 
         // 批量释放 Addressables 句柄，促使内部引用计数衰减，最终卸载内存
-        foreach (var handle in _handlesToRelease)
+        ReleaseOwnedHandles(_handlesToRelease);
+
+        CurrentState = ResourceState.UnloadComplete;
+        Debug.Log("[ResourceManager] 资源卸载完成！");
+        OnUnloadComplete?.Invoke();
+    }
+
+    private static void ReleaseOwnedHandles(List<AsyncOperationHandle> handles)
+    {
+        foreach (var handle in handles)
         {
             if (handle.IsValid())
             {
                 Addressables.Release(handle);
             }
         }
-        _handlesToRelease.Clear();
-
-        CurrentState = ResourceState.UnloadComplete;
-        Debug.Log("[ResourceManager] 资源卸载完成！");
-        OnUnloadComplete?.Invoke();
+        handles.Clear();
     }
     #endregion
 }

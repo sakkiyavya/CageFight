@@ -35,6 +35,7 @@ public sealed class StageGoalTracker : MonoBehaviour
     public float RemainingSeconds => Mathf.Max(0f,_timeLimit-(Time.time-_levelStart));
     public TMP_Text CountdownLabel => countdownText;
     private bool _finished;
+    private int _displayedSeconds = -1;
 
     /// <summary>
     /// 进入局内时初始化：读取模式与限时，定位我方大本营，
@@ -42,6 +43,9 @@ public sealed class StageGoalTracker : MonoBehaviour
     /// </summary>
     public void Setup(StageConfig config)
     {
+        LastEnemyMainBase = null;
+        _displayedSeconds = -1;
+        _timeLimit = 0f;
         _config = config;
         _finished = false;
         _enemyBase = null;
@@ -88,6 +92,13 @@ public sealed class StageGoalTracker : MonoBehaviour
     public void Clear()
     {
         _finished = true;
+        _config = null;
+        _friendlyBase = _enemyBase = _boss = null;
+        _friendlyHealth = _enemyHealth = null;
+        _bossHealth = null;
+        LastEnemyMainBase = null;
+        _timeLimit = 0f;
+        _displayedSeconds = -1;
         SetCountdownVisible(false);
     }
 
@@ -99,7 +110,12 @@ public sealed class StageGoalTracker : MonoBehaviour
         if (countdownText != null && _timeLimit > 0f)
         {
             float remaining = Mathf.Max(0f, _timeLimit - (Time.time - _levelStart));
-            countdownText.text = FormatTime(remaining);
+            int seconds = Mathf.CeilToInt(remaining);
+            if (seconds != _displayedSeconds)
+            {
+                _displayedSeconds = seconds;
+                countdownText.text = FormatTime(remaining);
+            }
         }
 
         bool friendlyDead = _friendlyBaseExpected &&

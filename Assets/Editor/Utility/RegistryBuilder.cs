@@ -439,6 +439,7 @@ public static class RegistryBuilder
 
     private static void MarkDirty(ScriptableObject registry)
     {
+        (registry as IResourceRegistry)?.InvalidateCache();
         EditorUtility.SetDirty(registry);
     }
 }

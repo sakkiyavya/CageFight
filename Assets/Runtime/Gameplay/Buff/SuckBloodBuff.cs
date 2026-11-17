@@ -1,37 +1,70 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 数值类buff实例，此buff为增加10%的吸血率
-/// </summary>
+/// <summary>吸血增益定义；数值与持续时间由目标上的状态组件持有。</summary>
 public class SuckBloodBuff : BuffBase
 {
-    public override bool isDeBuff => false;          // 增益Buff
-    public override float buffSustainTime => 10f;    // 持续时间10s
-    float value = 0.1f;                              // 吸血率
-    #region 公开接口
-    /// <summary>
-    /// 将配置的吸血比例累加到目标属性，使其后续攻击能够获得额外吸血。
-    /// </summary>
-    /// <param name="prop">需要增加吸血比例的目标属性组件。</param>
-    /// <returns>效果应用完成后返回 <see langword="true"/>。</returns>
+    public override bool isDeBuff => false;
+    public override float buffSustainTime => 10f;
     protected override bool ApplyBuffInternal(GameObjectProperty prop)
     {
-        prop.suckBlood += value;
+        var state = prop.GetComponent<SuckBloodState>();
+        if (!state) state = prop.gameObject.AddComponent<SuckBloodState>();
+        state.Add(this, .1f, buffSustainTime);
         return true;
     }
-
-
-    /// <summary>
-    /// 从目标属性中扣除本 Buff 增加的吸血比例，恢复应用前的数值。
-    /// </summary>
-    /// <param name="prop">需要移除吸血加成的目标属性组件。</param>
-    /// <returns>效果撤销完成后返回 <see langword="true"/>。</returns>
     public override bool CancelBuff(GameObjectProperty prop)
     {
-        prop.suckBlood -= value;
-        return true;
+        if (!prop) return false;
+        var state = prop.GetComponent<SuckBloodState>();
+        return state && state.Remove(this);
     }
-    #endregion
+}
+
+internal sealed class SuckBloodState : MonoBehaviour
+{
+    struct Layer { public SuckBloodBuff source; public float amount, expires; }
+    readonly List<Layer> layers = new List<Layer>();
+    GameObjectProperty prop;
+    CharacterHealth health;
+    void Awake() { prop = GetComponent<GameObjectProperty>(); health = GetComponent<CharacterHealth>(); }
+    public void Add(SuckBloodBuff source, float amount, float duration)
+    {
+        enabled = true;
+        layers.Add(new Layer { source = source, amount = amount, expires = Time.time + duration });
+        prop.suckBlood += amount;
+    }
+    public bool Remove(SuckBloodBuff source)
+    {
+        for (int i = 0; i < layers.Count; i++)
+            if (layers[i].source == source) { RemoveAt(i); return true; }
+        return false;
+    }
+    bool HasSource(SuckBloodBuff source)
+    {
+        foreach (var layer in layers) if (layer.source == source) return true;
+        return false;
+    }
+    void Update()
+    {
+        for (int i = layers.Count - 1; i >= 0; i--)
+            if (Time.time >= layers[i].expires) RemoveAt(i);
+    }
+    void RemoveAt(int index)
+    {
+        var layer = layers[index];
+        layers.RemoveAt(index);
+        prop.suckBlood -= layer.amount;
+        if (health && !HasSource(layer.source)) health.RemoveBuff(layer.source);
+        if (layers.Count == 0) enabled = false;
+    }
+    void OnDisable()
+    {
+        foreach (var layer in layers)
+        {
+            prop.suckBlood -= layer.amount;
+            if (health) health.RemoveBuff(layer.source);
+        }
+        layers.Clear();
+    }
 }

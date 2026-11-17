@@ -23,7 +23,7 @@ public class AudioMapping
 /// 同时通过条件编译宏包裹原本的硬引用，确保在编辑器下免打包预览。
 /// </summary>
 [CreateAssetMenu(fileName = "AudioRegistry", menuName = "ResourcesSystem/Audio Registry")]
-public class AudioRegistry : ScriptableObject
+public class AudioRegistry : ScriptableObject, IResourceRegistry
 {
     public List<AudioMapping> mappings = new List<AudioMapping>();            // Inspector 中配置的全部音频键与资源引用。
 
@@ -31,6 +31,19 @@ public class AudioRegistry : ScriptableObject
 
 #if UNITY_EDITOR
     private Dictionary<string, AudioClip> _dictEditor;                        // 编辑器中按逻辑键查询音频强引用的预览索引。
+#endif
+
+    public void InvalidateCache()
+    {
+        _dictReference = null;
+#if UNITY_EDITOR
+        _dictEditor = null;
+#endif
+    }
+
+    private void OnEnable() => InvalidateCache();
+#if UNITY_EDITOR
+    private void OnValidate() => InvalidateCache();
 #endif
 
     #region 索引初始化
@@ -72,6 +85,7 @@ public class AudioRegistry : ScriptableObject
     /// <returns>对应的 Addressables 引用；键不存在时返回 <see langword="null"/>。</returns>
     public AssetReferenceT<AudioClip> GetReference(string key)
     {
+        if (string.IsNullOrEmpty(key)) return null;
         if (_dictReference == null) Initialize();
         
         if (_dictReference.TryGetValue(key, out var reference))
@@ -89,6 +103,7 @@ public class AudioRegistry : ScriptableObject
     /// <returns>编辑器预览用音频片段；键不存在或运行于玩家构建时返回 <see langword="null"/>。</returns>
     public AudioClip GetAsset(string key)
     {
+        if (string.IsNullOrEmpty(key)) return null;
 #if UNITY_EDITOR
         if (_dictEditor == null) Initialize();
         

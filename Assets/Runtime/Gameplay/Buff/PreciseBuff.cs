@@ -89,11 +89,13 @@ internal class PreciseState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
+    private CharacterHealth health;
     private float baseAtkRate;        // 首层施加时快照的基础攻速。
 
     private void Awake()
     {
         prop = GetComponent<GameObjectProperty>();
+        health = GetComponent<CharacterHealth>();
     }
 
     /// <summary>
@@ -104,6 +106,7 @@ internal class PreciseState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
+        enabled = true;
         if (layers.Count == 0)
             baseAtkRate = prop.atkRate;
 
@@ -137,7 +140,7 @@ internal class PreciseState : MonoBehaviour
 
     private void Update()
     {
-        // 倒序清理到期层；全部到期后本管理器会销毁自身并精确还原。
+        // 倒序清理到期层；空闲时停用并保留组件，支持同帧重新施加。
         for (int i = layers.Count - 1; i >= 0; i--)
         {
             if (Time.time >= layers[i].expireTime)
@@ -147,13 +150,17 @@ internal class PreciseState : MonoBehaviour
 
     private void RemoveAt(int index)
     {
+        var source = layers[index].source;
         layers.RemoveAt(index);
+        bool stillPresent = false;
+        foreach (var layer in layers) if (layer.source == source) { stillPresent = true; break; }
+        if (health != null && !stillPresent) health.RemoveBuff(source);
         ApplyEffect();
 
         if (layers.Count == 0)
         {
             prop.atkRate = baseAtkRate;
-            Destroy(this);
+            enabled = false;
         }
     }
 
@@ -182,6 +189,8 @@ internal class PreciseState : MonoBehaviour
         if (prop != null && layers.Count > 0)
             prop.atkRate = baseAtkRate;
 
+        if (health != null)
+            foreach (var layer in layers) health.RemoveBuff(layer.source);
         layers.Clear();
     }
 }

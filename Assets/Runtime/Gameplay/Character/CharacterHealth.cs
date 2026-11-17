@@ -370,9 +370,9 @@ public class CharacterHealth : MonoBehaviour, ICollide
                 Die(d);
         }
         if (d.missed)
-            DamageTextPool.Instance.ShowMiss(transform.position + Vector3.up);
+            DamageTextPool.Instance?.ShowMiss(transform.position + Vector3.up);
         else
-            DamageTextPool.Instance.ShowDamage(d, transform.position + Vector3.up);
+            DamageTextPool.Instance?.ShowDamage(d, transform.position + Vector3.up);
         return d;
     }
 
@@ -390,7 +390,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
         _prop.currentHp = Mathf.Min(_prop.currentHp + healValue, _prop.maxHp);
         ShowBarTemporarily();
 
-        DamageTextPool.Instance.ShowHeal(healValue, transform.position + Vector3.up * 1.5f);
+        DamageTextPool.Instance?.ShowHeal(healValue, transform.position + Vector3.up * 1.5f);
     }
 
     /// <summary>

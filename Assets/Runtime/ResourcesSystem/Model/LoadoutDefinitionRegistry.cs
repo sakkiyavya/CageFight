@@ -152,7 +152,7 @@ public sealed class LoadoutDefinitionRegistry : ScriptableObject
 
     private void NormalizeDefaults()
     {
-        if (!engineerById.ContainsKey(defaultEngineerId))
+        if (string.IsNullOrWhiteSpace(defaultEngineerId) || !engineerById.ContainsKey(defaultEngineerId))
         {
             defaultEngineerId = string.Empty;
             foreach (KeyValuePair<string, EngineerDefinition> entry in engineerById)
@@ -162,7 +162,7 @@ public sealed class LoadoutDefinitionRegistry : ScriptableObject
             }
         }
 
-        if (!raceById.ContainsKey(defaultRaceId))
+        if (string.IsNullOrWhiteSpace(defaultRaceId) || !raceById.ContainsKey(defaultRaceId))
         {
             defaultRaceId = string.Empty;
             foreach (KeyValuePair<string, RaceDefinition> entry in raceById)

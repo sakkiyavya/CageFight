@@ -124,6 +124,9 @@ public class DamageSource : MonoBehaviour
     /// </summary>
     protected virtual void OnEnable()
     {
+        // Targets are assigned by the shooter after Get(); never inherit a previous shot.
+        target = null;
+        damage.target = null;
         Init();
     }
     #endregion

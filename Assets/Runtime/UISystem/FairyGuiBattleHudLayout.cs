@@ -48,6 +48,10 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     readonly Rect resourceArtRect;
     readonly GImage upgradeArt,removeArt;
     float countdownAlpha = 1;
+    readonly GTextField battleTimer;
+    readonly GTextField[] cooldownLabels = new GTextField[3];
+    readonly int[] displayedCooldowns = { int.MinValue, int.MinValue, int.MinValue };
+    int displayedTimer = -1;
     public bool Expanded { get; private set; }
     public int BuildingPointer = int.MinValue, SpellPointer = int.MinValue;
 
@@ -55,6 +59,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     {
         this.root=root;this.view=view;enteredAt=Time.time;
         fan=view.GetController("BuildFan");
+        battleTimer=view.GetChild("BattleTimer")?.asTextField;
+        for(int i=0;i<cooldownLabels.Length;i++)cooldownLabels[i]=view.GetChild("CooldownText"+(i+1))?.asTextField;
         foreach(var item in items)
         {
             if(!Managed(item.relativePath))continue;
@@ -190,10 +196,11 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         foreach(var target in targets)SetNativeRect(target.rect,Fit(target.design));
         foreach(var pair in decorations)
         {Rect r=Fit(pair.Value);pair.Key.SetXY(r.x,r.y);pair.Key.SetSize(r.width,r.height);}
+        float textScale=TextScale;
         foreach(var pair in textSizes)
         {
             var format=pair.Key.textFormat;
-            int size=Mathf.Max(1,Mathf.RoundToInt(pair.Value*TextScale));
+            int size=Mathf.Max(1,Mathf.RoundToInt(pair.Value*textScale));
             if(format.size!=size){format.size=size;pair.Key.textFormat=format;}
         }
         for(int i=0;i<masks.Count;i++)
@@ -203,11 +210,16 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             if(mask.width!=r.width||mask.height!=r.height)mask.DrawEllipse(r.width,r.height,Color.white);
             mask.parent.SetSize(GRoot.inst.width,GRoot.inst.height);
             view.GetChild("SpellFrame"+(i+1)).visible=SpellTexture("Item/Magic"+(i+1))==null;
-            var cooldown=view.GetChild("CooldownText"+(i+1))?.asTextField;
+            var cooldown=cooldownLabels[i];
             if(cooldown!=null)
             {
                 float remaining=spells?spells.RemainingCooldown(i):0;
-                cooldown.text=remaining>.05f?Mathf.CeilToInt(remaining).ToString():"";
+                int seconds=remaining>.05f?Mathf.CeilToInt(remaining):0;
+                if(seconds!=displayedCooldowns[i])
+                {
+                    displayedCooldowns[i]=seconds;
+                    cooldown.text=seconds>0?seconds.ToString():"";
+                }
             }
         }
         foreach(var input in inputs)
@@ -216,11 +228,15 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             if(input.gameObject.activeSelf!=wanted)input.gameObject.SetActive(wanted);
             SetNativeRect((RectTransform)input.transform,Fit(input.Design));
         }
-        var timer=view.GetChild("BattleTimer")?.asTextField;
-        if(timer!=null)
+        if(battleTimer!=null)
         {
             float seconds=goal&&goal.HasCountdown?goal.RemainingSeconds:Time.time-enteredAt;
-            int whole=Mathf.Max(0,Mathf.CeilToInt(seconds));timer.text=$"{whole/60:00}:{whole%60:00}";
+            int whole=Mathf.Max(0,Mathf.CeilToInt(seconds));
+            if(whole!=displayedTimer)
+            {
+                displayedTimer=whole;
+                battleTimer.text=$"{whole/60:00}:{whole%60:00}";
+            }
         }
     }
     // Called after graphic mirroring, so presentation motion is never overwritten

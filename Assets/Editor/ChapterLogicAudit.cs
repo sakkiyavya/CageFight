@@ -57,16 +57,15 @@ public static class ChapterLogicAudit
                 EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
                 report.AppendLine("PASS " + path + ": chapter 1 mine, chapter 2 grass; repeated switches preserve bounds.");
             }
-            string second = AssetDatabase.GUIDToAssetPath("ff5f55e1c0c5f5041b878fb1b3ce4b62");
-            if (!string.IsNullOrEmpty(second) && Path.GetFileNameWithoutExtension(second) != "Stage23")
-            {
-                string error = AssetDatabase.RenameAsset(second,"Stage23");
-                if (!string.IsNullOrEmpty(error)) throw new Exception(error);
-                report.AppendLine("PASS renamed chapter 2 stage asset to Stage23, GUID preserved.");
-            }
             var configs = AssetDatabase.FindAssets("t:StageConfig",new[]{"Assets/RemoteResource"}).Select(g => AssetDatabase.LoadAssetAtPath<StageConfig>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
             foreach (var duplicate in configs.GroupBy(c => c.stageId).Where(g => g.Count() > 1)) throw new Exception("Duplicate global stage ID: " + duplicate.Key);
             var settings = UnityEditor.AddressableAssets.AddressableAssetSettingsDefaultObject.Settings;
+            if (settings == null) throw new InvalidOperationException("Addressables settings are missing.");
+            var stageGroup = settings.FindGroup("StageConfig");
+            if (stageGroup != null)
+                foreach (var entry in stageGroup.entries)
+                    if (string.IsNullOrEmpty(AssetDatabase.GUIDToAssetPath(entry.guid)))
+                        report.AppendLine("WARN stale stage registration: " + entry.address + " GUID=" + entry.guid);
             foreach (var config in configs.Where(c => c.stageId > 0 && c.stageId < 880).OrderBy(c => c.stageId))
             {
                 var entry = settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(config)));

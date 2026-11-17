@@ -88,9 +88,10 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
     public void SetFairyGuiPresentation(GComponent presentation)
     {
         StopSequence();
-        if (_fairyView != null)
+        if (IsFairyObjectAlive(_fairyView))
             _fairyView.visible = false;
 
+        if (!IsFairyObjectAlive(presentation)) presentation = null;
         _fairyView = presentation;
         // Editor-only portrait follows Avatar layout; runtime uses the dialogue entry sprite.
         GObject preview = presentation?.GetChild("AvatarPreview");
@@ -116,7 +117,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         if (!enabled && _fairyView != null)
         {
             StopSequence();
-            if (!_fairyView.isDisposed) _fairyView.visible = false;
+            if (IsFairyObjectAlive(_fairyView)) _fairyView.visible = false;
             _fairyView = null;
             _fairyAvatar = null;
             _fairyBubble = null;
@@ -591,22 +592,27 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         HideAll();
     }
 
+    private static bool IsFairyObjectAlive(GObject obj)
+    {
+        return obj != null && !obj.isDisposed && obj.displayObject != null && obj.displayObject.cachedTransform != null;
+    }
+
     private void HideAll()
     {
-        if (_fairyAvatar != null && !_fairyAvatar.isDisposed)
+        if (IsFairyObjectAlive(_fairyAvatar))
         {
             _fairyAvatar.visible = false;
             _fairyAvatar.SetScale(1f, 1f);
             _fairyAvatar.rotation = 0f;
         }
-        if (_fairyBubble != null && !_fairyBubble.isDisposed)
+        if (IsFairyObjectAlive(_fairyBubble))
         {
             _fairyBubble.visible = false;
             _fairyBubble.alpha = 1f;
             _fairyBubble.SetScale(1f, 1f);
             _fairyBubble.SetXY(_fairyBubbleBaseX, _fairyBubbleBaseY);
         }
-        if (_fairyView != null && !_fairyView.isDisposed)
+        if (IsFairyObjectAlive(_fairyView))
             _fairyView.visible = false;
         if (guideAvatar != null)
             guideAvatar.gameObject.SetActive(false);

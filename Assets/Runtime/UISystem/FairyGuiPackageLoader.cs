@@ -18,6 +18,9 @@ public static class FairyGuiPackageLoader
         public bool Failed;
         public string Error;
         public bool Warned;
+        public bool OwnsPackage;
+        public AsyncOperationHandle<IList<UnityEngine.Object>> Handle;
+        public Action<AsyncOperationHandle<IList<UnityEngine.Object>>> Completion;
         public readonly Dictionary<string, Texture2D> Textures =
             new Dictionary<string, Texture2D>(StringComparer.Ordinal);
     }
@@ -41,6 +44,30 @@ public static class FairyGuiPackageLoader
     private static readonly Dictionary<string, PackageState> States =
         new Dictionary<string, PackageState>(StringComparer.Ordinal);
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Reset()
+    {
+        foreach (var pair in States)
+        {
+            if (pair.Value.OwnsPackage && UIPackage.GetByName(pair.Key) != null)
+                UIPackage.RemovePackage(pair.Key);
+            ReleaseState(pair.Value);
+        }
+        States.Clear();
+    }
+
+    private static void ReleaseState(PackageState state)
+    {
+        if (state.Handle.IsValid())
+        {
+            if (state.Completion != null) state.Handle.Completed -= state.Completion;
+            Addressables.Release(state.Handle);
+        }
+        state.Handle = default;
+        state.Completion = null;
+        state.Textures.Clear();
+    }
+
     /// <summary>包是否已加入 UIPackage 并可直接创建对象。</summary>
     public static bool IsReady(string package) => UIPackage.GetByName(package) != null;
 
@@ -57,7 +84,14 @@ public static class FairyGuiPackageLoader
             BeginLoad(package);
             return false;
         }
-        if (state.Ready) return true;
+        if (state.Ready)
+        {
+            // The package was removed outside this loader; its cached atlas is no longer usable.
+            ReleaseState(state);
+            States.Remove(package);
+            BeginLoad(package);
+            return false;
+        }
         if (state.Failed && !state.Warned)
         {
             state.Warned = true;
@@ -76,18 +110,23 @@ public static class FairyGuiPackageLoader
 
         AsyncOperationHandle<IList<UnityEngine.Object>> handle =
             Addressables.LoadAssetsAsync<UnityEngine.Object>("fgui_" + package, null, true);
-        handle.Completed += operation => Complete(package, state, operation);
+        state.Handle = handle;
+        state.Completion = operation => Complete(package, state, operation);
+        handle.Completed += state.Completion;
     }
 
     private static void Complete(string package, PackageState state,
         AsyncOperationHandle<IList<UnityEngine.Object>> handle)
     {
+        if (state.Completion != null) handle.Completed -= state.Completion;
+        state.Completion = null;
         if (handle.Status != AsyncOperationStatus.Succeeded)
         {
             state.Failed = true;
             state.Error = handle.OperationException != null
                 ? handle.OperationException.Message
                 : "Addressables 返回失败（标签 fgui_" + package + " 是否已配置？）";
+            ReleaseState(state);
             return;
         }
 
@@ -106,6 +145,7 @@ public static class FairyGuiPackageLoader
             {
                 var resolver = new ResourceResolver(state);
                 UIPackage.AddPackage(description, package, resolver.Load);
+                state.OwnsPackage = true;
             }
             state.Ready = true;
             Debug.Log("[FairyGuiPackageLoader] " + package + " 就绪（纹理 " + state.Textures.Count + " 张）");
@@ -114,6 +154,7 @@ public static class FairyGuiPackageLoader
         {
             state.Failed = true;
             state.Error = error.Message;
+            ReleaseState(state);
         }
     }
 }
