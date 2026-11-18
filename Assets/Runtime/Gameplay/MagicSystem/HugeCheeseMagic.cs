@@ -28,8 +28,11 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
 
     private static readonly Collider2D[] hitBuffer = new Collider2D[32];
 
+    private SpellFieldVisual visual;
+
     private void Awake()
     {
+        TryGetComponent(out visual);
         animator = GetComponent<Animator>();
         if (giantBuff == null)
             giantBuff = GetComponent<GiantBuff>();
@@ -58,6 +61,7 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
         }
 
         transform.position = target;
+        if (visual) visual.Begin(target, radius);
         casterSide = caster.Side;
         startedAt = Time.time;
         applied = false;
@@ -89,6 +93,7 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
     /// </summary>
     private void ApplyGiant()
     {
+        if (visual) visual.Pulse();
         if (applied || giantBuff == null)
             return;
 

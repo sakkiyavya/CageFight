@@ -461,8 +461,13 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
                 GObject host = slot.GetChild("SpellIcon");
                 if (frame != null && host != null)
                 {
-                    host.SetXY(frame.x + frame.width * 0.212f, frame.y + frame.height * 0.214f);
-                    host.SetSize(frame.width * 0.586f, frame.height * 0.574f);
+                    float innerWidth = frame.width * 0.586f;
+                    float innerHeight = frame.height * 0.574f;
+                    // Leave room for the frame's bevel, including for square icons.
+                    float inset = Mathf.Min(innerWidth, innerHeight) * 0.065f;
+                    host.SetXY(frame.x + frame.width * 0.212f + inset,
+                        frame.y + frame.height * 0.214f + inset);
+                    host.SetSize(innerWidth - 2f * inset, innerHeight - 2f * inset);
                     if (host != icon)
                     {
                         icon.SetXY(0, 0);
@@ -472,34 +477,7 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
                 icon.autoSize = false;
                 icon.align = AlignType.Center;
                 icon.verticalAlign = VertAlignType.Middle;
-                icon.fill = FillType.ScaleNoBorder;
-                // ScaleNoBorder 只负责等比铺满，不会自动裁掉超出 loader 的内容。
-                // 直接在内容容器裁切，旧包没有 SpellIconClip 时也不会越界。
-                var viewport = (Container)icon.displayObject;
-                var aperture = new Shape();
-                viewport.AddChild(aperture);
-                viewport.mask = aperture;
-                Action resizeAperture = () =>
-                {
-                    float w = icon.width;
-                    float h = icon.height;
-                    float bevel = Mathf.Min(w, h) * 0.11f;
-                    aperture.SetSize(w, h);
-                    aperture.DrawPolygon(new[]
-                    {
-                        new Vector2(bevel, 0), new Vector2(w - bevel, 0),
-                        new Vector2(w, bevel), new Vector2(w, h - bevel),
-                        new Vector2(w - bevel, h), new Vector2(bevel, h),
-                        new Vector2(0, h - bevel), new Vector2(0, bevel)
-                    }, Color.white);
-                };
-                resizeAperture();
-                viewport.clipRect = new Rect(0, 0, icon.width, icon.height);
-                icon.onSizeChanged.Add(() =>
-                {
-                    viewport.clipRect = new Rect(0, 0, icon.width, icon.height);
-                    resizeAperture();
-                });
+                icon.fill = FillType.Scale;
             }
             if (slot.GetChild("SpellName") is GTextField name)
                 name.autoSize = AutoSizeType.Shrink;
@@ -538,7 +516,11 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
         ResourceManager resources = ResourceManager.Instance;
         _spellList.Clear();
         if (resources != null)
-            _spellList.AddRange(resources.SpellDefinitions);
+        {
+            foreach (var spell in resources.SpellDefinitions)
+                if (spell != null && !ShopProductCatalog.IsEngineerInnateSpell(spell.Id, resources))
+                    _spellList.Add(spell);
+        }
 
         _spellPageIndex = Mathf.Clamp(_spellPageIndex, 0, SpellPageCount() - 1);
 

@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Strange mine Magic
   m_EditorClassIdentifier: 
   id: strange_mine_magic
-  displayName: Strange mine Magic
+  displayName: "\u9B54\u80FD\u6CD5\u672F"
   iconKey: Magic UI_10
   cooldown: 15
+  description: "\u795E\u5947\u7684\u6CD5\u672F\uFF0C\u4F55\u4E0D\u81EA\u5DF1\u8BD5\u8BD5\uFF1F"
   goldCost: 300
   castPrefabKey: Strange mine
   deliveryType: 1

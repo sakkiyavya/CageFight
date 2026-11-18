@@ -51,8 +51,11 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
 
     private static readonly Collider2D[] hitBuffer = new Collider2D[32];
 
+    private SpellFieldVisual visual;
+
     private void Awake()
     {
+        TryGetComponent(out visual);
         animator = GetComponent<Animator>();
         body = GetComponent<SpriteRenderer>();
         if (audioSource == null)
@@ -92,6 +95,7 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
         }
 
         transform.position = target;
+        if (visual) visual.Begin(target, radius);
         casterSide = caster.Side;
         casterObject = caster.gameObject;
         startedAt = Time.time;
@@ -141,6 +145,7 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
             return;
 
         damageDealt = true;
+        if (visual) visual.Pulse();
 
         // 伤害帧：隐藏警示圈。
         if (warningCircle != null)

@@ -5,7 +5,7 @@ using UnityEngine;
 [DefaultExecutionOrder(100), DisallowMultipleComponent, RequireComponent(typeof(EngineerController))]
 public sealed class HoverWrenchWeapon : MonoBehaviour
 {
-    [Header("Visuals (authored on the engineer prefab)")]
+    [Header("外观与资源")]
     public Transform visualRoot;
     public Transform barrelPivot;
     public Transform barrel;
@@ -15,13 +15,13 @@ public sealed class HoverWrenchWeapon : MonoBehaviour
     public float chargeTime = .22f;
     public GameObject projectilePrefab;
     public CompanionFeedback feedback;
-    [Header("Follow / aim")]
+    [Header("跟随与瞄准")]
     public Vector2 followOffset = new Vector2(-.95f, 2.5f);
     [Min(.01f)] public float followSmoothTime = .09f;
     [Min(0)] public float bobHeight = .045f;
     [Min(0)] public float bobFrequency = 1.5f;
     [Min(1)] public float turnSpeed = 720;
-    [Header("Attack")]
+    [Header("攻击参数")]
     public LayerMask targetLayers = ~0;
     [Min(.1f)] public float range = 7;
     [Min(.02f)] public float scanInterval = .2f;
@@ -165,7 +165,7 @@ public sealed class HoverWrenchWeapon : MonoBehaviour
         if (shotsRemaining <= 0) shotsRemaining = Mathf.Max(1, burstCount);
         shot.transform.SetPositionAndRotation(muzzle.position, barrelPivot.rotation);
         projectile.Launch(this, owner, barrelPivot.right, Mathf.Max(1, Mathf.RoundToInt(stats.atk * damageMultiplier)),
-            projectileSpeed, Mathf.Min(range, Vector2.Distance(muzzle.position, targetCollider.bounds.center) + .5f), knockback, targetLayers);
+            projectileSpeed, range, knockback, targetLayers);
         projectiles.Add(projectile);
         if (dockedWrench) dockedWrench.enabled = false;
         ShotsFired++; shotsRemaining--;

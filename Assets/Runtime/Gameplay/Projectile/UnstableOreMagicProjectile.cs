@@ -43,6 +43,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
     [SerializeField, ResourceKey(typeof(AudioClip))]
     private string explosionAudioKey = "BOOM.LV.3"; // 爆炸音效资源键。
 
+    private UnstableOreSpectacle spectacle;
     private Animator animator;
     private SpriteRenderer body;
     private Sprite flightSprite;            // 抛射飞行贴图（对象池复用后还原，防止爆炸帧残留）。
@@ -67,6 +68,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
 
     private void Awake()
     {
+        spectacle = GetComponent<UnstableOreSpectacle>();
         animator = GetComponent<Animator>();
         body = GetComponent<SpriteRenderer>();
         if (body != null)
@@ -121,6 +123,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
         casterSide = caster.Side;
         casterObject = caster.gameObject;
         initialized = true;
+        if (spectacle) spectacle.Begin(start, target, arcHeight, explosionRadius, body);
     }
 
     private void Update()
@@ -136,6 +139,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
             Vector3.up * (4f * arcHeight * t * (1f - t));
         transform.rotation = launchRotation * Quaternion.Euler(0f, 0f, spinSpeed * elapsed);
 
+        if (spectacle) spectacle.Flight(t);
         if (t < 1f)
             return;
 
@@ -152,6 +156,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
             return;
 
         exploding = true;
+        if (spectacle) spectacle.Touchdown();
 
         if (animator != null)
         {
@@ -179,6 +184,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
             return;
 
         damageDealt = true;
+        if (spectacle) spectacle.Detonate();
 
         int count = Physics2D.OverlapCircleNonAlloc(
             transform.position, explosionRadius, hitBuffer, targetLayers);

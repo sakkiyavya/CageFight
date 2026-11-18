@@ -8,6 +8,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 814785020123244401}
   - component: {fileID: 8662081966043386095}
   - component: {fileID: 3854385577037633772}
   - component: {fileID: 7340000000000000001}
@@ -224,3 +225,17 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &814785020123244401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3117329686390391853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06dc24b120e341ff9f03cfa26d17f001, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  style: 0
+  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}

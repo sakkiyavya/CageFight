@@ -8,8 +8,13 @@ public sealed class CompanionProjectileFeedback : MonoBehaviour
     SpriteRenderer sprite;
     CompanionFeedback source;
     float age;
+    float trailWidth;
     bool running;
-    void Awake() { sprite = GetComponent<SpriteRenderer>(); }
+    void Awake()
+    {
+        sprite = GetComponent<SpriteRenderer>();
+        if (trail) trailWidth = trail.widthMultiplier;
+    }
     void OnEnable() { running = false; age = 0; if (trail) { trail.emitting = false; trail.Clear(); } }
     void OnDisable()
     {
@@ -24,7 +29,9 @@ public sealed class CompanionProjectileFeedback : MonoBehaviour
         if (trail)
         {
             trail.Clear(); trail.sortingLayerID = sprite.sortingLayerID;
-            trail.sortingOrder = sprite.sortingOrder - 1; trail.emitting = true;
+            trail.sortingOrder = sprite.sortingOrder - 1;
+            trail.widthMultiplier = trailWidth * (style == CompanionFeedback.Style.Rivet ? 1.45f : 1.3f);
+            trail.emitting = true;
         }
         if (style == CompanionFeedback.Style.Broom) transform.localScale = Vector3.one * .65f;
     }

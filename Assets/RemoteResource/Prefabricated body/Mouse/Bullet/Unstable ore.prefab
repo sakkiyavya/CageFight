@@ -8,6 +8,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 254228961845230583}
   - component: {fileID: 8670041973278518816}
   - component: {fileID: 6732433491416998980}
   - component: {fileID: 4614113220768179848}
@@ -224,6 +225,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   flightSprite: {fileID: 1420310935, guid: d1eb172cf6f3dad41adcc8c0ffe5f760, type: 3}
   moveSpeed: 12
+  maxArcHeight: 1.65
   arriveDistance: 0.1
   canBeIntercepted: 1
   explosionRadius: 1.5
@@ -331,3 +333,16 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &254228961845230583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6085967849312817081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b082eeee296045a9b7d1b3fd9fbfbf50, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}

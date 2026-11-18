@@ -32,8 +32,11 @@ public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInst
     private bool active;
     private bool ending;
 
+    private SpellFieldVisual visual;
+
     private void Awake()
     {
+        TryGetComponent(out visual);
         animator = GetComponent<Animator>();
         if (paralysisBuff == null)
             paralysisBuff = GetComponent<ParalysisDebuff>();
@@ -75,6 +78,7 @@ public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInst
         }
 
         transform.position = target;
+        if (visual) visual.Begin(target, radius);
         side = caster.Side;
         startedAt = Time.time;
         nextTick = startedAt + tickInterval;
@@ -114,6 +118,7 @@ public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInst
         if (!ending && elapsed >= duration)
         {
             ending = true;
+            if (visual) visual.Fade();
             endingAt = Time.time;
 
             // 生效结束：隐藏警示圈（生效期间一直显示）。
@@ -139,6 +144,7 @@ public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInst
     /// </summary>
     private void ApplyParalysis()
     {
+        if (visual) visual.Pulse();
         int count = Physics2D.OverlapCircleNonAlloc(
             transform.position, radius, hitBuffer, targetLayers);
 

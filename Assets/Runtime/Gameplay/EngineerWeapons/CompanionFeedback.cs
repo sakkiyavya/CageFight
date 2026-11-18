@@ -45,19 +45,19 @@ public sealed class CompanionFeedback : MonoBehaviour
         movingPart.localScale = Vector3.one;
         if (style == Style.Rivet)
         {
-            body.localRotation = Quaternion.Euler(0, 0, (idle + lean + kick * 5) * motion);
-            movingPart.localPosition = partRest + Vector3.left * (.095f * kick * motion);
+            body.localRotation = Quaternion.Euler(0, 0, (idle + lean + kick * 9) * motion);
+            movingPart.localPosition = partRest + Vector3.left * (.14f * kick * motion);
         }
         else if (style == Style.Broom)
         {
-            body.localRotation = Quaternion.Euler(0, 0, (idle + lean - charge * 13 + settle * 23) * motion);
+            body.localRotation = Quaternion.Euler(0, 0, (idle + lean - charge * 17 + settle * 29) * motion);
             body.localPosition = bodyRest + new Vector3(-charge * .055f + kick * .06f, -charge * .025f) * motion;
             if (hanging) hanging.localRotation = Quaternion.Euler(0, 0,
                 (Mathf.Sin(Time.time * 2.6f - .6f) * 4 - lean * 1.5f + settle * 26) * motion);
         }
         else
         {
-            body.localRotation = Quaternion.Euler(0, 0, (idle + lean + kick * 6 - catchKick * 8) * motion);
+            body.localRotation = Quaternion.Euler(0, 0, (idle + lean + kick * 9 - catchKick * 14) * motion);
             body.localPosition = bodyRest + Vector3.left * ((kick * .065f + catchKick * .045f) * motion);
             if (dock)
             {
@@ -79,14 +79,14 @@ public sealed class CompanionFeedback : MonoBehaviour
     public void Fired()
     {
         shotAt = Time.time;
-        Emit(muzzle.position, muzzle.right, style == Style.Broom ? 5 : 3);
+        Emit(muzzle.position, muzzle.right, style == Style.Broom ? 8 : 5, .9f);
         Play(shotSound, volume);
     }
     public void Docked()
     {
         if (!isActiveAndEnabled || !muzzle || !muzzle.gameObject.activeInHierarchy) return;
         dockAt = Time.time;
-        Emit(muzzle.position, -muzzle.right, 4);
+        Emit(muzzle.position, -muzzle.right, 7, 1f);
         Play(dockSound, volume * .7f);
     }
     void Play(AudioClip clip, float gain)
@@ -96,9 +96,25 @@ public sealed class CompanionFeedback : MonoBehaviour
     }
     public void Impact(Vector3 position, Vector2 direction)
     {
-        if (isActiveAndEnabled) Emit(position, direction, style == Style.Broom ? 5 : 6);
+        if (!isActiveAndEnabled) return;
+        // A bright contact core marks the hit before the directional particles spread.
+        Emit(position, Vector2.zero, 1, 2.2f);
+        switch (style)
+        {
+            case Style.Rivet:
+                Emit(position, -direction, 9, 1.45f);
+                break;
+            case Style.Broom:
+                Emit(position, direction, 10, 1.55f);
+                Emit(position, Vector2.Perpendicular(direction), 4, 1.2f);
+                break;
+            case Style.Magnet:
+                Emit(position, Vector2.Perpendicular(direction), 5, 1.3f);
+                Emit(position, -Vector2.Perpendicular(direction), 5, 1.3f);
+                break;
+        }
     }
-    void Emit(Vector3 point, Vector2 direction, int count)
+    void Emit(Vector3 point, Vector2 direction, int count, float strength)
     {
         if (!accents) return;
         var source = GetComponent<SpriteRenderer>();
@@ -108,8 +124,9 @@ public sealed class CompanionFeedback : MonoBehaviour
         {
             float angle = (i - (count - 1) * .5f) * (style == Style.Broom ? 13 : 27);
             Vector3 velocity = Quaternion.Euler(0, 0, angle) * (Vector3)direction.normalized;
-            var emit = new ParticleSystem.EmitParams { position = point, velocity = velocity * (1.1f + i * .22f),
-                startLifetime = .15f + i * .025f, startSize = style == Style.Broom ? .1f : .065f,
+            var emit = new ParticleSystem.EmitParams { position = point, velocity = velocity * (1.1f + i * .22f) * strength,
+                startLifetime = .15f + i * .025f, startSize = (style == Style.Broom ? .1f : .065f) * strength,
+                startColor = direction == Vector2.zero ? Color.white : accents.main.startColor.color,
                 rotation = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg };
             accents.Emit(emit, 1);
         }

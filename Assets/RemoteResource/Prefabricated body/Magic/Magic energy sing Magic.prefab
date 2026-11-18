@@ -92,6 +92,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 814785020123244401}
   - component: {fileID: 4286137565013493472}
   - component: {fileID: 2253083173894646092}
   - component: {fileID: -910000000000000300}
@@ -215,3 +216,17 @@ MonoBehaviour:
   audioSource: {fileID: 0}
   damageAudioKey: BOOM.LV.3
   warningCircle: {fileID: -910000000000000304}
+--- !u!114 &814785020123244401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3010499119656906204}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06dc24b120e341ff9f03cfa26d17f001, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  style: 3
+  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}

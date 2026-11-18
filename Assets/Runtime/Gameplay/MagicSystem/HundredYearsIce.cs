@@ -27,8 +27,11 @@ public sealed class HundredYearsIce : MonoBehaviour, IEngineerDirectSpellInstanc
     float startedAt, nextTick, endingAt;
     bool active, ending;
 
+    private SpellFieldVisual visual;
+
     void Awake()
     {
+        TryGetComponent(out visual);
         if (!coldDebuff) coldDebuff = GetComponent<ColdDebuff>();
         if (!body) body = GetComponent<SpriteRenderer>();
         if (body) originalColor = body.color;
@@ -56,6 +59,7 @@ public sealed class HundredYearsIce : MonoBehaviour, IEngineerDirectSpellInstanc
         }
 
         transform.position = target;
+        if (visual) visual.Begin(target, radius);
         startPosition = target;
         side = caster.Side;
         startedAt = Time.time;
@@ -79,6 +83,7 @@ public sealed class HundredYearsIce : MonoBehaviour, IEngineerDirectSpellInstanc
         if (!ending && elapsed >= duration)
         {
             ending = true;
+            if (visual) visual.Fade();
             endingAt = Time.time;
         }
 
@@ -102,6 +107,7 @@ public sealed class HundredYearsIce : MonoBehaviour, IEngineerDirectSpellInstanc
 
     void ApplyCold()
     {
+        if (visual) visual.Pulse();
         int count = Physics2D.OverlapCircleNonAlloc(
             transform.position, radius, hitBuffer, targetLayers);
         hitTargets.Clear();

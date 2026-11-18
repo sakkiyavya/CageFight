@@ -32,8 +32,11 @@ public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstan
     private float nextTick;
     private float startedAt;
 
+    private SpellFieldVisual visual;
+
     private void Awake()
     {
+        TryGetComponent(out visual);
         animator = GetComponent<Animator>();
         if (traumaBuff == null)
             traumaBuff = GetComponent<TraumaDebuff>();
@@ -67,6 +70,7 @@ public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstan
         }
 
         transform.position = target;
+        if (visual) visual.Begin(target, radius);
         side = caster.Side;
         startedAt = Time.time;
 
@@ -116,6 +120,7 @@ public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstan
     private void StartExitPhase()
     {
         phase = Phase.Exit;
+        if (visual) visual.Fade();
 
         // 生效结束：隐藏警示圈。
         if (warningCircle != null)
@@ -172,6 +177,7 @@ public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstan
     /// </summary>
     private void ApplyTrauma()
     {
+        if (visual) visual.Pulse();
         int count = Physics2D.OverlapCircleNonAlloc(
             transform.position, radius, hitBuffer, targetLayers);
 

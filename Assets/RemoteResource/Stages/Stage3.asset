@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Stage3
   m_EditorClassIdentifier: 
   stageId: 3
+  chapterId: 1
   stageType: 0
   DefenseTime: 140
   icon: {fileID: 0}
   displayIcons:
+  - {fileID: 1530857509, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   - {fileID: -1073133994, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1

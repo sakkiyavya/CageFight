@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: Stage5
   m_EditorClassIdentifier: 
   stageId: 5
+  chapterId: 1
   stageType: 0
   DefenseTime: 250
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: -823088979, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: 92428464, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   - {fileID: 1530857509, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: 92428464, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -823088979, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   - {fileID: 1104108523, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
@@ -384,12 +385,16 @@ MonoBehaviour:
     troopUnlocks:
     - troop: {fileID: 11400000, guid: 1325a0c91aad48e9bdddb408f92f6c4d, type: 2}
       unlockTime: 0
+      preferred: 0
     - troop: {fileID: 11400000, guid: 7a374a17331a45a59ffac658c78ddb0a, type: 2}
       unlockTime: 0
+      preferred: 0
     - troop: {fileID: 11400000, guid: c80465553d454c0ab887a8044cd63821, type: 2}
       unlockTime: 0
+      preferred: 0
     - troop: {fileID: 11400000, guid: 278325967edcda5429ae294ac904c073, type: 2}
       unlockTime: 0
+      preferred: 0
   globalRules: []
   victoryGoldBars: 30
   victoryDiamonds: 20

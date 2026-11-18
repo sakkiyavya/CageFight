@@ -21,6 +21,28 @@ public sealed class TabletopProjectileFeedback : MonoBehaviour
         damage = GetComponent<DamageSource>(); sprite = GetComponentInChildren<SpriteRenderer>();
         trail.time = style == TabletopAttackFeedback.Style.Card ? .06f : .045f; trail.widthMultiplier = style == TabletopAttackFeedback.Style.Card ? .035f : .055f;
         trail.startColor = new Color(.73f, .68f, .53f, .32f); trail.endColor = new Color(.6f, .55f, .44f, 0);
+        if (style == TabletopAttackFeedback.Style.IronShot)
+        {
+            trail.time = .075f;
+            trail.widthMultiplier = .08f;
+            trail.startColor = new Color(.53f, .49f, .42f, .45f);
+        }
+        if (style == TabletopAttackFeedback.Style.Barrel)
+        {
+            trail.time = .055f;
+            trail.widthMultiplier = .07f;
+            trail.startColor = new Color(.69f, .51f, .31f, .35f);
+        }
+        if (style == TabletopAttackFeedback.Style.IronShot || style == TabletopAttackFeedback.Style.Barrel)
+        {
+            var wake = trail.colorGradient;
+            wake.SetKeys(wake.colorKeys, new[] {
+                new GradientAlphaKey(trail.startColor.a, 0f),
+                new GradientAlphaKey(trail.startColor.a * .30f, .55f),
+                new GradientAlphaKey(0f, 1f)
+            });
+            trail.colorGradient = wake;
+        }
         originalMaterial = sprite.sharedMaterial; originalOrder = sprite.sortingOrder; originalLayer = sprite.sortingLayerID;
     }
     void OnEnable()
@@ -65,5 +87,6 @@ public sealed class TabletopProjectileFeedback : MonoBehaviour
         if (owner) owner.Impact(point, transform.right);
     }
 }
+
 
 

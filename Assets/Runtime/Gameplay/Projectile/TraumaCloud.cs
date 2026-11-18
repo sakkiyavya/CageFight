@@ -24,6 +24,10 @@ public class TraumaCloud : MonoBehaviour
     private DamageSource damageSource;
     private Collider2D trigger;
     private TraumaDebuff trauma;
+    private SpriteRenderer fog;
+    private SkunkMistFeedback mist;
+    private float nextWisp;
+    private int wispIndex;
     private float elapsed;
 
     #region 生命周期与回调
@@ -31,15 +35,47 @@ public class TraumaCloud : MonoBehaviour
     {
         damageSource = GetComponent<DamageSource>();
         trigger = GetComponent<Collider2D>();
+        fog = GetComponentInChildren<SpriteRenderer>();
 
         // 运行时创建并配置创伤实例，避免预制体额外挂载组件。
         trauma = gameObject.AddComponent<TraumaDebuff>();
         trauma.SetDuration(traumaDuration);
     }
 
+    private void OnDisable()
+    {
+        damageSource.HitConfirmed -= OnImpact;
+        mist = null;
+    }
+
+    private void OnImpact(Vector3 point)
+    {
+        FindShooter();
+        if (mist) mist.Bloom(fog, point);
+    }
+
+    private void FindShooter()
+    {
+        if (!mist && damageSource.damage.source)
+            mist = damageSource.damage.source.GetComponent<SkunkMistFeedback>();
+    }
+
     private void OnEnable()
     {
+        damageSource.HitConfirmed += OnImpact; nextWisp = 0; wispIndex = 0;
         elapsed = 0f;
+    }
+
+    private void LateUpdate()
+    {
+        if (Time.deltaTime <= 0 || Time.time < nextWisp) return;
+        nextWisp = Time.time + .065f;
+        FindShooter();
+        if (!mist || !fog) return;
+        float side = (++wispIndex % 2 == 0) ? 1 : -1;
+        Vector2 drift = -(Vector2)transform.right * .32f + Vector2.up * (.35f + side * .18f);
+        mist.Puff(fog, transform.position + transform.up * (.07f * side), drift,
+            .24f, .32f, new Color(.67f, .80f, .54f, .40f));
     }
 
     private void Update()
@@ -84,3 +120,4 @@ public class TraumaCloud : MonoBehaviour
     }
     #endregion
 }
+

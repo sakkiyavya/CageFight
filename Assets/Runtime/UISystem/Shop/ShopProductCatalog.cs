@@ -56,7 +56,24 @@ public static class ShopProductCatalog
     {
         EnsureLoaded();
         product = null;
-        return !string.IsNullOrWhiteSpace(productId) && byProductId.TryGetValue(productId, out product);
+        if (string.IsNullOrWhiteSpace(productId) || !byProductId.TryGetValue(productId, out var candidate) ||
+            (candidate.kind == ShopProductKind.Spell && IsEngineerInnateSpell(candidate.contentId, ResourceManager.Instance)))
+            return false;
+
+        product = candidate;
+        return true;
+    }
+
+    internal static bool IsEngineerInnateSpell(string spellId, ResourceManager resources)
+    {
+        if (resources == null || string.IsNullOrWhiteSpace(spellId))
+            return false;
+
+        foreach (var engineer in resources.EngineerDefinitions)
+            if (engineer != null && string.Equals(engineer.InnateSpellId, spellId, StringComparison.Ordinal))
+                return true;
+
+        return false;
     }
 
     public static IEnumerable<ShopProductDefinition> GetProducts(ShopProductKind kind)

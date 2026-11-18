@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>跟随当前工程师，限制在地图内，并让背景缓慢追随镜头。</summary>
+/// <summary>跟随工程师；背景依据镜头的最终位置产生视差，地平线保持与战场衔接。</summary>
 [RequireComponent(typeof(Camera))]
 public class EngineerCameraFollow : MonoBehaviour
 {
@@ -17,18 +17,21 @@ public class EngineerCameraFollow : MonoBehaviour
     [Min(0f)] public float horizontalExtraView = 5f;
     [Min(0f)] public float backgroundEdgeMargin = 3f;
     [Min(0f)] public float backgroundTopSafetyMargin = 1f;
-    [Header("背景缓动")]
+    [Header("背景视差（1 = 随镜头移动，0 = 固定在世界中）")]
     [Range(0f, 1f)] public float backgroundFollowRatio = .85f;
-    [Min(0f)] public float backgroundSmoothTime = .8f;
-    public float backgroundYOffset = 6f;
+    [HideInInspector] public float backgroundSmoothTime = .8f; // 兼容已有场景，不再叠加第二次缓动。
+    public float backgroundYOffset = 6f; // 相对于地图中线的固定高度偏移，不随角色上下移动。
     public SpriteRenderer backgroundRenderer;
     public Vector2 mapOrigin = new Vector2(0f, 1f);
 
+    [Min(0f)] public float skylineExtraView = .6f;
+
     Camera cam;
-    Vector3 cameraVelocity, backgroundVelocity;
+    Vector3 cameraVelocity;
     Vector3 backgroundStart, cameraStart;
     Vector3 backgroundMinOffset, backgroundMaxOffset;
-    bool backgroundReady, backgroundAligned;
+    bool backgroundReady;
+    float backgroundBottom;
     Sprite lastBackgroundSprite;
 
     void Awake()
@@ -56,57 +59,64 @@ public class EngineerCameraFollow : MonoBehaviour
         cam.orthographicSize = Mathf.Lerp(
             cam.orthographicSize, target.cameraViewSize, 1f - Mathf.Exp(-8f * Time.deltaTime));
 
-        Vector3 desired = ClampCamera(target.transform.position);
+        Vector3 desired = ClampCamera(target.transform.position + Vector3.up * skylineExtraView);
         desired.z = transform.position.z;
         transform.position = Vector3.SmoothDamp(
             transform.position, desired, ref cameraVelocity, cameraSmoothTime);
 
-        // 背景仅在初始化（Awake）与场景加载完成（sceneLoaded）时一次性查找；
-        // 规范禁止在 LateUpdate 热路径按秒全场景搜索（FindObjectsByType）。
-        if (!background) return;
-        if (backgroundRenderer && backgroundRenderer.sprite != lastBackgroundSprite)
-            SetBackground(backgroundRenderer);
-        if (!backgroundReady)
-        {
-            backgroundStart = background.position;
-            cameraStart = transform.position;
-            backgroundReady = true;
-        }
+        // Clamp again after smoothing: zoom/aspect changes can put yesterday's
+        // valid camera position outside today's smaller legal range.
+        transform.position = ClampCamera(transform.position);
+        UpdateBackground();
+    }
 
-        Vector3 offset = transform.position - cameraStart;
-        offset.z = 0f;
-        Vector3 backgroundTarget = backgroundStart + offset * backgroundFollowRatio;
-        if (backgroundRenderer && MapCells.Instance)
-        {
-            float halfWidth = cam.orthographicSize * cam.aspect;
-            float left = mapOrigin.x - horizontalExtraView;
-            float right = mapOrigin.x + MapCells.Instance.width + horizontalExtraView;
-            float t = Mathf.InverseLerp(left + halfWidth, right - halfWidth, transform.position.x);
-            backgroundTarget.x = Mathf.Lerp(
-                left - backgroundMinOffset.x - backgroundEdgeMargin,
-                right - backgroundMaxOffset.x + backgroundEdgeMargin, t);
-        }
-        backgroundTarget.y = target.transform.position.y + backgroundYOffset;
+    void UpdateBackground()
+    {
+        if (!background) return;
+        if (backgroundRenderer && (backgroundRenderer.sprite != lastBackgroundSprite || !backgroundReady))
+            SetBackground(backgroundRenderer);
+        if (!backgroundReady) return;
+
         if (backgroundRenderer)
         {
-            float lowestY = transform.position.y + cam.orthographicSize
-                + backgroundTopSafetyMargin - backgroundMaxOffset.y;
-            backgroundTarget.y = Mathf.Max(backgroundTarget.y, lowestY);
+            // Preserve the authored ground overlap. Extend upward only if needed;
+            // moving the whole backdrop up would expose a gap at the horizon.
+            float horizon = MapCells.Instance ? mapOrigin.y + MapCells.Instance.height : backgroundBottom;
+            float bottom = Mathf.Min(backgroundBottom, horizon);
+            Bounds bounds = backgroundRenderer.bounds;
+            float requiredWidth = 2f * (cam.orthographicSize * cam.aspect + backgroundEdgeMargin);
+            float visibleTop = transform.position.y + cam.orthographicSize;
+            float mapTop = MapCells.Instance ? mapOrigin.y + MapCells.Instance.height + topExtraView : visibleTop;
+            float requiredHeight = Mathf.Max(visibleTop, mapTop) + backgroundTopSafetyMargin - bottom;
+            Vector3 scale = background.localScale;
+            float growX = bounds.size.x > .001f ? Mathf.Max(1f, requiredWidth / bounds.size.x) : 1f;
+            float growY = bounds.size.y > .001f ? Mathf.Max(1f, requiredHeight / bounds.size.y) : 1f;
+            // Uniform scaling preserves the artwork's proportions. Never shrink on
+            // a later frame: changing zoom must not make the mountains breathe.
+            float grow = Mathf.Max(growX, growY);
+            if (grow > 1f) background.localScale = new Vector3(scale.x * grow, scale.y * grow, scale.z);
+            backgroundMinOffset = backgroundRenderer.bounds.min - background.position;
+            backgroundMaxOffset = backgroundRenderer.bounds.max - background.position;
+            backgroundStart.y = bottom - backgroundMinOffset.y;
         }
-        if (!backgroundAligned)
+
+        // A fixed map-centre anchor makes the same camera position produce the
+        // same background position, regardless of travel direction or spawn point.
+        float anchorX = MapCells.Instance ? mapOrigin.x + MapCells.Instance.width * .5f : cameraStart.x;
+        float centreOffset = (backgroundMinOffset.x + backgroundMaxOffset.x) * .5f;
+        float baseX = MapCells.Instance ? anchorX - centreOffset : backgroundStart.x;
+        Vector3 position = backgroundStart;
+        position.x = baseX + (transform.position.x - anchorX) * Mathf.Clamp01(backgroundFollowRatio);
+        if (backgroundRenderer)
         {
-            background.position = backgroundTarget;
-            backgroundAligned = true;
+            float halfWidth = cam.orthographicSize * cam.aspect;
+            float minX = transform.position.x + halfWidth + backgroundEdgeMargin - backgroundMaxOffset.x;
+            float maxX = transform.position.x - halfWidth - backgroundEdgeMargin - backgroundMinOffset.x;
+            position.x = Mathf.Clamp(position.x, minX, Mathf.Max(minX, maxX));
         }
-        else
-        {
-            Vector3 next = Vector3.SmoothDamp(
-                background.position, backgroundTarget, ref backgroundVelocity, backgroundSmoothTime);
-            if (backgroundRenderer)
-                next.y = Mathf.Max(next.y, transform.position.y + cam.orthographicSize
-                    + backgroundTopSafetyMargin - backgroundMaxOffset.y);
-            background.position = next;
-        }
+        // The camera already smooths. A second spring makes scenery slide after
+        // the player stops and separates landmarks from the battlefield.
+        background.position = position;
     }
 
     void FindBackground()
@@ -131,6 +141,7 @@ public class EngineerCameraFollow : MonoBehaviour
     void SetBackground(SpriteRenderer renderer)
     {
         if (!renderer) return;
+        if (!cam) cam = GetComponent<Camera>();
         backgroundRenderer = renderer;
         background = renderer.transform;
         backgroundStart = background.position;
@@ -138,9 +149,13 @@ public class EngineerCameraFollow : MonoBehaviour
         backgroundMinOffset = renderer.bounds.min - background.position;
         backgroundMaxOffset = renderer.bounds.max - background.position;
         lastBackgroundSprite = renderer.sprite;
-        backgroundVelocity = Vector3.zero;
         backgroundReady = true;
-        backgroundAligned = false;
+        // Use a stable map-height anchor, rather than the engineer's current Y.
+        // The authored backdrop starts above the initial viewport in both scenes;
+        // retaining that editor placement would crop away the distant skyline.
+        backgroundBottom = MapCells.Instance
+            ? mapOrigin.y + MapCells.Instance.height * .5f + backgroundYOffset + backgroundMinOffset.y
+            : renderer.bounds.min.y;
     }
 
     Vector3 ClampCamera(Vector3 desired)

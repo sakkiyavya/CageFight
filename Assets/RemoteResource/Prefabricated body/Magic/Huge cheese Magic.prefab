@@ -8,6 +8,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 814785020123244401}
   - component: {fileID: 2508622484193065374}
   - component: {fileID: 5636462542060309207}
   - component: {fileID: 1988376224162490548}
@@ -136,3 +137,17 @@ MonoBehaviour:
   giantBuff: {fileID: 7330000000000000001}
   radius: 3
   fallbackTimeout: 2
+--- !u!114 &814785020123244401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8679414336173057165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06dc24b120e341ff9f03cfa26d17f001, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  style: 1
+  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}

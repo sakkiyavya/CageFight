@@ -24,6 +24,7 @@ public class BOOMBroProjectile : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip explosionAudio;
 
+    private BOOMBroAttackVisual attackVisual;
     private DamageSource damageSource;
     private SpriteRenderer spriteRenderer;
     private Rigidbody2D body;
@@ -35,7 +36,10 @@ public class BOOMBroProjectile : MonoBehaviour
     private readonly HashSet<Component> damagedTargets =
         new HashSet<Component>();
 
+    [SerializeField, Min(0f)] private float maxArcHeight;
+    private Vector3 launchPoint;
     private Vector3 targetPoint;
+    private float arcHeight, flightDuration, flightElapsed;
     private bool initialized;
     private bool exploding;
     private bool damageDealt;
@@ -43,6 +47,7 @@ public class BOOMBroProjectile : MonoBehaviour
 
     private void Awake()
     {
+        TryGetComponent(out attackVisual);
         damageSource = GetComponent<DamageSource>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         body = GetComponent<Rigidbody2D>();
@@ -102,20 +107,20 @@ public class BOOMBroProjectile : MonoBehaviour
             return;
         }
 
-        transform.position =
-            Vector3.MoveTowards(
-                transform.position,
-                targetPoint,
-                moveSpeed * Time.deltaTime
-            );
-
-        if (Vector2.Distance(
-                transform.position,
-                targetPoint
-            ) <= arriveDistance)
+        if (maxArcHeight > 0f)
         {
-            BeginExplosion();
+            flightElapsed += Time.deltaTime;
+            float progress = Mathf.Clamp01(flightElapsed / flightDuration);
+            Vector3 groundPoint = Vector3.Lerp(launchPoint, targetPoint, progress);
+            transform.position = groundPoint + Vector3.up * (4f * arcHeight * progress * (1f - progress));
+            if (attackVisual) attackVisual.SetFlightProgress(progress);
+            if (progress >= 1f) BeginExplosion();
+            return;
         }
+
+        transform.position = Vector3.MoveTowards(transform.position, targetPoint, moveSpeed * Time.deltaTime);
+        if (Vector2.Distance(transform.position, targetPoint) <= arriveDistance)
+            BeginExplosion();
     }
 
     private void InitializeFlight()
@@ -143,6 +148,11 @@ public class BOOMBroProjectile : MonoBehaviour
             direction * distance;
 
         initialized = true;
+        launchPoint = transform.position;
+        flightElapsed = 0f;
+        flightDuration = Mathf.Max(.12f, distance / Mathf.Max(.01f, moveSpeed));
+        arcHeight = Mathf.Min(maxArcHeight, distance * .32f);
+        if (attackVisual) attackVisual.Launch(spriteRenderer, launchPoint, targetPoint, arcHeight, explosionRadius);
     }
 
     private void OnTriggerEnter2D(
@@ -172,6 +182,7 @@ public class BOOMBroProjectile : MonoBehaviour
             return;
 
         exploding = true;
+        if (attackVisual) attackVisual.Impact(transform.position);
         body.velocity = Vector2.zero;
 
         foreach (Collider2D col in projectileColliders)
@@ -207,6 +218,7 @@ public class BOOMBroProjectile : MonoBehaviour
             return;
 
         damageDealt = true;
+        if (attackVisual) attackVisual.Detonate();
 
         /*
          * 先通知攻击来源施加专属效果。

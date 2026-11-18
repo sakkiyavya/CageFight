@@ -8,6 +8,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 254228961845230582}
   - component: {fileID: 5848281503372635934}
   - component: {fileID: 8457138875236879545}
   - component: {fileID: 5854118708715056980}
@@ -241,3 +242,16 @@ MonoBehaviour:
   fallbackExplosionDuration: 2
   audioSource: {fileID: -910000000000000201}
   explosionAudioKey: BOOM.LV.3
+--- !u!114 &254228961845230582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7873835493936698979}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ceff48036cd4f92a7cc7ac85865319a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
