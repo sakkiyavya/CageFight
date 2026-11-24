@@ -68,6 +68,8 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
             EngineerWeaponEquipment.EchoBellIndex => bell.bodyTexture,
             EngineerWeaponEquipment.FireflyIndex => lantern.bodyTexture,
             EngineerWeaponEquipment.ShardFanIndex => fan.bodyTexture,
+            EngineerWeaponEquipment.JadeSwordIndex => sword.bodyTexture,
+            EngineerWeaponEquipment.StormOrbIndex => stormOrb.bodyTexture,
             _ => null
         };
     }
@@ -113,6 +115,46 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
         [InspectorName("单枚弹片伤害倍率"), Min(0)] public float DamageMultiplier = .34f;
     }
 
+    [Serializable]
+    public sealed class Sword : Common
+    {
+        [Min(.01f)] public float Range = 5.8f;
+        [Min(.01f)] public float Cooldown = 1.6f;
+        [Min(0)] public float DamageMultiplier = .55f;
+        [Min(0)] public float finisherMultiplier = 1.05f;
+        [Min(.01f)] public float slashTime = .21f;
+        [Min(.01f)] public float chargeTime = .24f;
+        [Min(.01f)] public float collisionRadius = .45f;
+        [Min(.01f)] public float impactRadius = 1.35f;
+    }
+
+    [Serializable]
+    public sealed class StormOrb : Common
+    {
+        public const int ShellCount = 3;
+        public const float ShellWidthRatio = .84f;
+        public const float ShellOrbitRatio = .56f;
+
+        public static void ShellPose(float elapsed, int index, out Vector2 radial, out float angle)
+        {
+            angle = elapsed * 27f - 24f + index * (360f / ShellCount);
+            float radians = angle * Mathf.Deg2Rad;
+            radial = new Vector2(-Mathf.Sin(radians), Mathf.Cos(radians));
+        }
+
+        public Texture2D shellTexture;
+        public AudioClip chargeSound;
+        [Min(.01f)] public float Range = 6.5f;
+        [Min(.01f)] public float Speed = 10f;
+        [Min(.01f)] public float chargeTime = .42f;
+        [Min(.01f)] public float Cooldown = 1.8f;
+        [Min(0)] public float DamageMultiplier = 1.15f;
+        [Min(.01f)] public float collisionRadius = .16f;
+        [Min(.01f)] public float impactRadius = 1.55f;
+    }
+
+    public StormOrb stormOrb = new StormOrb();
+    public Sword sword = new Sword();
     public Bell bell = new Bell { bobHeight = .065f };
     public Lantern lantern = new Lantern();
     public Fan fan = new Fan();

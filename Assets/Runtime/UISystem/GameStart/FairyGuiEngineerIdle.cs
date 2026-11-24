@@ -15,6 +15,15 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
 
     GComponent weapon;
     GImage weaponBody, weaponPart;
+    readonly GImage[] stormShells = new GImage[UniversalEngineerWeaponSettings.StormOrb.ShellCount];
+    const float StormCoreDiameter = 68f;
+    const float StormHitPaddingX = 8f;
+    const float StormHitPaddingY = 24f;
+    const float SwordMenuScale = 1.2f;
+    const float SwordHitPadding = 25f;
+    GComponent swordLight;
+    GGraph swordGleam;
+    readonly GGraph[] swordSparks = new GGraph[9];
     int weaponIndex = -1;
     float weaponStartedAt;
     readonly Dictionary<string, NTexture> weaponTextures = new Dictionary<string, NTexture>();
@@ -43,7 +52,13 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
         {
             weaponIndex = index;
             weaponStartedAt = Time.unscaledTime;
+            bool isSword = index == EngineerWeaponEquipment.JadeSwordIndex;
+            bool isStorm = index == EngineerWeaponEquipment.StormOrbIndex;
+            weapon.SetSize(isStorm ? 112f + StormHitPaddingX * 2f : 112f,
+                isStorm ? 76f + StormHitPaddingY * 2f : isSword ? 76f + SwordHitPadding * 2f : 76f);
             weaponPart.visible = index == 1 || index == 2;
+            foreach (var shell in stormShells) if (shell != null) shell.visible = index == EngineerWeaponEquipment.StormOrbIndex;
+            if (swordLight != null) swordLight.visible = index == EngineerWeaponEquipment.JadeSwordIndex;
             switch (index)
             {
                 case 0:
@@ -52,6 +67,16 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                 case 1:
                     SetWeaponPart(weaponBody, "RivetBody", 0, 7, 63, 64, 0);
                     SetWeaponPart(weaponPart, "RivetBarrel", 43, 23, 68, 33, 0);
+                    break;
+                case EngineerWeaponEquipment.JadeSwordIndex:
+                    float width = 26.4f * SwordMenuScale;
+                    float height = 92.4f * SwordMenuScale;
+                    SetWeaponPart(weaponBody, WeaponIcon(index), (112f - width) * .5f,
+                        38.5f + SwordHitPadding - height * .5f, width, height, -22f);
+                    break;
+                case EngineerWeaponEquipment.StormOrbIndex:
+                    SetWeaponPart(weaponBody, WeaponIcon(index), (weapon.width - StormCoreDiameter) * .5f,
+                        (weapon.height - StormCoreDiameter) * .5f, StormCoreDiameter, StormCoreDiameter, 0f);
                     break;
                 case EngineerWeaponEquipment.ShardFanIndex:
                     SetWeaponPart(weaponBody, WeaponIcon(index), 8, 12, 94, 58, 0);
@@ -72,10 +97,94 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
         weapon.visible = visible && weaponBody.texture != null;
         if (!weapon.visible) return;
         float t = Time.unscaledTime - weaponStartedAt;
-        weapon.SetXY(button.x + button.width + 18f, button.y + 22f + Mathf.Sin(t * 4.8f) * 4f);
+        float hitPaddingX = (weapon.width - 112f) * .5f;
+        float hitPaddingY = (weapon.height - 76f) * .5f;
+        weapon.SetXY(button.x + button.width + 18f - hitPaddingX,
+            button.y + 22f - hitPaddingY + Mathf.Sin(t * 4.8f) * 4f);
         if (EngineerWeaponEquipment.IsUniversal(index))
-            weaponBody.rotation = Mathf.Sin(t * 4.2f) * 5f;
+            weaponBody.rotation = (index == EngineerWeaponEquipment.JadeSwordIndex ? -22f : 0f) + Mathf.Sin(t * 4.2f) * 5f;
+        if (index == EngineerWeaponEquipment.JadeSwordIndex) UpdateSwordLight(t);
+        if (index == EngineerWeaponEquipment.StormOrbIndex) UpdateStormShells(t);
         if (index == 2) weaponPart.rotation = Mathf.Sin(t * 3f) * 7f;
+    }
+
+    void UpdateSwordLight(float elapsed)
+    {
+        if (swordLight == null)
+        {
+            swordLight = new GComponent { name = "JadeSwordIdleLight", touchable = false };
+            swordLight.SetSize(100f, 110f);
+            swordLight.SetPivot(.5f, .5f, true);
+            swordLight.SetScale(SwordMenuScale, SwordMenuScale);
+            weapon.AddChild(swordLight);
+            swordGleam = SwordSpark(4f, 23f, new Color(.86f, 1f, .89f));
+            for (int i = 0; i < swordSparks.Length; i++)
+            {
+                bool gold = i % 3 == 0;
+                float size = gold ? 3f : 4.6f;
+                swordSparks[i] = SwordSpark(size, size * 1.35f,
+                    gold ? new Color(1f, .77f, .34f) : new Color(.27f, 1f, .8f));
+            }
+        }
+
+        swordLight.SetXY(weaponBody.x + weaponBody.width * .5f, weaponBody.y + weaponBody.height * .5f);
+        swordLight.rotation = weaponBody.rotation;
+        float pulse = Mathf.Repeat(elapsed, 2.4f) / .86f;
+        swordGleam.visible = pulse < 1f;
+        if (swordGleam.visible)
+        {
+            swordGleam.SetXY(48.8f, Mathf.Lerp(69f, 15f, pulse));
+            swordGleam.alpha = Mathf.Sin(pulse * Mathf.PI) * .87f;
+        }
+
+        for (int i = 0; i < swordSparks.Length; i++)
+        {
+            float life = Mathf.Repeat(elapsed * (.48f + .055f * (i % 3)) + i / (float)swordSparks.Length, 1f);
+            float angle = i * 1.7f + life * Mathf.PI * 1.35f;
+            var spark = swordSparks[i];
+            spark.SetXY(50f + Mathf.Cos(angle) * (10f + 19f * life), 94f - life * 82f);
+            spark.rotation = angle * Mathf.Rad2Deg;
+            spark.SetScale(1f + life * .5f, 1f - life * .38f);
+            spark.alpha = Mathf.Sin(life * Mathf.PI) * (Mathf.Sin(angle) > 0 ? .86f : .47f);
+        }
+    }
+
+    GGraph SwordSpark(float width, float height, Color color)
+    {
+        var spark = new GGraph { touchable = false };
+        spark.DrawPolygon(width, height, new[]
+        {
+            new Vector2(width * .5f, 0f), new Vector2(width, height * .45f),
+            new Vector2(width * .5f, height), new Vector2(0f, height * .55f)
+        }, color);
+        spark.SetPivot(.5f, .5f, true);
+        swordLight.AddChild(spark);
+        return spark;
+    }
+
+    void UpdateStormShells(float elapsed)
+    {
+        // All three pieces orbit the actual body center in the same UI coordinates.
+        float centerX = weaponBody.x + weaponBody.width * .5f;
+        float centerY = weaponBody.y + weaponBody.height * .5f;
+        float radius = weaponBody.width * UniversalEngineerWeaponSettings.StormOrb.ShellOrbitRatio;
+        for (int i = 0; i < stormShells.Length; i++)
+        {
+            var shell = stormShells[i];
+            if (shell == null)
+            {
+                var art = UniversalEngineerWeaponSettings.Current.stormOrb.shellTexture;
+                if (!art) return;
+                shell = stormShells[i] = new GImage { touchable = false };
+                float width = weaponBody.width * UniversalEngineerWeaponSettings.StormOrb.ShellWidthRatio;
+                SetWeaponPart(shell, ConfigurableIcon(art), 0f, 0f, width, width * art.height / art.width, 0f);
+                weapon.AddChild(shell);
+            }
+            UniversalEngineerWeaponSettings.StormOrb.ShellPose(elapsed, i, out Vector2 radial, out float angle);
+            shell.SetXY(centerX + radial.x * radius - shell.width * .5f,
+                centerY - radial.y * radius - shell.height * .5f);
+            shell.rotation = -angle;
+        }
     }
 
     public NTexture WeaponIcon(int index)
@@ -84,7 +193,14 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             return WeaponTexture(index == 0 ? "MagnetBody" : index == 1 ? "RivetBody" : index == 2 ? "BroomBody" : null);
         var art = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
         if (!art) return WeaponTexture(index == EngineerWeaponEquipment.EchoBellIndex ? "EchoBell" :
-            index == EngineerWeaponEquipment.FireflyIndex ? "FireflyLanternClosed" : "ShardFanClosed");
+            index == EngineerWeaponEquipment.FireflyIndex ? "FireflyLanternClosed" :
+            index == EngineerWeaponEquipment.JadeSwordIndex ? "JadeSword" :
+            index == EngineerWeaponEquipment.StormOrbIndex ? "StormOrbCore" : "ShardFanClosed");
+        return ConfigurableIcon(art);
+    }
+
+    NTexture ConfigurableIcon(Texture2D art)
+    {
         if (!configurableIcons.TryGetValue(art, out var texture))
         {
             texture = new NTexture(art) { destroyMethod = DestroyMethod.None };

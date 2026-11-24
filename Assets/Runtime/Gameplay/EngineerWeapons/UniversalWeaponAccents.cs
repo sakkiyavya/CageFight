@@ -57,6 +57,13 @@ internal sealed class UniversalWeaponAccents
         }
     }
 
+    public void Gather(Vector3 target, Color color, float angle)
+    {
+        Vector3 offset = Quaternion.Euler(0, 0, angle * Mathf.Rad2Deg) * Vector3.right * .7f;
+        const float lifetime = .17f;
+        Emit(target + offset, -offset / lifetime, color, .12f, lifetime);
+    }
+
     public void Trail(Vector3 position, Vector2 heading, Color color) =>
         Emit(position, -(Vector3)heading * .55f, color, .10f, .16f);
 

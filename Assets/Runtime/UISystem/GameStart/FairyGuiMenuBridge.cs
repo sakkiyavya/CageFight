@@ -119,15 +119,14 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         for (int i = 0; i < 6; i++)
         {
             var button = panel.GetChild("SpellOption" + (i + 1)).asButton;
-            button.visible = i < 4;
-            if (!button.visible) continue;
-
             button.GetChildAt(0).visible = false;
             int selection = i switch
             {
                 1 => EngineerWeaponEquipment.EchoBellIndex,
                 2 => EngineerWeaponEquipment.FireflyIndex,
                 3 => EngineerWeaponEquipment.ShardFanIndex,
+                4 => EngineerWeaponEquipment.JadeSwordIndex,
+                5 => EngineerWeaponEquipment.StormOrbIndex,
                 _ => 0
             };
             int index = selection == 0 ? weaponIndex : selection;

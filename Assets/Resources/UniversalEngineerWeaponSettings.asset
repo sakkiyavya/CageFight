@@ -12,12 +12,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bdbf724be054a27ac6a29d8156db1fa, type: 3}
   m_Name: UniversalEngineerWeaponSettings
   m_EditorClassIdentifier:
+  sword:
+    bodyTexture: {fileID: 2800000, guid: f308b5267258419c977dd38044a58c7a, type: 3}
+    projectileTexture: {fileID: 0}
+    shotSound: {fileID: 8300000, guid: 6db298fd5e4c40b4981cca83e332fd63, type: 3}
+    hitSound: {fileID: 8300000, guid: d947d2cfcaf5448fbd7662c2b79856bc, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 1
+    volume: 1
+    motion: 1
+    Range: 5.8
+    Cooldown: 1.6
+    DamageMultiplier: 0.55
+    finisherMultiplier: 1.05
+    slashTime: 0.21
+    chargeTime: 0.24
+    collisionRadius: 0.45
+    impactRadius: 1.35
   bell:
     bodyTexture: {fileID: 2800000, guid: 50e219fa8c8742d497d7f6a25b7422ff, type: 3}
     projectileTexture: {fileID: 2800000, guid: 15e9009146264c578c2fc57f32390894, type: 3}
     shotSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
     hitSound: {fileID: 8300000, guid: 8c757bb5bd8a48aa987cece76564cba3, type: 3}
-    danceSound: {fileID: 8300000, guid: d61f2fc0be0f489d823593672d769ef7, type: 3}
     followOffset: {x: -0.82, y: 2.25}
     followSmoothTime: 0.09
     bobHeight: 0.065
@@ -29,6 +52,7 @@ MonoBehaviour:
     knockback: 0
     volume: 1
     motion: 1
+    danceSound: {fileID: 8300000, guid: d61f2fc0be0f489d823593672d769ef7, type: 3}
     Radius: 1.65
     ThrowRange: 5.5
     TossSpeed: 11
@@ -39,10 +63,8 @@ MonoBehaviour:
   lantern:
     bodyTexture: {fileID: 2800000, guid: bb027adfd688479fbed7f0b02ee78637, type: 3}
     projectileTexture: {fileID: 2800000, guid: e7e6086b6b3b466794f7bdaf895c6854, type: 3}
-    openTexture: {fileID: 2800000, guid: 6c4c1b78d9734b338d1052a3364471fe, type: 3}
     shotSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
     hitSound: {fileID: 8300000, guid: 8c757bb5bd8a48aa987cece76564cba3, type: 3}
-    returnSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
     followOffset: {x: -0.82, y: 2.25}
     followSmoothTime: 0.09
     bobHeight: 0.07
@@ -54,6 +76,8 @@ MonoBehaviour:
     knockback: 0
     volume: 1
     motion: 1
+    openTexture: {fileID: 2800000, guid: 6c4c1b78d9734b338d1052a3364471fe, type: 3}
+    returnSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
     maxTargets: 3
     StartRange: 5.5
     JumpRange: 3
@@ -64,7 +88,6 @@ MonoBehaviour:
   fan:
     bodyTexture: {fileID: 2800000, guid: 565300b18e034f5bb367820958396701, type: 3}
     projectileTexture: {fileID: 2800000, guid: 503b2ed93ba44634aa55d5665e744a87, type: 3}
-    openTexture: {fileID: 2800000, guid: c69ccc85c0d241ab9c99d2952d5ba394, type: 3}
     shotSound: {fileID: 8300000, guid: 93fb2cece52849bda3d3d79dbdbfd274, type: 3}
     hitSound: {fileID: 8300000, guid: 72996d5fa9984d188d56b0e71f9a0c44, type: 3}
     followOffset: {x: -0.82, y: 2.25}
@@ -78,6 +101,7 @@ MonoBehaviour:
     knockback: 0
     volume: 1
     motion: 1
+    openTexture: {fileID: 2800000, guid: c69ccc85c0d241ab9c99d2952d5ba394, type: 3}
     burstCount: 5
     collisionRadius: 0.1
     Range: 6.5
@@ -86,3 +110,28 @@ MonoBehaviour:
     AngleStep: 11
     TurnSpeed: 720
     DamageMultiplier: 0.34
+  stormOrb:
+    bodyTexture: {fileID: 2800000, guid: 8979fce360624c4983f8207e6bc17547, type: 3}
+    shellTexture: {fileID: 2800000, guid: 417bf8ebd2b2495c9f9e7619d03e2d44, type: 3}
+    projectileTexture: {fileID: 2800000, guid: 914ed9b02f0e4a3aa2e48584fec1d667, type: 3}
+    chargeSound: {fileID: 8300000, guid: 79508b68794c465a9701174e065b0a84, type: 3}
+    shotSound: {fileID: 8300000, guid: 73f07032dfd947d49db6cd8739042f23, type: 3}
+    hitSound: {fileID: 8300000, guid: 2622826467324465a05f9f4bb807a10a, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0
+    volume: 1
+    motion: 1
+    Range: 6.5
+    Speed: 10
+    chargeTime: 0.42
+    Cooldown: 1.8
+    DamageMultiplier: 1.15
+    collisionRadius: 0.16
+    impactRadius: 1.55
