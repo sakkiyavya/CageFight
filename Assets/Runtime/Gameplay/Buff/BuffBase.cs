@@ -42,5 +42,9 @@ public abstract class BuffBase : MonoBehaviour
     /// <param name="prop">需要移除 Buff 的目标属性组件。</param>
     /// <returns>效果成功撤销时返回 <see langword="true"/>。</returns>
     public abstract bool CancelBuff(GameObjectProperty prop);
+
+    // 普通取消只移除一层；运行时重置可清除该来源的全部层。
+    internal virtual void ClearFrom(GameObjectProperty prop) => CancelBuff(prop);
+
     #endregion
 }

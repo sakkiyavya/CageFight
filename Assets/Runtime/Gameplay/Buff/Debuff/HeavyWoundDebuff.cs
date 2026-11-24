@@ -104,17 +104,12 @@ internal class HeavyWoundState : MonoBehaviour
     private float tintStrength = 0.3f;
     private Color paleRed = new Color(1f, 0.55f, 0.55f, 1f);
 
-    private float baseAtkRate;              // 创建时快照的基础攻速。
-    private float baseMoveSpeed;            // 创建时快照的基础移速。
+
+    private HeavyWoundDebuff passiveSource;
 
     private void Awake()
     {
         prop = GetComponent<GameObjectProperty>();
-        if (prop != null)
-        {
-            baseAtkRate = prop.atkRate;
-            baseMoveSpeed = prop.moveSpeed;
-        }
 
         renderers = GetComponentsInChildren<SpriteRenderer>(true);
         originalColors = new Color[renderers.Length];
@@ -130,6 +125,10 @@ internal class HeavyWoundState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
+        if (passiveSource != source)
+            ClearPassive();
+        passiveSource = source;
+
         atkPenalty = source.AtkPenalty;
         movePenalty = source.MovePenalty;
         repelIncrease = source.RepelIncrease;
@@ -139,6 +138,7 @@ internal class HeavyWoundState : MonoBehaviour
         paleRed = source.PaleRed;
         passiveExpireTime = Time.time + source.Duration;
 
+        enabled = true;
         UpdateActive();
         return true;
     }
@@ -148,13 +148,31 @@ internal class HeavyWoundState : MonoBehaviour
     /// </summary>
     public bool CancelPassive(HeavyWoundDebuff source)
     {
-        passiveExpireTime = -1f;
+        if (passiveSource != source)
+            return false;
+        ClearPassive();
         UpdateActive();
         return true;
     }
 
+    private void ClearPassive()
+    {
+        if (passiveSource != null)
+            GetComponent<CharacterHealth>()?.RemoveBuff(passiveSource);
+        passiveSource = null;
+        passiveExpireTime = -1f;
+    }
+
+    internal void ResetStatus()
+    {
+        ClearPassive();
+        enabled = false;
+    }
+
     private void Update()
     {
+        if (passiveSource != null && Time.time >= passiveExpireTime)
+            ClearPassive();
         // 自动来源：血量 <= 阈值比例。
         bool lowHp = prop != null && prop.maxHp > 0 &&
                      prop.currentHp <= prop.maxHp * lowHpPercent;
@@ -168,9 +186,9 @@ internal class HeavyWoundState : MonoBehaviour
             ApplyEffect();
         }
 
-        // 两个来源都消失时解除状态并销毁自身（血量恢复后 CharacterHealth 不再重建）。
+        // 两个来源都消失时停用，由低血量检测或下一次施加重新启用。
         if (!active)
-            Destroy(this);
+            enabled = false;
     }
 
     private void UpdateActive()
@@ -179,12 +197,8 @@ internal class HeavyWoundState : MonoBehaviour
                      prop.currentHp <= prop.maxHp * lowHpPercent;
         bool passive = passiveExpireTime > 0f && Time.time < passiveExpireTime;
 
-        bool newActive = lowHp || passive;
-        if (newActive != active)
-        {
-            active = newActive;
-            ApplyEffect();
-        }
+        active = lowHp || passive;
+        ApplyEffect();
     }
 
     /// <summary>
@@ -197,16 +211,16 @@ internal class HeavyWoundState : MonoBehaviour
 
         if (active)
         {
-            prop.atkRate = baseAtkRate * (1f - atkPenalty);
-            prop.moveSpeed = baseMoveSpeed * (1f - movePenalty);
+            prop.WoundAttack = atkPenalty;
+            prop.WoundMove = movePenalty;
             prop.repelTakenMultiplier = 1f + repelIncrease;
             prop.healTakenMultiplier = 1f - healPenalty;
             TintPaleRed();
         }
         else
         {
-            prop.atkRate = baseAtkRate;
-            prop.moveSpeed = baseMoveSpeed;
+            prop.WoundAttack = 0f;
+            prop.WoundMove = 0f;
             prop.repelTakenMultiplier = 1f;
             prop.healTakenMultiplier = 1f;
             RestoreColors();
@@ -246,6 +260,7 @@ internal class HeavyWoundState : MonoBehaviour
 
     private void OnDisable()
     {
+        ClearPassive();
         active = false;
         ApplyEffect();
     }

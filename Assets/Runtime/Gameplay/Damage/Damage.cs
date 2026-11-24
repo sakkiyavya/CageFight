@@ -26,6 +26,13 @@ public interface IHitHandler
 {
     void OnAttackHit();
 }
+// Shared by all damage evaluations from one opt-in swing.
+internal sealed class AttackAim
+{
+    internal bool resolved;
+    internal bool missed;
+}
+
 [Serializable]
 public struct Damage
 {
@@ -33,6 +40,7 @@ public struct Damage
     public int initialDamage;          // 进入防御、抗性等结算前的基础伤害值。
 
     public int finalDamage;            // 完成全部伤害修正后实际扣除的生命值。
+    [NonSerialized] internal AttackAim swingAim;
     public bool missed;                // 本次伤害是否因未命中（目盲）而落空。
     public int collideDir;             // 命中方向，通常以 -1 或 1 表示左右。
 
@@ -60,7 +68,6 @@ public struct Damage
 
 public static class DamageComputor
 {
-    static Damage f = new Damage();    // 用于保存本次计算结果的临时伤害数据。
     #region 游戏逻辑
     /// <summary>
     /// 复制来源伤害，并将最终伤害初始化为基础伤害。
@@ -71,7 +78,7 @@ public static class DamageComputor
     /// <returns>已经写入最终伤害值的计算结果副本。</returns>
     public static Damage DamageCompute(Damage sourceDamage)
     {
-        f = sourceDamage;
+        Damage f = sourceDamage;
         f.finalDamage = f.initialDamage;
         f.missed = false;
 
@@ -82,34 +89,35 @@ public static class DamageComputor
             ? f.target.GetComponent<GameObjectProperty>()
             : null;
 
-        // 目盲未命中：攻击者持有未命中率（missChance）时掷骰，命中则本次伤害与击退全部落空。
-        if (sourceProp != null && sourceProp.missChance > 0f &&
-            UnityEngine.Random.value < sourceProp.missChance)
+        AttackAim swing = f.swingAim;
+        bool firstEvaluation = swing == null || !swing.resolved;
+        bool missed = firstEvaluation
+            ? sourceProp != null && sourceProp.missChance > 0f && UnityEngine.Random.value < sourceProp.missChance
+            : swing.missed;
+        if (swing != null && firstEvaluation)
+        {
+            swing.missed = missed;
+            swing.resolved = true;
+        }
+
+        // Derived damage must not inherit a pooled swing's aim state.
+        f.swingAim = null;
+        if (missed)
         {
             f.finalDamage = 0;
             f.repel = 0f;
             f.missed = true;
-
-            // 未命中反馈：攻击者实现 IMissHandler 时在此回调（如 Cat dad 未命中得狂暴）。
-            IMissHandler missHandler = f.source != null
-                ? f.source.GetComponent<IMissHandler>()
-                : null;
-            if (missHandler != null)
-                missHandler.OnAttackMissed();
-
+            if (firstEvaluation && f.source != null)
+                f.source.GetComponent<IMissHandler>()?.OnAttackMissed();
             return f;
         }
 
-        // 命中反馈：攻击者实现 IHitHandler 时在此回调（如 Cat son 命中得狂暴）。
-        IHitHandler hitHandler = f.source != null
-            ? f.source.GetComponent<IHitHandler>()
-            : null;
-        if (hitHandler != null)
-            hitHandler.OnAttackHit();
+        if (firstEvaluation && f.source != null)
+            f.source.GetComponent<IHitHandler>()?.OnAttackHit();
 
         float multiplier = 1f;
         if (sourceProp != null)
-            multiplier *= sourceProp.damageMultiplier;
+            multiplier *= sourceProp.damageMultiplier * (1f + sourceProp.AngerDamageBonus);
         if (targetProp != null)
             multiplier *= targetProp.damageTakenMultiplier;
 

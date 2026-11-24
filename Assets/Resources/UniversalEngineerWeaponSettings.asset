@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bdbf724be054a27ac6a29d8156db1fa, type: 3}
+  m_Name: UniversalEngineerWeaponSettings
+  m_EditorClassIdentifier:
+  bell:
+    bodyTexture: {fileID: 2800000, guid: 50e219fa8c8742d497d7f6a25b7422ff, type: 3}
+    projectileTexture: {fileID: 2800000, guid: 15e9009146264c578c2fc57f32390894, type: 3}
+    shotSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
+    hitSound: {fileID: 8300000, guid: 8c757bb5bd8a48aa987cece76564cba3, type: 3}
+    danceSound: {fileID: 8300000, guid: d61f2fc0be0f489d823593672d769ef7, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.065
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0
+    volume: 1
+    motion: 1
+    Radius: 1.65
+    ThrowRange: 5.5
+    TossSpeed: 11
+    Duration: 1.2
+    Tick: 0.3
+    Cooldown: 2.2
+    DamageMultiplier: 0.32
+  lantern:
+    bodyTexture: {fileID: 2800000, guid: bb027adfd688479fbed7f0b02ee78637, type: 3}
+    projectileTexture: {fileID: 2800000, guid: e7e6086b6b3b466794f7bdaf895c6854, type: 3}
+    openTexture: {fileID: 2800000, guid: 6c4c1b78d9734b338d1052a3364471fe, type: 3}
+    shotSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
+    hitSound: {fileID: 8300000, guid: 8c757bb5bd8a48aa987cece76564cba3, type: 3}
+    returnSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0
+    volume: 1
+    motion: 1
+    maxTargets: 3
+    StartRange: 5.5
+    JumpRange: 3
+    Cooldown: 1.8
+    FlightSpeed: 12
+    DamageMultiplier: 0.65
+    DamageFalloff: 0.1
+  fan:
+    bodyTexture: {fileID: 2800000, guid: 565300b18e034f5bb367820958396701, type: 3}
+    projectileTexture: {fileID: 2800000, guid: 503b2ed93ba44634aa55d5665e744a87, type: 3}
+    openTexture: {fileID: 2800000, guid: c69ccc85c0d241ab9c99d2952d5ba394, type: 3}
+    shotSound: {fileID: 8300000, guid: 93fb2cece52849bda3d3d79dbdbfd274, type: 3}
+    hitSound: {fileID: 8300000, guid: 72996d5fa9984d188d56b0e71f9a0c44, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0
+    volume: 1
+    motion: 1
+    burstCount: 5
+    collisionRadius: 0.1
+    Range: 6.5
+    Speed: 12
+    Cooldown: 1.45
+    AngleStep: 11
+    TurnSpeed: 720
+    DamageMultiplier: 0.34

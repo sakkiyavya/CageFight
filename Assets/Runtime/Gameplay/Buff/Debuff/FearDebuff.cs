@@ -89,6 +89,11 @@ public class FearDebuff : BuffBase
         FearState state = prop.GetComponent<FearState>();
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
     #endregion
 }
 
@@ -118,7 +123,6 @@ internal class FearState : MonoBehaviour
     private float moveSpeedBonus = 0.5f;    // 畏惧期间移速加成比例。
     private float minChangeInterval = 0.5f;
     private float maxChangeInterval = 1.5f;
-    private float baseMoveSpeed;            // 首个层激活时快照的基础移速。
 
     private Vector2 fearDir = Vector2.right; // 当前随机乱跑方向。
     private float nextDirTime = -1f;         // 下一次随机换向的时间。
@@ -140,6 +144,8 @@ internal class FearState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
+        enabled = true;
+
         if (layers.Count == 0)
         {
             yOffset = source.YOffset;
@@ -154,8 +160,7 @@ internal class FearState : MonoBehaviour
             prop.path.Clear();
             prop.isAttack = false;
             // 畏惧期间移速 +50%（快照激活瞬间的基础移速，解除时还原）。
-            baseMoveSpeed = prop.moveSpeed;
-            prop.moveSpeed = baseMoveSpeed * (1f + moveSpeedBonus);
+            prop.FearSpeed = moveSpeedBonus;
             CreateIcon(source.FearSpriteKey);
         }
 
@@ -187,7 +192,7 @@ internal class FearState : MonoBehaviour
 
     private void Update()
     {
-        // 倒序清理到期层；全部到期后本管理器会销毁自身。
+        // 倒序清理到期层；全部到期后本管理器会停用。
         for (int i = layers.Count - 1; i >= 0; i--)
         {
             if (Time.time >= layers[i].expireTime)
@@ -287,23 +292,31 @@ internal class FearState : MonoBehaviour
 
     private void RemoveAt(int index)
     {
+        var layer = layers[index];
         layers.RemoveAt(index);
+        if (!layers.Exists(remaining => remaining.source == layer.source))
+            GetComponent<CharacterHealth>()?.RemoveBuff(layer.source);
 
         if (layers.Count == 0)
         {
             // 畏惧结束：还原移速。
             if (prop != null)
-                prop.moveSpeed = baseMoveSpeed;
+                prop.FearSpeed = 0f;
             DestroyIcon();
-            Destroy(this);
+            enabled = false;
         }
     }
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         // 停用/回收时还原移速。
         if (prop != null && layers.Count > 0)
-            prop.moveSpeed = baseMoveSpeed;
+            prop.FearSpeed = 0f;
         DestroyIcon();
         layers.Clear();
     }

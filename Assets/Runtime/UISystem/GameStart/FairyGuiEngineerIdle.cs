@@ -13,6 +13,110 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
     Vector2 referenceCenterAndFloor;
     readonly Dictionary<Sprite, NTexture> fullFrames = new Dictionary<Sprite, NTexture>();
 
+    GComponent weapon;
+    GImage weaponBody, weaponPart;
+    int weaponIndex = -1;
+    float weaponStartedAt;
+    readonly Dictionary<string, NTexture> weaponTextures = new Dictionary<string, NTexture>();
+
+    readonly Dictionary<Texture2D, NTexture> configurableIcons = new Dictionary<Texture2D, NTexture>();
+
+    public void UpdateWeapon(GComponent button, int index, bool visible, Action open)
+    {
+        if (button?.parent == null) return;
+        if (weapon == null)
+        {
+            weapon = new GComponent { name = "EngineerWeaponIdle", opaque = true };
+            weapon.SetSize(112, 76);
+            weapon.onClick.Add(() => open());
+            weaponBody = new GImage { touchable = false };
+            weaponPart = new GImage { touchable = false };
+            weapon.AddChild(weaponBody);
+            weapon.AddChild(weaponPart);
+            button.parent.AddChildAt(weapon, button.parent.GetChildIndex(button) + 1);
+        }
+        // Engineers without a dedicated companion still need a weapon selection entry.
+        bool entryOnly = index < 0;
+        if (entryOnly) index = EngineerWeaponEquipment.EchoBellIndex;
+        weapon.alpha = entryOnly ? .55f : 1f;
+        if (weaponIndex != index)
+        {
+            weaponIndex = index;
+            weaponStartedAt = Time.unscaledTime;
+            weaponPart.visible = index == 1 || index == 2;
+            switch (index)
+            {
+                case 0:
+                    SetWeaponPart(weaponBody, "MagnetBody", 0, 12, 81, 56, 0);
+                    break;
+                case 1:
+                    SetWeaponPart(weaponBody, "RivetBody", 0, 7, 63, 64, 0);
+                    SetWeaponPart(weaponPart, "RivetBarrel", 43, 23, 68, 33, 0);
+                    break;
+                case EngineerWeaponEquipment.ShardFanIndex:
+                    SetWeaponPart(weaponBody, WeaponIcon(index), 8, 12, 94, 58, 0);
+                    break;
+                case EngineerWeaponEquipment.FireflyIndex:
+                    SetWeaponPart(weaponBody, WeaponIcon(index), 33, 0, 46, 78, 0);
+                    break;
+                case EngineerWeaponEquipment.EchoBellIndex:
+                    SetWeaponPart(weaponBody, WeaponIcon(index), 23, 0, 60, 78, 0);
+                    break;
+                case 2:
+                    SetWeaponPart(weaponBody, "BroomBody", 0, 6, 105, 52, 0);
+                    SetWeaponPart(weaponPart, "BroomChimes", 35, 40, 44, 30, 0);
+                    weaponPart.SetPivot(.5f, .1f);
+                    break;
+            }
+        }
+        weapon.visible = visible && weaponBody.texture != null;
+        if (!weapon.visible) return;
+        float t = Time.unscaledTime - weaponStartedAt;
+        weapon.SetXY(button.x + button.width + 18f, button.y + 22f + Mathf.Sin(t * 4.8f) * 4f);
+        if (EngineerWeaponEquipment.IsUniversal(index))
+            weaponBody.rotation = Mathf.Sin(t * 4.2f) * 5f;
+        if (index == 2) weaponPart.rotation = Mathf.Sin(t * 3f) * 7f;
+    }
+
+    public NTexture WeaponIcon(int index)
+    {
+        if (!EngineerWeaponEquipment.IsUniversal(index))
+            return WeaponTexture(index == 0 ? "MagnetBody" : index == 1 ? "RivetBody" : index == 2 ? "BroomBody" : null);
+        var art = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
+        if (!art) return WeaponTexture(index == EngineerWeaponEquipment.EchoBellIndex ? "EchoBell" :
+            index == EngineerWeaponEquipment.FireflyIndex ? "FireflyLanternClosed" : "ShardFanClosed");
+        if (!configurableIcons.TryGetValue(art, out var texture))
+        {
+            texture = new NTexture(art) { destroyMethod = DestroyMethod.None };
+            configurableIcons.Add(art, texture);
+        }
+        return texture;
+    }
+
+    NTexture WeaponTexture(string key)
+    {
+        if (key == null) return null;
+        if (!weaponTextures.TryGetValue(key, out var texture))
+        {
+            var art = Resources.Load<Texture2D>("FairyGUI/EngineerWeapons/" + key);
+            texture = art == null ? null : new NTexture(art) { destroyMethod = DestroyMethod.None };
+            weaponTextures.Add(key, texture);
+        }
+        return texture;
+    }
+
+    void SetWeaponPart(GImage part, string key, float x, float y, float w, float h, float angle) =>
+        SetWeaponPart(part, WeaponTexture(key), x, y, w, h, angle);
+
+    static void SetWeaponPart(GImage part, NTexture art, float x, float y, float w, float h, float angle)
+    {
+        part.texture = art;
+        part.SetPivot(.5f, .5f);
+        part.SetXY(x, y);
+        part.SetSize(w, h);
+        part.rotation = angle;
+    }
+
     public void Update(GComponent button, EngineerDefinition engineer, Func<Sprite, NTexture> texture)
     {
         if (button == null || button.numChildren == 0 || ResourceManager.Instance == null) return;
@@ -89,6 +193,10 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
     {
         foreach (var frame in fullFrames.Values) frame.Dispose();
         fullFrames.Clear();
+        foreach (var art in weaponTextures.Values) art?.Dispose();
+        weaponTextures.Clear();
+        foreach (var art in configurableIcons.Values) art.Dispose();
+        configurableIcons.Clear();
     }
 
     // Only the reference frame is read, once per character change. Imported textures

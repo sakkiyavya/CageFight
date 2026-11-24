@@ -16,14 +16,7 @@ public sealed class RewardedGoldButton : MonoBehaviour, IPointerClickHandler
         if (info == null) return;
         var persistence = info.GetComponent<UserGlobalInfoPersistence>();
         if (persistence != null && !persistence.IsLoaded) return;
-        DouyinRewardedVideoAd.Show(adUnitId, GrantReward);
-    }
-
-    private static void GrantReward()
-    {
-        var info = UserGlobalInfo.Instance;
-        if (info == null) return;
-        // 使用 long 相加，避免余额溢出变成负数。
-        info.SetGoldBarCount((int)System.Math.Min(int.MaxValue, (long)info.GoldBarCount + RewardAmount));
+        DouyinRewardedVideoAd.Show(adUnitId, () =>
+            ShopSecondaryDialogs.GrantCurrency(info, RewardAmount, 0));
     }
 }

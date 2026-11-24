@@ -21,6 +21,7 @@ public sealed class UserGlobalInfoPersistence : MonoBehaviour
     private bool isLoading;
     private bool loadStarted;
     private bool savePending;
+    private bool saveUrgent;
 
     /// <summary>首次读档完成后为 true；未找到存档也视为已完成。</summary>
     public bool IsLoaded { get; private set; }
@@ -56,7 +57,8 @@ public sealed class UserGlobalInfoPersistence : MonoBehaviour
     public void SaveNow()
     {
         if (!IsLoaded || !isActive || SaveLoadManager.Instance == null) return;
-        if (saveRoutine != null) StopCoroutine(saveRoutine);
+        // Let an in-flight write finish before requesting a new snapshot.
+        if (saveRoutine != null) { savePending = true; saveUrgent = true; return; }
         saveRoutine = StartCoroutine(SaveRoutine(0f));
     }
 
@@ -139,6 +141,12 @@ public sealed class UserGlobalInfoPersistence : MonoBehaviour
             string error = task.IsFaulted ? "发生异常" : task.Result.Message;
             Debug.LogError($"[UserGlobalInfoPersistence] 保存全局存档失败：{error}", this);
         }
-        if (savePending) StartSaveDelayed();
+        if (saveUrgent)
+        {
+            saveUrgent = false;
+            savePending = false;
+            SaveNow();
+        }
+        else if (savePending) StartSaveDelayed();
     }
 }

@@ -92,6 +92,11 @@ public class ArmorBuff : BuffBase
         ArmorState state = prop.GetComponent<ArmorState>();
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
     #endregion
 
     #region 内部辅助
@@ -148,6 +153,8 @@ internal class ArmorState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
+        enabled = true;
+
         if (layers.Count == 0)
         {
             breathSpeed = source.BreathSpeed;
@@ -185,7 +192,7 @@ internal class ArmorState : MonoBehaviour
 
     private void Update()
     {
-        // 倒序清理到期层；全部到期后本管理器会销毁自身。
+        // 倒序清理到期层；全部到期后本管理器会停用。
         for (int i = layers.Count - 1; i >= 0; i--)
         {
             if (Time.time >= layers[i].expireTime)
@@ -234,15 +241,23 @@ internal class ArmorState : MonoBehaviour
 
     private void RemoveAt(int index)
     {
+        var layer = layers[index];
         layers.RemoveAt(index);
+        if (!layers.Exists(remaining => remaining.source == layer.source))
+            GetComponent<CharacterHealth>()?.RemoveBuff(layer.source);
         ApplyEffect();
 
         if (layers.Count == 0)
-            Destroy(this);
+            enabled = false;
     }
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         RestoreEverything();
     }
 

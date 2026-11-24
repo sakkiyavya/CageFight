@@ -16,6 +16,8 @@ public class DamageSource : MonoBehaviour
     public float sustainTime = 0.2f;                        // 每次启用后允许存在的最长时间。
     public int collideTimes = 5;                            // 每次启用后允许命中的敌方目标次数。
     public bool hasSubProjectile = false;                   // 是否由子投射物自行处理命中，跳过当前触发器逻辑。
+    [SerializeField] private bool resolveAimOncePerSwing;
+    private AttackAim _swingAim;
     float _remainTime = 0f;                                 // 当前启用周期的剩余存活时间。
     int _remainCollideTime = 0;                             // 当前启用周期的剩余命中次数。
     readonly System.Collections.Generic.HashSet<GameObject> _hitTargets =
@@ -69,7 +71,14 @@ public class DamageSource : MonoBehaviour
 
         damage.collideDir = transform.position.x < collision.transform.position.x? 1 : -1;
         damage.target = hitObject;
-        c.OnCollide(damage);
+        Damage impactDamage = damage;
+        if (resolveAimOncePerSwing)
+        {
+            if (hitObject.TryGetComponent<GameObjectProperty>(out var hitProp) && hitProp.isDead)
+                return;
+            impactDamage.swingAim = _swingAim ?? (_swingAim = new AttackAim());
+        }
+        c.OnCollide(impactDamage);
         HitConfirmed?.Invoke(collision.ClosestPoint(transform.position));
         // 弹幕命中通知：被命中的目标实现 IProjectileImpactHandler 时回调
         // （如 General Cat 每次受到弹幕攻击获得一层护甲）。
@@ -93,6 +102,7 @@ public class DamageSource : MonoBehaviour
         _remainTime = sustainTime;
         _remainCollideTime = collideTimes;
         _hitTargets.Clear();
+        if (_swingAim != null) _swingAim.resolved = false;
     }
     #endregion
 

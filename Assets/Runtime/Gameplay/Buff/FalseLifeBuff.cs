@@ -68,6 +68,11 @@ public class FalseLifeBuff : BuffBase
         FalseLifeState state = prop.GetComponent<FalseLifeState>();
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
     #endregion
 }
 
@@ -212,14 +217,18 @@ internal class FalseLifeState : MonoBehaviour
 
     private void Update()
     {
-        // 倒序清理到期层；全部到期后本管理器会销毁自身。
+        if (layers.Count == 0)
+            return;
+
+        // 倒序清理到期层。
         for (int i = layers.Count - 1; i >= 0; i--)
         {
             if (Time.time >= layers[i].expireTime)
                 RemoveAt(i);
         }
 
-        ApplyDarken();
+        if (layers.Count > 0)
+            ApplyDarken();
     }
 
     /// <summary>
@@ -338,14 +347,22 @@ internal class FalseLifeState : MonoBehaviour
         if (layers.Count == 0 && !draining)
             ApplyDarken();
 
-        if (layers.Count == 0)
-            Destroy(this);
+
     }
 
     private void OnDisable()
     {
         if (health != null)
             health.UnregisterDeathReviver(TryRevive);
+
+        ResetStatus();
+    }
+
+    internal void ResetStatus()
+    {
+        bool hadEffect = layers.Count > 0 || draining;
+        ClearLayersForTrigger();
+        HasRevivedOnce = false;
 
         if (drainRoutine != null)
         {
@@ -354,8 +371,8 @@ internal class FalseLifeState : MonoBehaviour
         }
 
         draining = false;
-        RestoreColors();
-        layers.Clear();
+        if (hadEffect)
+            RestoreColors();
     }
 
     /// <summary>

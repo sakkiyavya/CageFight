@@ -58,6 +58,11 @@ public class PhantomNightmareBuff : BuffBase
         PhantomNightmareState state = prop.GetComponent<PhantomNightmareState>();
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
     #endregion
 
     #region 内部辅助
@@ -90,7 +95,6 @@ internal class PhantomNightmareState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
-    private float baseSuck;             // 首层施加时快照的基础吸血。
 
     private void Awake()
     {
@@ -105,8 +109,8 @@ internal class PhantomNightmareState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
-        if (layers.Count == 0)
-            baseSuck = prop.suckBlood;
+        enabled = true;
+
 
         layers.Add(new Layer
         {
@@ -138,7 +142,7 @@ internal class PhantomNightmareState : MonoBehaviour
 
     private void Update()
     {
-        // 倒序清理到期层；全部到期后本管理器会销毁自身并精确还原。
+        // 倒序清理到期层；全部到期后本管理器会停用并还原效果。
         for (int i = layers.Count - 1; i >= 0; i--)
         {
             if (Time.time >= layers[i].expireTime)
@@ -148,13 +152,16 @@ internal class PhantomNightmareState : MonoBehaviour
 
     private void RemoveAt(int index)
     {
+        var layer = layers[index];
         layers.RemoveAt(index);
+        if (!layers.Exists(remaining => remaining.source == layer.source))
+            GetComponent<CharacterHealth>()?.RemoveBuff(layer.source);
         ApplyEffect();
 
         if (layers.Count == 0)
         {
-            prop.suckBlood = baseSuck;
-            Destroy(this);
+            prop.NightmareDrain = 0f;
+            enabled = false;
         }
     }
 
@@ -170,11 +177,16 @@ internal class PhantomNightmareState : MonoBehaviour
         for (int i = 0; i < layers.Count; i++)
             total += layers[i].suckBonus;
 
-        prop.suckBlood = baseSuck + total;
+        prop.NightmareDrain = total;
     }
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         RestoreEverything();
     }
 
@@ -184,7 +196,7 @@ internal class PhantomNightmareState : MonoBehaviour
     private void RestoreEverything()
     {
         if (prop != null && layers.Count > 0)
-            prop.suckBlood = baseSuck;
+            prop.NightmareDrain = 0f;
 
         layers.Clear();
     }

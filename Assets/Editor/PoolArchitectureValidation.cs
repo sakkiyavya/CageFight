@@ -186,6 +186,44 @@ public static class PoolArchitectureValidation
             Check(Mathf.Abs(a.suckBlood-.25f)<.0001f&&!a.currentBuff.Contains(suck),"suck-blood cancel and expiry restore the original value",report);
             ah.ApplyBuff(suck);first.SetActive(false);
             Check(Mathf.Abs(a.suckBlood-.25f)<.0001f,"pooled target cleanup removes suck-blood layers",report);
+            b.atkRate = 2f;
+            var rage = source.AddComponent<RageBuff>();
+            var precise = source.AddComponent<PreciseBuff>();
+            bh.ApplyBuff(rage);
+            float rageOnly = b.atkRate;
+            rage.CancelBuff(b);
+            bh.ApplyBuff(precise);
+            float preciseOnly = b.atkRate;
+            bh.ApplyBuff(rage);
+            Check(Mathf.Abs(b.atkRate - rageOnly * preciseOnly / 2f) < .0001f,
+                "rage and precise both contribute to attack speed", report);
+            precise.CancelBuff(b);
+            Check(Mathf.Abs(b.atkRate - rageOnly) < .0001f,
+                "removing precise leaves rage active", report);
+            bh.ApplyBuff(precise);
+            rage.CancelBuff(b);
+            Check(Mathf.Abs(b.atkRate - preciseOnly) < .0001f,
+                "removing rage leaves precise active", report);
+
+            var sticky = source.AddComponent<StickyDebuff>();
+            var power = source.AddComponent<FalsePowerBuff>();
+            var nightmare = source.AddComponent<PhantomNightmareBuff>();
+            float moveBefore = b.moveSpeed;
+            float repelBefore = b.repel;
+            float drainBefore = b.suckBlood;
+            bh.ApplyBuff(sticky); bh.ApplyBuff(sticky);
+            bh.ApplyBuff(power); bh.ApplyBuff(power);
+            bh.ApplyBuff(nightmare); bh.ApplyBuff(nightmare);
+            power.CancelBuff(b);
+            Check(b.currentBuff.Contains(power), "status remains registered while a layer survives", report);
+            nightmare.CancelBuff(b); nightmare.CancelBuff(b);
+            Check(!b.currentBuff.Contains(nightmare) && Mathf.Abs(b.suckBlood - drainBefore) < .0001f,
+                "last nightmare layer removes its bonus and registration", report);
+            b.ResetRuntimeState();
+            Check(b.currentBuff.Count == 0 && b.currentDebuff.Count == 0
+                && Mathf.Abs(b.atkRate - 2f) < .0001f && Mathf.Abs(b.moveSpeed - moveBefore) < .0001f
+                && Mathf.Abs(b.repel - repelBefore) < .0001f && !sticky.CancelBuff(b),
+                "reset clears every layer while the target is active", report);
             var projectile=source.AddComponent<DamageSource>();projectile.target=second;projectile.damage.target=second;
             source.SetActive(false);source.SetActive(true);
             Check(projectile.target==null&&projectile.damage.target==null,"pooled projectile clears targets from the previous shot",report);

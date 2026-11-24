@@ -79,6 +79,11 @@ public class TraumaDebuff : BuffBase
         return state != null && state.RemoveLayer(this);
     }
 
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
+
     /// <summary>
     /// 查询目标身上当前的创伤层数（供外部机制如 Fork apprentice 使用）。
     /// </summary>
@@ -158,6 +163,8 @@ internal class TraumaState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
+        enabled = true;
+
         if (layers.Count == 0)
         {
             tickInterval = source.TickInterval;
@@ -196,7 +203,7 @@ internal class TraumaState : MonoBehaviour
 
     private void Update()
     {
-        // 倒序清理到期层；全部到期后本管理器会销毁自身。
+        // 倒序清理到期层；全部到期后本管理器会停用。
         for (int i = layers.Count - 1; i >= 0; i--)
         {
             if (Time.time >= layers[i].expireTime)
@@ -260,7 +267,7 @@ internal class TraumaState : MonoBehaviour
             health.RemoveBuff(layer.source);
 
         if (layers.Count == 0)
-            Destroy(this);
+            enabled = false;
     }
 
     private void OnDisable()

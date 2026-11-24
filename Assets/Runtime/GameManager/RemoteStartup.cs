@@ -33,7 +33,7 @@ public sealed class RemoteStartup : MonoBehaviour
     private AsyncOperationHandle<IList<Object>> assets;
     private AsyncOperationHandle<SceneInstance> menu;
     private readonly HashSet<object> loadingOwners = new HashSet<object>();
-    private const float MinimumLoadingSeconds = 0.5f;
+    private const float LoadingOverlayDelay = 0.18f;
     private double loadingStartedAt;
 
     /// <summary>正式包复用启动对象；编辑器直开菜单场景时，仅创建本地动画，不执行远程首包流程。</summary>
@@ -71,13 +71,6 @@ public sealed class RemoteStartup : MonoBehaviour
     }
 #endif
 
-    public IEnumerator WaitForMinimumDisplay()
-    {
-        while (overlay && overlay.activeSelf &&
-               Time.realtimeSinceStartupAsDouble - loadingStartedAt < MinimumLoadingSeconds)
-            yield return null;
-    }
-
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -106,14 +99,12 @@ public sealed class RemoteStartup : MonoBehaviour
             statusText.text = message;
             retryButton.gameObject.SetActive(false);
         }
-        overlay.SetActive(true);
     }
 
     public void HideLoading(object owner)
     {
         if (owner != null) loadingOwners.Remove(owner);
-        if (complete && loadingOwners.Count == 0 && overlay &&
-            Time.realtimeSinceStartupAsDouble - loadingStartedAt >= MinimumLoadingSeconds)
+        if (complete && loadingOwners.Count == 0 && overlay)
             overlay.SetActive(false);
     }
 
@@ -187,14 +178,14 @@ public sealed class RemoteStartup : MonoBehaviour
     {
         coverImage.gameObject.SetActive(!complete);
         animationImage.gameObject.SetActive(complete);
-        statusText.gameObject.SetActive(complete || failed);
+        statusText.gameObject.SetActive(true);
     }
 
     private void Update()
     {
-        if (complete && loadingOwners.Count == 0 && overlay && overlay.activeSelf &&
-            Time.realtimeSinceStartupAsDouble - loadingStartedAt >= MinimumLoadingSeconds)
-            overlay.SetActive(false);
+        if (complete && overlay && !overlay.activeSelf && loadingOwners.Count > 0 &&
+            Time.realtimeSinceStartupAsDouble - loadingStartedAt >= LoadingOverlayDelay)
+            overlay.SetActive(true);
         if (statusText) statusText.text = message ?? "Loading...";
         if (!complete || !overlay || !overlay.activeInHierarchy || !animationImage || frames == null || frames.Length == 0) return;
         elapsed += Time.unscaledDeltaTime;
@@ -276,7 +267,8 @@ public sealed class RemoteStartup : MonoBehaviour
         elapsed = 0;
         ApplyLoadingVisuals();
         message = "Loading resources...";
-        overlay.SetActive(loadingOwners.Count > 0);
+        overlay.SetActive(loadingOwners.Count > 0 &&
+            Time.realtimeSinceStartupAsDouble - loadingStartedAt >= LoadingOverlayDelay);
     }
 
     private void Fail(string error)

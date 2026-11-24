@@ -252,7 +252,7 @@ public static class GlobalRuleManager
         if (prop == null || !HasRule(config, AllRunSpeedRuleId))
             return;
 
-        prop.moveSpeed += AllRunSpeedBonus;
+        prop.AddBaseMoveSpeed(AllRunSpeedBonus);
     }
 
     /// <summary>

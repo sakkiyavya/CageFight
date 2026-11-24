@@ -82,6 +82,11 @@ public class GiantBuff : BuffBase
         GiantState state = prop.GetComponent<GiantState>();
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
     #endregion
 
     #region 内部辅助
@@ -130,9 +135,7 @@ internal class GiantState : MonoBehaviour
 
     private GameObjectProperty prop;
     private CharacterHealth health;
-    private int baseMaxHp;                    // 首层施加时快照的基础最大生命。
     private float baseAntiRepel;              // 首层施加时快照的基础抗击退。
-    private Vector3 baseScale;                // 首层施加时快照的基础体型。
 
     private AudioSource soundAudio;           // 获得音效音频源（首层施加时解析）。
     private Coroutine bounceRoutine;          // 当前正在播放的弹动协程。
@@ -177,12 +180,12 @@ internal class GiantState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
+        enabled = true;
+
         bool isFirstLayer = layers.Count == 0;
         if (isFirstLayer)
         {
-            baseMaxHp = prop.maxHp;
             baseAntiRepel = prop.antiRepel;
-            baseScale = prop.transform.localScale;
             bounceDuration = source.BounceDuration;
             bounceAmount = source.BounceAmount;
             soundKey = source.BuffSoundKey;
@@ -203,11 +206,11 @@ internal class GiantState : MonoBehaviour
             expireTime = Time.time + source.Duration,
         });
 
-        int newMax = Mathf.Max(1, Mathf.RoundToInt(baseMaxHp * (1f + TotalPercent())));
-        int gain = Mathf.Max(0, newMax - prevMax);
+        prop.GiantHealth = TotalPercent();
+        int gain = Mathf.Max(0, prop.maxHp - prevMax);
         layers[layers.Count - 1].tempHp = gain;
 
-        ApplyToProp(newMax, gain);
+        ApplyToProp(gain);
         if (isFirstLayer)
             PlayBuffSound();
         StartBounce();
@@ -231,9 +234,15 @@ internal class GiantState : MonoBehaviour
         return false;
     }
 
+    private void LateUpdate()
+    {
+        if (layers.Count > 0 && bounceRoutine == null)
+            prop.SetBuffScale(true, 1f + TotalPercent());
+    }
+
     private void Update()
     {
-        // 倒序清理到期层；全部到期后本管理器会销毁自身并精确还原。
+        // 倒序清理到期层；全部到期后本管理器会停用并还原效果。
         for (int i = layers.Count - 1; i >= 0; i--)
         {
             if (Time.time >= layers[i].expireTime)
@@ -245,29 +254,29 @@ internal class GiantState : MonoBehaviour
     {
         Layer layer = layers[index];
         layers.RemoveAt(index);
+        if (!layers.Exists(remaining => remaining.source == layer.source))
+            GetComponent<CharacterHealth>()?.RemoveBuff(layer.source);
 
-        int newMax = Mathf.Max(1, Mathf.RoundToInt(baseMaxHp * (1f + TotalPercent())));
+        prop.GiantHealth = TotalPercent();
         // 本层消失：扣除其补齐的临时生命。
-        ApplyToProp(newMax, -layer.tempHp);
+        ApplyToProp(-layer.tempHp);
 
         if (layers.Count == 0)
         {
-            health.SetMaxHp(baseMaxHp);
             prop.antiRepel = baseAntiRepel;
-            prop.transform.localScale = baseScale;
-            Destroy(this);
+            prop.SetBuffScale(true, 1f);
+            enabled = false;
         }
     }
 
     /// <summary>
     /// 将当前全部层的比例求和后应用到最大生命、临时生命、抗击退与体型。
     /// </summary>
-    private void ApplyToProp(int newMax, int hpDelta)
+    private void ApplyToProp(int hpDelta)
     {
-        health.SetMaxHp(newMax);
-        health.SetHpKeepDeadState(Mathf.Clamp(prop.currentHp + hpDelta, 0, newMax));
         prop.antiRepel = Mathf.Max(0f, baseAntiRepel + TotalAnti());
-        prop.transform.localScale = baseScale * (1f + TotalPercent());
+        prop.SetBuffScale(true, 1f + TotalPercent());
+        health.SetHpKeepDeadState(prop.currentHp + hpDelta);
     }
 
     /// <summary>
@@ -320,12 +329,11 @@ internal class GiantState : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = elapsed / bounceDuration;
             float wave = Mathf.Sin(t * Mathf.PI * 2.5f) * (1f - t);
-            prop.transform.localScale =
-                baseScale * (1f + TotalPercent()) * (1f + wave * bounceAmount);
+            prop.SetBuffScale(true, (1f + TotalPercent()) * (1f + wave * bounceAmount));
             yield return null;
         }
 
-        prop.transform.localScale = baseScale * (1f + TotalPercent());
+        prop.SetBuffScale(true, 1f + TotalPercent());
         bounceRoutine = null;
     }
 
@@ -347,6 +355,11 @@ internal class GiantState : MonoBehaviour
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         if (bounceRoutine != null)
         {
             StopCoroutine(bounceRoutine);
@@ -363,9 +376,10 @@ internal class GiantState : MonoBehaviour
     {
         if (prop != null && layers.Count > 0)
         {
-            health.SetMaxHp(baseMaxHp);
+            prop.GiantHealth = 0f;
+            health.SetHpKeepDeadState(prop.currentHp);
             prop.antiRepel = baseAntiRepel;
-            prop.transform.localScale = baseScale;
+            prop.SetBuffScale(true, 1f);
         }
 
         layers.Clear();

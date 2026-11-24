@@ -16,13 +16,7 @@ public sealed class RewardedDiamondButton : MonoBehaviour, IPointerClickHandler
         if (info == null) return;
         var persistence = info.GetComponent<UserGlobalInfoPersistence>();
         if (persistence != null && !persistence.IsLoaded) return;
-        DouyinRewardedVideoAd.Show(adUnitId, GrantReward);
-    }
-
-    private static void GrantReward()
-    {
-        var info = UserGlobalInfo.Instance;
-        if (info == null) return;
-        info.SetDiamondCount((int)System.Math.Min(int.MaxValue, (long)info.DiamondCount + RewardAmount));
+        DouyinRewardedVideoAd.Show(adUnitId, () =>
+            ShopSecondaryDialogs.GrantCurrency(info, 0, RewardAmount));
     }
 }

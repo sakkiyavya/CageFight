@@ -11,6 +11,7 @@ using UnityEngine.Serialization;
 public sealed class UserGlobalInfoData
 {
     public const int CurrentSchemaVersion = 7;
+    public DailyRecruitmentState dailyRecruitment;
 
     [HideInInspector]
     public int schemaVersion = CurrentSchemaVersion;
@@ -25,6 +26,8 @@ public sealed class UserGlobalInfoData
     [Min(1), Tooltip("哨塔等级（至少 1 级起步）")]
     public int sentryTowerLevel = 1;
     [Min(0)] public int diamondCount;
+    [Min(0)] public int brassKeyCount;
+    [Min(0)] public int crystalKeyCount;
     [FormerlySerializedAs("coinCount")]
     [Min(0)] public int goldBarCount;
 
@@ -43,6 +46,8 @@ public sealed class UserGlobalInfoData
     public bool showDamage = true;
 
     [Header("出战选择（稳定 ID）")]
+    public bool useEchoBell; // Legacy save field.
+    public int engineerWeaponIndex;
     public string selectedEngineerId = string.Empty;
     public string selectedRaceId = string.Empty;
     public string selectedSpellSlot1Id = string.Empty;

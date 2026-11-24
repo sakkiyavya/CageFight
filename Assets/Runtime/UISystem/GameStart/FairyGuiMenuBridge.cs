@@ -9,7 +9,8 @@ using UnityEngine;
 public sealed class FairyGuiMenuBridge : MonoBehaviour
 {
     static FairyGuiMenuBridge _instance;
-    GComponent _view;
+    GComponent _view, _weaponPanel;
+    Action _openWeaponPanel;
     readonly Dictionary<string,float> _leftEntryDesignX=new Dictionary<string,float>();
     FairyGuiMenuServices _services;
     bool _visible,_warned,_preloading;
@@ -39,11 +40,26 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         if(!wanted){if(_visible)Hide();return;}
         if(_view==null){if(Time.unscaledTime<_retryAt)return;_retryAt=Time.unscaledTime+1;if(!EnsureView())return;}
         if(!_visible){GRoot.inst.AddChild(_view);_visible=true;FairyGuiCameraVisibility.Refresh();}
-        FitToScreen();RefreshMiningRat();if(_view.GetController("MenuPage").selectedIndex==4)RefreshMineIncome();if(Input.GetKeyDown(KeyCode.Escape))SetPage(0);
+        FitToScreen();RefreshMiningRat();if(_view.GetController("MenuPage").selectedIndex==4)RefreshMineIncome();if(!ShopSecondaryDialogs.IsOpen&&Input.GetKeyDown(KeyCode.Escape))SetPage(0);
         if(_notice!=null)_notice.visible=Time.unscaledTime<_noticeUntil;
         if(Time.unscaledTime>=_refreshAt){_refreshAt=Time.unscaledTime+.15f;Refresh();}
-        if(_services.Loadout!=null&&_services.Loadout.IsReady&&_services.Loadout.TryGetSelectedEngineer(out var idleEngineer))
-            _engineerIdle.Update(_view.GetChild("EngineerButton")?.asCom,idleEngineer,Texture);
+        if (_services.Loadout != null && _services.Loadout.IsReady && UserGlobalInfo.Instance != null)
+        {
+            var button = _view.GetChild("EngineerButton")?.asCom;
+            int weaponIndex = -1;
+            if (_services.Loadout.TryGetSelectedEngineer(out var idleEngineer))
+            {
+                _engineerIdle.Update(button, idleEngineer, Texture);
+                int equipped = UserGlobalInfo.Instance.EquippedEngineerWeaponIndex;
+                weaponIndex = equipped != 0
+                    ? equipped
+                    : EngineerWeaponEquipment.StarterIndex(idleEngineer.Id);
+            }
+
+            bool weaponVisible = button != null && _view.GetController("MenuPage").selectedIndex == 0 &&
+                !FairyGuiShopBridge.IsOpen;
+            _engineerIdle.UpdateWeapon(button, weaponIndex, weaponVisible, _openWeaponPanel);
+        }
     }
     bool EnsureView()
     {
@@ -64,6 +80,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             Bind(_view,"ShooppingButton",()=>{SetPage(0);FairyGuiShopBridge.Open();});
             var topBar = FairyGuiMenuTopBar.Install(_view);
             Bind(topBar,"Get_Coin_8",()=>RewardedAd(false));Bind(topBar,"Get_Diamond_10",()=>RewardedAd(true));
+            _openWeaponPanel = OpenWeaponPanel;
             BindSettings();BindUpgrades();BindLoadouts();BindBook();
             Bind(Page("DailyLogin"),"ClaimButton",ClaimLogin);Bind(Page("Sidebar"),"OK_3",()=>DouyinSidebarRevisit.Instance?.NavigateToSidebarFromUserClick());
             Bind(Page("Mine"),"HarvestButton",CollectMine);
@@ -84,7 +101,85 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         throw new InvalidOperationException("Chinese SDF font not loaded");
     }
     GComponent Page(string name)=>_view.GetChild(name+"Page")?.asCom;
-    void SetPage(int page){FairyGuiMotion.NavigateMenu(_view,page);_refreshAt=0;}
+    void SetPage(int page){CloseWeaponPanel();FairyGuiMotion.NavigateMenu(_view,page);_refreshAt=0;}
+    void OpenWeaponPanel()
+    {
+        if (_weaponPanel != null || !_services.Loadout.TryGetSelectedEngineer(out var engineer)) return;
+        int weaponIndex = EngineerWeaponEquipment.StarterIndex(engineer.Id);
+        if (UserGlobalInfo.Instance == null) return;
+        var panel = UIPackage.CreateObject("MenuPanels", "SpellSelectionPanel")?.asCom;
+        if (panel == null) return;
+
+        _weaponPanel = panel;
+        panel.opaque = true;
+        Text(panel, "Text (TMP)", "选择工程师武器");
+        foreach (string arrow in new[] { "PreviousOptionsButton", "NextOptionsButton", "PreviousCategoryButton", "NextCategoryButton" })
+            panel.GetChild(arrow).visible = false;
+        Action refreshStatuses = null;
+        for (int i = 0; i < 6; i++)
+        {
+            var button = panel.GetChild("SpellOption" + (i + 1)).asButton;
+            button.visible = i < 4;
+            if (!button.visible) continue;
+
+            button.GetChildAt(0).visible = false;
+            int selection = i switch
+            {
+                1 => EngineerWeaponEquipment.EchoBellIndex,
+                2 => EngineerWeaponEquipment.FireflyIndex,
+                3 => EngineerWeaponEquipment.ShardFanIndex,
+                _ => 0
+            };
+            int index = selection == 0 ? weaponIndex : selection;
+            button.touchable = true;
+            // The original full-slot check covers the icon. Use a compact status label instead.
+            button.changeStateOnClick = false;
+            button.selected = false;
+            var icon = Loader(button, "WeaponIcon", 15, 33, 116, 82);
+            icon.texture = _engineerIdle.WeaponIcon(index);
+            var title = new GTextField { text = index < 0 ? "默认武器" : EngineerWeaponEquipment.Names[index], touchable = false };
+            var format = title.textFormat;
+            format.font = "Noto Sans SC Medium";
+            format.size = 24;
+            format.color = new Color32(65, 38, 18, 255);
+            title.textFormat = format;
+            title.autoSize = AutoSizeType.None;
+            title.align = AlignType.Center;
+            title.SetXY(0, 121);
+            title.SetSize(button.width, 35);
+            button.AddChild(title);
+            var status = new GTextField
+            {
+                touchable = false,
+                autoSize = AutoSizeType.None,
+                align = AlignType.Center
+            };
+            format.size = 18;
+            status.textFormat = format;
+            status.SetXY(0, 151);
+            status.SetSize(button.width, 26);
+            button.AddChild(status);
+            void RefreshStatus() => status.text = UserGlobalInfo.Instance.EquippedEngineerWeaponIndex == selection
+                ? "已装备" : selection != 0 ? "通用武器" : "初始武器";
+            refreshStatuses += RefreshStatus;
+            RefreshStatus();
+            button.onClick.Add(() =>
+            {
+                UserGlobalInfo.Instance.SetEngineerWeapon(selection);
+                refreshStatuses?.Invoke();
+            });
+        }
+        Bind(panel, "CloseButton", CloseWeaponPanel);
+        _view.AddChild(panel);
+    }
+
+    void CloseWeaponPanel()
+    {
+        _weaponPanel?.RemoveFromParent();
+        _weaponPanel?.Dispose();
+        _weaponPanel = null;
+    }
+
     static void Bind(GComponent parent,string name,Action action){var obj=parent?.GetChild(name);if(obj!=null){obj.touchable=true;obj.onClick.Add(()=>action());}}
     static string Leaf(string path){int slash=(path??"").LastIndexOf('/');return slash<0?path:path.Substring(slash+1);}
     static GObject Deep(GComponent parent,string name)
@@ -111,8 +206,13 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             case "GDUP":Bind(Page("MagicUpgrade"),command.target,()=>UpgradeMagic(UpgradeMagicKind.DefenseMagic));break;
             case "Exit":Bind(Page("MagicUpgrade"),command.target,()=>SetPage(0));break;}
     }
-    void Upgrade(UpgradeBuildingKind kind){if(!UpgradeLevelRules.TryUpgrade(kind)){CurrencyFeedbackAudio.PlayWrong();Notice("货币不足");}_refreshAt=0;}
-    void UpgradeMagic(UpgradeMagicKind kind){if(!UpgradeLevelRules.TryUpgradeMagic(kind)){CurrencyFeedbackAudio.PlayWrong();Notice("货币不足");}_refreshAt=0;}
+    void Upgrade(UpgradeBuildingKind kind) => UpgradeLevelRules.ConfirmUpgrade(this, kind, UpgradeFeedback);
+    void UpgradeMagic(UpgradeMagicKind kind) => UpgradeLevelRules.ConfirmUpgrade(this, kind, UpgradeFeedback);
+    void UpgradeFeedback(bool success)
+    {
+        if (!success) { CurrencyFeedbackAudio.PlayWrong(); Notice("升级未完成"); }
+        _refreshAt = 0;
+    }
     void BindLoadouts()
     {
         foreach(string type in new[]{"Engineer","Race","Spell"}){
@@ -164,7 +264,12 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             var sprite=resources.GetSprite(key);
             if(kind!="Engineer"){
                 if(hit is GButton button)button.selected=selected;var original=box.GetChildAt(0);original.visible=false;
-                var icon=Loader(box,"LiveIcon",original.x,original.y,original.width,original.height);icon.texture=Texture(sprite);icon.alpha=selected?1:.35f;
+                // Spell cards paginate, so fit to the slot rather than the original artwork's bounds.
+                var icon = kind == "Spell"
+                    ? Loader(box, "LiveIcon", 4f, 8f, box.width - 8f, box.height - 16f)
+                    : Loader(box, "LiveIcon", original.x, original.y, original.width, original.height);
+                icon.texture = Texture(sprite);
+                icon.alpha = selected ? 1f : .35f;
                 // AddChild appends the live icon above the authored selection marker.
                 // Keep the original at index zero and the replacement directly above it.
                 box.SetChildIndex(icon,1);
@@ -217,8 +322,9 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     void CollectMine()
     {
         var info=UserGlobalInfo.Instance;if(info==null)return;
-        var (gold,diamond)=info.CollectMine();
-        Notice($"收获 {gold} 金条、{diamond} 钻石");
+        int oldGold=info.GoldBarCount, oldDiamond=info.DiamondCount;
+        info.CollectMine();
+        ShopSecondaryDialogs.CurrencyReward(info.GoldBarCount-oldGold,info.DiamondCount-oldDiamond);
         RefreshMineIncome();
     }
     void RefreshMineIncome()
@@ -286,11 +392,17 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         _miningFrames.Add(sprite,texture);return texture;
     }
     void ClaimLogin()
-    {var info=UserGlobalInfo.Instance;if(info==null)return;info.SetGoldBarCount((int)Math.Min(int.MaxValue,(long)info.GoldBarCount+_services.Data.loginGoldReward));info.SetDiamondCount((int)Math.Min(int.MaxValue,(long)info.DiamondCount+_services.Data.loginDiamondReward));SetPage(0);}
+    {
+        var info = UserGlobalInfo.Instance;
+        if (info == null) return;
+        SetPage(0);
+        ShopSecondaryDialogs.GrantCurrency(info, _services.Data.loginGoldReward, _services.Data.loginDiamondReward);
+    }
     void RewardedAd(bool diamond)
     {
         var info=UserGlobalInfo.Instance;if(info==null)return;var persistence=info.GetComponent<UserGlobalInfoPersistence>();if(persistence!=null&&!persistence.IsLoaded)return;var data=_services.Data;
-        DouyinRewardedVideoAd.Show(diamond?data.diamondAdUnitId:data.goldAdUnitId,()=>{if(diamond)info.SetDiamondCount((int)Math.Min(int.MaxValue,(long)info.DiamondCount+data.diamondAdReward));else info.SetGoldBarCount((int)Math.Min(int.MaxValue,(long)info.GoldBarCount+data.goldAdReward));});
+        DouyinRewardedVideoAd.Show(diamond?data.diamondAdUnitId:data.goldAdUnitId,()=>
+            ShopSecondaryDialogs.GrantCurrency(info, diamond ? 0 : data.goldAdReward, diamond ? data.diamondAdReward : 0));
     }
     void Notice(string message)
     {if(_notice==null){_notice=new GTextField{name="MenuNotice",touchable=false,autoSize=AutoSizeType.None,align=AlignType.Center,verticalAlign=VertAlignType.Middle};_notice.SetXY(660,65);_notice.SetSize(600,60);var format=_notice.textFormat;format.font="Noto Sans SC Medium";format.size=30;format.color=new Color(1,.3f,.2f);_notice.textFormat=format;_view.AddChild(_notice);}_notice.text=message;_notice.visible=true;_noticeUntil=Time.unscaledTime+1.5f;}
@@ -322,6 +434,6 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         var background=_view.GetChild("Backdrop_0");
         if(background!=null){background.SetXY(0,0);background.SetSize(1920,824);}
     }
-    void Hide(){FairyGuiMotion.Reset(_view);_view?.RemoveFromParent();if(_view!=null)_view.GetController("MenuPage").selectedIndex=0;_visible=false;_page=-1;FairyGuiShopBridge.Close();FairyGuiCameraVisibility.Refresh();}
+    void Hide(){CloseWeaponPanel();ShopSecondaryDialogs.CloseOwnedBy(this);FairyGuiMotion.Reset(_view);_view?.RemoveFromParent();if(_view!=null)_view.GetController("MenuPage").selectedIndex=0;_visible=false;_page=-1;FairyGuiShopBridge.Close();FairyGuiCameraVisibility.Refresh();}
     void OnDestroy(){Hide();_view?.Dispose();_engineerIdle.Dispose();foreach(var texture in _miningFrames.Values)texture.Dispose();foreach(var texture in _textures.Values)texture.Dispose();if(_instance==this)_instance=null;}
 }

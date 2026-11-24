@@ -20,6 +20,12 @@ public sealed class ShopProductDefinition
 {
     public string productId;
     public string contentId;
+    public int recruitGoldPrice;
+    public int recruitAfterStage;
+    public string recruitName;
+    public string recruitIcon;
+    public int recruitRole;
+    public int recruitTrainingLevel;
     public ShopProductKind kind;
     public ShopCurrency currency;
     [Min(1)] public int diamondPrice = ShopProductCatalog.DefaultDiamondPrice;
@@ -29,6 +35,7 @@ public sealed class ShopProductDefinition
 internal sealed class ShopProductCatalogData
 {
     public int schemaVersion = 1;
+    public string recruitRefreshAdUnitId;
     public List<ShopProductDefinition> products = new List<ShopProductDefinition>();
 }
 
@@ -38,6 +45,10 @@ internal sealed class ShopProductCatalogData
 public static class ShopProductCatalog
 {
     public const int DefaultDiamondPrice = 100;
+    public static string RecruitRefreshAdUnitId { get { EnsureLoaded(); return data.recruitRefreshAdUnitId; } }
+
+    public static bool RequiresRecruitment(string troopId) =>
+        TryGetProduct("troop/" + troopId, out var product) && product.recruitGoldPrice > 0;
     private const string ResourcePath = "Shop/ShopProductCatalog";
 
     private static ShopProductCatalogData data;

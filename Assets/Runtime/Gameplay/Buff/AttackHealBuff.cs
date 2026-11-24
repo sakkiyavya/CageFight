@@ -23,6 +23,11 @@ public class AttackHealBuff : BuffBase
         var state = prop.GetComponent<AttackHealState>();
         return state && state.Remove(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
 }
 
 internal sealed class AttackHealState : MonoBehaviour

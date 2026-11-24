@@ -80,6 +80,11 @@ public class ConcentratedBuff : BuffBase
         ConcentratedState state = prop.GetComponent<ConcentratedState>();
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
     #endregion
 
     #region 内部辅助
@@ -113,8 +118,6 @@ internal class ConcentratedState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
-    private int baseAtk;                       // 首层施加时快照的基础攻击力。
-    private Vector3 baseScale;                 // 首层施加时快照的基础体型（含朝向翻转）。
     private float minScaleFactor = 0.2f;       // 体型缩小下限。
     private float currentScaleFactor = 1f;     // 当前生效的体型缩放（每帧重应用用）。
 
@@ -165,11 +168,11 @@ internal class ConcentratedState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
+        enabled = true;
+
         bool isFirstLayer = layers.Count == 0;
         if (isFirstLayer)
         {
-            baseAtk = prop.atk;
-            baseScale = prop.transform.localScale;
             minScaleFactor = source.MinScaleFactor;
             soundKey = source.BuffSoundKey;
             soundVolume = source.BuffSoundVolume;
@@ -250,7 +253,7 @@ internal class ConcentratedState : MonoBehaviour
 
     private void Update()
     {
-        // 倒序清理到期层；全部到期后本管理器会销毁自身并精确还原。
+        // 倒序清理到期层；全部到期后本管理器会停用并还原效果。
         for (int i = layers.Count - 1; i >= 0; i--)
         {
             if (Time.time >= layers[i].expireTime)
@@ -272,15 +275,18 @@ internal class ConcentratedState : MonoBehaviour
 
     private void RemoveAt(int index)
     {
+        var layer = layers[index];
         layers.RemoveAt(index);
+        if (!layers.Exists(remaining => remaining.source == layer.source))
+            GetComponent<CharacterHealth>()?.RemoveBuff(layer.source);
         ApplyEffect();
 
         if (layers.Count == 0)
         {
-            prop.atk = baseAtk;
-            prop.transform.localScale = baseScale;
+            prop.ConcentratedAttack = 0f;
+            prop.SetBuffScale(false, 1f);
             RestoreBodyFootprint();
-            Destroy(this);
+            enabled = false;
         }
     }
 
@@ -300,17 +306,13 @@ internal class ConcentratedState : MonoBehaviour
         ApplyVisualScale(scaleFactor);
         CompensateBodyFootprint(scaleFactor);
 
-        prop.atk = Mathf.Max(0, Mathf.RoundToInt(baseAtk * (1f + total)));
+        prop.ConcentratedAttack = total;
     }
 
     /// <summary>应用视觉缩放（保留朝向翻转）。</summary>
     private void ApplyVisualScale(float scaleFactor)
     {
-        float flipX = prop.isFacingLeft ? -1f : 1f;
-        prop.transform.localScale = new Vector3(
-            Mathf.Abs(baseScale.x) * flipX * scaleFactor,
-            Mathf.Abs(baseScale.y) * scaleFactor,
-            Mathf.Abs(baseScale.z) * scaleFactor);
+        prop.SetBuffScale(false, scaleFactor);
     }
 
     /// <summary>
@@ -409,6 +411,11 @@ internal class ConcentratedState : MonoBehaviour
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         RestoreEverything();
     }
 
@@ -419,8 +426,8 @@ internal class ConcentratedState : MonoBehaviour
     {
         if (prop != null && layers.Count > 0)
         {
-            prop.atk = baseAtk;
-            prop.transform.localScale = baseScale;
+            prop.ConcentratedAttack = 0f;
+            prop.SetBuffScale(false, 1f);
             RestoreBodyFootprint();
         }
 

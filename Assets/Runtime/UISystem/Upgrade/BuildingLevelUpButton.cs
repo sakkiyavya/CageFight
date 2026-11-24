@@ -18,15 +18,13 @@ public class BuildingLevelUpButton : MonoBehaviour, IPointerDownHandler
             return;
         }
 
-        int level = UpgradeLevelRules.GetLevel(kind);
-        int cost = UpgradeLevelRules.GetUpgradeCost(level);
-        if (info.GoldBarCount < cost)
+        UpgradeLevelRules.ConfirmUpgrade(this, kind, success =>
         {
-            CurrencyFeedbackAudio.PlayWrong();   // 不满足要求：Wrong UI AD。
-            UpgradeNoticeText.Show("货币不足");
-            return;
-        }
-
-        UpgradeLevelRules.TryUpgrade(kind);
+            if (success) return;
+            CurrencyFeedbackAudio.PlayWrong();
+            UpgradeNoticeText.Show("升级未完成");
+        });
     }
+
+    private void OnDisable() => ShopSecondaryDialogs.CloseOwnedBy(this);
 }

@@ -27,6 +27,10 @@ public class CatSon : BehaviourBase, IMissHandler, IHitHandler
     private CharacterHealth _health;
     private DecadentDebuff _decadent;
     private RageBuff _rage;
+    private Animator _animator;
+    private RuntimeAnimatorController _attackController;
+    private bool _hasAttackSpeedParameter;
+    private static readonly int AttackSpeed = Animator.StringToHash("CatSonAttackSpeed");
 
     /// <summary>经 CharacterAI 调度初始化：依赖已在 Awake 缓存，此处仅兜底补齐。</summary>
     public override void Init(GameObject self, GameObjectProperty prop, CharacterHealth health)
@@ -47,6 +51,7 @@ public class CatSon : BehaviourBase, IMissHandler, IHitHandler
     {
         _prop = GetComponent<GameObjectProperty>();
         _health = GetComponent<CharacterHealth>();
+        _animator = GetComponent<Animator>();
 
         _decadent = gameObject.AddComponent<DecadentDebuff>();
         _decadent.duration = decadentDuration;
@@ -63,6 +68,26 @@ public class CatSon : BehaviourBase, IMissHandler, IHitHandler
 
         _prop.baseMissChance = baseMissChance;
         _prop.missChance = baseMissChance;
+    }
+
+    private void LateUpdate()
+    {
+        if (_animator == null || _prop == null) return;
+        var controller = _animator.runtimeAnimatorController;
+        if (controller != _attackController)
+        {
+            _attackController = controller;
+            _hasAttackSpeedParameter = false;
+            if (controller != null)
+                foreach (var parameter in _animator.parameters)
+                    if (parameter.nameHash == AttackSpeed && parameter.type == AnimatorControllerParameterType.Float)
+                    {
+                        _hasAttackSpeedParameter = true;
+                        break;
+                    }
+        }
+        if (_hasAttackSpeedParameter)
+            _animator.SetFloat(AttackSpeed, Mathf.Max(.01f, _prop.atkRate));
     }
 
     /// <summary>伤害结算判定本次攻击未命中：获得一层颓废。</summary>

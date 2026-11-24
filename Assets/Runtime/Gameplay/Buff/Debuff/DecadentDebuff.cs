@@ -38,6 +38,11 @@ public class DecadentDebuff : BuffBase
         return state != null &&
                state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
 }
 
 class DecadentState : MonoBehaviour
@@ -59,14 +64,11 @@ class DecadentState : MonoBehaviour
     private SpriteRenderer[] renderers;
     private Color[] originalColors;
 
-    private int baseAttack;
-    private int appliedAttackReduction;
 
     private void Awake()
     {
         prop = GetComponent<GameObjectProperty>();
         health = GetComponent<CharacterHealth>();
-        baseAttack = prop.atk;
 
         renderers =
             GetComponentsInChildren<SpriteRenderer>(true);
@@ -82,6 +84,7 @@ class DecadentState : MonoBehaviour
         DecadentDebuff source,
         float duration)
     {
+        enabled = true;
         layers.Add(new DecadentLayer
         {
             source = source,
@@ -138,7 +141,7 @@ class DecadentState : MonoBehaviour
         UpdateState();
 
         if (layers.Count == 0)
-            Destroy(this);
+            enabled = false;
     }
 
     private void UpdateState()
@@ -149,23 +152,7 @@ class DecadentState : MonoBehaviour
 
     private void UpdateAttack()
     {
-        float totalReduction =
-            GetAttackReduction(layers.Count);
-
-        int newReduction =
-            Mathf.RoundToInt(
-                baseAttack * totalReduction
-            );
-
-        /*
-         * 先还原上一次由本Debuff扣除的攻击力，
-         * 再应用当前层数对应的削弱。
-         */
-        prop.atk += appliedAttackReduction;
-        prop.atk -= newReduction;
-
-        prop.atk = Mathf.Max(0, prop.atk);
-        appliedAttackReduction = newReduction;
+        prop.DecadentAttack = GetAttackReduction(layers.Count);
     }
 
     private float GetAttackReduction(int count)
@@ -216,6 +203,11 @@ class DecadentState : MonoBehaviour
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         RestoreEverything();
     }
 
@@ -223,8 +215,7 @@ class DecadentState : MonoBehaviour
     {
         if (prop != null)
         {
-            prop.atk += appliedAttackReduction;
-            appliedAttackReduction = 0;
+            prop.DecadentAttack = 0f;
         }
 
         layers.Clear();

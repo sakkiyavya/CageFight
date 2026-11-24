@@ -116,7 +116,7 @@ class CrystallizationState : MonoBehaviour
         originalType = prop.objectType;
 
         prop.objectType |= GameObjectType.Building;
-        prop.moveSpeed *= 0.5f;
+        prop.CrystalSpeed = 0.5f;
 
         // 晶化期间登记入伤修正器（减伤 70%），解除/禁用时对称注销。
         if (health != null)
@@ -212,7 +212,7 @@ class CrystallizationState : MonoBehaviour
     private void Restore()
     {
         prop.objectType = originalType;
-        prop.moveSpeed /= 0.5f;
+        prop.CrystalSpeed = 1f;
 
         if (body != null)
             body.color = originalColor;

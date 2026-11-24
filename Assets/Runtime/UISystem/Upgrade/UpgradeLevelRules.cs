@@ -27,6 +27,32 @@ public static class UpgradeLevelRules
     /// <summary>建筑每级基础金条消耗：升到 L+1 级需要 BaseCostPerLevel × L。</summary>
     public const int BaseCostPerLevel = 100;
 
+    internal static void ConfirmUpgrade(object source, UpgradeBuildingKind kind, System.Action<bool> completed)
+    {
+        var info = UserGlobalInfo.Instance;
+        if (info == null) return;
+        int level = GetLevel(kind);
+        int cost = GetUpgradeCost(level);
+        string name = kind == UpgradeBuildingKind.Barracks ? "兵营" : kind == UpgradeBuildingKind.DarkBarracks ? "黑暗兵营" : "哨塔";
+        ShopSecondaryDialogs.Confirm(source, info.GoldBarCount >= cost ? "确认升级" : "金条不足",
+            $"{name}  Lv.{level} → Lv.{level + 1}",
+            () => completed(info == UserGlobalInfo.Instance && level == GetLevel(kind) && TryUpgrade(kind)),
+            ShopSecondaryDialogs.Gold, cost, info.GoldBarCount >= cost);
+    }
+
+    internal static void ConfirmUpgrade(object source, UpgradeMagicKind kind, System.Action<bool> completed)
+    {
+        var info = UserGlobalInfo.Instance;
+        if (info == null) return;
+        int level = GetMagicLevel(kind);
+        int cost = GetMagicUpgradeCost(level);
+        string name = kind == UpgradeMagicKind.AttackMagic ? "攻击魔法" : "防御魔法";
+        ShopSecondaryDialogs.Confirm(source, info.DiamondCount >= cost ? "确认升级" : "钻石不足",
+            $"{name}  Lv.{level} → Lv.{level + 1}",
+            () => completed(info == UserGlobalInfo.Instance && level == GetMagicLevel(kind) && TryUpgradeMagic(kind)),
+            ShopSecondaryDialogs.Diamond, cost, info.DiamondCount >= cost);
+    }
+
     /// <summary>魔法每级基础钻石消耗：升到 L+1 级需要 BaseDiamondCostPerLevel × L。</summary>
     public const int BaseDiamondCostPerLevel = 100;
 

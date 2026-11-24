@@ -89,6 +89,7 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
             return false;
         }
 
+        EngineerWeaponEquipment.Apply(controller, UserGlobalInfo.Instance ? UserGlobalInfo.Instance.EquippedEngineerWeaponIndex : 0);
         SpawnRaceEffect(controller, resourceManager, pool);
         return true;
     }

@@ -75,6 +75,11 @@ public class TransientAshBuff : BuffBase
         TransientAshState state = prop.GetComponent<TransientAshState>();
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
     #endregion
 
     #region 内部辅助
@@ -110,7 +115,6 @@ internal class TransientAshState : MonoBehaviour
 
     private GameObjectProperty prop;
     private CharacterHealth health;
-    private int baseMaxHp;              // 首层施加时快照的基础最大生命（临时生命的基准）。
     private SpriteRenderer[] renderers;
     private Color[] originalColors;
     private float breathSpeed = 2f;
@@ -135,17 +139,17 @@ internal class TransientAshState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
+        enabled = true;
+
         bool isFirstLayer = layers.Count == 0;
         if (isFirstLayer)
         {
-            baseMaxHp = prop.maxHp;
             breathSpeed = source.BreathSpeed;
             breathStrength = source.BreathStrength;
             breathColor = source.BreathColor;
         }
 
-        int tempHp = Mathf.Max(1, Mathf.RoundToInt(baseMaxHp * source.GetTotalPercent(prop)));
-        int prevMax = prop.maxHp;
+        int tempHp = Mathf.Max(1, Mathf.RoundToInt(prop.BaseMaxHp * source.GetTotalPercent(prop)));
 
         layers.Add(new Layer
         {
@@ -154,9 +158,8 @@ internal class TransientAshState : MonoBehaviour
             expireTime = Time.time + source.Duration,
         });
 
-        int newMax = prevMax + tempHp;
-        health.SetMaxHp(newMax);
-        health.SetHpKeepDeadState(Mathf.Clamp(prop.currentHp + tempHp, 0, newMax));
+        prop.AshHp += tempHp;
+        health.SetHpKeepDeadState(prop.currentHp + tempHp);
         return true;
     }
 
@@ -191,12 +194,13 @@ internal class TransientAshState : MonoBehaviour
 
         // 被击破：当前生命降到基础最大生命及以下（临时生命全部被打光），
         // 清除全部层并只还原最大生命，不额外扣血。
-        if (layers.Count > 0 && prop.currentHp <= baseMaxHp)
+        if (layers.Count > 0 && prop.currentHp <= prop.MaxHpWithoutAsh)
         {
+            foreach (var layer in layers) health.RemoveBuff(layer.source);
             layers.Clear();
-            health.SetMaxHp(baseMaxHp);
-            health.SetHpKeepDeadState(Mathf.Clamp(prop.currentHp, 0, baseMaxHp));
-            Destroy(this);
+            prop.AshHp = 0;
+            health.SetHpKeepDeadState(prop.currentHp);
+            enabled = false;
             return;
         }
 
@@ -207,17 +211,15 @@ internal class TransientAshState : MonoBehaviour
     {
         Layer layer = layers[index];
         layers.RemoveAt(index);
+        if (!layers.Exists(remaining => remaining.source == layer.source))
+            GetComponent<CharacterHealth>()?.RemoveBuff(layer.source);
 
         // 重算剩余层提供的最大生命并扣回本层临时生命。
-        int newMax = baseMaxHp;
-        for (int i = 0; i < layers.Count; i++)
-            newMax += layers[i].tempHp;
-
-        health.SetMaxHp(newMax);
-        health.SetHpKeepDeadState(Mathf.Clamp(prop.currentHp - layer.tempHp, 0, newMax));
+        prop.AshHp -= layer.tempHp;
+        health.SetHpKeepDeadState(prop.currentHp - layer.tempHp);
 
         if (layers.Count == 0)
-            Destroy(this);
+            enabled = false;
     }
 
     /// <summary>
@@ -244,6 +246,11 @@ internal class TransientAshState : MonoBehaviour
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         RestoreEverything();
     }
 
@@ -254,8 +261,8 @@ internal class TransientAshState : MonoBehaviour
     {
         if (prop != null && layers.Count > 0)
         {
-            health.SetMaxHp(baseMaxHp);
-            health.SetHpKeepDeadState(Mathf.Clamp(prop.currentHp, 0, baseMaxHp));
+            prop.AshHp = 0;
+            health.SetHpKeepDeadState(prop.currentHp);
         }
 
         layers.Clear();

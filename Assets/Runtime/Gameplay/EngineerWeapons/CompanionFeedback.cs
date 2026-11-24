@@ -69,7 +69,11 @@ public sealed class CompanionFeedback : MonoBehaviour
                 float strength = Mathf.Max(charge * .55f, catchAge < .16f ? (1 - catchAge / .16f) * .8f : 0);
                 magneticArc.enabled = strength > .02f;
                 var reference = GetComponent<SpriteRenderer>();
-                magneticArc.sortingLayerID = reference.sortingLayerID; magneticArc.sortingOrder = reference.sortingOrder + 14;
+                if (reference)
+                {
+                    magneticArc.sortingLayerID = reference.sortingLayerID;
+                    magneticArc.sortingOrder = reference.sortingOrder + 14;
+                }
                 magneticArc.startColor = magneticArc.endColor = new Color(.42f, .86f, .95f, strength);
                 for (int i = 0; i < 7; i++)
                     magneticArc.SetPosition(i, new Vector3(i == 0 || i == 6 ? 0 : Mathf.Sin(i * 8 + Time.time * 28) * .035f, -.24f + i * .08f, 0));

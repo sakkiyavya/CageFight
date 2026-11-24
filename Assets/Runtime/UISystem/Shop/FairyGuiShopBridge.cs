@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// FairyGUI shop presenter opened explicitly through Open(); no legacy Canvas dependencies.
 /// </summary>
 [DefaultExecutionOrder(10000)]
-public sealed class FairyGuiShopBridge : MonoBehaviour
+public sealed partial class FairyGuiShopBridge : MonoBehaviour
 {
     private const string PackagePath = "FairyGUI/Shop";
     private const string PackageName = "Shop";
@@ -37,7 +37,7 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
     private float _nextSceneScanTime;
     private bool _shopVisible;
     private bool _packageLoadFailed;
-    private bool _fontRegistered;
+    private static bool _fontRegistered;
 
     /// <summary>True while the FairyGUI shop is attached to GRoot.</summary>
     public static bool IsOpen => _instance != null && _instance._shopVisible;
@@ -46,6 +46,7 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
     private static void ResetStatics()
     {
         _instance = null;
+        _fontRegistered = false;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -86,6 +87,8 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
             _shopView = null;
         }
 
+        DisposeRecruitmentIcons();
+        DisposeCounterProps();
         _instance = null;
     }
 
@@ -96,7 +99,7 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
 
     private void Update()
     {
-        if (_shopVisible && Input.GetKeyDown(KeyCode.Escape))
+        if (_shopVisible && !ShopSecondaryDialogs.IsOpen && Input.GetKeyDown(KeyCode.Escape))
             HideShop();
 
         // Some test scenes instantiate their persistent UI after sceneLoaded.
@@ -104,6 +107,7 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
         {
             _nextSceneScanTime = Time.unscaledTime + 1f;
             BindUserInfo();
+            if (_shopVisible) RefreshRecruitment();
         }
     }
 
@@ -113,6 +117,7 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
         {
             FitShopBackground();
             PositionResponsiveContent();
+            UpdateCounterProps();
         }
 
     }
@@ -147,11 +152,14 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
         FitShopBackground();
         _shopView.visible = true;
         _shopVisible = true;
+        RefreshRecruitment();
         return true;
     }
 
     private void HideShop()
     {
+        CloseRecruitDialog();
+        ResetCounterProps();
         _shopVisible = false;
         if (_shopView != null&&_shopView.parent!=null)
             FairyGuiMotion.Close(_shopView,()=>{if(!_shopVisible){_shopView.RemoveFromParent();FairyGuiCameraVisibility.Refresh();}});
@@ -200,7 +208,10 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
             // align to that visible frame rather than the transparent image box.
             _goldText = CreateCurrencyText(shell, "GoldAmount", 816, 43);
             _diamondText = CreateCurrencyText(shell, "DiamondAmount", 1120, 43);
+            shell.GetController("CategoryTabs")?.onChanged.Add(RefreshCurrencyText);
             BindSpellPage();
+            BindRecruitment();
+            BindCounterProps();
             FairyGuiMotion.Install(_shopView);
             return true;
         }
@@ -317,7 +328,7 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
             sign.y = 557 + _layoutExtraHeight * 0.5f;
     }
 
-    private void RegisterShopFont()
+    internal static void RegisterShopFont()
     {
         if (_fontRegistered)
             return;
@@ -373,10 +384,17 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
 
     private void RefreshCurrencyText()
     {
-        if (_goldText != null)
-            _goldText.text = _subscribedUserInfo != null ? _subscribedUserInfo.GoldBarCount.ToString() : "0";
-        if (_diamondText != null)
-            _diamondText.text = _subscribedUserInfo != null ? _subscribedUserInfo.DiamondCount.ToString() : "0";
+        bool chestPage = _shopShell?.GetController("CategoryTabs")?.selectedIndex == 2;
+        var info = _subscribedUserInfo;
+        int primary = (chestPage ? info?.BrassKeyCount : info?.GoldBarCount) ?? 0;
+        int secondary = (chestPage ? info?.CrystalKeyCount : info?.DiamondCount) ?? 0;
+        if (_goldText != null) _goldText.text = primary.ToString();
+        if (_diamondText != null) _diamondText.text = secondary.ToString();
+        // Key acquisition is not wired yet; do not advertise a gold/diamond top-up here.
+        var addPrimary = _shopShell?.GetChild("AddPrimary");
+        var addSecondary = _shopShell?.GetChild("AddSecondary");
+        if (addPrimary != null) addPrimary.visible = !chestPage;
+        if (addSecondary != null) addSecondary.visible = !chestPage;
     }
 
     #region 法术页
@@ -484,7 +502,13 @@ public sealed class FairyGuiShopBridge : MonoBehaviour
         }
 
         if (_spellPage.GetChild("SpellDetail") is GTextField detail)
+        {
+            // Keep the text inset from the ornaments, including in older published packages.
+            detail.SetXY(1298, 229);
+            detail.SetSize(330, 214);
+            detail.verticalAlign = VertAlignType.Middle;
             detail.autoSize = AutoSizeType.Shrink;
+        }
     }
 
     /// <summary>头像 loader：新包是裁切容器 SpellIconClip 里的 Icon；旧包是直接挂在槽位上的 loader。</summary>

@@ -57,6 +57,8 @@ public sealed class FairyGuiChapterSelect : IDisposable
                 if(UserGlobalInfo.Instance!=null&&UserGlobalInfo.Instance.IsStageCleared(config.stageId,GlobalRuleManager.IsMasterMode))cleared++;
             }
             cards[i].visible=chapter<=chapters;
+            if (cards[i].GetChild("Artwork") is GLoader artwork)
+                artwork.url = chapter switch { 1 => "ui://cgstage1chminecard", 2 => "ui://cgstage1chgrasscard", _ => null };
             cards[i].GetChild("Name").text=Title(chapter-1);
             cards[i].GetController("Locked").selectedIndex=total>0?0:1;
             cards[i].GetController("Selected").selectedIndex=selected==chapter-1?1:0;
@@ -101,6 +103,8 @@ public sealed class FairyGuiChapterSelect : IDisposable
     void Select(int index)
     {
         selected=index;heading.text=Title(index);
+        if (panel.GetChild("SelectedArtwork") is GLoader artwork)
+            artwork.url = index switch { 0 => "ui://cgstage1chminedetail", 1 => "ui://cgstage1chgrassdetail", _ => null };
         for(int i=0;i<3;i++)cards[i].GetController("Selected").selectedIndex=i==index?1:0;
         Update(loader);
     }

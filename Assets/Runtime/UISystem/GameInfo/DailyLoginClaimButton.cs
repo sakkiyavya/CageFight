@@ -21,8 +21,7 @@ public class DailyLoginClaimButton : MonoBehaviour, IPointerDownHandler
             return;
         }
 
-        info.SetGoldBarCount(info.GoldBarCount + goldBarReward);
-        info.SetDiamondCount(info.DiamondCount + diamondReward);
+        ShopSecondaryDialogs.GrantCurrency(info, goldBarReward, diamondReward);
 
         if (panelToClose != null)
             panelToClose.SetActive(false);

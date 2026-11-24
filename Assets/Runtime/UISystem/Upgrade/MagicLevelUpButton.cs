@@ -19,15 +19,13 @@ public class MagicLevelUpButton : MonoBehaviour, IPointerDownHandler
             return;
         }
 
-        int level = UpgradeLevelRules.GetMagicLevel(kind);
-        int cost = UpgradeLevelRules.GetMagicUpgradeCost(level);
-        if (info.DiamondCount < cost)
+        UpgradeLevelRules.ConfirmUpgrade(this, kind, success =>
         {
-            CurrencyFeedbackAudio.PlayWrong();   // 不满足要求：Wrong UI AD。
-            UpgradeNoticeText.Show("货币不足");
-            return;
-        }
-
-        UpgradeLevelRules.TryUpgradeMagic(kind);
+            if (success) return;
+            CurrencyFeedbackAudio.PlayWrong();
+            UpgradeNoticeText.Show("升级未完成");
+        });
     }
+
+    private void OnDisable() => ShopSecondaryDialogs.CloseOwnedBy(this);
 }

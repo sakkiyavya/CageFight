@@ -86,6 +86,11 @@ public class ResoluteBuff : BuffBase
         ResoluteState state = prop.GetComponent<ResoluteState>();
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
     #endregion
 }
 
@@ -127,6 +132,8 @@ internal class ResoluteState : MonoBehaviour
     {
         if (source == null || prop == null)
             return false;
+
+        enabled = true;
 
         bool isFirstLayer = layers.Count == 0;
         if (isFirstLayer)
@@ -258,7 +265,10 @@ internal class ResoluteState : MonoBehaviour
 
     private void RemoveAt(int index, bool decrementBlock)
     {
+        var layer = layers[index];
         layers.RemoveAt(index);
+        if (!layers.Exists(remaining => remaining.source == layer.source))
+            GetComponent<CharacterHealth>()?.RemoveBuff(layer.source);
 
         if (prop != null && decrementBlock)
             prop.blockHits = Mathf.Max(0, prop.blockHits - 1);
@@ -266,7 +276,7 @@ internal class ResoluteState : MonoBehaviour
         if (layers.Count == 0)
         {
             RemoveShield();
-            Destroy(this);
+            enabled = false;
         }
         else
         {
@@ -276,7 +286,14 @@ internal class ResoluteState : MonoBehaviour
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         RemoveShield();
+        if (prop != null)
+            prop.blockHits = Mathf.Max(0, prop.blockHits - layers.Count);
         layers.Clear();
     }
 

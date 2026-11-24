@@ -295,6 +295,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
                 _heavyWound = GetComponent<HeavyWoundState>();
             if (_heavyWound == null)
                 _heavyWound = gameObject.AddComponent<HeavyWoundState>();
+            _heavyWound.enabled = true;
         }
     }
     #endregion

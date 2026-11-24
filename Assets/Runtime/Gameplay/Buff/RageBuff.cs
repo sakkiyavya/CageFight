@@ -89,6 +89,11 @@ public class RageBuff : BuffBase
         RageState state = prop.GetComponent<RageState>();
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
     #endregion
 
     #region 内部辅助
@@ -121,8 +126,6 @@ internal class RageState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
-    private float baseAtkRate;                 // 首层施加时快照的基础攻速。
-    private float baseMoveSpeed;               // 首层施加时快照的基础移速。
     private SpriteRenderer[] renderers;
     private Color[] originalColors;
     private float breathSpeed = 1.2f;
@@ -172,11 +175,11 @@ internal class RageState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
+        enabled = true;
+
         bool isFirstLayer = layers.Count == 0;
         if (isFirstLayer)
         {
-            baseAtkRate = prop.atkRate;
-            baseMoveSpeed = prop.moveSpeed;
             breathSpeed = source.BreathSpeed;
             breathMinAlpha = source.BreathMinAlpha;
             breathMaxAlpha = source.BreathMaxAlpha;
@@ -249,7 +252,7 @@ internal class RageState : MonoBehaviour
 
     private void Update()
     {
-        // 倒序清理到期层；全部到期后本管理器会销毁自身。
+        // 倒序清理到期层；全部到期后本管理器会停用。
         for (int i = layers.Count - 1; i >= 0; i--)
         {
             if (Time.time >= layers[i].expireTime)
@@ -261,14 +264,16 @@ internal class RageState : MonoBehaviour
 
     private void RemoveAt(int index)
     {
+        var layer = layers[index];
         layers.RemoveAt(index);
+        if (!layers.Exists(remaining => remaining.source == layer.source))
+            GetComponent<CharacterHealth>()?.RemoveBuff(layer.source);
         ApplyEffect();
 
         if (layers.Count == 0)
         {
-            prop.atkRate = baseAtkRate;
-            prop.moveSpeed = baseMoveSpeed;
-            Destroy(this);
+            prop.RageSpeed = 0f;
+            enabled = false;
         }
     }
 
@@ -281,8 +286,7 @@ internal class RageState : MonoBehaviour
         for (int i = 0; i < layers.Count; i++)
             total += layers[i].percent;
 
-        prop.atkRate = baseAtkRate * (1f + total);
-        prop.moveSpeed = baseMoveSpeed * (1f + total);
+        prop.RageSpeed = total;
     }
 
     /// <summary>
@@ -309,6 +313,11 @@ internal class RageState : MonoBehaviour
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         RestoreEverything();
     }
 
@@ -319,8 +328,7 @@ internal class RageState : MonoBehaviour
     {
         if (prop != null && layers.Count > 0)
         {
-            prop.atkRate = baseAtkRate;
-            prop.moveSpeed = baseMoveSpeed;
+            prop.RageSpeed = 0f;
         }
 
         layers.Clear();

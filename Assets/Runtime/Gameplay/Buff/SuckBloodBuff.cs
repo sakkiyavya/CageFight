@@ -19,6 +19,11 @@ public class SuckBloodBuff : BuffBase
         var state = prop.GetComponent<SuckBloodState>();
         return state && state.Remove(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
 }
 
 internal sealed class SuckBloodState : MonoBehaviour
@@ -32,7 +37,7 @@ internal sealed class SuckBloodState : MonoBehaviour
     {
         enabled = true;
         layers.Add(new Layer { source = source, amount = amount, expires = Time.time + duration });
-        prop.suckBlood += amount;
+        RefreshBonus();
     }
     public bool Remove(SuckBloodBuff source)
     {
@@ -54,17 +59,23 @@ internal sealed class SuckBloodState : MonoBehaviour
     {
         var layer = layers[index];
         layers.RemoveAt(index);
-        prop.suckBlood -= layer.amount;
+        RefreshBonus();
         if (health && !HasSource(layer.source)) health.RemoveBuff(layer.source);
         if (layers.Count == 0) enabled = false;
+    }
+    void RefreshBonus()
+    {
+        float total = 0f;
+        foreach (var layer in layers) total += layer.amount;
+        if (prop) prop.SuckBloodBonus = total;
     }
     void OnDisable()
     {
         foreach (var layer in layers)
         {
-            prop.suckBlood -= layer.amount;
             if (health) health.RemoveBuff(layer.source);
         }
         layers.Clear();
+        RefreshBonus();
     }
 }

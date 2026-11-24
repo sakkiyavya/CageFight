@@ -96,9 +96,6 @@ public class LoadingState : SceneStateBase
             yield break;
         }
 
-        if (RemoteStartup.Instance != null)
-            yield return RemoteStartup.Instance.WaitForMinimumDisplay();
-
         SceneFSM.Instance.LoadState(GameState.Gameplay);
     }
 

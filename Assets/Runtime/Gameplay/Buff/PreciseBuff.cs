@@ -57,6 +57,11 @@ public class PreciseBuff : BuffBase
         PreciseState state = prop.GetComponent<PreciseState>();
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
     #endregion
 
     #region 内部辅助
@@ -90,7 +95,6 @@ internal class PreciseState : MonoBehaviour
 
     private GameObjectProperty prop;
     private CharacterHealth health;
-    private float baseAtkRate;        // 首层施加时快照的基础攻速。
 
     private void Awake()
     {
@@ -107,8 +111,6 @@ internal class PreciseState : MonoBehaviour
             return false;
 
         enabled = true;
-        if (layers.Count == 0)
-            baseAtkRate = prop.atkRate;
 
         layers.Add(new Layer
         {
@@ -159,7 +161,7 @@ internal class PreciseState : MonoBehaviour
 
         if (layers.Count == 0)
         {
-            prop.atkRate = baseAtkRate;
+            prop.PreciseSpeed = 0f;
             enabled = false;
         }
     }
@@ -173,7 +175,7 @@ internal class PreciseState : MonoBehaviour
         for (int i = 0; i < layers.Count; i++)
             total += layers[i].percent;
 
-        prop.atkRate = baseAtkRate * (1f + total);
+        prop.PreciseSpeed = total;
     }
 
     private void OnDisable()
@@ -187,7 +189,7 @@ internal class PreciseState : MonoBehaviour
     private void RestoreEverything()
     {
         if (prop != null && layers.Count > 0)
-            prop.atkRate = baseAtkRate;
+            prop.PreciseSpeed = 0f;
 
         if (health != null)
             foreach (var layer in layers) health.RemoveBuff(layer.source);

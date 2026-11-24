@@ -197,7 +197,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     {
         if (!troop || troop.UnlockLevel > Level || !CanAffordUpkeep(troop)) return false;
         int side = prop != null ? prop.side : 1;
-        return TeamRules.IsEnemySide(side) || !troop.RequiresOwnership ||
+        return TeamRules.IsEnemySide(side) || !(troop.RequiresOwnership || ShopProductCatalog.RequiresRecruitment(troop.Id)) ||
             (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsTroopOwned(troop.Id));
     }
 

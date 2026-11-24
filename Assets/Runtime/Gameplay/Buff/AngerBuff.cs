@@ -90,6 +90,11 @@ public class AngerBuff : BuffBase
         AngerState state = prop.GetComponent<AngerState>();
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
     #endregion
 
     #region 内部辅助
@@ -122,7 +127,6 @@ internal class AngerState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
-    private float baseDamageMultiplier = 1f;      // 首层施加时快照的基础增伤倍率。
     private float baseDamageTakenMultiplier = 1f; // 首层施加时快照的基础受伤倍率。
     private float baseCritChance = 0f;            // 首层施加时快照的基础暴击概率。
     private SpriteRenderer[] renderers;
@@ -174,10 +178,11 @@ internal class AngerState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
+        enabled = true;
+
         bool isFirstLayer = layers.Count == 0;
         if (isFirstLayer)
         {
-            baseDamageMultiplier = prop.damageMultiplier;
             baseDamageTakenMultiplier = prop.damageTakenMultiplier;
             baseCritChance = prop.critChance;
             breathSpeed = source.BreathSpeed;
@@ -222,7 +227,7 @@ internal class AngerState : MonoBehaviour
 
     private void Update()
     {
-        // 倒序清理到期层；全部到期后本管理器会销毁自身并精确还原。
+        // 倒序清理到期层；全部到期后本管理器会停用并还原效果。
         for (int i = layers.Count - 1; i >= 0; i--)
         {
             if (Time.time >= layers[i].expireTime)
@@ -234,15 +239,18 @@ internal class AngerState : MonoBehaviour
 
     private void RemoveAt(int index)
     {
+        var layer = layers[index];
         layers.RemoveAt(index);
+        if (!layers.Exists(remaining => remaining.source == layer.source))
+            GetComponent<CharacterHealth>()?.RemoveBuff(layer.source);
         ApplyEffect();
 
         if (layers.Count == 0)
         {
-            prop.damageMultiplier = baseDamageMultiplier;
+            prop.AngerDamageBonus = 0f;
             prop.damageTakenMultiplier = baseDamageTakenMultiplier;
             prop.critChance = baseCritChance;
-            Destroy(this);
+            enabled = false;
         }
     }
 
@@ -255,7 +263,7 @@ internal class AngerState : MonoBehaviour
         for (int i = 0; i < layers.Count; i++)
             total += layers[i].percent;
 
-        prop.damageMultiplier = baseDamageMultiplier * (1f + total);
+        prop.AngerDamageBonus = total;
         prop.damageTakenMultiplier = baseDamageTakenMultiplier * (1f + total);
         prop.critChance = Mathf.Clamp01(baseCritChance + total);
     }
@@ -315,6 +323,11 @@ internal class AngerState : MonoBehaviour
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         RestoreEverything();
     }
 
@@ -325,7 +338,7 @@ internal class AngerState : MonoBehaviour
     {
         if (prop != null && layers.Count > 0)
         {
-            prop.damageMultiplier = baseDamageMultiplier;
+            prop.AngerDamageBonus = 0f;
             prop.damageTakenMultiplier = baseDamageTakenMultiplier;
             prop.critChance = baseCritChance;
         }

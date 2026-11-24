@@ -155,10 +155,7 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
             StageProgression.RecordVictory(info, config.stageId, false);
         }
 
-        if (_baseGold > 0)
-            info.SetGoldBarCount((int)System.Math.Min(int.MaxValue, (long)info.GoldBarCount + _baseGold));
-        if (_baseDiamond > 0)
-            info.SetDiamondCount((int)System.Math.Min(int.MaxValue, (long)info.DiamondCount + _baseDiamond));
+        ShopSecondaryDialogs.GrantCurrency(info, _baseGold, _baseDiamond);
     }
 
     /// <summary>X3：播放激励视频，完整观看后补发 2 倍基础奖励（合计 3 倍）。按下时先给点按反馈。</summary>
@@ -200,17 +197,9 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
             if (info == null)
                 return;
 
-            if (_baseGold > 0)
-            {
-                info.SetGoldBarCount((int)System.Math.Min(int.MaxValue, (long)info.GoldBarCount + _baseGold * 2));
-                if (goldText != null) goldText.text = "+" + (_baseGold * 3);
-            }
-
-            if (_baseDiamond > 0)
-            {
-                info.SetDiamondCount((int)System.Math.Min(int.MaxValue, (long)info.DiamondCount + _baseDiamond * 2));
-                if (diamondText != null) diamondText.text = "+" + (_baseDiamond * 3);
-            }
+            ShopSecondaryDialogs.GrantCurrency(info, (long)_baseGold * 2, (long)_baseDiamond * 2);
+            if (_baseGold > 0 && goldText != null) goldText.text = "+" + ((long)_baseGold * 3);
+            if (_baseDiamond > 0 && diamondText != null) diamondText.text = "+" + ((long)_baseDiamond * 3);
         });
     }
 }

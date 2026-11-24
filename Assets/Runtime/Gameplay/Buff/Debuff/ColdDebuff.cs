@@ -47,6 +47,11 @@ public class ColdDebuff : BuffBase
 
         return state != null && state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
 }
 
 class ColdState : MonoBehaviour
@@ -118,9 +123,9 @@ class ColdState : MonoBehaviour
         ColdDebuff source,
         float duration)
     {
-        int oldCount = layers.Count;
+        enabled = true;
 
-        bool isFirstLayer = oldCount == 0;
+        bool isFirstLayer = layers.Count == 0;
         if (isFirstLayer)
         {
             soundKey = source.BuffSoundKey;
@@ -135,7 +140,7 @@ class ColdState : MonoBehaviour
             expireTime = Time.time + duration
         });
 
-        UpdateState(oldCount);
+        UpdateState();
 
         if (isFirstLayer)
             PlayBuffSound();
@@ -205,7 +210,6 @@ class ColdState : MonoBehaviour
 
     private void RemoveAt(int index)
     {
-        int oldCount = layers.Count;
         ColdDebuff source = layers[index].source;
 
         layers.RemoveAt(index);
@@ -214,31 +218,22 @@ class ColdState : MonoBehaviour
         if (health != null && source != null && !HasRemainingLayer(source))
             health.RemoveBuff(source);
 
-        UpdateState(oldCount);
+        UpdateState();
 
         if (layers.Count == 0)
-            Destroy(this);
+            enabled = false;
     }
 
-    private void UpdateState(int oldCount)
+    private void UpdateState()
     {
-        UpdateSpeed(oldCount, layers.Count);
+        UpdateSpeed(layers.Count);
         UpdateColor();
         UpdateFreeze();
     }
 
-    private void UpdateSpeed(
-        int oldCount,
-        int newCount)
+    private void UpdateSpeed(int newCount)
     {
-        float oldMultiplier = GetMultiplier(oldCount);
-        float newMultiplier = GetMultiplier(newCount);
-
-        float change =
-            newMultiplier / oldMultiplier;
-
-        prop.moveSpeed *= change;
-        prop.atkRate *= change;
+        prop.ColdSpeed = GetMultiplier(newCount);
     }
 
     private float GetMultiplier(int count)
@@ -315,6 +310,11 @@ class ColdState : MonoBehaviour
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         RestoreEverything();
     }
 
@@ -324,11 +324,7 @@ class ColdState : MonoBehaviour
 
         if (prop != null && layers.Count > 0)
         {
-            float multiplier =
-                GetMultiplier(layers.Count);
-
-            prop.moveSpeed /= multiplier;
-            prop.atkRate /= multiplier;
+            prop.ColdSpeed = 1f;
         }
 
         layers.Clear();

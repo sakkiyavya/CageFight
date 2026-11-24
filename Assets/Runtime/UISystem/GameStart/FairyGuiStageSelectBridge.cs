@@ -11,6 +11,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private static FairyGuiStageSelectBridge _instance;
     private readonly Dictionary<Sprite, NTexture> _textures = new Dictionary<Sprite, NTexture>();
     private GComponent _view;
+    private StageSelectClickEffect _clickEffect;
+    private MasterModeEdgeEffect _masterEdges;
     private FairyGuiChapterSelect _chapters;
     private StageConfigLoader _loader;
     private StageConfig _selected;
@@ -70,6 +72,10 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
         // Stage data and dialogue live on the independent FairyGUI service host.
         FitToScreen();
+        _clickEffect?.Tick();
+        if (GlobalRuleManager.IsMasterMode && _masterEdges == null)
+            _masterEdges = new MasterModeEdgeEffect();
+        _masterEdges?.Tick(GlobalRuleManager.IsMasterMode);
         UpdateSelectionFramePosition();
         LoadNumberPlate();
         if (_loader == null) _loader=FairyGuiMenuServices.Ensure().Stages;
@@ -97,7 +103,11 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             _view = UIPackage.CreateObject("StageSelect", "MainRoute")?.asCom;
             if (_view == null)
                 throw new InvalidOperationException("请重新发布含 MainRoute 的 StageSelect 包。");
-            _view.GetChild("ModeButton").onClick.Add(ToggleMode);
+            _clickEffect = new StageSelectClickEffect(_view);
+            var modeButton = _view.GetChild("ModeButton");
+            var modeNotice = modeButton.asCom?.GetChild("MasterNotice");
+            if (modeNotice != null) modeNotice.visible = false;
+            modeButton.onClick.Add(ToggleMode);
             _view.GetChild("Back").onClick.Add(Back);
             _view.GetChild("Previous").onClick.Add(() => TurnPage(false));
             _view.GetChild("Next").onClick.Add(() => TurnPage(true));
@@ -126,6 +136,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         }
         catch (Exception error)
         {
+            _clickEffect?.Dispose();
+            _clickEffect = null;
             if (_view != null) { _view.Dispose(); _view = null; }
             if (!_warned) Debug.LogError("[StageSelect] 新选关界面加载失败，请检查发布资源。\n" + error);
             _warned = true;
@@ -451,6 +463,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private void Hide()
     {
+        _clickEffect?.Clear();
+        _masterEdges?.Detach();
         _chapters?.Close();
         FairyGuiMotion.Reset(_view);
         _view?.RemoveFromParent();
@@ -462,7 +476,9 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private void OnDestroy()
     {
         Hide();
+        _masterEdges?.Dispose();
         _chapters?.Dispose();
+        _clickEffect?.Dispose();
         _view?.Dispose();
         foreach (NTexture texture in _textures.Values) texture.Dispose();
         if (_instance == this) _instance = null;

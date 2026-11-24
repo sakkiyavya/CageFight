@@ -613,33 +613,8 @@ public class ResourceManager : MonoBehaviour
     /// <returns>等待 Catalog 更新和所有资源加载完成的协程。</returns>
     private IEnumerator CoLoadStageResources(StageConfig stage, int generation)
     {
-        // 0. Catalog 热更新检查
-        Debug.Log("[ResourceManager] 开始检查 Catalog 更新...");
-        var checkHandle = Addressables.CheckForCatalogUpdates(false);
-        yield return AwaitOwnedOperation(checkHandle);
-        if (generation != _stageGeneration)
-        {
-            if (checkHandle.IsValid()) Addressables.Release(checkHandle);
-            yield break;
-        }
-
-        if (checkHandle.Status == AsyncOperationStatus.Succeeded && checkHandle.Result.Count > 0)
-        {
-            Debug.Log($"[ResourceManager] 发现 {checkHandle.Result.Count} 个 Catalog 更新，开始下载...");
-            var updateHandle = Addressables.UpdateCatalogs(checkHandle.Result, false);
-            yield return AwaitOwnedOperation(updateHandle);
-            
-            if (updateHandle.Status == AsyncOperationStatus.Succeeded)
-            {
-                Debug.Log("[ResourceManager] Catalog 更新完成！");
-            }
-            else
-            {
-                Debug.LogError("[ResourceManager] Catalog 更新失败！");
-            }
-            Addressables.Release(updateHandle);
-        }
-        Addressables.Release(checkHandle);
+        // Use the catalog initialized at startup throughout the session.
+        // Updating here would delay entry and could mix in-memory assets from different versions.
         if (generation != _stageGeneration) yield break;
 
         // 初始化所有已配置的注册表
@@ -718,9 +693,6 @@ public class ResourceManager : MonoBehaviour
                 else if (type == typeof(Sprite)) yield return LoadStageAsset<Sprite>(key, location, generation);
             }
         }
-
-        if (RemoteStartup.Instance != null)
-            yield return RemoteStartup.Instance.WaitForMinimumDisplay();
 
         if (generation != _stageGeneration) yield break;
         CurrentState = ResourceState.LoadComplete;

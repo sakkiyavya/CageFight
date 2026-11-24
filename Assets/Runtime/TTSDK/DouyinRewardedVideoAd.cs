@@ -19,7 +19,7 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
     private static DouyinRewardedVideoAd _instance;
 
     private bool _requestInProgress;
-    private Action _onCompleted;
+    private Action<bool> _onResult;
 
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
     private TTRewardedVideoAd _rewardedVideoAd;
@@ -35,19 +35,26 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
     /// <param name="onCompleted">广告完整观看后的奖励发放逻辑。</param>
     public static void Show(string adUnitId, Action onCompleted)
     {
+        if (onCompleted != null)
+            ShowWithResult(adUnitId, completed => { if (completed) onCompleted(); });
+    }
+
+    public static void ShowWithResult(string adUnitId, Action<bool> onResult)
+    {
         if (string.IsNullOrWhiteSpace(adUnitId))
         {
             Debug.LogWarning("[DouyinRewardedVideoAd] 广告位 ID 不能为空，未展示广告。");
+            onResult?.Invoke(false);
             return;
         }
 
-        if (onCompleted == null)
+        if (onResult == null)
         {
             Debug.LogWarning("[DouyinRewardedVideoAd] 奖励回调不能为空，未展示广告。");
             return;
         }
 
-        GetOrCreateInstance().ShowInternal(adUnitId, onCompleted);
+        GetOrCreateInstance().ShowInternal(adUnitId, onResult);
     }
 
     private static DouyinRewardedVideoAd GetOrCreateInstance()
@@ -82,11 +89,12 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
             _instance = null;
     }
 
-    private void ShowInternal(string adUnitId, Action onCompleted)
+    private void ShowInternal(string adUnitId, Action<bool> onResult)
     {
         if (_requestInProgress)
         {
             Debug.LogWarning("[DouyinRewardedVideoAd] 已有广告请求进行中，忽略本次展示请求。", this);
+            onResult(false);
             return;
         }
 
@@ -97,12 +105,13 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
             Debug.LogWarning(
                 "[DouyinRewardedVideoAd] TTSDK 尚未初始化完成，未展示广告；请在初始化完成后由用户再次点击。",
                 this);
+            onResult(false);
             return;
         }
 
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
         _requestInProgress = true;
-        _onCompleted = onCompleted;
+        _onResult = onResult;
 
         try
         {
@@ -128,6 +137,7 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
         Debug.LogWarning(
             "[DouyinRewardedVideoAd] Unity Editor 不调用 TTSDK；请在抖音真机环境测试广告。",
             this);
+        onResult(false);
 #endif
     }
 
@@ -158,30 +168,18 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
 
     private void HandleAdClosed(bool isEnded, int count)
     {
-        Action completed = _onCompleted;
-        FinishRequestWithoutReward();
-
-        if (!isEnded)
-        {
-            Debug.Log("[DouyinRewardedVideoAd] 用户未完整观看广告，不执行奖励回调。", this);
-            return;
-        }
-
-        try
-        {
-            completed?.Invoke();
-        }
-        catch (Exception exception)
-        {
-            Debug.LogException(exception, this);
-        }
+        FinishRequest(isEnded);
     }
 
-    private void FinishRequestWithoutReward()
+    private void FinishRequestWithoutReward() => FinishRequest(false);
+
+    private void FinishRequest(bool completed)
     {
+        var result = _onResult;
         _requestInProgress = false;
-        _onCompleted = null;
-        ReleaseAd();
+        _onResult = null;
+        try { ReleaseAd(); }
+        finally { result?.Invoke(completed); }
     }
 
     private void ReleaseAd()

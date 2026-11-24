@@ -36,6 +36,11 @@ public class StickyDebuff : BuffBase
         return state != null &&
                state.RemoveLayer(this);
     }
+
+    internal override void ClearFrom(GameObjectProperty prop)
+    {
+        while (CancelBuff(prop)) { }
+    }
 }
 
 class StickyState : MonoBehaviour
@@ -78,7 +83,7 @@ class StickyState : MonoBehaviour
         StickyDebuff source,
         float duration)
     {
-        int oldCount = layers.Count;
+        enabled = true;
 
         layers.Add(new StickyLayer
         {
@@ -86,7 +91,7 @@ class StickyState : MonoBehaviour
             expireTime = Time.time + duration
         });
 
-        UpdateState(oldCount);
+        UpdateState();
     }
 
     public bool RemoveLayer(StickyDebuff source)
@@ -123,7 +128,6 @@ class StickyState : MonoBehaviour
 
     private void RemoveAt(int index)
     {
-        int oldCount = layers.Count;
         StickyDebuff source = layers[index].source;
 
         layers.RemoveAt(index);
@@ -132,22 +136,15 @@ class StickyState : MonoBehaviour
         if (health != null && source != null && !HasRemainingLayer(source))
             health.RemoveBuff(source);
 
-        UpdateState(oldCount);
+        UpdateState();
 
         if (layers.Count == 0)
-            Destroy(this);
+            enabled = false;
     }
 
-    private void UpdateState(int oldCount)
+    private void UpdateState()
     {
-        float oldMultiplier =
-            GetSpeedMultiplier(oldCount);
-
-        float newMultiplier =
-            GetSpeedMultiplier(layers.Count);
-
-        prop.moveSpeed *=
-            newMultiplier / oldMultiplier;
+        prop.StickySpeed = GetSpeedMultiplier(layers.Count);
 
         UpdateColor();
     }
@@ -193,6 +190,11 @@ class StickyState : MonoBehaviour
 
     private void OnDisable()
     {
+        var ownerHealth = GetComponent<CharacterHealth>();
+        if (ownerHealth != null)
+            foreach (var layer in layers)
+                ownerHealth.RemoveBuff(layer.source);
+
         RestoreEverything();
     }
 
@@ -200,8 +202,7 @@ class StickyState : MonoBehaviour
     {
         if (prop != null && layers.Count > 0)
         {
-            prop.moveSpeed /=
-                GetSpeedMultiplier(layers.Count);
+            prop.StickySpeed = 1f;
         }
 
         layers.Clear();

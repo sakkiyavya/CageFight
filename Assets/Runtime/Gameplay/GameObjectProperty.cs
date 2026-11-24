@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// 统一管理游戏对象（建筑、角色）的核心属性组件。
@@ -15,14 +16,19 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     public int side = 0;                                           // 阵营编号，相同编号视为友方。
 
     [Header("基础属性")]
-    public int maxHp = 100;                                        // 最大生命值。
+    [FormerlySerializedAs("maxHp"), SerializeField] private int baseMaxHp = 100;
+    public int maxHp { get => MaxHpWithoutAsh + AshHp; set => baseMaxHp = value; }
+    internal int BaseMaxHp => baseMaxHp;
+    internal int MaxHpWithoutAsh => baseMaxHp <= 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(baseMaxHp * (1f + GiantHealth)));
     public int defense = 10;                                       // 物理防御力。
     public int magicDefense = 5;                                   // 魔法防御力。
 
     [Header("攻击属性")]
     public bool isRemoteAtk = false;                               // 是否使用远程攻击。
-    public int atk = 10;                                           // 物理攻击力。
-    public float atkRate = 1f;                                     // 攻击频率或攻击速度系数。
+    [FormerlySerializedAs("atk"), SerializeField] private int baseAtk = 10;
+    public int atk { get => Mathf.Max(0, Mathf.RoundToInt(baseAtk * (1f + ConcentratedAttack)) - Mathf.RoundToInt(baseAtk * DecadentAttack)); set => baseAtk = value; }
+    [FormerlySerializedAs("atkRate"), SerializeField] private float baseAtkRate = 1f;
+    public float atkRate { get => baseAtkRate * (1f + RageSpeed) * (1f + PreciseSpeed) * (1f - WoundAttack) * ColdSpeed; set => baseAtkRate = value; }
     public int magicAtk = 5;                                       // 魔法攻击力。
     public float repel = 1;                                        // 攻击命中时施加的击退强度。
     [Min(0.1f)] public float antiRepel = 1;                         // 抵抗击退的除数，数值越大实际位移越小。
@@ -45,8 +51,10 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     [Header("额外属性")]
     public float barSustainTime = 2f;                              // 受伤或治疗后血条保持显示的时间。
     public float buildTime = 3f;                                   // 建筑从开工到完成的时间。
-    public float moveSpeed = 3f;                                   // 角色每秒移动速度。
-    public float suckBlood = 0f;                                   // 攻击吸血比例。
+    [FormerlySerializedAs("moveSpeed"), SerializeField] private float baseMoveSpeed = 3f;
+    public float moveSpeed { get => baseMoveSpeed * (1f + RageSpeed) * (1f + FearSpeed) * (1f - WoundMove) * ColdSpeed * StickySpeed * CrystalSpeed; set => baseMoveSpeed = value; }
+    [FormerlySerializedAs("suckBlood"), SerializeField] private float baseSuckBlood = 0f;
+    public float suckBlood { get => baseSuckBlood + NightmareDrain + SuckBloodBonus; set => baseSuckBlood = value; }
     [Header("实时信息")]
     public int currentHp;                                          // 当前生命值。
     public bool isDead;                                            // 当前是否处于死亡状态。
@@ -148,21 +156,11 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         repelElapsed = 0f;
         repelDuration = 0f;
         repelInitialized = false;
-        // 先逐一撤销各状态实例的实际效果（数值、修正器、视觉、计时），再清空登记列表。
-        // 只清列表不清实例，会在对象池复用（重新召唤同一单位）时继承上一轮的 Buff，
-        // 且因登记丢失、实例不再受任何到期/取消管理，临时 Buff 会表现为"永久"。
-        for (int i = currentBuff.Count - 1; i >= 0; i--)
-        {
-            if (currentBuff[i] != null)
-                currentBuff[i].CancelBuff(this);
-        }
-        for (int i = currentDebuff.Count - 1; i >= 0; i--)
-        {
-            if (currentDebuff[i] != null)
-                currentDebuff[i].CancelBuff(this);
-        }
-        currentBuff.Clear();
-        currentDebuff.Clear();
+        ClearStatusLayers(currentBuff);
+        ClearStatusLayers(currentDebuff);
+        currentHp = Mathf.Max(0, maxHp);
+        GetComponent<HeavyWoundState>()?.ResetStatus();
+        GetComponent<FalseLifeState>()?.ResetStatus();
         damageMultiplier = 1f;
         damageTakenMultiplier = 1f;
         critChance = 0f;
@@ -193,12 +191,12 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
 
         target.objectType = objectType;
         target.side = side;
-        target.maxHp = maxHp;
+        target.maxHp = baseMaxHp;
         target.defense = defense;
         target.magicDefense = magicDefense;
         target.isRemoteAtk = isRemoteAtk;
-        target.atk = atk;
-        target.atkRate = atkRate;
+        target.atk = baseAtk;
+        target.atkRate = baseAtkRate;
         target.magicAtk = magicAtk;
         target.repel = repel;
         target.antiRepel = antiRepel;
@@ -206,8 +204,8 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         target.atkObj = atkObj;
         target.barSustainTime = barSustainTime;
         target.buildTime = buildTime;
-        target.moveSpeed = moveSpeed;
-        target.suckBlood = suckBlood;
+        target.moveSpeed = baseMoveSpeed;
+        target.suckBlood = baseSuckBlood;
         target.occupySpace = occupySpace;
         target.buildAnime = buildAnime;
         target.isFacingLeft = isFacingLeft;
@@ -223,11 +221,11 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         {
             objectType = this.objectType,
             side = this.side,
-            maxHp = this.maxHp,
+            maxHp = baseMaxHp,
             defense = this.defense,
             magicDefense = this.magicDefense,
-            atk = this.atk,
-            atkRate = this.atkRate,
+            atk = baseAtk,
+            atkRate = baseAtkRate,
             magicAtk = this.magicAtk,
             atkRange = this.atkRange,
             isRemoteAtk = this.isRemoteAtk,
@@ -235,7 +233,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
             occupySpace = this.occupySpace,
             barSustainTime = this.barSustainTime,
             buildTime = this.buildTime,
-            moveSpeed = this.moveSpeed,
+            moveSpeed = baseMoveSpeed,
             atkObj = this.atkObj,
             buildAnime = this.buildAnime,
             repel = this.repel
@@ -250,6 +248,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     {
         if (data is GameObjectPropertyData pData)
         {
+            ResetRuntimeState();
             this.objectType = pData.objectType;
             this.side = pData.side;
             this.maxHp = pData.maxHp;
@@ -270,10 +269,51 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
             this.repel = pData.repel;
 
             RecordData(pData);
-            ResetRuntimeState();
+            currentHp = Mathf.Max(0, maxHp);
         }
     }
     #endregion
+
+    // 每种状态只维护自己的加成。
+    internal void AddBaseMoveSpeed(float amount) => baseMoveSpeed += amount;
+
+    internal float RageSpeed, PreciseSpeed, FearSpeed, WoundAttack, WoundMove;
+    internal float NightmareDrain, SuckBloodBonus, ConcentratedAttack, DecadentAttack;
+
+    internal float ColdSpeed = 1f, StickySpeed = 1f, CrystalSpeed = 1f;
+    internal float AngerDamageBonus;
+    internal float GiantHealth;
+    internal int AshHp;
+
+    private float giantScale = 1f, concentratedScale = 1f;
+    private Vector3 unmodifiedScale;
+
+    internal void SetBuffScale(bool giant, float factor)
+    {
+        if (giantScale == 1f && concentratedScale == 1f)
+        {
+            if (factor == 1f)
+                return;
+            unmodifiedScale = transform.localScale;
+        }
+
+        if (giant) giantScale = factor;
+        else concentratedScale = factor;
+        Vector3 scale = unmodifiedScale * (giantScale * concentratedScale);
+        scale.x = Mathf.Abs(scale.x) * (isFacingLeft ? -1f : 1f);
+        transform.localScale = scale;
+    }
+
+    private void ClearStatusLayers(List<BuffBase> statuses)
+    {
+        while (statuses.Count > 0)
+        {
+            BuffBase source = statuses[statuses.Count - 1];
+            if (source != null)
+                source.ClearFrom(this);
+            statuses.Remove(source);
+        }
+    }
 
     #region 内部辅助
     /// <summary>
@@ -285,8 +325,8 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     /// </summary>
     private void CaptureLevelBase()
     {
-        _levelBaseMaxHp = maxHp;
-        _levelBaseAtk = atk;
+        _levelBaseMaxHp = baseMaxHp;
+        _levelBaseAtk = baseAtk;
         _levelBaseMagicAtk = magicAtk;
     }
 
