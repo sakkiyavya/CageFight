@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 400000}
+  - component: {fileID: 11400000}
+  - component: {fileID: 11400001}
+  m_Layer: 0
+  m_Name: Last Minecart Spell
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &400000
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c792b6b73ac4d50b4920d026a04b13d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  impactDamage: 16
+  dumpDamage: 32
+  dumpRepel: 2.2
+  heavyResistance: 2
+--- !u!114 &11400001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05bde1f2624249d481e1ba8597ad4e1c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  chassisSprite: {fileID: 21300000, guid: dde22207a65f43fa8954cfd10eda5706, type: 3}
+  hopperSprite: {fileID: 21300000, guid: e3cc0b9486b4446381f26fad96d2b2bf, type: 3}
+  emptyHopperSprite: {fileID: 21300000, guid: 3268fd3c2ccd41eca0c191a4b2567237, type: 3}
+  railSprite: {fileID: 21300000, guid: 1a2d0977abf04912ae5b8b99b3e24f90, type: 3}
+  crystalSprite: {fileID: 21300000, guid: bdf1b4471d3d448e9a466649562be529, type: 3}
+  spriteMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  effectMaterial: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
+  bell: {fileID: 8300000, guid: 777c6b97a04c4c0fb5651032050dfd72, type: 3}
+  brakeAndDump: {fileID: 8300000, guid: b0fe711f6c704b93ade7ff312ad36ebf, type: 3}

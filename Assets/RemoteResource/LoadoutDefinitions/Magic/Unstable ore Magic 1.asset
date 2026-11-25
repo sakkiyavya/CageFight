@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: Unstable ore Magic
   displayName: "\u4E0D\u7A33\u5B9A\u77FF\u77F3"
-  iconKey: Magic UI_2
+  iconKey: Ore Relic
   cooldown: 5
   description: "\u827A\u672F\u5C31\u662F\u7206\u70B8\uFF01"
   goldCost: 100
@@ -31,6 +31,6 @@ MonoBehaviour:
   showWarningCircle: 0
   warningCircleKey: Bullet3 AP_0
   warningCircleScale: 1
-  editorIcon: {fileID: 0}
+  editorIcon: {fileID: 21300000, guid: 0d778cb7225e4c53ae7e72406ef69214, type: 3}
   editorCastPrefab: {fileID: 0}
   editorWarningCircle: {fileID: -2115857798, guid: 93d9e498acde7284088fdab505a71dad, type: 3}

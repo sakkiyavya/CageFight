@@ -4,17 +4,23 @@ using static SpellVfxMesh;
 /// <summary>The spell controllers send presentation cues at their existing gameplay events.</summary>
 public sealed class SpellFieldVisual : MonoBehaviour
 {
-    enum Style { Statue, Cheese, Ice, Energy, Mine }
-    [SerializeField] Style style;
+    [SerializeField] SpellImpactStyle style;
     [SerializeField] Material material;
+    [SerializeField] SpriteRenderer warningCircle;
 
     SpellVfxMesh fx;
+    PaintedSpellVisual artwork;
     Vector3 center;
     float radius, start, pulseAt, exitAt, nextFrame;
     bool active;
+    readonly Vector3[] arcTargets = new Vector3[3];
+    int arcCount;
+    static int budgetFrame, fieldUpdates;
 
     public void Begin(Vector3 position, float range)
     {
+        if (!artwork) TryGetComponent(out artwork);
+        if (artwork) artwork.Begin(range);
         if (!material) return;
         if (fx == null)
         {
@@ -23,35 +29,81 @@ public sealed class SpellFieldVisual : MonoBehaviour
             fx = new SpellVfxMesh(transform, material, body);
         }
         center = position;
+        if (warningCircle && artwork) warningCircle.forceRenderingOff = true;
         radius = range;
         start = Time.time;
-        pulseAt = exitAt = float.NegativeInfinity;
-        nextFrame = 0;
+        SpellImpactBatch.Prepare(material);
+        pulseAt = float.NegativeInfinity;
+        exitAt = float.PositiveInfinity; // No exit until the controller starts its fade.
+        arcCount = 0;
+        nextFrame = start;
         active = true;
     }
 
-    public void Pulse() { pulseAt = Time.time; nextFrame = 0; }
-    public void Fade() { exitAt = Time.time; }
+    public void Pulse()
+    {
+        if (artwork) artwork.Strike();
+        arcCount = 0;
+        pulseAt = Time.time;
+        nextFrame = Mathf.Min(nextFrame, pulseAt);
+    }
+
+    public void Fade()
+    {
+        if (artwork) artwork.Fade();
+        exitAt = Time.time;
+        nextFrame = Mathf.Min(nextFrame, exitAt);
+    }
+
+    public void Contact(Vector3 position, int target)
+    {
+        if (!active) return;
+        SpellImpactBatch.Show(style, position, position - center, target);
+        if (style != SpellImpactStyle.Statue || arcCount >= arcTargets.Length) return;
+        for (int i = 0; i < arcCount; i++)
+            if ((arcTargets[i] - position).sqrMagnitude < .01f) return;
+        arcTargets[arcCount++] = position;
+    }
 
     void LateUpdate()
     {
-        if (!active || Time.deltaTime <= 0 || Time.time < nextFrame) return;
-        nextFrame = Time.time + 1f / 30f;
-        float age = Time.time - start;
-        float beat = Time.time - pulseAt;
-        float fade = Mathf.Clamp01(1 - (Time.time - exitAt) / .35f);
+        float now = Time.time;
+        if (!active || Time.deltaTime <= 0 || now < nextFrame) return;
+        float age = now - start;
+        float beat = now - pulseAt;
+        float fade = Mathf.Clamp01(1 - (now - exitAt) / .35f);
         if (fade <= 0) { fx.Hide(); active = false; return; }
 
+        // Spread overlapping field rebuilds over frames. Contacts have their own renderer.
+        if (budgetFrame != Time.frameCount) { budgetFrame = Time.frameCount; fieldUpdates = 0; }
+        if (fieldUpdates >= 2 && now - nextFrame < .08f) return;
+        fieldUpdates++;
+        nextFrame = now + (style == SpellImpactStyle.Ice || style == SpellImpactStyle.Mine ? 1f / 18f : 1f / 24f);
         fx.Begin();
+        if (warningCircle && warningCircle.enabled && artwork)
+        {
+            Color ink = style == SpellImpactStyle.Ice ? new Color(.39f, .83f, 1f) :
+                style == SpellImpactStyle.Mine ? new Color(.36f, .91f, .62f) :
+                style == SpellImpactStyle.Energy ? new Color(.77f, .48f, 1f) : new Color(.55f, .72f, 1f);
+            for (int i = 0; i < 4; i++)
+                fx.Ring(center, radius, .049f, 1f, Alpha(ink, .54f * fade),
+                    i * Mathf.PI / 2 + .12f, 1.33f, 12);
+        }
         switch (style)
         {
-            case Style.Statue: Statue(age, beat, fade); break;
-            case Style.Cheese: Cheese(beat, fade); break;
-            case Style.Ice: Ice(age, beat, fade); break;
-            case Style.Energy: Energy(age, beat, fade); break;
-            case Style.Mine: Mine(age, beat, fade); break;
+            case SpellImpactStyle.Statue: Statue(age, beat, fade); break;
+            case SpellImpactStyle.Cheese: Cheese(beat, fade); break;
+            case SpellImpactStyle.Ice: Ice(age, beat, fade); break;
+            case SpellImpactStyle.Energy: Energy(age, beat, fade); break;
+            case SpellImpactStyle.Mine: Mine(age, beat, fade); break;
         }
         fx.Submit();
+        // Once growth and pulse have settled the mesh is static until the next cue.
+        if (float.IsPositiveInfinity(exitAt) &&
+            ((style == SpellImpactStyle.Mine && age >= .25f && beat >= .38f) ||
+             (style == SpellImpactStyle.Cheese && beat >= .78f) ||
+             (style == SpellImpactStyle.Energy && !float.IsNegativeInfinity(pulseAt) && beat >= .63f)))
+            nextFrame = float.PositiveInfinity;
     }
 
     Vector3 Ground(float angle, float distance)
@@ -73,7 +125,8 @@ public sealed class SpellFieldVisual : MonoBehaviour
             fx.Ring(center, radius * (.77f + .12f * surge), .11f, .48f,
                 Alpha(electric, (.46f + .42f * surge) * fade), angle, 1.34f, 10);
             if (surge < .02f) continue;
-            Vector3 endpoint = Ground(angle + .58f, radius);
+            if (arcCount > 0 && i >= arcCount) continue;
+            Vector3 endpoint = arcCount > 0 ? arcTargets[i] : Ground(angle + .58f, radius);
             float seed = Mathf.Floor(age * 19) + i * 7;
             fx.Lightning(crown, endpoint, .21f, .085f, seed, Alpha(electric, surge * .66f * fade));
             fx.Lightning(crown, endpoint, .21f, .026f, seed, Alpha(Color.white, surge * fade));
@@ -115,7 +168,9 @@ public sealed class SpellFieldVisual : MonoBehaviour
             fx.Crystal(tip, axis, growth * (.39f + .16f * (i % 4) + crest * .26f),
                 .13f, Alpha(ice, (.69f + crest * .26f) * fade));
             Vector3 branch = Vector3.Lerp(center, tip, .62f);
-            fx.Lightning(center, branch, .07f, .018f, i * 12, Alpha(ice, (.22f + crest * .28f) * fade));
+            if (i % 2 == 0)
+                fx.Lightning(center, branch, .07f, .024f, i * 12,
+                    Alpha(ice, (.28f + crest * .32f) * fade), 4);
         }
         if (crest > .02f)
             fx.Ring(center, radius * (.39f + .65f * (1 - crest)), .13f, .48f, Alpha(ice, crest * .75f * fade));
@@ -166,7 +221,7 @@ public sealed class SpellFieldVisual : MonoBehaviour
             Vector3 end = Ground(angle, radius * (.51f + .13f * (i % 4)) * growth);
             Vector3 fork = Vector3.Lerp(center, end, .57f);
             fx.Lightning(center, end, .21f, .023f + pulse * .038f, i * 5,
-                Alpha(green, (.28f + pulse * .60f) * fade));
+                Alpha(green, (.28f + pulse * .60f) * fade), 4);
             fx.Strip(fork, Ground(angle + .23f, radius * .78f * growth), .028f, 0,
                 Alpha(green, (.32f + pulse * .52f) * fade), Alpha(green, 0));
             Vector3 axis = (Vector3.up + Dir(angle) * .58f).normalized;
@@ -175,6 +230,11 @@ public sealed class SpellFieldVisual : MonoBehaviour
         }
     }
 
-    void OnDisable() { active = false; fx?.Hide(); }
+    void OnDisable()
+    {
+        active = false;
+        if (warningCircle) warningCircle.forceRenderingOff = false;
+        fx?.Hide();
+    }
     void OnDestroy() => fx?.Dispose();
 }

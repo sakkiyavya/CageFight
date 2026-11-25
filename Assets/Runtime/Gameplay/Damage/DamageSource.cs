@@ -11,6 +11,7 @@ public interface IProjectileImpactHandler
 public class DamageSource : MonoBehaviour
 {
     public event System.Action<Vector3> HitConfirmed;
+    public event System.Action<Vector3> DamagingHit;
     public Damage damage = Damage.DefaultDamage;            // 碰撞时发送给目标的伤害数据。
     public GameObject target;                               // 投射物预先指定的追踪目标。
     public float sustainTime = 0.2f;                        // 每次启用后允许存在的最长时间。
@@ -78,7 +79,11 @@ public class DamageSource : MonoBehaviour
                 return;
             impactDamage.swingAim = _swingAim ?? (_swingAim = new AttackAim());
         }
-        c.OnCollide(impactDamage);
+        // A lethal hit can disable the collider before the visual callback.
+        var damagingHit = DamagingHit;
+        Vector3 contact = damagingHit != null ? collision.ClosestPoint(transform.position) : default;
+        Damage result = c.OnCollide(impactDamage);
+        if (damagingHit != null && result.finalDamage > 0 && !result.missed) damagingHit(contact);
         HitConfirmed?.Invoke(collision.ClosestPoint(transform.position));
         // 弹幕命中通知：被命中的目标实现 IProjectileImpactHandler 时回调
         // （如 General Cat 每次受到弹幕攻击获得一层护甲）。

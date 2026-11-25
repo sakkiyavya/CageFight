@@ -44,6 +44,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
     private string explosionAudioKey = "BOOM.LV.3"; // 爆炸音效资源键。
 
     private UnstableOreSpectacle spectacle;
+    private PaintedSpellVisual artwork;
     private Animator animator;
     private SpriteRenderer body;
     private Sprite flightSprite;            // 抛射飞行贴图（对象池复用后还原，防止爆炸帧残留）。
@@ -69,6 +70,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
     private void Awake()
     {
         spectacle = GetComponent<UnstableOreSpectacle>();
+        TryGetComponent(out artwork);
         animator = GetComponent<Animator>();
         body = GetComponent<SpriteRenderer>();
         if (body != null)
@@ -124,6 +126,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
         casterObject = caster.gameObject;
         initialized = true;
         if (spectacle) spectacle.Begin(start, target, arcHeight, explosionRadius, body);
+        if (artwork) artwork.Begin(explosionRadius);
     }
 
     private void Update()
@@ -157,6 +160,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
 
         exploding = true;
         if (spectacle) spectacle.Touchdown();
+        if (artwork) artwork.Land();
 
         if (animator != null)
         {
@@ -185,6 +189,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
 
         damageDealt = true;
         if (spectacle) spectacle.Detonate();
+        if (artwork) artwork.Strike();
 
         int count = Physics2D.OverlapCircleNonAlloc(
             transform.position, explosionRadius, hitBuffer, targetLayers);
@@ -217,7 +222,10 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
             d.type = damageType;
             d.repel = repel;
             d.collideDir = transform.position.x < hit.transform.position.x ? 1 : -1;
-            collide.OnCollide(d);
+            Vector3 contact = hit.bounds.center;
+            Damage result = collide.OnCollide(d);
+            if (!result.missed && result.finalDamage > 0 && spectacle)
+                SpellImpactBatch.Show(SpellImpactStyle.Ore, contact, contact - target, prop.GetInstanceID());
         }
 
         PlayExplosionAudio();

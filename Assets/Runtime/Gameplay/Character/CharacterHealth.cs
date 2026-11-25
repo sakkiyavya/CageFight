@@ -368,7 +368,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
             for (int i = 0; i < _deathRevivers.Count && !revived; i++)
                 revived = _deathRevivers[i](d);
             if (!revived)
-                Die(d);
+                Die(d, damage.useRepelPathOnDeath);
         }
         if (d.missed)
             DamageTextPool.Instance?.ShowMiss(transform.position + Vector3.up);
@@ -426,7 +426,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// 并根据致死伤害启动死亡抛飞协程。
     /// </summary>
     /// <param name="damage">用于确定死亡抛飞方向的致死伤害数据。</param>
-    private void Die(Damage damage)
+    private void Die(Damage damage, bool useRepelPath = false)
     {
         if (_prop.isDead && _deathEffectCoroutine != null)
             return;
@@ -446,7 +446,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
             RestoreOriginalColors();
             RestoreHitTransform();
         }
-        _deathEffectCoroutine = StartCoroutine(DeathEffectCoroutine(damage));
+        _deathEffectCoroutine = StartCoroutine(DeathEffectCoroutine(damage, useRepelPath));
     }
 
     /// <summary>
@@ -623,23 +623,38 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// </summary>
     /// <param name="damage">用于决定水平抛飞方向的致死伤害。</param>
     /// <returns>逐帧更新死亡抛飞效果直到结束的协程。</returns>
-    private IEnumerator DeathEffectCoroutine(Damage damage)
+    private IEnumerator DeathEffectCoroutine(Damage damage, bool useRepelPath)
     {
         Vector3 startPosition = transform.position;
         Quaternion startRotation = transform.rotation;
         Vector3 startScale = transform.localScale;
         int direction = GetDeathDirection(damage);
         float horizontalSpeed = Mathf.Abs(deathInitialVelocity.x) * direction;
+        useRepelPath &= _prop.isRepel && _prop.repelInitialized;
+        Vector3 repelControl = _prop.repelControl;
+        Vector3 repelEnd = _prop.repelEnd;
+        float repelDuration = _prop.repelDuration;
         float elapsed = 0f;
 
         while (elapsed < deathEffectDuration)
         {
             float time = elapsed;
-            transform.position = startPosition + new Vector3(
-                horizontalSpeed * time,
-                deathInitialVelocity.y * time + 0.5f * deathParabolaAcceleration * time * time,
-                0f);
-            transform.Rotate(Vector3.forward, deathAngularSpeed * Time.deltaTime);
+            if (useRepelPath)
+            {
+                float progress = Mathf.Clamp01(time / repelDuration);
+                Vector3 startToControl = Vector3.Lerp(startPosition, repelControl, progress);
+                Vector3 controlToEnd = Vector3.Lerp(repelControl, repelEnd, progress);
+                transform.position = Vector3.Lerp(startToControl, controlToEnd, progress);
+            }
+            else
+            {
+                transform.position = startPosition + new Vector3(
+                    horizontalSpeed * time,
+                    deathInitialVelocity.y * time + 0.5f * deathParabolaAcceleration * time * time,
+                    0f);
+            }
+            if (!useRepelPath || time < repelDuration)
+                transform.Rotate(Vector3.forward, deathAngularSpeed * Time.deltaTime);
 
             // 死亡掉落过程渐隐：逐渐变半透明、变黑一点。
             SetDeathColor(Mathf.Clamp01(elapsed / deathEffectDuration));

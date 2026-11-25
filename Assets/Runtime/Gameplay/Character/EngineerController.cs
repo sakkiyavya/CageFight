@@ -37,6 +37,7 @@ public class EngineerController : MonoBehaviour, ICollide
 
     [Header("法术接口")]
     public Transform spellAnchor;
+    [SerializeField, Tooltip("天雷在角色朝向原画方向时的局部出雷位置。")] private Vector2 lightningSocket;
 
     [Header("受击表现")]
     public Color hitFlashColor = Color.white;
@@ -47,6 +48,16 @@ public class EngineerController : MonoBehaviour, ICollide
     public int Side => property ? property.side : 0;
     public Vector2 FacingDirection { get; private set; } = Vector2.right;
     public Vector3 SpawnPoint { get; private set; }
+    public Vector3 LightningOrigin
+    {
+        get
+        {
+            if (lightningSocket == Vector2.zero) return ShootPoint;
+            Vector2 offset = lightningSocket;
+            if (sprite && sprite.flipX) offset.x = -offset.x;
+            return transform.TransformPoint(offset);
+        }
+    }
     public Vector3 SpellPosition
     {
         get

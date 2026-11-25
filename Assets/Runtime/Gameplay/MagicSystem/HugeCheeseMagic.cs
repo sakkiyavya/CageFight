@@ -117,7 +117,8 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
                 continue;
 
             // 经生命框架统一入口施加一层巨化。
-            targetHealth.ApplyBuff(giantBuff);
+            if (targetHealth.ApplyBuff(giantBuff) && visual)
+                visual.Contact(hit.bounds.center, prop.GetInstanceID());
         }
     }
 

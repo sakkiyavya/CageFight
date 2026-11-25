@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Broom cat magic
   m_EditorClassIdentifier: 
   id: Broom cat magic
-  displayName: Broom cat magic
-  iconKey: Magic UI_32
+  displayName: 回旋风帚
+  iconKey: Broom Relic
   cooldown: 5
+  description: 飞帚绕落点连扫三次，每次对周围敌人造成魔法伤害并施加轻微击退。
   goldCost: 100
-  castPrefabKey: B-39
+  castPrefabKey: Gale Broom Spell
   deliveryType: 1
   directCastTime: 0.68
   releaseMode: 0
@@ -30,6 +31,6 @@ MonoBehaviour:
   showWarningCircle: 0
   warningCircleKey: Bullet3 AP_0
   warningCircleScale: 1
-  editorIcon: {fileID: 0}
-  editorCastPrefab: {fileID: 0}
+  editorIcon: {fileID: 21300000, guid: 7a54416b58844d47bf4263f89e6aee43, type: 3}
+  editorCastPrefab: {fileID: 100000, guid: fab76b5ace06499bbe2c7fe277786a61, type: 3}
   editorWarningCircle: {fileID: -2115857798, guid: 93d9e498acde7284088fdab505a71dad, type: 3}

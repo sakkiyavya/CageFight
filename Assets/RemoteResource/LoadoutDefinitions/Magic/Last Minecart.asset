@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98659304213c8dc4d8cc24a2779e7a17, type: 3}
+  m_Name: Last Minecart
+  m_EditorClassIdentifier:
+  id: last_minecart
+  displayName: 失控的末班矿车
+  iconKey: Last Minecart Icon
+  cooldown: 13
+  description: 矿车沿铺好的轨道冲向落点，撞伤沿途敌人并铲起最多四名轻型敌人。急停后抛出紫水晶和乘员，对前方扇形区域造成魔法伤害。
+  goldCost: 100
+  castPrefabKey: Last Minecart Spell
+  deliveryType: 0
+  directCastTime: 0.68
+  releaseMode: 1
+  spawnOffset: {x: 0, y: 0, z: 0}
+  faceEngineerDirection: 0
+  dragAim: 1
+  maxDistance: 9
+  arcHeight: 0
+  flightTime: 0.84
+  showWarningCircle: 0
+  warningCircleKey:
+  warningCircleScale: 1
+  editorIcon: {fileID: 21300000, guid: a6b3c24c34224720a1353106380fdbf4, type: 3}
+  editorCastPrefab: {fileID: 100000, guid: e91a53891077472f8e7b6a1d0f1eb854, type: 3}
+  editorWarningCircle: {fileID: 0}

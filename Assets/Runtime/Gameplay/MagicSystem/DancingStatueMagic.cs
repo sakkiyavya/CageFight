@@ -163,7 +163,8 @@ public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInst
                 continue;
 
             // 经生命框架统一入口施加一层麻痹。
-            targetHealth.ApplyBuff(paralysisBuff);
+            if (targetHealth.ApplyBuff(paralysisBuff) && visual)
+                visual.Contact(hit.bounds.center, target.GetInstanceID());
         }
     }
 

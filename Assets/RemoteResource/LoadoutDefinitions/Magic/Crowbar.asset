@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: crowbar
   displayName: Crowbar
-  iconKey: Magic UI_0
+  iconKey: Crowbar Relic
   cooldown: 5
   goldCost: 100
   castPrefabKey: Crowbar Magic
@@ -30,6 +30,6 @@ MonoBehaviour:
   showWarningCircle: 0
   warningCircleKey: 
   warningCircleScale: 1
-  editorIcon: {fileID: 1389244301, guid: 3064cad545c1a4f44b274c4be84e62d2, type: 3}
+  editorIcon: {fileID: 21300000, guid: 1ebab16f4f304b17ab5b870c7722e8fc, type: 3}
   editorCastPrefab: {fileID: 7098938836244018152, guid: 76d977a02e50b3247b482bb6fec94782, type: 3}
   editorWarningCircle: {fileID: 0}

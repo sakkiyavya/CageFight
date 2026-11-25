@@ -177,7 +177,10 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
             d.type = damageType;
             d.repel = repel;
             d.collideDir = transform.position.x < hit.transform.position.x ? 1 : -1;
-            collide.OnCollide(d);
+            Vector3 contact = hit.bounds.center;
+            Damage result = collide.OnCollide(d);
+            if (!result.missed && result.finalDamage > 0 && visual)
+                visual.Contact(contact, prop.GetInstanceID());
         }
 
         PlayDamageAudio();

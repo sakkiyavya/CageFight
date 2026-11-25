@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: magic_energy_sing
   displayName: "\u5947\u5F02\u77FF\u77F3"
-  iconKey: Magic UI_1
+  iconKey: Energy Relic
   cooldown: 12
   description: 
   goldCost: 400
@@ -31,6 +31,6 @@ MonoBehaviour:
   showWarningCircle: 1
   warningCircleKey: Bullet3 AP_0
   warningCircleScale: 1.275
-  editorIcon: {fileID: 0}
+  editorIcon: {fileID: 21300000, guid: 518e22fb82f747279f762d9bbf4aa7a6, type: 3}
   editorCastPrefab: {fileID: 0}
   editorWarningCircle: {fileID: 0}

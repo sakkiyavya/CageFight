@@ -60,7 +60,14 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         this.root=root;this.view=view;enteredAt=Time.time;
         fan=view.GetController("BuildFan");
         battleTimer=view.GetChild("BattleTimer")?.asTextField;
-        for(int i=0;i<cooldownLabels.Length;i++)cooldownLabels[i]=view.GetChild("CooldownText"+(i+1))?.asTextField;
+        for (int i = 0; i < cooldownLabels.Length; i++)
+        {
+            var label = view.GetChild("CooldownText" + (i + 1))?.asTextField;
+            cooldownLabels[i] = label;
+            if (label == null) continue;
+            label.sortingOrder = 1;
+            label.touchable = false;
+        }
         foreach(var item in items)
         {
             if(!Managed(item.relativePath))continue;
@@ -103,7 +110,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             var mask=new GGraph{name="CircleMask",touchable=false};clip.AddChild(mask);masks.Add(mask);
             foreach(var item in items)
                 if(item.relativePath=="Item/Magic"+(i+1)||item.relativePath=="Item/Magic"+(i+1)+"/CooldownMask")
-                {var image=view.GetChild(item.target);if(image!=null)clip.AddChild(image);}
+                {
+                    var image = view.GetChild(item.target);
+                    if (image == null) continue;
+                    clip.AddChild(image);
+                    if (item.relativePath.EndsWith("/CooldownMask", StringComparison.Ordinal))
+                        image.sortingOrder = 1;
+                }
             clip.mask=mask.displayObject;
         }
         AddInput("BuildMain",decorationsRect("BuildMain"),null,null,false,true);
@@ -282,10 +295,40 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     }
     static float Pop(float progress)
     {float t=Mathf.Clamp01(progress)-1;return 1+2.70158f*t*t*t+1.70158f*t*t;}
+    public static bool TryGetSpellLayer(string path, out int slot, out bool isCooldownFill)
+    {
+        const string prefix = "Item/Magic";
+        slot = -1;
+        isCooldownFill = false;
+        if (!path.StartsWith(prefix, StringComparison.Ordinal) || path.Length <= prefix.Length)
+            return false;
+        slot = path[prefix.Length] - '1';
+        if (slot < 0 || slot > 2) return false;
+        isCooldownFill = path.EndsWith("/CooldownMask", StringComparison.Ordinal);
+        return path.Length == prefix.Length + 1 ||
+            (isCooldownFill && path.Length == prefix.Length + 1 + "/CooldownMask".Length);
+    }
+
+    public Rect SpellIconRect(int slot, bool framed, float aspect)
+    {
+        Rect frame = Fit(decorationsRect("SpellFrame" + (slot + 1)));
+        float diameter = Mathf.Min(frame.width, frame.height);
+        // Framed atlas entries already include a ring. For raw sprites, fit the
+        // entire rectangle inside the visible inner circle, including its corners.
+        if (framed)
+        {
+            float size = diameter * .88f;
+            return new Rect(frame.center - Vector2.one * (size * .5f), Vector2.one * size);
+        }
+        aspect = Mathf.Max(.01f, aspect);
+        Vector2 scale = aspect >= 1f ? new Vector2(1f, 1f / aspect) : new Vector2(aspect, 1f);
+        Vector2 fit = scale.normalized * (diameter * .78f);
+        return new Rect(frame.center - fit * .5f, fit);
+    }
+
     public NTexture SpellTexture(string path)
     {
-        if(!path.StartsWith("Item/Magic",StringComparison.Ordinal)||path.Length<11)return null;
-        int slot=path[10]-'1';
+        if (!TryGetSpellLayer(path, out int slot, out _)) return null;
         var loadout=FairyGuiMenuServices.Instance?.Loadout;
         if(slot<0||slot>2||loadout==null||!loadout.TryGetGameplaySpell(slot,out var definition))return null;
         string key=definition.IconKey;

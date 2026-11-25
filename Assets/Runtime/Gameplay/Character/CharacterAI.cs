@@ -107,6 +107,13 @@ public class CharacterAI : MonoBehaviour
         if (_prop.isDead)
             return;
 
+        if (_prop.MinecartCarrier)
+        {
+            _prop.isAttack = false;
+            if (_animator) _animator.SetBool("IsAtt", false);
+            return;
+        }
+
         if(_prop.isRepel)
             Repel();
         AIBehaviour();
@@ -160,7 +167,7 @@ public class CharacterAI : MonoBehaviour
     /// </summary>
     public void ShootProjectile()
     {
-        if (_prop == null || string.IsNullOrEmpty(_prop.atkObj)) return;
+        if (_prop == null || _prop.MinecartCarrier || string.IsNullOrEmpty(_prop.atkObj)) return;
 
         GameObject atkPrefab = ResourceManager.Instance.GetGameObject(_prop.atkObj);    // 当前角色配置的攻击预制体。
         if (atkPrefab == null)

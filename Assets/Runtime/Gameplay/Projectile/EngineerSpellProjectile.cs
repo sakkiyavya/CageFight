@@ -8,14 +8,36 @@ public sealed class EngineerSpellProjectile : MonoBehaviour, IEngineerAimedSpell
     [SerializeField] private float spinSpeed = 720f;
     [SerializeField] private float repel;
     [SerializeField] private DamageType damageType = DamageType.magic;
+    [SerializeField] private Material feedbackMaterial;
 
     Vector3 start, target;
     Quaternion launchRotation;
     float elapsed, flightTime, arcHeight;
     bool finished, initialized;
     DamageSource source;
+    PaintedSpellVisual artwork;
+    float nextGlint;
 
-    void Awake() => source = GetComponent<DamageSource>();
+    void Awake()
+    {
+        source = GetComponent<DamageSource>();
+        TryGetComponent(out artwork);
+        if (feedbackMaterial) source.DamagingHit += ShowImpact;
+    }
+
+    void OnDestroy()
+    {
+        if (source) source.DamagingHit -= ShowImpact;
+    }
+
+    void ShowImpact(Vector3 position)
+    {
+        if (initialized)
+        {
+            if (artwork) artwork.ProjectileContact(position, target - start);
+            SpellImpactBatch.Show(SpellImpactStyle.Crowbar, position, target - start);
+        }
+    }
 
     void OnEnable()
     {
@@ -39,6 +61,8 @@ public sealed class EngineerSpellProjectile : MonoBehaviour, IEngineerAimedSpell
         flightTime = Mathf.Max(0.01f, definition.FlightTime);
         arcHeight = definition.ArcHeight;
         elapsed = 0f;
+        nextGlint = 0f;
+        SpellImpactBatch.Prepare(feedbackMaterial);
 
         source.damage.side = caster.Side;
         source.damage.source = caster.gameObject;
@@ -50,6 +74,7 @@ public sealed class EngineerSpellProjectile : MonoBehaviour, IEngineerAimedSpell
         source.target = null;
         source.Init();
         initialized = true;
+        if (artwork) artwork.Begin(1.2f);
     }
 
     void Update()
@@ -61,6 +86,13 @@ public sealed class EngineerSpellProjectile : MonoBehaviour, IEngineerAimedSpell
         transform.position = Vector3.Lerp(start, target, t) +
             Vector3.up * (4f * arcHeight * t * (1f - t));
         transform.rotation = launchRotation * Quaternion.Euler(0f, 0f, spinSpeed * elapsed);
+        if (feedbackMaterial && elapsed >= nextGlint && Time.deltaTime > 0)
+        {
+            nextGlint = elapsed + .05f;
+            Vector3 tangent = spinSpeed >= 0 ? -transform.right : transform.right;
+            SpellImpactBatch.Show(SpellImpactStyle.CrowbarTrail,
+                transform.position + transform.up * .62f, tangent);
+        }
 
         if (t < 1f) return;
         ReturnToPool();

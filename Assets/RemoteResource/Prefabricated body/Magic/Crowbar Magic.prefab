@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 388229472480157148}
   - component: {fileID: 1079243917287651337}
   - component: {fileID: 1533422846242107229}
+  - component: {fileID: 11403571}
   m_Layer: 0
   m_Name: Crowbar Magic
   m_TagString: Untagged
@@ -162,6 +163,7 @@ MonoBehaviour:
   spinSpeed: 1440
   repel: 4
   damageType: 1
+  feedbackMaterial: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
 --- !u!61 &1533422846242107229
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -207,3 +209,23 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 0.31795, y: 1.9388889}
   m_EdgeRadius: 0
+--- !u!114 &11403571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7098938836244018152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3c62bc882d24ad3a29647be847af79b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  motif: 0
+  resting: {fileID: 21300000, guid: 1ebab16f4f304b17ab5b870c7722e8fc, type: 3}
+  energized: {fileID: 21300000, guid: fed6f84f00f5407d96c75c637cf507da, type: 3}
+  fragment: {fileID: 21300000, guid: de5a18f1a831483cb01da75acab8b51b, type: 3}
+  legacyBody: {fileID: 6636499674086735570}
+  inkMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  accent: {fileID: 8300000, guid: ddb0607cc0f74d9692e254e1fe340aaf, type: 3}
+  size: 2.1

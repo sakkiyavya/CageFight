@@ -97,6 +97,7 @@ GameObject:
   - component: {fileID: 2253083173894646092}
   - component: {fileID: -910000000000000300}
   - component: {fileID: -910000000000000301}
+  - component: {fileID: 11403571}
   m_Layer: 0
   m_Name: Magic energy sing Magic
   m_TagString: Untagged
@@ -230,3 +231,24 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   style: 3
   material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
+  warningCircle: {fileID: -910000000000000304}
+--- !u!114 &11403571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3010499119656906204}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3c62bc882d24ad3a29647be847af79b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  motif: 4
+  resting: {fileID: 21300000, guid: 518e22fb82f747279f762d9bbf4aa7a6, type: 3}
+  energized: {fileID: 21300000, guid: 6ef2d966cb98478d9de4f11238e17655, type: 3}
+  fragment: {fileID: 21300000, guid: 3c67026a6e4b41acbd0c6406032a7477, type: 3}
+  legacyBody: {fileID: 2253083173894646092}
+  inkMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  accent: {fileID: 8300000, guid: 0d47d475dfd5426bb638239ece0ce91f, type: 3}
+  size: 2.7

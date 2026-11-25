@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: dancing_statue_magic
   displayName: "\u821E\u52A8\u96D5\u50CF"
-  iconKey: Dancing statue_0
+  iconKey: Statue Relic
   cooldown: 8
   description: 
   goldCost: 100
@@ -31,6 +31,6 @@ MonoBehaviour:
   showWarningCircle: 1
   warningCircleKey: Bullet3 AP_0
   warningCircleScale: 1.275
-  editorIcon: {fileID: 0}
+  editorIcon: {fileID: 21300000, guid: ae46ef6dec41445cbeb9ba1c277a5275, type: 3}
   editorCastPrefab: {fileID: 0}
   editorWarningCircle: {fileID: 0}

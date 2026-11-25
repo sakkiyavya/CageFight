@@ -196,7 +196,8 @@ public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstan
                 continue;
 
             // 经生命框架统一入口施加一层创伤。
-            targetHealth.ApplyBuff(traumaBuff);
+            if (targetHealth.ApplyBuff(traumaBuff) && visual)
+                visual.Contact(hit.bounds.center, target.GetInstanceID());
         }
     }
 

@@ -38,6 +38,7 @@ public sealed class SpellDefinition : ScriptableObject
     [SerializeField] private bool faceEngineerDirection = true;
     [Header("拖拽瞄准")]
     [SerializeField] private bool dragAim;
+    [SerializeField] private bool aimFromGround;
     [SerializeField, Min(.1f)] private float maxDistance = 8f;
     [SerializeField, Min(0f)] private float arcHeight = 2f;
     [SerializeField, Min(.05f)] private float flightTime = .6f;
@@ -68,6 +69,7 @@ public sealed class SpellDefinition : ScriptableObject
     public Vector3 SpawnOffset => spawnOffset;
     public bool FaceEngineerDirection => faceEngineerDirection;
     public bool DragAim => dragAim;
+    public bool AimFromGround => aimFromGround;
     public float MaxDistance => maxDistance;
     public float ArcHeight => arcHeight;
     public float FlightTime => flightTime;

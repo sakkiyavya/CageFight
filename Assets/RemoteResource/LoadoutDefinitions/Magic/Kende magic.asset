@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Kende magic
   m_EditorClassIdentifier: 
   id: Kende magic
-  displayName: Kende magic
-  iconKey: Magic UI_31
+  displayName: 翻炉焰潮
+  iconKey: Kende Relic
   cooldown: 5
+  description: 炉盖弹开，接连喷出两股火浪，对落点周围的敌人造成魔法伤害。
   goldCost: 100
-  castPrefabKey: B-39
+  castPrefabKey: Ember Furnace Spell
   deliveryType: 1
   directCastTime: 0.68
   releaseMode: 0
@@ -30,6 +31,6 @@ MonoBehaviour:
   showWarningCircle: 1
   warningCircleKey: Bullet3 AP_0
   warningCircleScale: 1
-  editorIcon: {fileID: 0}
-  editorCastPrefab: {fileID: 0}
+  editorIcon: {fileID: 21300000, guid: 83f00276e93748a881e252cb816d17d7, type: 3}
+  editorCastPrefab: {fileID: 100000, guid: 707f884b2d054c6694c986aaf552cafb, type: 3}
   editorWarningCircle: {fileID: -2115857798, guid: 93d9e498acde7284088fdab505a71dad, type: 3}

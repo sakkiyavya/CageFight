@@ -87504,7 +87504,9 @@ MonoBehaviour:
   m_FontFeatureTable:
     m_GlyphPairAdjustmentRecords: []
   fallbackFontAssets: []
-  m_FallbackFontAssetTable: []
+  m_FallbackFontAssetTable:
+  - {fileID: 11400000, guid: 63b4a111c9e893546b3fce48badc5770, type: 2}
+  - {fileID: 11400000, guid: eb59a392c73b2944293a54cd08638402, type: 2}
   m_CreationSettings:
     sourceFontFileName: 
     sourceFontFileGUID: 

@@ -5,10 +5,11 @@ internal static class EngineerWeaponEquipment
     public const int ShardFanIndex = 5;
     public const int JadeSwordIndex = 6;
     public const int StormOrbIndex = 7;
-    public static readonly string[] Names = { "磁力扳手", "铆钉发射器", "扫帚", "回声菇铃", "跳萤灯", "裂晶扇", "流光飞剑", "缚雷球" };
+    public const int SlagBlunderbussIndex = 8;
+    public const int PneumaticFistIndex = 9;
+    public static readonly string[] Names = { "磁力扳手", "铆钉发射器", "扫帚", "回声菇铃", "跳萤灯", "裂晶扇", "流光飞剑", "缚雷球", "熔渣火铳", "气压铁拳" };
 
-    public static bool IsUniversal(int index) =>
-        index == EchoBellIndex || index == FireflyIndex || index == ShardFanIndex || index == JadeSwordIndex || index == StormOrbIndex;
+    public static bool IsUniversal(int index) => index >= EchoBellIndex && index < Names.Length;
 
     // Combat uses the companion already installed on the engineer prefab.
     public static int StarterIndex(string engineerId) => engineerId switch
@@ -45,7 +46,18 @@ internal static class EngineerWeaponEquipment
         if (useStormOrb && !stormOrb) stormOrb = engineer.gameObject.AddComponent<HoverStormOrbWeapon>();
         if (stormOrb) stormOrb.enabled = useStormOrb;
 
-        bool useStarter = !useEchoBell && !useFirefly && !useShardFan && !useJadeSword && !useStormOrb;
+        bool useSlagBlunderbuss = weaponIndex == SlagBlunderbussIndex && HoverSlagBlunderbussWeapon.HasArt();
+        var slagBlunderbuss = engineer.GetComponent<HoverSlagBlunderbussWeapon>();
+        if (useSlagBlunderbuss && !slagBlunderbuss) slagBlunderbuss = engineer.gameObject.AddComponent<HoverSlagBlunderbussWeapon>();
+        if (slagBlunderbuss) slagBlunderbuss.enabled = useSlagBlunderbuss;
+
+        bool usePneumaticFist = weaponIndex == PneumaticFistIndex && HoverPneumaticFistWeapon.HasArt();
+        var pneumaticFist = engineer.GetComponent<HoverPneumaticFistWeapon>();
+        if (usePneumaticFist && !pneumaticFist) pneumaticFist = engineer.gameObject.AddComponent<HoverPneumaticFistWeapon>();
+        if (pneumaticFist) pneumaticFist.enabled = usePneumaticFist;
+
+        bool useStarter = !useEchoBell && !useFirefly && !useShardFan && !useJadeSword && !useStormOrb &&
+            !useSlagBlunderbuss && !usePneumaticFist;
 
         if (engineer.TryGetComponent(out HoverWrenchWeapon wrench)) wrench.enabled = useStarter;
         if (engineer.TryGetComponent(out HoverRivetWeapon rivet)) rivet.enabled = useStarter;

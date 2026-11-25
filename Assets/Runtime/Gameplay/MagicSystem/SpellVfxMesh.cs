@@ -5,17 +5,17 @@ using UnityEngine.Rendering;
 // One transparent mesh per pooled spell instance. All positions supplied in world space.
 internal sealed class SpellVfxMesh
 {
-    const int VertexBudget = 1800;
-    readonly List<Vector3> vertices = new List<Vector3>(VertexBudget);
-    readonly List<Color32> colors = new List<Color32>(VertexBudget);
-    readonly List<Vector2> uv = new List<Vector2>(VertexBudget);
-    readonly int[] indices = new int[VertexBudget];
+    const int IndexBudget = 1800;
+    readonly List<Vector3> vertices = new List<Vector3>(IndexBudget);
+    readonly List<Color32> colors = new List<Color32>(IndexBudget);
+    readonly List<Vector2> uv = new List<Vector2>(IndexBudget);
+    readonly List<int> indices = new List<int>(IndexBudget);
     readonly Mesh mesh;
     readonly MeshRenderer renderer;
     readonly Transform node;
     Matrix4x4 toLocal;
 
-    public SpellVfxMesh(Transform parent, Material material, SpriteRenderer reference)
+    public SpellVfxMesh(Transform parent, Material material, SpriteRenderer reference, int orderOffset = 1)
     {
         node = new GameObject("Spell effects").transform;
         node.SetParent(parent, false);
@@ -29,8 +29,7 @@ internal sealed class SpellVfxMesh
         renderer.lightProbeUsage = LightProbeUsage.Off;
         renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
         renderer.sortingLayerID = reference ? reference.sortingLayerID : SortingLayer.NameToID("OnMap");
-        renderer.sortingOrder = (reference ? reference.sortingOrder : 0) + 1;
-        for (int i = 0; i < indices.Length; i++) indices[i] = i;
+        renderer.sortingOrder = (reference ? reference.sortingOrder : 0) + orderOffset;
         Hide();
     }
 
@@ -40,16 +39,17 @@ internal sealed class SpellVfxMesh
         vertices.Clear();
         colors.Clear();
         uv.Clear();
+        indices.Clear();
     }
 
     public void Submit()
     {
         if (vertices.Count == 0) { Hide(); return; }
-        mesh.Clear(false);
+        mesh.Clear();
         mesh.SetVertices(vertices);
         mesh.SetColors(colors);
         mesh.SetUVs(0, uv);
-        mesh.SetIndices(indices, 0, vertices.Count, MeshTopology.Triangles, 0);
+        mesh.SetTriangles(indices, 0);
         renderer.enabled = true;
     }
 
@@ -66,59 +66,65 @@ internal sealed class SpellVfxMesh
         uv.Add(Vector2.one * .5f);
     }
 
-    public void Triangle(Vector3 a, Vector3 b, Vector3 c, Color ca, Color cb, Color cc)
+    void Face(int a, int b, int c)
     {
-        if (vertices.Count + 3 > VertexBudget || (ca.a <= 0 && cb.a <= 0 && cc.a <= 0)) return;
-        Vertex(a, ca); Vertex(b, cb); Vertex(c, cc);
+        indices.Add(a);
+        indices.Add(b);
+        indices.Add(c);
     }
 
     public void Strip(Vector3 a, Vector3 b, float widthA, float widthB, Color ca, Color cb)
     {
+        if (indices.Count + 6 > IndexBudget || (ca.a <= 0 && cb.a <= 0)) return;
         Vector3 d = b - a;
         Vector3 normal = new Vector3(-d.y, d.x).normalized;
         Vector3 x = normal * widthA, y = normal * widthB;
-        Triangle(a - x, a + x, b + y, ca, ca, cb);
-        Triangle(a - x, b + y, b - y, ca, cb, cb);
+        int first = vertices.Count;
+        Vertex(a - x, ca); Vertex(a + x, ca);
+        Vertex(b + y, cb); Vertex(b - y, cb);
+        Face(first, first + 1, first + 2);
+        Face(first, first + 2, first + 3);
     }
 
     public void Ring(Vector3 p, float radius, float width, float flatten, Color tint,
-        float rotation = 0, float sweep = 6.2831853f, int steps = 32)
+        float rotation = 0, float sweep = 6.2831853f, int steps = 24)
     {
+        if (tint.a <= 0 || indices.Count + steps * 12 > IndexBudget) return;
         Color clear = Alpha(tint, 0);
-        for (int i = 0; i < steps; i++)
+        float inner = Mathf.Max(0, radius - width);
+        for (int i = 0; i <= steps; i++)
         {
-            Vector3 a = Dir(rotation + sweep * i / steps);
-            Vector3 b = Dir(rotation + sweep * (i + 1) / steps);
-            a.y *= flatten;
-            b.y *= flatten;
-            Vector3 innerA = p + a * Mathf.Max(0, radius - width);
-            Vector3 innerB = p + b * Mathf.Max(0, radius - width);
-            Vector3 crestA = p + a * radius;
-            Vector3 crestB = p + b * radius;
-            Vector3 outerA = p + a * (radius + width);
-            Vector3 outerB = p + b * (radius + width);
-            Triangle(innerA, crestA, crestB, clear, tint, tint);
-            Triangle(innerA, crestB, innerB, clear, tint, clear);
-            Triangle(crestA, outerA, outerB, tint, clear, clear);
-            Triangle(crestA, outerB, crestB, tint, clear, tint);
+            Vector3 d = Dir(rotation + sweep * i / steps);
+            d.y *= flatten;
+            int b = vertices.Count;
+            Vertex(p + d * inner, clear);
+            Vertex(p + d * radius, tint);
+            Vertex(p + d * (radius + width), clear);
+            if (i == 0) continue;
+            int a = b - 3;
+            Face(a, a + 1, b + 1); Face(a, b + 1, b);
+            Face(a + 1, a + 2, b + 2); Face(a + 1, b + 2, b + 1);
         }
     }
 
     public void Glow(Vector3 p, float x, float y, Color tint)
     {
+        const int steps = 16;
+        if (tint.a <= 0 || indices.Count + steps * 3 > IndexBudget) return;
         Color edge = Alpha(tint, 0);
-        const int steps = 20;
+        int center = vertices.Count;
+        Vertex(p, tint);
         for (int i = 0; i < steps; i++)
         {
-            Vector3 a = Dir(i * Mathf.PI * 2 / steps);
-            Vector3 b = Dir((i + 1) * Mathf.PI * 2 / steps);
-            Triangle(p, p + new Vector3(a.x * x, a.y * y),
-                p + new Vector3(b.x * x, b.y * y), tint, edge, edge);
+            Vector3 d = Dir(i * Mathf.PI * 2 / steps);
+            Vertex(p + new Vector3(d.x * x, d.y * y), edge);
+            Face(center, center + 1 + i, center + 1 + (i + 1) % steps);
         }
     }
 
     public void Crystal(Vector3 foot, Vector3 axis, float length, float width, Color tint)
     {
+        if (tint.a <= 0 || indices.Count + 12 > IndexBudget) return;
         Vector3 side = new Vector3(-axis.y, axis.x) * width;
         Vector3 shoulder = foot + axis * (length * .32f);
         Vector3 tip = foot + axis * length;
@@ -126,18 +132,24 @@ internal sealed class SpellVfxMesh
         Color bright = Color.Lerp(tint, Color.white, .66f);
         bright.a = tint.a;
         Color shade = new Color(tint.r * .47f, tint.g * .44f, tint.b * .6f, tint.a);
-        Triangle(foot, shoulder + side, ridge, shade, tint, bright);
-        Triangle(foot, ridge, shoulder - side, shade, bright, shade);
-        Triangle(ridge, shoulder + side, tip, bright, tint, bright);
-        Triangle(ridge, tip, shoulder - side, bright, bright, shade);
+        int i = vertices.Count;
+        Vertex(foot, shade);
+        Vertex(shoulder + side, tint);
+        Vertex(ridge, bright);
+        Vertex(shoulder - side, shade);
+        Vertex(tip, bright);
+        Face(i, i + 1, i + 2);
+        Face(i, i + 2, i + 3);
+        Face(i + 2, i + 1, i + 4);
+        Face(i + 2, i + 4, i + 3);
     }
 
-    public void Lightning(Vector3 from, Vector3 to, float jag, float width, float seed, Color tint)
+    public void Lightning(Vector3 from, Vector3 to, float jag, float width, float seed, Color tint,
+        int segments = 6)
     {
         Vector3 delta = to - from;
         Vector3 side = new Vector3(-delta.y, delta.x).normalized;
         Vector3 previous = from;
-        const int segments = 6;
         for (int i = 1; i <= segments; i++)
         {
             float t = i / (float)segments;

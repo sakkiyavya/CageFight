@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: hundred_years_ice
   displayName: "\u5343\u5E74\u8001\u51B0"
-  iconKey: Magic UI_5
+  iconKey: Ice Relic
   cooldown: 8
   description: 
   goldCost: 100
@@ -31,6 +31,6 @@ MonoBehaviour:
   showWarningCircle: 1
   warningCircleKey: Bullet3 AP_0
   warningCircleScale: 1.275
-  editorIcon: {fileID: 461979592, guid: 3064cad545c1a4f44b274c4be84e62d2, type: 3}
+  editorIcon: {fileID: 21300000, guid: 5710262c818b4300a0c58c99bfdbca13, type: 3}
   editorCastPrefab: {fileID: 9176165685828410304, guid: 0a2d6c67cb3d73c4e8fefab67b624e10, type: 3}
   editorWarningCircle: {fileID: -2115857798, guid: 93d9e498acde7284088fdab505a71dad, type: 3}

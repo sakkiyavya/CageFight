@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7340000000000000001}
   - component: {fileID: 7340000000000000002}
   - component: {fileID: 7340000000000000003}
+  - component: {fileID: 11403571}
   m_Layer: 0
   m_Name: Dancing statue Magic
   m_TagString: Untagged
@@ -239,3 +240,24 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   style: 0
   material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
+  warningCircle: {fileID: 7360000000000000003}
+--- !u!114 &11403571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3117329686390391853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3c62bc882d24ad3a29647be847af79b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  motif: 1
+  resting: {fileID: 21300000, guid: ae46ef6dec41445cbeb9ba1c277a5275, type: 3}
+  energized: {fileID: 21300000, guid: 0f68ee1612d24fc7922c0909ef1dfed8, type: 3}
+  fragment: {fileID: 21300000, guid: aed038ee5a674bb5928652447c2255f8, type: 3}
+  legacyBody: {fileID: 3854385577037633772}
+  inkMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  accent: {fileID: 8300000, guid: 450323b170ec45d888265e4d0bd3b554, type: 3}
+  size: 2.6

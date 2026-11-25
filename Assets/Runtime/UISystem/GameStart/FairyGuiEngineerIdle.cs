@@ -81,6 +81,14 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                 case EngineerWeaponEquipment.ShardFanIndex:
                     SetWeaponPart(weaponBody, WeaponIcon(index), 8, 12, 94, 58, 0);
                     break;
+                case EngineerWeaponEquipment.SlagBlunderbussIndex:
+                case EngineerWeaponEquipment.PneumaticFistIndex:
+                    var artwork = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
+                    const float weaponWidth = 98f;
+                    float weaponHeight = artwork ? weaponWidth * artwork.height / artwork.width : 72f;
+                    SetWeaponPart(weaponBody, WeaponIcon(index), (112f - weaponWidth) * .5f,
+                        (76f - weaponHeight) * .5f, weaponWidth, weaponHeight, 0f);
+                    break;
                 case EngineerWeaponEquipment.FireflyIndex:
                     SetWeaponPart(weaponBody, WeaponIcon(index), 33, 0, 46, 78, 0);
                     break;
@@ -192,6 +200,8 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
         if (!EngineerWeaponEquipment.IsUniversal(index))
             return WeaponTexture(index == 0 ? "MagnetBody" : index == 1 ? "RivetBody" : index == 2 ? "BroomBody" : null);
         var art = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
+        if (!art && (index == EngineerWeaponEquipment.SlagBlunderbussIndex ||
+            index == EngineerWeaponEquipment.PneumaticFistIndex)) return null;
         if (!art) return WeaponTexture(index == EngineerWeaponEquipment.EchoBellIndex ? "EchoBell" :
             index == EngineerWeaponEquipment.FireflyIndex ? "FireflyLanternClosed" :
             index == EngineerWeaponEquipment.JadeSwordIndex ? "JadeSword" :
@@ -228,8 +238,9 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
     {
         part.texture = art;
         part.SetPivot(.5f, .5f);
-        part.SetXY(x, y);
+        // FairyGUI offsets the position when resizing around a pivot.
         part.SetSize(w, h);
+        part.SetXY(x, y);
         part.rotation = angle;
     }
 

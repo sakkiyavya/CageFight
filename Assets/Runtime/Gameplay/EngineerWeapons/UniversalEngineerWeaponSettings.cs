@@ -70,6 +70,8 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
             EngineerWeaponEquipment.ShardFanIndex => fan.bodyTexture,
             EngineerWeaponEquipment.JadeSwordIndex => sword.bodyTexture,
             EngineerWeaponEquipment.StormOrbIndex => stormOrb.bodyTexture,
+            EngineerWeaponEquipment.SlagBlunderbussIndex => slagBlunderbuss.bodyTexture,
+            EngineerWeaponEquipment.PneumaticFistIndex => pneumaticFist.bodyTexture,
             _ => null
         };
     }
@@ -153,6 +155,41 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
         [Min(.01f)] public float impactRadius = 1.55f;
     }
 
+    [Serializable]
+    public sealed class SlagBlunderbuss : Common
+    {
+        public SlagBlunderbussBarrage barragePrefab;
+        public Texture2D openValveTexture;
+        public AudioClip chargeSound;
+        public AudioClip ventSound;
+        [Min(.01f)] public float range = 3.4f;
+        [Range(1f, 80f)] public float halfAngle = 32f;
+        [Min(1f)] public float aimTurnSpeed = 420f;
+        [Min(0f)] public float aimHoldTime = .085f;
+        [Min(.01f)] public float chargeTime = .36f;
+        [Min(.01f)] public float cooldown = 1.9f;
+        [Min(0)] public float damageMultiplier = .95f;
+    }
+
+    [Serializable]
+    public sealed class PneumaticFist : Common
+    {
+        public Texture2D closedTexture;
+        public AudioClip ventSound;
+        [Min(.1f)] public float range = 3.6f;
+        [Min(.01f)] public float hitRadius = .36f;
+        [Min(.01f)] public float chargeTime = .28f;
+        [Min(1f)] public float turnSpeed = 720f;
+        [Min(.01f)] public float dashSpeed = 17f;
+        [Min(.01f)] public float returnTime = .32f;
+        [Min(.01f)] public float cooldown = 1.65f;
+        [Min(0f)] public float damageMultiplier = 1.15f;
+        [Min(0f)] public float collisionDamageMultiplier = .5f;
+        [Min(.01f)] public float minimumLaunchDistance = 1.1f;
+    }
+
+    public PneumaticFist pneumaticFist = new PneumaticFist { knockback = 2.8f };
+    public SlagBlunderbuss slagBlunderbuss = new SlagBlunderbuss();
     public StormOrb stormOrb = new StormOrb();
     public Sword sword = new Sword();
     public Bell bell = new Bell { bobHeight = .065f };

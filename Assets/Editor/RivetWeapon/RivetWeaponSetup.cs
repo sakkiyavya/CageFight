@@ -9,12 +9,15 @@ public static class RivetWeaponSetup
     public const string Folder = "Assets/RemoteResource/EngineerWeapons";
     public const string EngineerPath = "Assets/RemoteResource/Prefabricated body/Engineer/Bababoyi.prefab";
     public const string ProjectilePath = Folder + "/RivetProjectile.prefab";
+    // The source sprite includes transparent margins. This width matches the
+    // visible barrel-to-body ratio in the menu's trimmed rivet artwork.
+    const float BarrelSpriteWidth = 1.028f;
 
     public static void Build()
     {
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         Sprite body = Import("Body", .828f);
-        Sprite barrel = Import("Barrel", .575f);
+        Sprite barrel = Import("Barrel", BarrelSpriteWidth);
         Sprite rivet = Import("Rivet", .572f);
         Sprite flash = Import("Flash", .345f);
         var unlit = AssetDatabase.LoadAssetAtPath<Material>(
@@ -40,11 +43,11 @@ public static class RivetWeaponSetup
             Transform root = Child("HoverRivetVisual", engineer.transform, new Vector3(-.95f, 2.5f));
             var bodyRenderer = Child("Body", root, Vector3.zero).gameObject.AddComponent<SpriteRenderer>();
             bodyRenderer.sprite = body;
-            Transform pivot = Child("BarrelPivot", root, new Vector3(.06f, .025f));
-            Transform tube = Child("Barrel", pivot, new Vector3(.13f, 0));
+            Transform pivot = Child("BarrelPivot", root, Vector3.zero);
+            Transform tube = Child("Barrel", pivot, Vector3.zero);
             tube.gameObject.AddComponent<SpriteRenderer>().sprite = barrel;
-            Transform muzzle = Child("Muzzle", tube, new Vector3(.215f, 0));
-            var fire = Child("MuzzleFlash", muzzle, new Vector3(.12f, 0)).gameObject.AddComponent<SpriteRenderer>();
+            Transform muzzle = Child("Muzzle", tube, Vector3.zero);
+            var fire = Child("MuzzleFlash", muzzle, Vector3.zero).gameObject.AddComponent<SpriteRenderer>();
             fire.sprite = flash; fire.enabled = false;
             var ownerSprite = engineer.GetComponent<SpriteRenderer>();
             int order = 5;
@@ -68,7 +71,7 @@ public static class RivetWeaponSetup
     // Apply visual sizing without rebuilding hierarchy or resetting tuned combat parameters.
     public static void ResizeVisuals()
     {
-        Import("Body", .828f); Import("Barrel", .575f);
+        Import("Body", .828f); Import("Barrel", BarrelSpriteWidth);
         Import("Rivet", .572f); Import("Flash", .345f);
         var engineer = PrefabUtility.LoadPrefabContents(EngineerPath);
         try
@@ -78,16 +81,16 @@ public static class RivetWeaponSetup
         }
         finally { PrefabUtility.UnloadPrefabContents(engineer); }
         AssetDatabase.SaveAssets();
-        Debug.Log("[RivetWeapon] Visual resize saved: body/barrel +15%, rivet +10%; combat settings preserved.");
+        Debug.Log("[RivetWeapon] Visual resize saved.");
     }
 
     static void ResizeAttachment(HoverRivetWeapon weapon)
     {
         if (!weapon || !weapon.barrelPivot || !weapon.barrel || !weapon.muzzle || !weapon.flash)
             throw new InvalidOperationException("The rivet attachment is incomplete.");
-        weapon.barrelPivot.localPosition = new Vector3(.069f, .02875f);
-        weapon.barrel.localPosition = new Vector3(.1495f, 0);
-        weapon.muzzle.localPosition = new Vector3(.24725f, 0);
+        weapon.barrelPivot.localPosition = new Vector3(.18f, .014f);
+        weapon.barrel.localPosition = new Vector3(.299f, 0);
+        weapon.muzzle.localPosition = new Vector3(.395f, 0);
         weapon.flash.transform.localPosition = new Vector3(.138f, 0);
     }
 

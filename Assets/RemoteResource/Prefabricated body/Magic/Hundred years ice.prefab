@@ -180,6 +180,7 @@ GameObject:
   - component: {fileID: 2984384790884373014}
   - component: {fileID: 4825479474946739271}
   - component: {fileID: 4825479474946739272}
+  - component: {fileID: 11403571}
   m_Layer: 0
   m_Name: Hundred years ice
   m_TagString: Untagged
@@ -258,3 +259,24 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   style: 2
   material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
+  warningCircle: {fileID: 4825479474946739275}
+--- !u!114 &11403571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9176165685828410304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3c62bc882d24ad3a29647be847af79b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  motif: 3
+  resting: {fileID: 21300000, guid: 5710262c818b4300a0c58c99bfdbca13, type: 3}
+  energized: {fileID: 21300000, guid: d3b3e4dbfc8e44aa8fb361bc6b08e357, type: 3}
+  fragment: {fileID: 21300000, guid: 09d2560fa99c4fd7b04cb48cf35b161c, type: 3}
+  legacyBody: {fileID: 8649189927603240179}
+  inkMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  accent: {fileID: 8300000, guid: 7db64fdde07b4d649653c165119d6bae, type: 3}
+  size: 2.9

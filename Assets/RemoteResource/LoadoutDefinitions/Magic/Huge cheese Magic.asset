@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: huge_cheese_magic
   displayName: "\u5DE8\u5316\u5976\u916A"
-  iconKey: Magic UI_6
+  iconKey: Cheese Relic
   cooldown: 0.3
   description: 
   goldCost: 100
@@ -31,6 +31,6 @@ MonoBehaviour:
   showWarningCircle: 1
   warningCircleKey: Bullet3 AP_0
   warningCircleScale: 1.275
-  editorIcon: {fileID: 0}
+  editorIcon: {fileID: 21300000, guid: 2323f8edbbbd46a9965f07d2c1a252b8, type: 3}
   editorCastPrefab: {fileID: 0}
   editorWarningCircle: {fileID: 0}

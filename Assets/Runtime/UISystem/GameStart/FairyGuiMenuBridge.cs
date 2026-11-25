@@ -113,30 +113,51 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         _weaponPanel = panel;
         panel.opaque = true;
         Text(panel, "Text (TMP)", "选择工程师武器");
-        foreach (string arrow in new[] { "PreviousOptionsButton", "NextOptionsButton", "PreviousCategoryButton", "NextCategoryButton" })
-            panel.GetChild(arrow).visible = false;
-        Action refreshStatuses = null;
-        for (int i = 0; i < 6; i++)
+        const int slotsPerPage = 6;
+        int optionCount = 1 + EngineerWeaponEquipment.Names.Length - EngineerWeaponEquipment.EchoBellIndex;
+        int pageCount = (optionCount + slotsPerPage - 1) / slotsPerPage;
+        int equipped = UserGlobalInfo.Instance.EquippedEngineerWeaponIndex;
+        int page = equipped == 0 ? 0 : (equipped - EngineerWeaponEquipment.EchoBellIndex + 1) / slotsPerPage;
+        var previous = panel.GetChild("PreviousOptionsButton");
+        var next = panel.GetChild("NextOptionsButton");
+        panel.GetChild("PreviousCategoryButton").visible = false;
+        panel.GetChild("NextCategoryButton").visible = false;
+        var pageNumber = new GTextField { touchable = false, align = AlignType.Center, autoSize = AutoSizeType.None };
+        var pageFormat = pageNumber.textFormat;
+        pageFormat.font = "Noto Sans SC Medium";
+        pageFormat.size = 19;
+        pageFormat.color = new Color32(65, 38, 18, 255);
+        pageNumber.textFormat = pageFormat;
+        pageNumber.SetXY((panel.width - 100) * .5f, 652);
+        pageNumber.SetSize(100, 30);
+        pageNumber.visible = pageCount > 1;
+        panel.AddChild(pageNumber);
+
+        var refreshSlots = new Action[slotsPerPage];
+        int SelectionAt(int slot)
         {
+            int option = page * slotsPerPage + slot;
+            return option == 0 ? 0 : EngineerWeaponEquipment.EchoBellIndex + option - 1;
+        }
+        void RefreshPage()
+        {
+            foreach (var refresh in refreshSlots) refresh();
+            previous.visible = page > 0;
+            next.visible = page < pageCount - 1;
+            pageNumber.text = $"{page + 1} / {pageCount}";
+        }
+
+        for (int i = 0; i < slotsPerPage; i++)
+        {
+            int slot = i;
             var button = panel.GetChild("SpellOption" + (i + 1)).asButton;
             button.GetChildAt(0).visible = false;
-            int selection = i switch
-            {
-                1 => EngineerWeaponEquipment.EchoBellIndex,
-                2 => EngineerWeaponEquipment.FireflyIndex,
-                3 => EngineerWeaponEquipment.ShardFanIndex,
-                4 => EngineerWeaponEquipment.JadeSwordIndex,
-                5 => EngineerWeaponEquipment.StormOrbIndex,
-                _ => 0
-            };
-            int index = selection == 0 ? weaponIndex : selection;
             button.touchable = true;
             // The original full-slot check covers the icon. Use a compact status label instead.
             button.changeStateOnClick = false;
             button.selected = false;
             var icon = Loader(button, "WeaponIcon", 15, 33, 116, 82);
-            icon.texture = _engineerIdle.WeaponIcon(index);
-            var title = new GTextField { text = index < 0 ? "默认武器" : EngineerWeaponEquipment.Names[index], touchable = false };
+            var title = new GTextField { touchable = false };
             var format = title.textFormat;
             format.font = "Noto Sans SC Medium";
             format.size = 24;
@@ -158,16 +179,26 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             status.SetXY(0, 151);
             status.SetSize(button.width, 26);
             button.AddChild(status);
-            void RefreshStatus() => status.text = UserGlobalInfo.Instance.EquippedEngineerWeaponIndex == selection
-                ? "已装备" : selection != 0 ? "通用武器" : "初始武器";
-            refreshStatuses += RefreshStatus;
-            RefreshStatus();
+            refreshSlots[i] = () =>
+            {
+                int selection = SelectionAt(slot);
+                button.visible = selection < EngineerWeaponEquipment.Names.Length;
+                if (!button.visible) return;
+                int index = selection == 0 ? weaponIndex : selection;
+                icon.texture = _engineerIdle.WeaponIcon(index);
+                title.text = index < 0 ? "默认武器" : EngineerWeaponEquipment.Names[index];
+                status.text = UserGlobalInfo.Instance.EquippedEngineerWeaponIndex == selection
+                    ? "已装备" : selection != 0 ? "通用武器" : "初始武器";
+            };
             button.onClick.Add(() =>
             {
-                UserGlobalInfo.Instance.SetEngineerWeapon(selection);
-                refreshStatuses?.Invoke();
+                UserGlobalInfo.Instance.SetEngineerWeapon(SelectionAt(slot));
+                RefreshPage();
             });
         }
+        Bind(panel, "PreviousOptionsButton", () => { if (page > 0) { page--; RefreshPage(); } });
+        Bind(panel, "NextOptionsButton", () => { if (page < pageCount - 1) { page++; RefreshPage(); } });
+        RefreshPage();
         Bind(panel, "CloseButton", CloseWeaponPanel);
         _view.AddChild(panel);
     }
@@ -290,7 +321,24 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         foreach(var action in layout.actions)
         {
             string name=action.nativeName??Leaf(action.path);var hit=book.GetChild("Page0"+action.target)?.asButton;if(hit==null)continue;
-            if(name.EndsWith(" label",StringComparison.Ordinal)){string category=name.Substring(0,name.Length-6).ToLowerInvariant();hit.relatedController=null;hit.onClick.Add(()=>_bookPresenter.OpenCategory(category));}
+            if(name.EndsWith(" label",StringComparison.Ordinal))
+            {
+                string category=name.Substring(0,name.Length-6).ToLowerInvariant();
+                hit.relatedController=null;
+                hit.touchable=true;
+                hit.opaque=true;
+                // Let the authored button animate the flag and its icon together.
+                foreach(var visual in layout.visuals)
+                {
+                    if(visual.path!=action.path && !visual.path.StartsWith(action.path+"/",StringComparison.Ordinal))continue;
+                    var art=grid.GetChild(visual.target);
+                    if(art==null)continue;
+                    var position=grid.position+art.position-hit.position;
+                    hit.AddChild(art);
+                    art.position=position;
+                }
+                hit.onClick.Add(()=>_bookPresenter.OpenCategory(category));
+            }
             if(name=="R"||name=="L"){int delta=hit.x<780?-1:1;hit.relatedController=null;hit.onClick.Add(()=>_bookPresenter.Turn(delta));}
         }
     }

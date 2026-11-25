@@ -183,7 +183,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
                 UIContentScaler.ScreenMatchMode.MatchWidthOrHeight);
 
             // 远程 Addressables 加载：未就绪时返回 false（不要标记为失败），外层重试。
-            if (!FairyGuiPackageLoader.EnsureReady(PackageName))
+            if (!FairyGuiPackageLoader.EnsureReady(PackageName) ||
+                !FairyGuiPackageLoader.EnsureReady("MenuPanels"))
                 return false;
 
             _shopView = UIPackage.CreateObject(PackageName, MainComponentName)?.asCom;
@@ -209,6 +210,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             _goldText = CreateCurrencyText(shell, "GoldAmount", 816, 43);
             _diamondText = CreateCurrencyText(shell, "DiamondAmount", 1120, 43);
             shell.GetController("CategoryTabs")?.onChanged.Add(RefreshCurrencyText);
+            BindEngineerShop();
+            BindEngineerWeaponShop();
             BindSpellPage();
             BindRecruitment();
             BindCounterProps();
@@ -395,6 +398,136 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         var addSecondary = _shopShell?.GetChild("AddSecondary");
         if (addPrimary != null) addPrimary.visible = !chestPage;
         if (addSecondary != null) addSecondary.visible = !chestPage;
+        RefreshEngineerShop();
+        RefreshEngineerWeaponShop();
+    }
+
+    // Matches the authored Engineers controller order in EngineerShopPage.
+    private static readonly string[] EngineerShopIds =
+        { "Bababoyi", "Broom cat", "Kende", "mouse_engineer_1", "Omniscient" };
+
+    private GComponent _engineerShop;
+    private Controller _engineerSelection;
+    private GButton _engineerUnlock;
+    private GTextField _engineerPrice;
+    private GObject _engineerCurrency;
+
+    private void BindEngineerShop()
+    {
+        var tabs = _shopShell?.GetChild("HomeTabBar")?.asCom;
+        _engineerShop = tabs?.GetChild("EngineerShopPage")?.asCom;
+        if (_engineerShop == null) return;
+        _engineerSelection = _engineerShop.GetController("Engineers");
+        _engineerUnlock = _engineerShop.GetChild("UnlockEngineer")?.asButton;
+        _engineerPrice = _engineerShop.GetChild("Price")?.asTextField;
+        _engineerCurrency = _engineerShop.GetChild("PriceIcon");
+        _engineerSelection?.onChanged.Add(RefreshEngineerShop);
+        _engineerUnlock?.onClick.Add(ConfirmEngineerPurchase);
+        RefreshEngineerShop();
+    }
+
+    private static bool EngineerIsAvailable(UserGlobalInfo user, string engineerId)
+    {
+        if (user != null && user.IsProductOwned(ShopProductKind.Engineer, engineerId))
+            return true;
+        return ResourceManager.Instance != null &&
+            ResourceManager.Instance.TryGetDefaultLoadout(out string starter, out _, out _, out _) &&
+            string.Equals(starter, engineerId, StringComparison.Ordinal);
+    }
+
+    private bool TryGetEngineerOffer(out ShopProductDefinition product, out int index)
+    {
+        product = null;
+        index = _engineerSelection?.selectedIndex ?? -1;
+        return index >= 0 && index < EngineerShopIds.Length &&
+            ShopProductCatalog.TryGetProduct("engineer/" + EngineerShopIds[index], out product);
+    }
+
+    private void RefreshEngineerShop()
+    {
+        if (_engineerUnlock == null) return;
+
+        var user = UserGlobalInfo.Instance;
+        bool listed = TryGetEngineerOffer(out var product, out int index);
+        bool available = index >= 0 && index < EngineerShopIds.Length &&
+            EngineerIsAvailable(user, EngineerShopIds[index]);
+        bool forSale = listed && !available;
+        _engineerUnlock.title = available ? "已拥有" : listed ? "解锁工程师" : "暂未上架";
+        _engineerUnlock.touchable = forSale && user != null;
+        _engineerUnlock.grayed = !_engineerUnlock.touchable;
+        if (_engineerPrice != null)
+        {
+            _engineerPrice.visible = forSale;
+            _engineerPrice.text = forSale ? product.diamondPrice.ToString("N0") : string.Empty;
+        }
+        if (_engineerCurrency != null) _engineerCurrency.visible = forSale;
+    }
+
+    private void ConfirmEngineerPurchase()
+    {
+        var user = UserGlobalInfo.Instance;
+        if (user == null || !TryGetEngineerOffer(out var product, out int index) ||
+            EngineerIsAvailable(user, product.contentId)) return;
+
+        string title = _engineerShop.GetChild("Name" + index)?.text ?? product.contentId;
+        var portrait = (_engineerShop.GetChild("Portrait" + index) as GLoader)?.texture;
+        bool affordable = user.DiamondCount >= product.diamondPrice;
+        ShopSecondaryDialogs.Confirm(this, affordable ? "解锁工程师" : "钻石不足", title, () =>
+        {
+            if (!_shopVisible || UserGlobalInfo.Instance != user) return;
+            if (ShopPurchaseService.TryPurchase(product.productId))
+                ShopSecondaryDialogs.ItemReward(title, portrait);
+            RefreshEngineerShop();
+        }, ShopSecondaryDialogs.Diamond, product.diamondPrice, affordable, portrait, purchase: true);
+    }
+
+    private Controller _weaponCatalogSelection;
+    private Controller _weaponPreviewSelection;
+    private GTextField _weaponShopStatus;
+    private GButton _equipWeaponButton;
+
+    private void BindEngineerWeaponShop()
+    {
+        var tabs = _shopShell?.GetChild("HomeTabBar")?.asCom;
+        var page = tabs?.GetChild("EngineerWeaponShopPage")?.asCom;
+        if (page == null) return;
+
+        _weaponCatalogSelection = page.GetChild("Catalog")?.asCom?.GetController("Weapons");
+        _weaponPreviewSelection = page.GetController("PreviewWeapon");
+        _weaponShopStatus = page.GetChild("EquipmentStatus")?.asTextField;
+        _equipWeaponButton = page.GetChild("EquipWeapon")?.asButton;
+        _weaponCatalogSelection?.onChanged.Add(RefreshEngineerWeaponShop);
+        _equipWeaponButton?.onClick.Add(EquipShopWeapon);
+        RefreshEngineerWeaponShop();
+    }
+
+    private int SelectedShopWeaponIndex => Array.IndexOf(
+        EngineerWeaponEquipment.Names, _weaponCatalogSelection?.selectedPage);
+
+    private void RefreshEngineerWeaponShop()
+    {
+        if (_weaponCatalogSelection == null || _equipWeaponButton == null) return;
+
+        if (_weaponPreviewSelection != null)
+            _weaponPreviewSelection.selectedPage = _weaponCatalogSelection.selectedPage;
+
+        var user = UserGlobalInfo.Instance;
+        int equipmentIndex = SelectedShopWeaponIndex;
+        bool canEquip = user != null && EngineerWeaponEquipment.IsUniversal(equipmentIndex);
+        bool equipped = canEquip && user.EquippedEngineerWeaponIndex == equipmentIndex;
+        if (_weaponShopStatus != null)
+            _weaponShopStatus.text = equipped ? "当前使用中" : canEquip ? "可装备" : "暂不可装备";
+        _equipWeaponButton.title = equipped ? "已装备" : "装备武器";
+        _equipWeaponButton.touchable = canEquip && !equipped;
+        _equipWeaponButton.grayed = !_equipWeaponButton.touchable;
+    }
+
+    private void EquipShopWeapon()
+    {
+        var user = UserGlobalInfo.Instance;
+        int equipmentIndex = SelectedShopWeaponIndex;
+        if (user != null && EngineerWeaponEquipment.IsUniversal(equipmentIndex))
+            user.SetEngineerWeapon(equipmentIndex);
     }
 
     #region 法术页

@@ -9,9 +9,10 @@ internal sealed class UniversalWeaponAccents
         public Vector3 origin, velocity;
         public float started, duration, size;
         public Color color;
+        public bool steam;
     }
 
-    static Sprite art;
+    static Sprite art, steamArt;
     readonly Spark[] sparks = new Spark[48];
     readonly SpriteRenderer reference;
     int cursor;
@@ -67,7 +68,37 @@ internal sealed class UniversalWeaponAccents
     public void Trail(Vector3 position, Vector2 heading, Color color) =>
         Emit(position, -(Vector3)heading * .55f, color, .10f, .16f);
 
-    void Emit(Vector3 position, Vector3 velocity, Color color, float size, float duration)
+    public void Steam(Vector3 position) => Steam(position, Vector2.up);
+
+    public void Steam(Vector3 position, Vector2 direction)
+    {
+        if (!steamArt)
+        {
+            const int size = 24;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+                { name = "WeaponSteamPuff", wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var offset = new Vector2(x + .5f, y + .5f) / size - Vector2.one * .5f;
+                float opacity = Mathf.SmoothStep(0f, 1f, 1f - offset.magnitude * 2f);
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(opacity * 255f));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            steamArt = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f, size);
+        }
+
+        var cloud = new Color(.83f, .88f, .89f, .86f);
+        Vector3 axis = direction.normalized;
+        Vector3 side = Vector2.Perpendicular(direction.normalized);
+        Emit(position, axis * 1.05f + side * .22f, cloud, .35f, .4f, true);
+        Emit(position, axis * 1.35f - side * .22f, cloud, .32f, .45f, true);
+        Emit(position, axis * 1.65f + side * .12f, cloud, .28f, .48f, true);
+    }
+
+    void Emit(Vector3 position, Vector3 velocity, Color color, float size, float duration, bool steam = false)
     {
         ref Spark spark = ref sparks[cursor];
         cursor = (cursor + 1) % sparks.Length;
@@ -77,6 +108,11 @@ internal sealed class UniversalWeaponAccents
         spark.size = size;
         spark.started = Time.time;
         spark.duration = duration;
+        if (spark.steam != steam)
+        {
+            spark.steam = steam;
+            spark.renderer.sprite = steam ? steamArt : art;
+        }
     }
 
     public void Draw(float now)
@@ -92,7 +128,9 @@ internal sealed class UniversalWeaponAccents
             sprite.color = new Color(spark.color.r, spark.color.g, spark.color.b, spark.color.a * (1f - t));
             sprite.transform.SetPositionAndRotation(spark.origin + spark.velocity * (spark.duration * t),
                 Quaternion.Euler(0, 0, 45f + t * 65f));
-            sprite.transform.localScale = new Vector3(1.2f, .76f, 1f) * (spark.size * (1f - .55f * t));
+            sprite.transform.localScale = spark.steam
+                ? Vector3.one * (spark.size * Mathf.Lerp(.45f, 1.5f, t))
+                : new Vector3(1.2f, .76f, 1f) * (spark.size * (1f - .55f * t));
         }
     }
 

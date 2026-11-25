@@ -135,3 +135,58 @@ MonoBehaviour:
     DamageMultiplier: 1.15
     collisionRadius: 0.16
     impactRadius: 1.55
+  slagBlunderbuss:
+    bodyTexture: {fileID: 2800000, guid: f0f88b57266f457a9c3d80381e7068d3, type: 3}
+    projectileTexture: {fileID: 0}
+    shotSound: {fileID: 8300000, guid: cb20fb439c7277205cfe6e26072774ec, type: 3}
+    hitSound: {fileID: 0}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0
+    volume: 1
+    motion: 1
+    barragePrefab: {fileID: 4784197269031162586, guid: c99e0b6175a2465e95afcc56665147d3, type: 3}
+    openValveTexture: {fileID: 2800000, guid: e174794631e142d8921eb80a352f7ac2, type: 3}
+    chargeSound: {fileID: 8300000, guid: 79508b68794c465a9701174e065b0a84, type: 3}
+    ventSound: {fileID: 8300000, guid: d61f2fc0be0f489d823593672d769ef7, type: 3}
+    range: 3.4
+    halfAngle: 32
+    aimTurnSpeed: 420
+    aimHoldTime: 0.085
+    chargeTime: 0.36
+    cooldown: 1.9
+    damageMultiplier: 0.95
+  pneumaticFist:
+    bodyTexture: {fileID: 2800000, guid: 2e08e28a68ae44d999145133590c79ac, type: 3}
+    projectileTexture: {fileID: 0}
+    shotSound: {fileID: 8300000, guid: ccd5b82e73a0c2f1f62fc7855abf7369, type: 3}
+    hitSound: {fileID: 8300000, guid: fbe93f73ff53525bce981baad8e0aa44, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 2.8
+    volume: 1
+    motion: 1
+    closedTexture: {fileID: 2800000, guid: b9ff1f5810f14287982f2114d36ce364, type: 3}
+    ventSound: {fileID: 8300000, guid: d61f2fc0be0f489d823593672d769ef7, type: 3}
+    range: 3.6
+    hitRadius: 0.36
+    chargeTime: 0.28
+    turnSpeed: 720
+    dashSpeed: 17
+    returnTime: 0.32
+    cooldown: 1.65
+    damageMultiplier: 1.15
+    collisionDamageMultiplier: 0.5
+    minimumLaunchDistance: 1.1

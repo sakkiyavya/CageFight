@@ -1,0 +1,14 @@
+using UnityEngine;
+
+// Pointer-driven spells keep their pooled instance between aiming and release.
+public abstract class HeldEngineerSpell : MonoBehaviour, IEngineerAimedSpellInstance
+{
+    public abstract Vector3 AimOrigin(EngineerController engineer);
+    public virtual bool DrawsOwnAim => false;
+    public virtual void AimAt(Vector3 point) { }
+    public abstract void Initialize(EngineerController engineer, SpellDefinition spell, Vector3 point);
+    public abstract void Hold(EngineerController engineer, SpellDefinition spell);
+    public abstract void Suspend(bool value);
+    public abstract bool Discharge(EngineerController engineer, SpellDefinition spell, Vector3 point);
+    public abstract void CancelHold();
+}

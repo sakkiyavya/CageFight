@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Omniscient magic
   m_EditorClassIdentifier: 
   id: Omniscient magic
-  displayName: Omniscient magic
-  iconKey: Magic UI_15
+  displayName: 星盘裁光
+  iconKey: Oracle Relic
   cooldown: 5
+  description: 星盘睁眼聚光，短暂蓄力后对落点范围内的敌人造成一次魔法重击。
   goldCost: 100
-  castPrefabKey: B-39
+  castPrefabKey: Astral Dial Spell
   deliveryType: 1
   directCastTime: 0.68
   releaseMode: 0
@@ -30,6 +31,6 @@ MonoBehaviour:
   showWarningCircle: 1
   warningCircleKey: Bullet3 AP_0
   warningCircleScale: 1
-  editorIcon: {fileID: 0}
-  editorCastPrefab: {fileID: 0}
+  editorIcon: {fileID: 21300000, guid: 1fb81beec21740169729eee6b90210d2, type: 3}
+  editorCastPrefab: {fileID: 100000, guid: 755ee2db2a6141d18b967a760f391164, type: 3}
   editorWarningCircle: {fileID: -2115857798, guid: 93d9e498acde7284088fdab505a71dad, type: 3}

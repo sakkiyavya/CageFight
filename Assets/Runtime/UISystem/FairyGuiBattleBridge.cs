@@ -222,30 +222,47 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
             if (source is UIImage image && view is GImage art)
             {
                 Sprite sprite = image.overrideSprite != null ? image.overrideSprite : image.sprite;
-                // Dynamic icons, Animator sprites and pooled portraits all use the live sprite.
-                if (!binding.spriteInitialized || binding.lastSprite != sprite)
+                int spellSlot = -1;
+                bool spellFill = false;
+                bool isSpellLayer = page.hud != null &&
+                    FairyGuiBattleHudLayout.TryGetSpellLayer(binding.path, out spellSlot, out spellFill);
+                if (isSpellLayer)
                 {
-                    binding.spriteInitialized = true; binding.lastSprite = sprite;
-                    if (sprite != null)
+                    // Both layers use the same sprite and footprint. The dark base
+                    // shows the unfilled portion while the native fill advances.
+                    var replacement = page.hud.SpellTexture(binding.path);
+                    SetMirroredSprite(art, sprite, replacement);
+                    float aspect = sprite != null ? sprite.rect.width / Mathf.Max(1f, sprite.rect.height) : 1f;
+                    Rect iconRect = page.hud.SpellIconRect(spellSlot, replacement != null, aspect);
+                    view.SetXY(iconRect.x, iconRect.y);
+                    view.SetSize(iconRect.width, iconRect.height);
+                    view.rotation = 0f;
+                    art.color = spellFill ? Color.white : new Color(.38f, .38f, .38f);
+                    view.alpha = alpha;
+                }
+                else
+                {
+                    if (!binding.spriteInitialized || binding.lastSprite != sprite)
                     {
-                        if (!textures.TryGetValue(sprite, out var texture))
-                        { texture = new NTexture(sprite) { destroyMethod = DestroyMethod.None }; textures.Add(sprite, texture); }
-                        art.texture = texture;
+                        binding.spriteInitialized = true;
+                        binding.lastSprite = sprite;
+                        SetMirroredSprite(art, sprite, null);
                     }
-                    else art.texture = NTexture.Empty;
+                    art.color = binding.authoredColor * new Color(image.color.r, image.color.g, image.color.b, 1);
+                    if (image.preserveAspect && sprite != null && width > 0 && height > 0)
+                    {
+                        float factor = Mathf.Min(width / sprite.rect.width, height / sprite.rect.height);
+                        float w = sprite.rect.width * factor, h = sprite.rect.height * factor;
+                        view.SetXY(view.x + (width - w) * source.rectTransform.pivot.x,
+                            view.y + (height - h) * (1 - source.rectTransform.pivot.y));
+                        view.SetSize(w, h);
+                    }
                 }
-                var replacement=page.hud?.SpellTexture(binding.path);
-                if(replacement!=null&&art.texture!=replacement)art.texture=replacement;
-                art.color = binding.authoredColor * new Color(image.color.r, image.color.g, image.color.b, 1);
                 art.fillMethod = image.type == UIImage.Type.Filled ? (FillMethod)((int)image.fillMethod + 1) : FillMethod.None;
-                art.fillOrigin = ConvertFillOrigin(image.fillMethod,image.fillOrigin); art.fillClockwise = image.fillClockwise; art.fillAmount = image.fillAmount;
-                if (replacement==null && image.preserveAspect && sprite != null && width > 0 && height > 0)
-                {
-                    float factor = Mathf.Min(width / sprite.rect.width, height / sprite.rect.height);
-                    float w = sprite.rect.width * factor, h = sprite.rect.height * factor;
-                    view.SetXY(view.x + (width-w)*source.rectTransform.pivot.x, view.y + (height-h)*(1-source.rectTransform.pivot.y));
-                    view.SetSize(w,h);
-                }
+                art.fillOrigin = ConvertFillOrigin(image.fillMethod, image.fillOrigin);
+                art.fillClockwise = image.fillClockwise;
+                art.fillAmount = image.fillAmount;
+
             }
             else if (view is GTextField text)
             {
@@ -284,6 +301,18 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
     }
 
     // Unity and FairyGUI use different origin enum orders, despite identical fill methods.
+    void SetMirroredSprite(GImage art, Sprite sprite, NTexture replacement)
+    {
+        var texture = replacement;
+        if (texture == null && sprite != null && !textures.TryGetValue(sprite, out texture))
+        {
+            texture = new NTexture(sprite) { destroyMethod = DestroyMethod.None };
+            textures.Add(sprite, texture);
+        }
+        texture = texture ?? NTexture.Empty;
+        if (art.texture != texture) art.texture = texture;
+    }
+
     static int ConvertFillOrigin(UIImage.FillMethod method, int origin)
     {
         switch (method)

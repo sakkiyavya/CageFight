@@ -25,7 +25,8 @@ public static class EngineerSpellCaster
     public static bool Cast(SpellDefinition definition, EngineerController caster)
     {
         if (!definition || !caster) return false;
-        Vector3 target = caster.SpellPosition +
+        Vector3 start = definition.AimFromGround ? caster.transform.position : caster.SpellPosition;
+        Vector3 target = start +
             (Vector3)caster.FacingDirection * definition.MaxDistance;
         return Cast(definition, caster, target);
     }
@@ -109,6 +110,12 @@ public static class EngineerSpellCaster
             animator.Play(0, 0, 0f);
         }
 
+        if (castRenderer && spellPrefab.TryGetComponent<PaintedSpellVisual>(out var artwork))
+        {
+            if (!animation.TryGetComponent<SpellCastGlyph>(out var glyph))
+                glyph = animation.AddComponent<SpellCastGlyph>();
+            glyph.Begin(artwork, castRenderer, definition.DirectCastTime);
+        }
         yield return new WaitForSeconds(definition.DirectCastTime);
         pool.Release(animation);
 

@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7466191283010388899}
   - component: {fileID: 7350000000000000004}
   - component: {fileID: 7350000000000000005}
+  - component: {fileID: 11403571}
   m_Layer: 0
   m_Name: Strange mine
   m_TagString: Untagged
@@ -239,3 +240,24 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   style: 4
   material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
+  warningCircle: {fileID: 7350000000000000003}
+--- !u!114 &11403571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6686671311617844648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3c62bc882d24ad3a29647be847af79b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  motif: 5
+  resting: {fileID: 21300000, guid: 392895bbe9704d398f5a6c946be78a2e, type: 3}
+  energized: {fileID: 21300000, guid: a91457955fd54e3ab34564f93fede9da, type: 3}
+  fragment: {fileID: 21300000, guid: e60f1719939445d596d59e0bffd773cd, type: 3}
+  legacyBody: {fileID: 7855966433442511988}
+  inkMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  accent: {fileID: 8300000, guid: 31624947e6ed43e69fe295577134a1bc, type: 3}
+  size: 2.65

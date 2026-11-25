@@ -50,6 +50,8 @@ public sealed class GameplaySpellBar : MonoBehaviour
         ? Mathf.Max(0f,readyTimes[slot]-Time.time) : 0f;
     private readonly List<RectTransform> _slots = new List<RectTransform>();     // 活动栏位缓存（按子物体顺序）。
     private Vector3 aimPoint;
+    private HeldEngineerSpell heldSpell;
+    private int aimingSlot = -1;
     private bool cancelRequested;                                           // 当前指针是否位于取消区内。
     private Material aimPreviewInstance;
     private Vector2 aimTextureOffset;
@@ -109,7 +111,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
     private void OnDisable()
     {
         if (loadout) loadout.Changed -= RefreshIcons;
-        HideAimPreview();
+        CancelAim();
     }
 
     private void OnDestroy()
@@ -145,6 +147,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
     public void Cast(int slot)
     {
         if (!CanCast(slot, out EngineerController engineer, out SpellDefinition spell)) return;
+        if (aimingSlot >= 0 && spell.DragAim) return;
         if (!CanAfford(spell, engineer)) return;
         if (!EngineerSpellCaster.Cast(spell, engineer)) return;
         ChargeGold(spell);
@@ -154,10 +157,18 @@ public sealed class GameplaySpellBar : MonoBehaviour
     /// <summary>开始拖拽瞄准；调用方应在指针按下时调用。进入瞄准即显示取消区。</summary>
     public bool BeginAim(int slot, Vector2 screenPoint)
     {
-        if (!CanCast(slot, out EngineerController engineer, out SpellDefinition spell) ||
+        if (aimingSlot >= 0 || !CanCast(slot, out EngineerController engineer, out SpellDefinition spell) ||
             !spell.DragAim || !worldCamera)
             return false;
 
+        aimingSlot = slot;
+        var prefab = ResourceManager.Instance ? ResourceManager.Instance.GetGameObject(spell.CastPrefabKey) : null;
+        if (prefab && prefab.TryGetComponent<HeldEngineerSpell>(out _) && GameObjectPool.Instance)
+        {
+            var instance = GameObjectPool.Instance.Get(prefab);
+            heldSpell = instance.GetComponent<HeldEngineerSpell>();
+            heldSpell.Hold(engineer, spell);
+        }
         cancelRequested = false;
         SetCancelZoneVisible(true);
 
@@ -178,7 +189,9 @@ public sealed class GameplaySpellBar : MonoBehaviour
     /// </summary>
     public void UpdateAim(int slot, Vector2 screenPoint)
     {
+        if (slot != aimingSlot) return;
         cancelRequested = IsInCancelZone(screenPoint);
+        if (heldSpell) heldSpell.Suspend(cancelRequested);
         if (cancelRequested)
         {
             HideAimPreview();
@@ -194,12 +207,19 @@ public sealed class GameplaySpellBar : MonoBehaviour
             return;
 
         EngineerController engineer = EngineerController.Active;
-        Vector3 start = engineer.SpellPosition;
+        Vector3 start = heldSpell ? heldSpell.AimOrigin(engineer) :
+            spell.AimFromGround ? engineer.transform.position : engineer.SpellPosition;
         float distance = Mathf.Abs(start.z - worldCamera.transform.position.z);
         Vector3 raw = worldCamera.ScreenToWorldPoint(
             new Vector3(screenPoint.x, screenPoint.y, distance));
         raw.z = start.z;
         aimPoint = start + Vector3.ClampMagnitude(raw - start, spell.MaxDistance);
+        if (heldSpell) heldSpell.AimAt(aimPoint);
+        if (heldSpell && heldSpell.DrawsOwnAim)
+        {
+            HideAimPreview();
+            return;
+        }
         DrawArc(start, aimPoint,
             spell.DeliveryType == SpellDeliveryType.Projectile ? spell.ArcHeight : 0f);
         if (aimTargetPreview)
@@ -223,16 +243,23 @@ public sealed class GameplaySpellBar : MonoBehaviour
     /// </summary>
     public void ReleaseAim(int slot)
     {
+        if (slot != aimingSlot) return;
+        aimingSlot = -1;
         HideAimPreview();
         SetCancelZoneVisible(false);
-        if (cancelRequested)
+        if (cancelRequested || !CanCast(slot, out EngineerController engineer, out SpellDefinition spell)
+            || !CanAfford(spell, engineer))
         {
-            cancelRequested = false;
+            CancelAim();
             return;
         }
-        if (!CanCast(slot, out EngineerController engineer, out SpellDefinition spell)) return;
-        if (!CanAfford(spell, engineer)) return;
-        if (!EngineerSpellCaster.Cast(spell, engineer, aimPoint)) return;
+        if (heldSpell)
+        {
+            bool fired = heldSpell.Discharge(engineer, spell, aimPoint);
+            CancelAim();
+            if (!fired) return;
+        }
+        else if (!EngineerSpellCaster.Cast(spell, engineer, aimPoint)) return;
         ChargeGold(spell);
         readyTimes[slot] = Time.time + spell.Cooldown;
     }
@@ -240,6 +267,9 @@ public sealed class GameplaySpellBar : MonoBehaviour
     /// <summary>中断当前瞄准表现并隐藏取消区，不触发施法。</summary>
     public void CancelAim()
     {
+        aimingSlot = -1;
+        if (heldSpell) heldSpell.CancelHold();
+        heldSpell = null;
         cancelRequested = false;
         SetCancelZoneVisible(false);
         HideAimPreview();

@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Bababoyi magic
   m_EditorClassIdentifier: 
   id: Bababoyi magic
-  displayName: Bababoyi magic
-  iconKey: Magic UI_34
+  displayName: 落铆重锤
+  iconKey: Rivet Relic
   cooldown: 5
+  description: 重锤从落点上方砸下，造成一次魔法伤害并向外击退敌人。
   goldCost: 100
-  castPrefabKey: B-39
+  castPrefabKey: Rivet Press Spell
   deliveryType: 1
   directCastTime: 0.68
   releaseMode: 0
@@ -30,6 +31,6 @@ MonoBehaviour:
   showWarningCircle: 1
   warningCircleKey: Bullet3 AP_0
   warningCircleScale: 1
-  editorIcon: {fileID: 0}
-  editorCastPrefab: {fileID: 0}
+  editorIcon: {fileID: 21300000, guid: 89126f99645342bbb2dbe00ffae4a6e9, type: 3}
+  editorCastPrefab: {fileID: 100000, guid: d93032db680945cf84cdb2aba8877d87, type: 3}
   editorWarningCircle: {fileID: -2115857798, guid: 93d9e498acde7284088fdab505a71dad, type: 3}

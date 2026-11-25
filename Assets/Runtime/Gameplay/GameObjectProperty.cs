@@ -64,6 +64,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     public bool isFacingLeft = false;                              // 角色当前是否面向左侧。
     public bool isAttack = false;                                  // 角色当前是否处于攻击状态。
     public bool isRepel = false;                                   // 角色当前是否正在处理击退。
+    internal LastMinecartSpell MinecartCarrier { get; set; }
     public float repelDistance = 0f;                               // 尚未消耗完的带方向击退距离。
     [NonSerialized] public Vector3 repelStart;
     [NonSerialized] public Vector3 repelControl;
@@ -113,8 +114,11 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     /// </summary>
     private void OnEnable()
     {
+        SpawnVersion++;
         ResetRuntimeState();
     }
+
+    internal int SpawnVersion { get; private set; }
 
     /// <summary>记录等级缩放的基准值（实例首次生成 / 应用静态数据时调用）。</summary>
     private void Awake()
@@ -152,6 +156,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
             isFacingLeft = recordGOPD.isFacingLeft;
         isAttack = false;
         isRepel = false;
+        MinecartCarrier = null;
         repelDistance = 0f;
         repelElapsed = 0f;
         repelDuration = 0f;
