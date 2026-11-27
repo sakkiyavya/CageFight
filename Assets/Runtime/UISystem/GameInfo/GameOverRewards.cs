@@ -3,12 +3,12 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 /// <summary>
-/// 结算奖励（挂在 GameOverCanvas 的 X3 按钮上）：
+/// GameOverCanvas 的结算奖励：
 /// - 胜利时按关卡配置发放通关奖励：**普通模式与大师模式的数值分别来自关卡配置**
 ///   （普通默认是大师的一半，也可以在关卡里单独自定义；大师模式按「大师值 − 普通已领的部分」补发，
 ///   所以两种模式加起来正好等于大师值）；已通关的模式不再重复发放；
 /// - Gold/Diamond 文本显示本次实际获得的资源数量；
-/// - 点击 X3：播放激励视频，完整观看后本次奖励补发 2 倍（合计 3 倍）。
+/// - 完整观看激励视频后，补发一份本次结算奖励（合计两倍）。
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
@@ -26,38 +26,44 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
     [SerializeField, Tooltip("钻石展示根节点（失败时隐藏）")]
     private GameObject diamondRoot;
 
-    [SerializeField, Tooltip("抖音后台的激励视频广告位 ID")]
+    [SerializeField, Tooltip("胜利翻倍广告位的场景覆盖，为空时使用 MenuData 的统一配置")]
     private string adUnitId;
 
     [SerializeField, Range(0.5f, 1f), Tooltip("按下时的缩放谷值（0.88 = 缩小到 88%），提供点按反馈")]
     private float pressedScale = 0.88f;
 
-    private int _baseGold;          // 本次已发放的基础金条奖励（X3 成功后再补 2 倍）。
+    private int _baseGold;          // 本次已发放的基础金条奖励。
     private int _baseDiamond;       // 本次已发放的基础钻石奖励。
     private int _settlementVersion;
-    private bool _tripled;
+    private bool _doubled;
     private bool _showRewardPopup;
-    private bool _x3Used;           // 本次结算是否已使用过 X3。
+    private bool _adPending;
+    private string _adRetryCaption;
     private bool _rewardGranted;    // 本次结算是否已发放基础奖励（幂等）。
+    private TMP_Text _legacyDoubleCaption;
     private Vector3 originalScale;
     private int pointerId;
     private bool pressing;
     private bool scaled;
 
-    internal long GoldReward => (long)_baseGold * (_tripled ? 3 : 1);
-    internal long DiamondReward => (long)_baseDiamond * (_tripled ? 3 : 1);
-    internal bool CanTriple => !_x3Used && (_baseGold > 0 || _baseDiamond > 0) &&
-        !string.IsNullOrEmpty(adUnitId);
+    internal long GoldReward => (long)_baseGold * (_doubled ? 2 : 1);
+    internal long DiamondReward => (long)_baseDiamond * (_doubled ? 2 : 1);
+    internal bool ShowDoubleOffer => !_doubled && (_baseGold > 0 || _baseDiamond > 0);
+    internal bool CanRequestDouble => ShowDoubleOffer && !_adPending;
+    internal string DoubleCaption => _adPending ? "广告加载中…" : _adRetryCaption ?? "看广告翻倍领取";
 
     public void BeginSettlement(bool showRewardPopup = true)
     {
         _settlementVersion++;
         _showRewardPopup = showRewardPopup;
-        _tripled = false;
+        _doubled = false;
         _baseGold = 0;
         _baseDiamond = 0;
-        _x3Used = false;
+        _adPending = false;
+        _adRetryCaption = null;
         _rewardGranted = false;
+        if (showRewardPopup && _legacyDoubleCaption == null)
+            _legacyDoubleCaption = GetComponentInChildren<TMP_Text>(true);
         Refresh();
     }
 
@@ -112,7 +118,7 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
 
         if (goldText != null) goldText.text = "+" + _baseGold;
         if (diamondText != null) diamondText.text = "+" + _baseDiamond;
-        gameObject.SetActive(!_x3Used && (_baseGold > 0 || _baseDiamond > 0));
+        UpdateLegacyDoubleOffer();
     }
 
     /// <summary>
@@ -169,7 +175,7 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         ShopSecondaryDialogs.GrantCurrency(info, _baseGold, _baseDiamond, _showRewardPopup);
     }
 
-    /// <summary>X3：播放激励视频，完整观看后补发 2 倍基础奖励（合计 3 倍）。按下时先给点按反馈。</summary>
+    /// <summary>旧版结算按钮的点按反馈和广告入口。</summary>
     public void OnPointerDown(PointerEventData eventData)
     {
         if (eventData.button != PointerEventData.InputButton.Left || pressing)
@@ -183,17 +189,22 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         transform.localScale = originalScale * pressedScale;
         MenuClickFeedback.PlayUiClickSound(this);
 
-        TryTriple();
+        TryDouble();
     }
 
-    internal void TryTriple()
+    internal void TryDouble()
     {
-        if (_x3Used || (_baseGold <= 0 && _baseDiamond <= 0))
+        if (!CanRequestDouble)
             return;
 
-        if (string.IsNullOrEmpty(adUnitId))
+        string placement = string.IsNullOrWhiteSpace(adUnitId)
+            ? FairyGuiMenuServices.Ensure().Data?.victoryRewardAdUnitId
+            : adUnitId;
+        if (string.IsNullOrWhiteSpace(placement))
         {
-            Debug.LogWarning("[GameOverRewards] 未配置广告位 ID，无法播放 X3 激励视频。", this);
+            _adRetryCaption = "暂不可用";
+            RefreshDoubleOffer();
+            Debug.LogWarning("[GameOverRewards] 尚未配置胜利翻倍广告位。", this);
             return;
         }
 
@@ -205,28 +216,42 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         if (persistence != null && !persistence.IsLoaded)
             return;
 
-        _x3Used = true;
-        gameObject.SetActive(false);
-        BattleResultPresentation.RefreshRewards(this);
+        _adPending = true;
+        _adRetryCaption = null;
+        RefreshDoubleOffer();
 
         int version = _settlementVersion;
-        long goldBonus = (long)_baseGold * 2;
-        long diamondBonus = (long)_baseDiamond * 2;
+        int goldBonus = _baseGold;
+        int diamondBonus = _baseDiamond;
         bool showPopup = _showRewardPopup;
-        DouyinRewardedVideoAd.ShowWithResult(adUnitId, completed =>
+        DouyinRewardedVideoAd.ShowWithResult(placement.Trim(), completed =>
         {
-            if (completed && info != null)
+            bool granted = completed && info != null && info == UserGlobalInfo.Instance;
+            if (granted)
                 ShopSecondaryDialogs.GrantCurrency(info, goldBonus, diamondBonus, showPopup);
             if (this == null || version != _settlementVersion)
                 return;
 
-            _x3Used = completed;
-            _tripled = completed;
-            if (showPopup)
-                gameObject.SetActive(CanTriple);
+            _adPending = false;
+            _doubled = granted;
+            _adRetryCaption = granted ? null : "广告重试";
             if (_baseGold > 0 && goldText != null) goldText.text = "+" + GoldReward;
             if (_baseDiamond > 0 && diamondText != null) diamondText.text = "+" + DiamondReward;
-            BattleResultPresentation.RefreshRewards(this);
+            RefreshDoubleOffer();
         });
+    }
+
+    private void RefreshDoubleOffer()
+    {
+        if (SceneFSM.Instance != null && SceneFSM.Instance.CurrentStateEnum == GameState.GameOver)
+            UpdateLegacyDoubleOffer();
+        BattleResultPresentation.RefreshRewards(this);
+    }
+
+    private void UpdateLegacyDoubleOffer()
+    {
+        if (_legacyDoubleCaption != null)
+            _legacyDoubleCaption.text = _adPending ? "加载中…" : _adRetryCaption ?? "翻倍领取";
+        gameObject.SetActive(_showRewardPopup && ShowDoubleOffer);
     }
 }

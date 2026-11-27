@@ -61,7 +61,7 @@ public class ResourceManager : MonoBehaviour
     [Header("局内公共资源（所有关卡自动预载）")]
     [SerializeField] private List<string> commonPrefabs = new List<string> { "Build Animation", "Cast spell", "Bullet-Arrow", "Bullet-Thunderstorm", "ConnectMasterCircle", "cheese", "UPanime", "UnitVisualFollower", "EngineerHealParticles", "LightningBeam", "attack punish", "move punish", "Bullet-Mass-produce mouse", "Bullet-BabaDoctor Believer" };
     [SerializeField] private List<string> commonAudios = new List<string> { "Build", "UP", "UI Click", "Arrow-Shoot" };
-    [SerializeField] private List<string> persistentAudios = new List<string> { "UI Click", "Cage door", "Begin", "Huge buff", "Violent", "Zip buff", "False life", "Cold dbuff", "paralysed dbuff", "BOOM.LV.3", "BOOM.LV.1", "Mechanical reinforcement ore", "Crystal Mine Cave" };
+    [SerializeField] private List<string> persistentAudios = new List<string> { "UI Click", "Cage door", "Begin", "Huge buff", "Violent", "Zip buff", "False life", "Cold dbuff", "paralysed dbuff", "BOOM.LV.3", "BOOM.LV.1", "Mechanical reinforcement ore" };
     [SerializeField] private List<string> commonAnimatorControllers = new List<string> { "Build Animation AC" };
     [SerializeField] private List<string> commonSprites = new List<string> { "Build Animation_6", "State1 AP_1", "State1 AP_32", "State1 AP_6", "Bullet3 AP_1", "Buff1 AP_0" };
 
@@ -198,7 +198,6 @@ public class ResourceManager : MonoBehaviour
         if (!persistentAudios.Contains("BOOM.LV.3")) persistentAudios.Add("BOOM.LV.3");
         if (!persistentAudios.Contains("BOOM.LV.1")) persistentAudios.Add("BOOM.LV.1");
         if (!persistentAudios.Contains("Mechanical reinforcement ore")) persistentAudios.Add("Mechanical reinforcement ore");
-        if (!persistentAudios.Contains("Crystal Mine Cave")) persistentAudios.Add("Crystal Mine Cave");
         if (!commonAnimatorControllers.Contains("Build Animation AC")) commonAnimatorControllers.Add("Build Animation AC");
         if (!commonSprites.Contains("Build Animation_6")) commonSprites.Add("Build Animation_6");
         if (!commonSprites.Contains("State1 AP_1")) commonSprites.Add("State1 AP_1");
@@ -580,7 +579,8 @@ public class ResourceManager : MonoBehaviour
     /// </summary>
     /// <param name="stage">需要扫描并加载资源的关卡配置。</param>
     /// <returns>是否成功启动加载协程。</returns>
-    public bool LoadStageResources(StageConfig stage)
+    /// <param name="battleMusicKey">进入战斗后播放的背景音乐资源键。</param>
+    public bool LoadStageResources(StageConfig stage, string battleMusicKey = null)
     {
         if (stage == null || !isActiveAndEnabled)
         {
@@ -603,18 +603,18 @@ public class ResourceManager : MonoBehaviour
         UnloadStageResource();
         CurrentState = ResourceState.Loading;
         RemoteStartup.GetForStageLoading()?.ShowLoading(this);
-        StartCoroutine(CoLoadStageResourcesWithOverlay(stage, _stageGeneration));
+        StartCoroutine(CoLoadStageResourcesWithOverlay(stage, _stageGeneration, battleMusicKey));
         return true;
     }
 
-    private IEnumerator CoLoadStageResourcesWithOverlay(StageConfig stage, int generation)
+    private IEnumerator CoLoadStageResourcesWithOverlay(StageConfig stage, int generation, string battleMusicKey)
     {
         try
         {
             // 先显示一帧加载动画，再开始目录检查和资源加载。
             yield return null;
             if (generation != _stageGeneration) yield break;
-            yield return CoLoadStageResources(stage, generation);
+            yield return CoLoadStageResources(stage, generation, battleMusicKey);
         }
         finally
         {
@@ -628,7 +628,7 @@ public class ResourceManager : MonoBehaviour
     /// </summary>
     /// <param name="stage">提供全部关卡对象及资源键的关卡配置。</param>
     /// <returns>等待 Catalog 更新和所有资源加载完成的协程。</returns>
-    private IEnumerator CoLoadStageResources(StageConfig stage, int generation)
+    private IEnumerator CoLoadStageResources(StageConfig stage, int generation, string battleMusicKey)
     {
         // Use the catalog initialized at startup throughout the session.
         // Updating here would delay entry and could mix in-memory assets from different versions.
@@ -647,6 +647,8 @@ public class ResourceManager : MonoBehaviour
         var requests = new Dictionary<ResourceDependency, object>();
         AddStageRequests<GameObject>(requests, MergeKeys(stage.prefabs, commonPrefabs));
         AddStageRequests<AudioClip>(requests, MergeKeys(stage.audios, commonAudios));
+        if (!string.IsNullOrEmpty(battleMusicKey))
+            AddStageRequests<AudioClip>(requests, new[] { battleMusicKey });
         AddStageRequests<Texture2D>(requests, MergeKeys(stage.textures, null));
         AddStageRequests<AnimationClip>(requests, MergeKeys(stage.animationClips, null));
         AddStageRequests<RuntimeAnimatorController>(requests, MergeKeys(stage.animatorControllers, commonAnimatorControllers));
@@ -673,42 +675,19 @@ public class ResourceManager : MonoBehaviour
             if (generation != _stageGeneration) yield break;
             if (location != null) validLocations.Add(kvp.Key, location);
         }
-        var keysToDownload = validLocations.Values.ToList();
-
-        // 2. 批量合并下载依赖 (避免网络风暴)
-        if (keysToDownload.Count > 0)
+        // Each typed load keeps its bundle dependencies alive for the stage.
+        foreach (var request in validLocations)
         {
-            Debug.Log($"[ResourceManager] 开始批量下载 {keysToDownload.Count} 个资源的依赖...");
-            // 只下载已验证类型的位置，缺失键不会导致整个批次失败。
-            var downloadHandle = Addressables.DownloadDependenciesAsync(keysToDownload);
-            yield return AwaitOwnedOperation(downloadHandle);
-
-            if (downloadHandle.Status != AsyncOperationStatus.Succeeded)
-            {
-                Debug.LogError("[ResourceManager] 批量下载资源依赖失败！网络异常。");
-            }
-            
-            if (downloadHandle.IsValid())
-            {
-                Addressables.Release(downloadHandle);
-            }
-
             if (generation != _stageGeneration) yield break;
-
-            // 3. 逐个将资源加载至内存并存入对应的分类字典
-            foreach (var request in validLocations)
-            {
-                if (generation != _stageGeneration) yield break;
-                var key = request.Key.Key;
-                var type = request.Key.ResourceType;
-                var location = request.Value;
-                if (type == typeof(GameObject)) yield return LoadStageAsset<GameObject>(key, location, generation);
-                else if (type == typeof(AudioClip)) yield return LoadStageAsset<AudioClip>(key, location, generation);
-                else if (type == typeof(Texture2D)) yield return LoadStageAsset<Texture2D>(key, location, generation);
-                else if (type == typeof(AnimationClip)) yield return LoadStageAsset<AnimationClip>(key, location, generation);
-                else if (type == typeof(RuntimeAnimatorController)) yield return LoadStageAsset<RuntimeAnimatorController>(key, location, generation);
-                else if (type == typeof(Sprite)) yield return LoadStageAsset<Sprite>(key, location, generation);
-            }
+            var key = request.Key.Key;
+            var type = request.Key.ResourceType;
+            var location = request.Value;
+            if (type == typeof(GameObject)) yield return LoadStageAsset<GameObject>(key, location, generation);
+            else if (type == typeof(AudioClip)) yield return LoadStageAsset<AudioClip>(key, location, generation);
+            else if (type == typeof(Texture2D)) yield return LoadStageAsset<Texture2D>(key, location, generation);
+            else if (type == typeof(AnimationClip)) yield return LoadStageAsset<AnimationClip>(key, location, generation);
+            else if (type == typeof(RuntimeAnimatorController)) yield return LoadStageAsset<RuntimeAnimatorController>(key, location, generation);
+            else if (type == typeof(Sprite)) yield return LoadStageAsset<Sprite>(key, location, generation);
         }
 
         if (generation != _stageGeneration) yield break;

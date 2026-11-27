@@ -9,12 +9,15 @@ using UnityEngine;
 public sealed class FairyGuiMenuBridge : MonoBehaviour
 {
     const int WeaponPageIndex = 14;
+    const float StageSelectLoadTimeout = 15f;
     static FairyGuiMenuBridge _instance;
     GComponent _view, _weaponPanel;
     Action _openWeaponPanel;
     readonly Dictionary<string,float> _leftEntryDesignX=new Dictionary<string,float>();
     FairyGuiMenuServices _services;
-    bool _visible,_warned,_preloading;
+    bool _visible,_warned;
+    bool _requestedMainPortraits, _requestedLoadoutCatalog, _requestedBookPortraits;
+    bool _openingStageSelect;
     float _retryAt,_refreshAt,_noticeUntil;
     GTextField _notice;
     bool _mineOpen;
@@ -25,10 +28,11 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     readonly List<BookEntry> _entries=new List<BookEntry>();
     string _previewSpellId;
     FairyGuiBookPresenter _bookPresenter;
+    FairyGuiEngineerRoster _engineerRoster;
     PresentationMap _map;
     readonly FairyGuiEngineerIdle _engineerIdle = new FairyGuiEngineerIdle();
     static readonly string[] Categories={"mouse","cat","chicken","goat","magic","en"};
-    static readonly string[] MenuPackages = { "Shop", "MenuPanels", "StageSelect", "MainMenu" };
+    static readonly string[] MenuPackages = { "Shop", "MenuPanels", "MainMenu" };
     static readonly string[] RaceBannerOrder = { "mouse_race_1", "Cat" };
     [Serializable] sealed class PresentationMap { public Panel[] panels; }
     [Serializable] sealed class Panel { public string name; public Visual[] visuals; public Command[] actions; }
@@ -107,7 +111,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             var map=Resources.Load<TextAsset>("FairyGUI/MenuMigrationMap");if(map!=null)_map=JsonUtility.FromJson<PresentationMap>(map.text);
             BookProgress.RegisterCatalog(_services.Data.bookCatalog);
             foreach(string cat in Categories){var list=_services.Data.bookCatalog.GetEntriesByCategory(cat);list.Sort((a,b)=>a.star.CompareTo(b.star));_entries.AddRange(list);}
-            Bind(_view,"BeginButton",()=>{SetPage(0);SceneFSM.Instance.OpenStageSelect();});
+            Bind(_view,"BeginButton",OpenStageSelect);
             Bind(_view,"ShooppingButton",()=>{SetPage(0);FairyGuiShopBridge.Open();});
             var topBar = FairyGuiMenuTopBar.Install(_view);
             Bind(topBar,"Get_Coin_8",()=>RewardedAd(false));Bind(topBar,"Get_Diamond_10",()=>RewardedAd(true));
@@ -133,6 +137,48 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     }
     GComponent Page(string name)=>_view.GetChild(name+"Page")?.asCom;
     void SetPage(int page){ReleaseWeaponPanel();FairyGuiMotion.NavigateMenu(_view,page);_refreshAt=0;}
+    void OpenStageSelect()
+    {
+        SetPage(0);
+        if (!_openingStageSelect)
+            StartCoroutine(OpenStageSelectWhenReady());
+    }
+
+    IEnumerator OpenStageSelectWhenReady()
+    {
+        _openingStageSelect = true;
+        float deadline = Time.unscaledTime + StageSelectLoadTimeout;
+        bool loadingShown = false;
+        while (_visible && SceneFSM.Instance && SceneFSM.Instance.CurrentStateEnum == GameState.Menu)
+        {
+            if (_view.GetController("MenuPage").selectedIndex != 0 || FairyGuiShopBridge.IsOpen || _weaponPanel != null)
+            {
+                if (loadingShown) _noticeUntil = 0f;
+                break;
+            }
+            if (FairyGuiPackageLoader.EnsureReady("StageSelect"))
+            {
+                if (loadingShown) _noticeUntil = 0f;
+                SceneFSM.Instance.OpenStageSelect();
+                break;
+            }
+
+            if (Time.unscaledTime >= deadline)
+            {
+                Notice("关卡界面加载超时，请重试");
+                break;
+            }
+
+            if (!loadingShown)
+            {
+                Notice("正在加载关卡界面", StageSelectLoadTimeout);
+                loadingShown = true;
+            }
+            yield return null;
+        }
+        _openingStageSelect = false;
+    }
+
     void OpenWeaponPanel()
     {
         if (_weaponPanel != null || !_services.Loadout.TryGetSelectedEngineer(out var engineer)) return;
@@ -479,11 +525,19 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     }
     void BindLoadouts()
     {
+        _engineerRoster = null;
         if (Page("Spell")?.GetChild("SpellPreview") != null && _view.GetChild("CloseSpell") is GObject oldClose)
             oldClose.visible = false;
         foreach(string type in new[]{"Engineer","Race","Spell"}){
             string kind=type;_loadoutPages[kind]=0;
             if(kind=="Engineer"){
+                var page = Page(kind);
+                if (page?.GetChild("EngineerRoster") != null)
+                {
+                    SetLoadoutMarker(_view, "ReturnEngineerAction9", false);
+                    _engineerRoster = new FairyGuiEngineerRoster(page, Texture, id => SelectDefinition("Engineer", id));
+                    continue;
+                }
                 var data=FindPanel(kind);if(data==null)continue;
                 for(int i=0;i<5;i++){int slot=i;Bind(Page(kind),"Action"+i,()=>Select(kind,slot));}
                 foreach(var action in data.actions){string name=action.nativeName??Leaf(action.path);
@@ -701,6 +755,11 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     void RefreshLoadout(string kind)
     {
         var resources=ResourceManager.Instance;var info=UserGlobalInfo.Instance;if(resources==null||info==null)return;
+        if (kind == "Engineer" && _engineerRoster != null)
+        {
+            _engineerRoster.Refresh(resources, info.SelectedEngineerId, _services.Loadout?.IsReady == true);
+            return;
+        }
         var panel = Page(kind);
         if (kind == "Race" && panel?.GetChild("RaceLocked") != null)
         {
@@ -798,10 +857,8 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     {
         _bookPresenter?.Refresh();
     }
-    IEnumerator Preload()
+    IEnumerator PreloadBookPortraits()
     {
-        _preloading = true;
-        yield return _services.Loadout.PreloadPresentationResources();
         var resources = ResourceManager.Instance;
         if (!resources) yield break;
         foreach (var entry in _entries)
@@ -813,8 +870,25 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     void Refresh()
     {
         var info=UserGlobalInfo.Instance;if(info==null)return;
-        if(!_preloading&&_services.Loadout!=null&&_services.Loadout.IsReady)StartCoroutine(Preload());
         int page=_view.GetController("MenuPage").selectedIndex;
+        if (_services.Loadout != null && _services.Loadout.IsReady)
+        {
+            if (!_requestedMainPortraits)
+            {
+                _requestedMainPortraits = true;
+                StartCoroutine(_services.Loadout.PreloadPresentationResources(selectedOnly: true));
+            }
+            if (page >= 9 && page <= 11 && !_requestedLoadoutCatalog)
+            {
+                _requestedLoadoutCatalog = true;
+                StartCoroutine(_services.Loadout.PreloadPresentationResources());
+            }
+            if (page == 3 && !_requestedBookPortraits)
+            {
+                _requestedBookPortraits = true;
+                StartCoroutine(PreloadBookPortraits());
+            }
+        }
         Text(_view,"GoldBarCount",info.GoldBarCount.ToString("N0",System.Globalization.CultureInfo.InvariantCulture));Text(_view,"DiamondCount",info.DiamondCount.ToString("N0",System.Globalization.CultureInfo.InvariantCulture));
         if(page==9||page==10||page==11)RefreshLoadout(page==9?"Race":page==10?"Spell":"Engineer");if(page==3)RefreshBook();
         if (page == 5) RefreshWorkshop(info);
@@ -969,8 +1043,8 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         DouyinRewardedVideoAd.Show(diamond?data.diamondAdUnitId:data.goldAdUnitId,()=>
             ShopSecondaryDialogs.GrantCurrency(info, diamond ? 0 : data.goldAdReward, diamond ? data.diamondAdReward : 0));
     }
-    void Notice(string message)
-    {if(_notice==null){_notice=new GTextField{name="MenuNotice",touchable=false,autoSize=AutoSizeType.None,align=AlignType.Center,verticalAlign=VertAlignType.Middle};_notice.SetXY(660,65);_notice.SetSize(600,60);var format=_notice.textFormat;format.font="Noto Sans SC Medium";format.size=30;format.color=new Color(1,.3f,.2f);_notice.textFormat=format;_view.AddChild(_notice);}_notice.text=message;_notice.visible=true;_noticeUntil=Time.unscaledTime+1.5f;}
+    void Notice(string message, float duration = 1.5f)
+    {if(_notice==null){_notice=new GTextField{name="MenuNotice",touchable=false,autoSize=AutoSizeType.None,align=AlignType.Center,verticalAlign=VertAlignType.Middle};_notice.SetXY(660,65);_notice.SetSize(600,60);var format=_notice.textFormat;format.font="Noto Sans SC Medium";format.size=30;format.color=new Color(1,.3f,.2f);_notice.textFormat=format;_view.AddChild(_notice);}_notice.text=message;_notice.visible=true;_noticeUntil=Time.unscaledTime+duration;}
     void FitToScreen()
     {
         // Scale the complete authored composition once. Screen.safeArea must not

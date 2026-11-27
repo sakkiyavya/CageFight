@@ -14,6 +14,7 @@ public class GameplayState : SceneStateBase
     [SerializeField, ResourceKey(typeof(AudioClip)), Tooltip("进入局内时切换的背景音乐资源键")]
     private string bgmKey = "Crystal Mine Cave";
     [SerializeField, Range(0f, 1f)] private float bgmVolume = 1f;
+    public string BackgroundMusicKey => bgmKey;
 
     [Header("进入局内时关闭的菜单面板")]
     [SerializeField, Tooltip("菜单侧按需打开的面板（图鉴/商店/设置等）：进入局内时统一关闭，避免战斗界面残留 UI")]

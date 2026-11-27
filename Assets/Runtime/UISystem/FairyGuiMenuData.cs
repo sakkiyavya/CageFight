@@ -7,6 +7,8 @@ public sealed class FairyGuiMenuData : ScriptableObject
     public BookCatalog bookCatalog;
     public TMPro.TMP_FontAsset fontAsset;
     public string goldAdUnitId, diamondAdUnitId;
+    [Tooltip("抖音小游戏胜利结算的激励视频广告位 ID")]
+    public string victoryRewardAdUnitId;
     public int goldAdReward = 100, diamondAdReward = 10;
     public int loginGoldReward = 30, loginDiamondReward = 30;
     public RaceBase[] raceBases = Array.Empty<RaceBase>();

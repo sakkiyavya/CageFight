@@ -73,7 +73,7 @@ public sealed class LoadoutSelectionSummary : MonoBehaviour
     private IEnumerator PreloadAndRefreshRoutine()
     {
         while (loadout && !loadout.IsReady) yield return null;
-        if (loadout) yield return loadout.PreloadPresentationResources();
+        if (loadout) yield return loadout.PreloadPresentationResources(selectedOnly: true);
         refreshRoutine = null;
         Refresh();
     }

@@ -23,6 +23,7 @@ public class SceneFSM : MonoBehaviour
     public GameState CurrentStateEnum => _currentStateEnum;      // 当前流程状态。
     public bool IsTransitioning => _isTransitioning;             // 状态切换协程是否正在运行。
     public StageConfig CurrentStageConfig { get; private set; }
+    public string BattleMusicKey => (gameplayState as GameplayState)?.BackgroundMusicKey;
 
     #region 生命周期与回调
     /// <summary>

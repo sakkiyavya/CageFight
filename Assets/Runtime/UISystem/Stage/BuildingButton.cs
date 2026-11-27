@@ -35,12 +35,12 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
     /// 解析本按钮本次点击要生成的建筑预制体：
     /// 优先取当前所选种族的同类型变体（种族→建筑→兵种链），未配置/未预载时回落默认预制体。
     /// </summary>
-    private GameObject ResolvePrefab()
+    private GameObject ResolvePrefab(bool warnIfMissing = true)
     {
         if (buildingType != BuildingType.None && UserGlobalInfo.Instance != null)
         {
             GameObject raceBuilding = TryResolveBuilding(
-                UserGlobalInfo.Instance.SelectedRaceId, buildingType);
+                UserGlobalInfo.Instance.SelectedRaceId, buildingType, warnIfMissing);
             if (raceBuilding != null)
                 return raceBuilding;
         }
@@ -53,7 +53,7 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
     /// 经 ResourceManager 取得预制体；未配置/未找到时返回 null（调用方回落默认预制体）。
     /// 玩家侧传 SelectedRaceId；阶段 3 的敌方 AI 传对应队伍的种族 ID，共用同一条链。
     /// </summary>
-    public static GameObject TryResolveBuilding(string raceId, BuildingType type)
+    public static GameObject TryResolveBuilding(string raceId, BuildingType type, bool warnIfMissing = true)
     {
         if (string.IsNullOrEmpty(raceId) || type == BuildingType.None ||
             ResourceManager.Instance == null)
@@ -73,7 +73,7 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
                 return null;
 
             GameObject prefab = ResourceManager.Instance.GetGameObject(entry.prefabKey);
-            if (prefab == null)
+            if (prefab == null && warnIfMissing)
             {
                 Debug.LogWarning(
                     $"[BuildingButton] 种族 {raceId} 的建筑类型 {type} 预制体未预载：{entry.prefabKey}，回落默认建筑。");
@@ -113,7 +113,7 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
     /// <summary>按当前解析的预制体重算角标花费。</summary>
     private void RefreshCostBadge()
     {
-        RefreshCostBadge(ResolvePrefab());
+        if (costText) RefreshCostBadge(ResolvePrefab(warnIfMissing: false));
     }
 
     /// <summary>从建筑预制体读取 1 级建造费用（BuildUP.levels[0].cost）并写入角标文本。</summary>

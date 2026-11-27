@@ -32,7 +32,7 @@ public class LoadingState : SceneStateBase
         Debug.Log($"[LoadingState] Loading resources for stage: {CurrentStageConfig.stageId}");
         Object.FindObjectOfType<ChapterBattleEnvironment>(true)?.Apply(CurrentStageConfig.chapterId);
         BookProgress.RegisterCatalog(bookCatalog);
-        if (!ResourceManager.Instance.LoadStageResources(CurrentStageConfig))
+        if (!ResourceManager.Instance.LoadStageResources(CurrentStageConfig, SceneFSM.Instance?.BattleMusicKey))
         {
             Debug.LogError("[LoadingState] Failed to start resource loading.");
             RecoverFromLoadFailure();

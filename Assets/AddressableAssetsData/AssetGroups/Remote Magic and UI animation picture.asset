@@ -17,6 +17,11 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: 935e15d5196f23c49b504d4df637a4e6
   m_SerializeEntries:
+  - m_GUID: 688b7b63cad963e4f9aa873214c73615
+    m_Address: Game over
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1fb81beec21740169729eee6b90210d2
     m_Address: Oracle Relic
     m_ReadOnly: 0
@@ -194,11 +199,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 27c1a2c719019fb479f66b2508c430b3
     m_Address: CrystallizationDebuff
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 2c2a93374cf4ccc45a3959d333d45030
-    m_Address: Game victory AP
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

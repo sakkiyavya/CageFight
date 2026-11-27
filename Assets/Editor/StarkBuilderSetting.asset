@@ -19,8 +19,8 @@ MonoBehaviour:
   wasmMemorySize: 512
   isWebGL2: 0
   needCompress: 1
-  symbolMode: 1
-  profiling: 1
+  symbolMode: 0
+  profiling: 0
   clearStreamingAssets: 0
   buildOptions: 128
   wasmSubFramework: 0
@@ -58,7 +58,7 @@ MonoBehaviour:
   version: 
   autoVersion: 0
   _webglPackagePath: D:\ttMiniGame-firecat-20261126\tt-minigame
-  _orientation: 0
+  _orientation: 1
   _iOSPerformancePlus: 0
   _menuButtonStyle: 0
   _publishType: 0

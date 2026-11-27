@@ -35,8 +35,8 @@ internal sealed class BattleResultPresentation
     readonly BattleDefeatReason defeatReason;
     BuildingHealth collapsedBase;
     Action releaseBattle;
-    GComponent controls, rewardStrip, gold, diamond, triple;
-    GTextField goldCount, diamondCount;
+    GComponent controls, rewardStrip, gold, diamond, doubleOffer;
+    GTextField goldCount, diamondCount, doubleCaption;
     GameOverRewards rewards;
     float titleHeight;
 
@@ -342,7 +342,10 @@ internal sealed class BattleResultPresentation
         AddImage(rewardStrip, Resources.Load<Texture2D>(Art + "RewardPlate"), 0, 0, 944, 74);
         gold = AddReward("Gold", 65, out goldCount);
         diamond = AddReward("Diamond", 375, out diamondCount);
-        triple = AddButton(rewardStrip, "三倍领取", 685, 12, 200, 50, null, () => rewards?.TryTriple());
+        doubleOffer = AddButton(rewardStrip, "", 606, 8, 310, 58,
+            new Color(1f, .88f, .59f), () => rewards?.TryDouble());
+        doubleOffer.name = "DoubleVictoryReward";
+        doubleCaption = doubleOffer.GetChild("Caption").asTextField;
         RefreshRewards(result);
     }
 
@@ -353,14 +356,18 @@ internal sealed class BattleResultPresentation
 
         long goldAmount = source != null ? source.GoldReward : 0;
         long diamondAmount = source != null ? source.DiamondReward : 0;
-        bool canTriple = source != null && source.CanTriple;
+        bool showDoubleOffer = source != null && source.ShowDoubleOffer;
+        bool canRequest = showDoubleOffer && source.CanRequestDouble;
         active.rewardStrip.visible = goldAmount > 0 || diamondAmount > 0;
         active.gold.visible = goldAmount > 0;
         active.diamond.visible = diamondAmount > 0;
-        active.triple.visible = canTriple;
+        active.doubleOffer.visible = showDoubleOffer;
+        active.doubleOffer.touchable = canRequest;
+        active.doubleOffer.alpha = canRequest ? 1f : .7f;
+        active.doubleCaption.text = showDoubleOffer ? source.DoubleCaption : string.Empty;
         active.goldCount.text = "+" + goldAmount.ToString("N0");
         active.diamondCount.text = "+" + diamondAmount.ToString("N0");
-        float center = canTriple ? 343f : 472f;
+        float center = showDoubleOffer ? 306f : 472f;
         active.gold.x = center - (diamondAmount > 0 ? 250 : 125);
         active.diamond.x = center + (goldAmount > 0 ? 0 : -125);
     }
@@ -386,7 +393,7 @@ internal sealed class BattleResultPresentation
         var image = AddImage(button, Resources.Load<Texture2D>(Art + "ActionPlate"), 0, 0, w, h);
         if (tint.HasValue && image != null)
             image.color = tint.Value;
-        AddText(button, caption, 12, 1, w - 24, h - 2, h * .47f);
+        AddText(button, caption, 12, 1, w - 24, h - 2, h * .47f).name = "Caption";
         button.onClick.Add(() =>
         {
             if (GameOverManager.Instance != null) MenuClickFeedback.PlayUiClickSound(GameOverManager.Instance);

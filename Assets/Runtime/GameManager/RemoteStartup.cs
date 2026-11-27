@@ -237,27 +237,16 @@ public sealed class RemoteStartup : MonoBehaviour
             yield break;
         }
         message = "Downloading resources...";
-        var download = Addressables.DownloadDependenciesAsync(locations.Result, false);
-        while (!download.IsDone)
+        // Keep one load handle so platforms without a disk cache fetch each bundle only once.
+        assets = Addressables.LoadAssetsAsync<Object>(locations.Result, null, true);
+        while (!assets.IsDone)
         {
-            var status = download.GetDownloadStatus();
-            message = $"Downloading resources... {status.Percent:P0}";
+            var status = assets.GetDownloadStatus();
+            message = status.TotalBytes > status.DownloadedBytes
+                ? $"Downloading resources... {status.Percent:P0}"
+                : "Loading resources...";
             yield return null;
         }
-        bool downloaded = download.Status == AsyncOperationStatus.Succeeded;
-        error = download.OperationException?.Message;
-        Addressables.Release(download);
-        if (!downloaded)
-        {
-            Addressables.Release(locations);
-            Fail(error);
-            yield break;
-        }
-
-        message = "Loading resources...";
-        // Keep this handle for the session: downloading alone does not load assets into memory.
-        assets = Addressables.LoadAssetsAsync<Object>(locations.Result, null, true);
-        yield return assets;
         Addressables.Release(locations);
         if (assets.Status != AsyncOperationStatus.Succeeded)
         {

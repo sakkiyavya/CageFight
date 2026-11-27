@@ -48,7 +48,7 @@ public sealed class EngineerMenuPortrait : MonoBehaviour
     private IEnumerator SetupRoutine()
     {
         while (loadout && !loadout.IsReady) yield return null;
-        if (loadout) yield return loadout.PreloadPresentationResources();
+        if (loadout) yield return loadout.PreloadPresentationResources(selectedOnly: true);
         setupRoutine = null;
         presentationReady = true;
         // 读取此刻的选择，包含等待期间存档恢复或默认选择产生的变更。

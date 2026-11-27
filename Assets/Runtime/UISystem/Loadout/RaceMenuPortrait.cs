@@ -33,7 +33,7 @@ public sealed class RaceMenuPortrait : MonoBehaviour
     private IEnumerator SetupRoutine()
     {
         while (loadout && !loadout.IsReady) yield return null;
-        if (loadout) yield return loadout.PreloadPresentationResources();
+        if (loadout) yield return loadout.PreloadPresentationResources(selectedOnly: true);
         setupRoutine = null;
         Refresh();
     }

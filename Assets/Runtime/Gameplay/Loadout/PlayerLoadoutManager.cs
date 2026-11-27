@@ -209,24 +209,30 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
             }
     }
 
-    /// <summary>预载菜单展示的图标；只应在菜单初始化时调用一次。</summary>
-    public IEnumerator PreloadPresentationResources()
+    /// <summary>主菜单只需要当前存档的选装资源，完整目录在打开选装页时加载。</summary>
+    public IEnumerator PreloadPresentationResources(bool selectedOnly = false)
     {
         if (!IsReady || !ResourceManager.Instance) yield break;
 
         var resources = ResourceManager.Instance;
+        TryGetSelectedEngineer(out var selectedEngineer);
+        TryGetSelectedRace(out var selectedRace);
+        TryGetGameplaySpell(1, out var firstSpell);
+        TryGetGameplaySpell(2, out var secondSpell);
         foreach (EngineerDefinition engineer in resources.EngineerDefinitions)
         {
-            if (!engineer) continue;
+            if (!engineer || (selectedOnly && engineer != selectedEngineer)) continue;
             yield return resources.LoadPresentationSprite(engineer.IconKey);
             yield return resources.LoadPresentationSprite(engineer.PortraitFrameKey);
             foreach (string key in engineer.IdlePortraitFrameKeys)
                 yield return resources.LoadPresentationSprite(key);
         }
         foreach (RaceDefinition race in resources.RaceDefinitions)
-            if (race) yield return resources.LoadPresentationSprite(race.IconKey);
+            if (race && (!selectedOnly || race == selectedRace))
+                yield return resources.LoadPresentationSprite(race.IconKey);
         foreach (SpellDefinition spell in resources.SpellDefinitions)
-            if (spell) yield return resources.LoadPresentationSprite(spell.IconKey);
+            if (spell && (!selectedOnly || spell == firstSpell || spell == secondSpell))
+                yield return resources.LoadPresentationSprite(spell.IconKey);
     }
 
     private void HandleChanged() => Changed?.Invoke();

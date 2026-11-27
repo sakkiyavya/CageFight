@@ -371,6 +371,7 @@ GameObject:
   - component: {fileID: 100000401002}
   - component: {fileID: 100000401003}
   - component: {fileID: 2683611645367746906}
+  - component: {fileID: 100000401005}
   m_Layer: 5
   m_Name: Slot1_0
   m_TagString: Untagged
@@ -429,9 +430,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 1
   icon: {fileID: 100000501003}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000401005}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000401005
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000401000}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &2683611645367746906
 Canvas:
   m_ObjectHideFlags: 0
@@ -467,6 +480,7 @@ GameObject:
   - component: {fileID: 100000401012}
   - component: {fileID: 100000401013}
   - component: {fileID: 8488309933568392073}
+  - component: {fileID: 100000401015}
   m_Layer: 5
   m_Name: Slot1_1
   m_TagString: Untagged
@@ -525,9 +539,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 1
   icon: {fileID: 100000501013}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000401015}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000401015
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000401010}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &8488309933568392073
 Canvas:
   m_ObjectHideFlags: 0
@@ -563,6 +589,7 @@ GameObject:
   - component: {fileID: 100000401022}
   - component: {fileID: 100000401023}
   - component: {fileID: 4844727423432055674}
+  - component: {fileID: 100000401025}
   m_Layer: 5
   m_Name: Slot1_2
   m_TagString: Untagged
@@ -621,9 +648,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 1
   icon: {fileID: 100000501023}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000401025}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000401025
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000401020}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &4844727423432055674
 Canvas:
   m_ObjectHideFlags: 0
@@ -659,6 +698,7 @@ GameObject:
   - component: {fileID: 100000401032}
   - component: {fileID: 100000401033}
   - component: {fileID: 3329344023659637260}
+  - component: {fileID: 100000401035}
   m_Layer: 5
   m_Name: Slot1_3
   m_TagString: Untagged
@@ -717,9 +757,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 1
   icon: {fileID: 100000501033}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000401035}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000401035
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000401030}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &3329344023659637260
 Canvas:
   m_ObjectHideFlags: 0
@@ -755,6 +807,7 @@ GameObject:
   - component: {fileID: 100000401042}
   - component: {fileID: 100000401043}
   - component: {fileID: 6073835143114586769}
+  - component: {fileID: 100000401045}
   m_Layer: 5
   m_Name: Slot1_4
   m_TagString: Untagged
@@ -813,9 +866,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 1
   icon: {fileID: 100000501043}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000401045}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000401045
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000401040}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &6073835143114586769
 Canvas:
   m_ObjectHideFlags: 0
@@ -851,6 +916,7 @@ GameObject:
   - component: {fileID: 100000401052}
   - component: {fileID: 100000401053}
   - component: {fileID: 3401780394124862178}
+  - component: {fileID: 100000401055}
   m_Layer: 5
   m_Name: Slot1_5
   m_TagString: Untagged
@@ -909,9 +975,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 1
   icon: {fileID: 100000501053}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000401055}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000401055
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000401050}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &3401780394124862178
 Canvas:
   m_ObjectHideFlags: 0
@@ -947,6 +1025,7 @@ GameObject:
   - component: {fileID: 100000401062}
   - component: {fileID: 100000401063}
   - component: {fileID: 6916995821395110778}
+  - component: {fileID: 100000401065}
   m_Layer: 5
   m_Name: Slot1_6
   m_TagString: Untagged
@@ -1005,9 +1084,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 1
   icon: {fileID: 100000501063}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000401065}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000401065
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000401060}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &6916995821395110778
 Canvas:
   m_ObjectHideFlags: 0
@@ -1043,6 +1134,7 @@ GameObject:
   - component: {fileID: 100000401072}
   - component: {fileID: 100000401073}
   - component: {fileID: 6062204342805000582}
+  - component: {fileID: 100000401075}
   m_Layer: 5
   m_Name: Slot1_7
   m_TagString: Untagged
@@ -1101,9 +1193,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 1
   icon: {fileID: 100000501073}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000401075}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000401075
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000401070}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &6062204342805000582
 Canvas:
   m_ObjectHideFlags: 0
@@ -1139,6 +1243,7 @@ GameObject:
   - component: {fileID: 100000401082}
   - component: {fileID: 100000401083}
   - component: {fileID: 301487469513113492}
+  - component: {fileID: 100000401085}
   m_Layer: 5
   m_Name: Slot1_8
   m_TagString: Untagged
@@ -1197,9 +1302,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 1
   icon: {fileID: 100000501083}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000401085}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000401085
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000401080}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &301487469513113492
 Canvas:
   m_ObjectHideFlags: 0
@@ -1235,6 +1352,7 @@ GameObject:
   - component: {fileID: 100000402002}
   - component: {fileID: 100000402003}
   - component: {fileID: 4788614022028970261}
+  - component: {fileID: 100000402005}
   m_Layer: 5
   m_Name: Slot2_0
   m_TagString: Untagged
@@ -1293,9 +1411,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 2
   icon: {fileID: 100000502003}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000402005}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000402005
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000402000}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &4788614022028970261
 Canvas:
   m_ObjectHideFlags: 0
@@ -1331,6 +1461,7 @@ GameObject:
   - component: {fileID: 100000402012}
   - component: {fileID: 100000402013}
   - component: {fileID: 2834821364128010318}
+  - component: {fileID: 100000402015}
   m_Layer: 5
   m_Name: Slot2_1
   m_TagString: Untagged
@@ -1389,9 +1520,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 2
   icon: {fileID: 100000502013}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000402015}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000402015
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000402010}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &2834821364128010318
 Canvas:
   m_ObjectHideFlags: 0
@@ -1427,6 +1570,7 @@ GameObject:
   - component: {fileID: 100000402022}
   - component: {fileID: 100000402023}
   - component: {fileID: 8723797028899214351}
+  - component: {fileID: 100000402025}
   m_Layer: 5
   m_Name: Slot2_2
   m_TagString: Untagged
@@ -1485,9 +1629,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 2
   icon: {fileID: 100000502023}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000402025}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000402025
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000402020}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &8723797028899214351
 Canvas:
   m_ObjectHideFlags: 0
@@ -1523,6 +1679,7 @@ GameObject:
   - component: {fileID: 100000402032}
   - component: {fileID: 100000402033}
   - component: {fileID: 1482333999458683564}
+  - component: {fileID: 100000402035}
   m_Layer: 5
   m_Name: Slot2_3
   m_TagString: Untagged
@@ -1581,9 +1738,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 2
   icon: {fileID: 100000502033}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000402035}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000402035
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000402030}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &1482333999458683564
 Canvas:
   m_ObjectHideFlags: 0
@@ -1619,6 +1788,7 @@ GameObject:
   - component: {fileID: 100000402042}
   - component: {fileID: 100000402043}
   - component: {fileID: 2156630888574100661}
+  - component: {fileID: 100000402045}
   m_Layer: 5
   m_Name: Slot2_4
   m_TagString: Untagged
@@ -1677,9 +1847,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 2
   icon: {fileID: 100000502043}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000402045}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000402045
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000402040}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &2156630888574100661
 Canvas:
   m_ObjectHideFlags: 0
@@ -1715,6 +1897,7 @@ GameObject:
   - component: {fileID: 100000402052}
   - component: {fileID: 100000402053}
   - component: {fileID: 5941414824297812591}
+  - component: {fileID: 100000402055}
   m_Layer: 5
   m_Name: Slot2_5
   m_TagString: Untagged
@@ -1773,9 +1956,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 2
   icon: {fileID: 100000502053}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000402055}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000402055
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000402050}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &5941414824297812591
 Canvas:
   m_ObjectHideFlags: 0
@@ -1811,6 +2006,7 @@ GameObject:
   - component: {fileID: 100000402062}
   - component: {fileID: 100000402063}
   - component: {fileID: 3013917741582020832}
+  - component: {fileID: 100000402065}
   m_Layer: 5
   m_Name: Slot2_6
   m_TagString: Untagged
@@ -1869,9 +2065,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 2
   icon: {fileID: 100000502063}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000402065}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000402065
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000402060}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &3013917741582020832
 Canvas:
   m_ObjectHideFlags: 0
@@ -1907,6 +2115,7 @@ GameObject:
   - component: {fileID: 100000402072}
   - component: {fileID: 100000402073}
   - component: {fileID: 6617911595139332526}
+  - component: {fileID: 100000402075}
   m_Layer: 5
   m_Name: Slot2_7
   m_TagString: Untagged
@@ -1965,9 +2174,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 2
   icon: {fileID: 100000502073}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000402075}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000402075
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000402070}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &6617911595139332526
 Canvas:
   m_ObjectHideFlags: 0
@@ -2003,6 +2224,7 @@ GameObject:
   - component: {fileID: 100000402082}
   - component: {fileID: 100000402083}
   - component: {fileID: 5705644322950148437}
+  - component: {fileID: 100000402085}
   m_Layer: 5
   m_Name: Slot2_8
   m_TagString: Untagged
@@ -2061,9 +2283,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 2
   icon: {fileID: 100000502083}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000402085}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000402085
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000402080}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &5705644322950148437
 Canvas:
   m_ObjectHideFlags: 0
@@ -2099,6 +2333,7 @@ GameObject:
   - component: {fileID: 100000403002}
   - component: {fileID: 100000403003}
   - component: {fileID: 4705095658317582194}
+  - component: {fileID: 100000403005}
   m_Layer: 5
   m_Name: Slot3_0
   m_TagString: Untagged
@@ -2157,9 +2392,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 3
   icon: {fileID: 100000503003}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000403005}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000403005
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000403000}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &4705095658317582194
 Canvas:
   m_ObjectHideFlags: 0
@@ -2195,6 +2442,7 @@ GameObject:
   - component: {fileID: 100000403012}
   - component: {fileID: 100000403013}
   - component: {fileID: 1089804263301386625}
+  - component: {fileID: 100000403015}
   m_Layer: 5
   m_Name: Slot3_1
   m_TagString: Untagged
@@ -2253,9 +2501,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 3
   icon: {fileID: 100000503013}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000403015}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000403015
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000403010}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &1089804263301386625
 Canvas:
   m_ObjectHideFlags: 0
@@ -2291,6 +2551,7 @@ GameObject:
   - component: {fileID: 100000403022}
   - component: {fileID: 100000403023}
   - component: {fileID: 7188940531954105166}
+  - component: {fileID: 100000403025}
   m_Layer: 5
   m_Name: Slot3_2
   m_TagString: Untagged
@@ -2349,9 +2610,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 3
   icon: {fileID: 100000503023}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000403025}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000403025
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000403020}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &7188940531954105166
 Canvas:
   m_ObjectHideFlags: 0
@@ -2387,6 +2660,7 @@ GameObject:
   - component: {fileID: 100000403032}
   - component: {fileID: 100000403033}
   - component: {fileID: 2671225667059646869}
+  - component: {fileID: 100000403035}
   m_Layer: 5
   m_Name: Slot3_3
   m_TagString: Untagged
@@ -2445,9 +2719,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 3
   icon: {fileID: 100000503033}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000403035}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000403035
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000403030}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &2671225667059646869
 Canvas:
   m_ObjectHideFlags: 0
@@ -2483,6 +2769,7 @@ GameObject:
   - component: {fileID: 100000403042}
   - component: {fileID: 100000403043}
   - component: {fileID: 1047307898379845058}
+  - component: {fileID: 100000403045}
   m_Layer: 5
   m_Name: Slot3_4
   m_TagString: Untagged
@@ -2541,9 +2828,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 3
   icon: {fileID: 100000503043}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000403045}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000403045
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000403040}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &1047307898379845058
 Canvas:
   m_ObjectHideFlags: 0
@@ -2579,6 +2878,7 @@ GameObject:
   - component: {fileID: 100000403052}
   - component: {fileID: 100000403053}
   - component: {fileID: 4429019967131243093}
+  - component: {fileID: 100000403055}
   m_Layer: 5
   m_Name: Slot3_5
   m_TagString: Untagged
@@ -2637,9 +2937,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 3
   icon: {fileID: 100000503053}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000403055}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000403055
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000403050}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &4429019967131243093
 Canvas:
   m_ObjectHideFlags: 0
@@ -2675,6 +2987,7 @@ GameObject:
   - component: {fileID: 100000403062}
   - component: {fileID: 100000403063}
   - component: {fileID: 5839118370976906207}
+  - component: {fileID: 100000403065}
   m_Layer: 5
   m_Name: Slot3_6
   m_TagString: Untagged
@@ -2733,9 +3046,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 3
   icon: {fileID: 100000503063}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000403065}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000403065
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000403060}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &5839118370976906207
 Canvas:
   m_ObjectHideFlags: 0
@@ -2771,6 +3096,7 @@ GameObject:
   - component: {fileID: 100000403072}
   - component: {fileID: 100000403073}
   - component: {fileID: 8804642859107751010}
+  - component: {fileID: 100000403075}
   m_Layer: 5
   m_Name: Slot3_7
   m_TagString: Untagged
@@ -2829,9 +3155,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 3
   icon: {fileID: 100000503073}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000403075}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000403075
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000403070}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &8804642859107751010
 Canvas:
   m_ObjectHideFlags: 0
@@ -2867,6 +3205,7 @@ GameObject:
   - component: {fileID: 100000403082}
   - component: {fileID: 100000403083}
   - component: {fileID: 1338696925706068210}
+  - component: {fileID: 100000403085}
   m_Layer: 5
   m_Name: Slot3_8
   m_TagString: Untagged
@@ -2925,9 +3264,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   row: 3
   icon: {fileID: 100000503083}
-  canvasGroup: {fileID: 0}
+  canvasGroup: {fileID: 100000403085}
   dimmedAlpha: 0.35
   trainingAlpha: 0.55
+--- !u!225 &100000403085
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000403080}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!223 &1338696925706068210
 Canvas:
   m_ObjectHideFlags: 0

@@ -27,6 +27,7 @@ public class EngineerCameraFollow : MonoBehaviour
     [Min(0f)] public float skylineExtraView = .6f;
 
     Camera cam;
+    EngineerController followTarget;
     Vector3 cameraVelocity;
     Vector3 backgroundStart, cameraStart;
     Vector3 backgroundMinOffset, backgroundMaxOffset;
@@ -53,13 +54,18 @@ public class EngineerCameraFollow : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!target) target = EngineerController.Active;
-        if (!target) return;
+        var current = target && target.isActiveAndEnabled ? target : EngineerController.Active;
+        if (followTarget != current)
+        {
+            followTarget = current;
+            cameraVelocity = Vector3.zero;
+        }
+        if (!current) return;
 
         cam.orthographicSize = Mathf.Lerp(
-            cam.orthographicSize, target.cameraViewSize, 1f - Mathf.Exp(-8f * Time.deltaTime));
+            cam.orthographicSize, current.cameraViewSize, 1f - Mathf.Exp(-8f * Time.deltaTime));
 
-        Vector3 desired = ClampCamera(target.transform.position + Vector3.up * skylineExtraView);
+        Vector3 desired = ClampCamera(current.transform.position + Vector3.up * skylineExtraView);
         desired.z = transform.position.z;
         transform.position = Vector3.SmoothDamp(
             transform.position, desired, ref cameraVelocity, cameraSmoothTime);
