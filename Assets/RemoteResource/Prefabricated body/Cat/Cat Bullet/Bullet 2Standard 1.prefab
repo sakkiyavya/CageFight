@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 5307726870500953450}
   - component: {fileID: 3297985235737081036}
   - component: {fileID: 4439173213890702400}
+  - component: {fileID: 8411303901630700005}
   m_Layer: 6
   m_Name: Bullet 2Standard 1
   m_TagString: Untagged
@@ -213,3 +214,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be093fd393322994f83442f937bc3a11, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &8411303901630700005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2732649556314468933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5159582426af4db091eae9fb59189754, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  style: 4
+  material: {fileID: 2100000, guid: af976f13ee294f72bb8a88893591ebac, type: 2}

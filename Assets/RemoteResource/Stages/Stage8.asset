@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: Stage8
   m_EditorClassIdentifier: 
   stageId: 8
+  chapterId: 1
   stageType: 1
   DefenseTime: 0
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: -1076785467, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: 1363519203, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: -1876860874, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
-  - {fileID: 672597462, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -823088979, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: 92428464, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -1042530612, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
@@ -71,6 +71,7 @@ MonoBehaviour:
     defenseSpendRatio: 0.4
     surplusSeconds: 10
     strategy: 1
+    darkTechAdvanceSeconds: 0
     threatThreshold: 500
     defendRadius: 12
     homeGridPosition: {x: 60, y: 3}
@@ -96,16 +97,15 @@ MonoBehaviour:
     maxDarkBarracks: 0
     maxSentries: 3
     troopUnlocks:
-    - troop: {fileID: 11400000, guid: 1325a0c91aad48e9bdddb408f92f6c4d, type: 2}
+    - troop: {fileID: 11400000, guid: c80465553d454c0ab887a8044cd63821, type: 2}
       unlockTime: 0
+      preferred: 0
     - troop: {fileID: 11400000, guid: 7a374a17331a45a59ffac658c78ddb0a, type: 2}
-      unlockTime: 0
-    - troop: {fileID: 11400000, guid: 0a6cd193cd6c49c0ba305251867c928c, type: 2}
-      unlockTime: 0
-    - troop: {fileID: 11400000, guid: ada45bfd0eb84bbebbe18b8d615e751b, type: 2}
-      unlockTime: 0
-    - troop: {fileID: 11400000, guid: 55afce3036b849dfa0b8d17b516321a3, type: 2}
-      unlockTime: 0
+      unlockTime: 20
+      preferred: 0
+    - troop: {fileID: 11400000, guid: 1438486b41fb4017a901c79e669a3286, type: 2}
+      unlockTime: 55
+      preferred: 1
   globalRules: []
   victoryGoldBars: 80
   victoryDiamonds: 40

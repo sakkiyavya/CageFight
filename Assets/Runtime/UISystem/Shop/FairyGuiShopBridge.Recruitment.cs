@@ -8,7 +8,7 @@ public sealed partial class FairyGuiShopBridge
     private readonly GComponent[] recruitCards = new GComponent[DailyRecruitment.Slots];
     private readonly GLoader[] recruitIcons = new GLoader[DailyRecruitment.Slots];
     private readonly GTextField[] recruitNames = new GTextField[DailyRecruitment.Slots];
-    private readonly GLoader[] recruitGoldIcons = new GLoader[DailyRecruitment.Slots];
+    private readonly GLoader[] recruitDiamondIcons = new GLoader[DailyRecruitment.Slots];
     private readonly GTextField[] recruitPrices = new GTextField[DailyRecruitment.Slots];
     private readonly GTextField[] recruitActions = new GTextField[DailyRecruitment.Slots];
     private readonly GObject[] recruitButtons = new GObject[DailyRecruitment.Slots];
@@ -40,14 +40,14 @@ public sealed partial class FairyGuiShopBridge
             icon.SetSize(161, 140);
             card.AddChild(icon);
             recruitIcons[i] = icon;
-            var gold = new GLoader
+            var diamond = new GLoader
             {
-                url = "ui://cgshop01tb9fvoo", fill = FillType.Scale, align = AlignType.Center,
+                url = ShopSecondaryDialogs.Diamond, fill = FillType.Scale, align = AlignType.Center,
                 verticalAlign = VertAlignType.Middle, touchable = false
             };
-            gold.SetSize(24, 30);
-            card.AddChild(gold);
-            recruitGoldIcons[i] = gold;
+            diamond.SetSize(28, 28);
+            card.AddChild(diamond);
+            recruitDiamondIcons[i] = diamond;
             var price = RecruitLabel(card, 0, 0, 160, 30, 23, true);
             price.singleLine = true;
             price.autoSize = AutoSizeType.Both;
@@ -94,7 +94,7 @@ public sealed partial class FairyGuiShopBridge
             bool eligible = found && DailyRecruitment.Eligible(user, product);
             recruitNames[i].text = found ? product.recruitName : "已下架";
             recruitIcons[i].texture = found ? RecruitTexture(product.recruitIcon) : null;
-            SetRecruitPrice(i, eligible ? product.recruitGoldPrice : 0);
+            SetRecruitPrice(i, eligible ? product.recruitDiamondPrice : 0);
             if (recruitButtons[i] == null) continue;
             recruitButtons[i].touchable = eligible && !recruitAdInProgress;
             recruitActions[i].text = owned ? "已获得" : eligible ? "招募" : "不可招募";
@@ -115,7 +115,7 @@ public sealed partial class FairyGuiShopBridge
 
     private void SetRecruitPrice(int index, int amount)
     {
-        var icon = recruitGoldIcons[index];
+        var icon = recruitDiamondIcons[index];
         var number = recruitPrices[index];
         icon.visible = number.visible = amount > 0;
         if (amount <= 0) return;
@@ -140,15 +140,15 @@ public sealed partial class FairyGuiShopBridge
         if (recruitAdInProgress || batch == null || index >= batch.offers.Count
             || !ShopProductCatalog.TryGetProduct(batch.offers[index], out var product)
             || !DailyRecruitment.Eligible(user, product)) return;
-        bool afford = user.GoldBarCount >= product.recruitGoldPrice;
-        ShopSecondaryDialogs.Confirm(this, afford ? "确认招募" : "金条不足", product.recruitName, () =>
+        bool afford = user.DiamondCount >= product.recruitDiamondPrice;
+        ShopSecondaryDialogs.Confirm(this, afford ? "确认招募" : "钻石不足", product.recruitName, () =>
         {
             bool acquired = _shopVisible && DailyRecruitment.Buy(user, batch, product);
             recruitNotice = acquired ? null : "招募失败，请检查名单与余额";
             RefreshCurrencyText();
             RefreshRecruitment();
             if (acquired) ShopSecondaryDialogs.ItemReward(product.recruitName, RecruitTexture(product.recruitIcon));
-        }, ShopSecondaryDialogs.Gold, product.recruitGoldPrice, afford, RecruitTexture(product.recruitIcon), purchase: true);
+        }, ShopSecondaryDialogs.Diamond, product.recruitDiamondPrice, afford, RecruitTexture(product.recruitIcon), purchase: true);
     }
 
     private void ConfirmRefresh()

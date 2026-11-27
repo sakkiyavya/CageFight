@@ -13,11 +13,15 @@ MonoBehaviour:
   m_Name: Stage15
   m_EditorClassIdentifier: 
   stageId: 15
+  chapterId: 1
   stageType: 0
   DefenseTime: 500
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: -1734723383, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: 1530857509, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -62552608, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: 1363519203, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: 672597462, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
@@ -36,7 +40,10 @@ MonoBehaviour:
   animatorControllers: []
   sprites: []
   useIncomeCurve: 1
-  guideDialogues: []
+  guideDialogues:
+  - avatarSpriteKey: Guide_8
+    text: "\u6765\u6D3B\u4E86\uFF01"
+    audioKey: 
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0
@@ -45,11 +52,11 @@ MonoBehaviour:
     stepAmount: 10
   hasPlayerStartGold: 1
   playerStartGold: 2000
-  enemyBarracksLevel: 10
-  enemyDarkBarracksLevel: 10
-  enemySentryTowerLevel: 10
-  enemyDefenseMagicLevel: 5
-  enemyAttackMagicLevel: 5
+  enemyBarracksLevel: 12
+  enemyDarkBarracksLevel: 12
+  enemySentryTowerLevel: 12
+  enemyDefenseMagicLevel: 7
+  enemyAttackMagicLevel: 7
   enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
@@ -60,68 +67,41 @@ MonoBehaviour:
     - startTime: 0
       endTime: 300
       stepInterval: 10
-      stepAmount: 10
+      stepAmount: 13
     reserve: 0
     defenseSpendRatio: 0.4
     surplusSeconds: 10
     strategy: 2
+    darkTechAdvanceSeconds: 0
     threatThreshold: 500
     defendRadius: 12
     homeGridPosition: {x: 60, y: 3}
     buildSlots:
     - buildingType: 1
-      gridPosition: {x: 58, y: 6}
-    - buildingType: 1
-      gridPosition: {x: 57, y: 3}
-    - buildingType: 1
-      gridPosition: {x: 55, y: 6}
-    - buildingType: 1
-      gridPosition: {x: 54, y: 3}
+      gridPosition: {x: 55, y: 5}
     - buildingType: 2
-      gridPosition: {x: 52, y: 6}
-    - buildingType: 2
-      gridPosition: {x: 51, y: 3}
+      gridPosition: {x: 38, y: 3}
     - buildingType: 3
-      gridPosition: {x: 48, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 48, y: 2}
-    - buildingType: 3
-      gridPosition: {x: 48, y: 6}
-    - buildingType: 3
-      gridPosition: {x: 45, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 45, y: 2}
-    randomizeBuildOrder: 1
+      gridPosition: {x: 49, y: 6}
+    randomizeBuildOrder: 0
     buildGapRange: {x: 1.5, y: 5}
-    positionJitter: 1
-    maxBarracks: 4
-    maxDarkBarracks: 2
-    maxSentries: 5
+    positionJitter: 0
+    maxBarracks: 1
+    maxDarkBarracks: 1
+    maxSentries: 1
     troopUnlocks:
-    - troop: {fileID: 11400000, guid: 8edda74ef25f48d9aeb54a0acc858dc6, type: 2}
+    - troop: {fileID: 11400000, guid: 1325a0c91aad48e9bdddb408f92f6c4d, type: 2}
       unlockTime: 0
+      preferred: 0
+    - troop: {fileID: 11400000, guid: 026c88abb6be4a0686493fbba68b455e, type: 2}
+      unlockTime: 60
       preferred: 1
-    - troop: {fileID: 11400000, guid: c80465553d454c0ab887a8044cd63821, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: 278325967edcda5429ae294ac904c073, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: 1438486b41fb4017a901c79e669a3286, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: a232f8922195f33418bb445cb87404b3, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: 1dcc8a68ee6d41c88d3c618294578a0b, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: 881ab067d3ea4a71813003b32bc16446, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: e397ca315598429481457681f7583c64, type: 2}
-      unlockTime: 0
-      preferred: 0
+    - troop: {fileID: 11400000, guid: ada45bfd0eb84bbebbe18b8d615e751b, type: 2}
+      unlockTime: 126
+      preferred: 1
+    - troop: {fileID: 11400000, guid: 55afce3036b849dfa0b8d17b516321a3, type: 2}
+      unlockTime: 265
+      preferred: 1
   globalRules: []
   victoryGoldBars: 30
   victoryDiamonds: 20

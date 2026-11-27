@@ -61,6 +61,16 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
         return sprite;
     }
 
+    Texture2D rotaryWorkbenchArt;
+
+    public Texture2D PreviewTexture(int index)
+    {
+        if (index != EngineerWeaponEquipment.SteamRotaryCannonIndex) return BodyTexture(index);
+        if (!rotaryWorkbenchArt)
+            rotaryWorkbenchArt = Resources.Load<Texture2D>("FairyGUI/EngineerWeapons/SteamRotaryCannonWorkbench");
+        return rotaryWorkbenchArt ? rotaryWorkbenchArt : BodyTexture(index);
+    }
+
     public Texture2D BodyTexture(int index)
     {
         return index switch
@@ -72,7 +82,9 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
             EngineerWeaponEquipment.StormOrbIndex => stormOrb.bodyTexture,
             EngineerWeaponEquipment.SlagBlunderbussIndex => slagBlunderbuss.bodyTexture,
             EngineerWeaponEquipment.PneumaticFistIndex => pneumaticFist.bodyTexture,
-            _ => null
+            EngineerWeaponEquipment.CollapseWinchIndex => collapseWinch.bodyTexture,
+            EngineerWeaponEquipment.SteamRotaryCannonIndex => steamRotaryCannon.bodyTexture,
+            _ => WorkshopWeapon(index)?.bodyTexture
         };
     }
 
@@ -80,6 +92,7 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
     public sealed class Bell : Common
     {
         public AudioClip danceSound;
+        public AudioClip[] tossSounds, orbitSounds, pulseSounds, scatterSounds;
         [InspectorName("伤害半径"), Min(.01f)] public float Radius = 1.65f;
         [InspectorName("投掷射程"), Min(.01f)] public float ThrowRange = 5.5f;
         [InspectorName("投掷速度"), Min(.01f)] public float TossSpeed = 11f;
@@ -106,8 +119,9 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
     [Serializable]
     public sealed class Fan : Common
     {
+        public const int MaxShards = 9;
         public Texture2D openTexture;
-        [Range(1, 9)] public int burstCount = 5;
+        [Range(1, MaxShards)] public int burstCount = 5;
         [Min(.01f)] public float collisionRadius = .1f;
         [InspectorName("射程"), Min(.01f)] public float Range = 6.5f;
         [InspectorName("弹片速度"), Min(.01f)] public float Speed = 12f;
@@ -120,6 +134,7 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
     [Serializable]
     public sealed class Sword : Common
     {
+        public AudioClip[] ascendSounds, crossSounds, contactSounds, gatherSounds, plungeSounds, strikeSounds, returnSounds;
         [Min(.01f)] public float Range = 5.8f;
         [Min(.01f)] public float Cooldown = 1.6f;
         [Min(0)] public float DamageMultiplier = .55f;
@@ -146,6 +161,7 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
 
         public Texture2D shellTexture;
         public AudioClip chargeSound;
+        public AudioClip[] chargeSounds, releaseSounds, flightSounds, strikeSounds, forkSounds;
         [Min(.01f)] public float Range = 6.5f;
         [Min(.01f)] public float Speed = 10f;
         [Min(.01f)] public float chargeTime = .42f;
@@ -162,6 +178,7 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
         public Texture2D openValveTexture;
         public AudioClip chargeSound;
         public AudioClip ventSound;
+        public AudioClip[] heatSounds, blastSounds, spraySounds, sizzleSounds, ventSounds, shutSounds;
         [Min(.01f)] public float range = 3.4f;
         [Range(1f, 80f)] public float halfAngle = 32f;
         [Min(1f)] public float aimTurnSpeed = 420f;
@@ -176,6 +193,7 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
     {
         public Texture2D closedTexture;
         public AudioClip ventSound;
+        public AudioClip[] pumpSounds, releaseSounds, impactSounds, bumpSounds, retractSounds, seatSounds;
         [Min(.1f)] public float range = 3.6f;
         [Min(.01f)] public float hitRadius = .36f;
         [Min(.01f)] public float chargeTime = .28f;
@@ -188,6 +206,95 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
         [Min(.01f)] public float minimumLaunchDistance = 1.1f;
     }
 
+    [Serializable]
+    public sealed class CollapseWinch : Common
+    {
+        public AudioClip chargeSound, collapseSound;
+        public AudioClip[] windSounds, castSounds, flightSounds, anchorSounds, drawSounds, latchSounds, breakSounds, waveSounds;
+        [Min(.1f)] public float range = 6.6f;
+        [Min(.1f)] public float radius = 2.65f;
+        [Min(.01f)] public float chargeTime = .36f;
+        [Min(.01f)] public float flightSpeed = 11f;
+        [Min(.01f)] public float pullTime = .62f;
+        [Min(.01f)] public float holdTime = .28f;
+        [Min(.01f)] public float cooldown = 2.6f;
+        [Min(0)] public float damageMultiplier = 1.05f;
+    }
+
+    [Serializable]
+    public class Workshop : Common
+    {
+        [Min(.1f)] public float range = 3f;
+        [Min(.01f)] public float chargeTime = .3f;
+        [Min(.01f)] public float cooldown = 2f;
+        [Min(0)] public float damageMultiplier = 1f;
+    }
+
+    [Serializable]
+    public sealed class RatchetAxe : Workshop
+    {
+        public AudioClip[] drawbackSounds, clutchSounds, swingSounds, hitSounds, followHitSounds, scrapeSounds, recoverSounds, seatSounds;
+    }
+
+    [Serializable]
+    public sealed class RailKnife : Workshop
+    {
+        public AudioClip[] railSounds, releaseSounds, outboundSounds, cutSounds, pierceSounds, turnSounds, inboundSounds, catchSounds;
+    }
+
+    public RatchetAxe ratchetAxe = new RatchetAxe { range = 3.25f, chargeTime = .42f, cooldown = 2.25f, damageMultiplier = 1.08f, knockback = 1.5f };
+    public RailKnife railKnife = new RailKnife { range = 6.3f, chargeTime = .23f, cooldown = 1.7f, damageMultiplier = .86f, knockback = .35f };
+    [Serializable]
+    public sealed class PressureHammer : Workshop
+    {
+        public AudioClip[] liftSounds, valveSounds, dropSounds, impactSounds, outerSounds, aftershockSounds, retrieveSounds, seatSounds;
+    }
+
+    public PressureHammer pressureHammer = new PressureHammer { range = 5.6f, chargeTime = .38f, cooldown = 2.7f, damageMultiplier = .78f, knockback = .85f };
+    [Serializable]
+    public sealed class FurnaceMask : Workshop
+    {
+        public AudioClip[] braceSounds, repelSounds, swallowSounds, igniteSounds, breathSounds, scorchSounds, embersSounds, settleSounds;
+    }
+
+    public FurnaceMask furnaceMask = new FurnaceMask { followOffset = new Vector2(1.65f, .88f), range = 2.75f, cooldown = 2.3f, damageMultiplier = .70f, knockback = .65f };
+    [Serializable]
+    public sealed class WindFan : Workshop
+    {
+        public AudioClip[] openSounds, wallSounds, pushSounds, flickSounds, slipSounds, foldSounds, seatSounds;
+    }
+
+    public WindFan windFan = new WindFan { followOffset = new Vector2(1.85f, .88f), cooldown = 2.1f };
+
+    public Workshop WorkshopWeapon(int index) => index switch
+    {
+        EngineerWeaponEquipment.RatchetAxeIndex => ratchetAxe,
+        EngineerWeaponEquipment.RailKnifeIndex => railKnife,
+        EngineerWeaponEquipment.PressureHammerIndex => pressureHammer,
+        EngineerWeaponEquipment.FurnaceMaskIndex => furnaceMask,
+        EngineerWeaponEquipment.WindFanIndex => windFan,
+        _ => null
+    };
+
+    [Serializable]
+    public sealed class RotaryCannon : Common
+    {
+        public const int AccelerationIntervals = 3;
+
+        public static float ShotInterval(int shotsFired) =>
+            Mathf.Lerp(.15f, .088f, Mathf.Clamp01((shotsFired - 1) / (float)AccelerationIntervals));
+
+        public Texture2D effectsAtlas;
+        public RivetProjectile tracerPrefab;
+        public AudioClip spinSound, ventSound;
+        [Min(.1f)] public float range = 8.2f;
+        [Min(.1f)] public float shotSpeed = 13f;
+        [Min(.01f)] public float spinUp = .50f, burst = 1.20f, vent = .72f, cooldown = 1.55f;
+        [Min(0f)] public float damageMultiplier = .30f;
+    }
+
+    public RotaryCannon steamRotaryCannon = new RotaryCannon { followOffset = new Vector2(-.95f, 2.5f), knockback = .08f };
+    public CollapseWinch collapseWinch = new CollapseWinch { knockback = 2.7f };
     public PneumaticFist pneumaticFist = new PneumaticFist { knockback = 2.8f };
     public SlagBlunderbuss slagBlunderbuss = new SlagBlunderbuss();
     public StormOrb stormOrb = new StormOrb();

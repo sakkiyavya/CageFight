@@ -78,8 +78,20 @@ public class GameplayState : SceneStateBase
     /// 退出局内流程，释放工程师，并清理场上所有由对象池生成的局内实体。
     /// </summary>
     /// <returns>局内状态的退出协程。</returns>
+    public override IEnumerator Exit()
+    {
+        if (GameOverManager.Instance != null && GameOverManager.Instance.IsGameOver)
+        {
+            foreach (var module in StateModules)
+                if (module != null) module.gameObject.SetActive(false);
+        }
+
+        yield return base.Exit();
+    }
+
     protected override IEnumerator OnExit()
     {
+        FairyGuiBattleBridge.CancelActiveInput();
         // 先停用全部敌方指挥官：防止进入结算后 AI 继续决策、在地图上盖出新建筑。
         if (enemyCommanders != null)
         {
@@ -90,6 +102,23 @@ public class GameplayState : SceneStateBase
             }
         }
 
+        if (goalTracker != null)
+            goalTracker.Clear();
+
+        var result = GameOverManager.Instance;
+        if (result != null && result.IsVictory)
+            yield return BattleResultPresentation.PlayIntro();
+        else if (result != null && result.DefeatReason != BattleDefeatReason.None)
+        {
+            yield return BattleResultPresentation.PlayDefeat(result.DefeatReason, result.DefeatFocus, ReleaseBattleObjects);
+            if (BattleResultPresentation.IsOpen) yield break;
+        }
+
+        ReleaseBattleObjects();
+    }
+
+    private void ReleaseBattleObjects()
+    {
         if (playerLoadoutSpawner)
             playerLoadoutSpawner.ReleaseSpawnedEngineer();
 
@@ -97,14 +126,6 @@ public class GameplayState : SceneStateBase
         // 工程师已先释放（处于停用状态），不会被重复回收；非池化对象保持原位。
         if (GameObjectPool.Instance != null)
             GameObjectPool.Instance.ReleaseAllActive();
-
-        // 胜负判定结束：隐藏倒计时、停止判定（防止退出局内后仍触发结算）。
-        if (goalTracker != null)
-            goalTracker.Clear();
-
-        // TODO: 停止局内计时器
-        // TODO: 清理网格占用数据
-        yield return null;
     }
 
     /// <summary>

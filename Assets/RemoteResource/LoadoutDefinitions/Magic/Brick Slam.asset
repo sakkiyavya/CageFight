@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98659304213c8dc4d8cc24a2779e7a17, type: 3}
+  m_Name: Brick Slam
+  m_EditorClassIdentifier: 
+  id: brick_slam
+  displayName: "\u4E00\u677F\u7816"
+  iconKey: Brick Slam Icon
+  cooldown: 12
+  description: "\u5927\u677F\u7816\uFF01"
+  goldCost: 100
+  castPrefabKey: Brick Slam Spell
+  deliveryType: 0
+  directCastTime: 0.68
+  releaseMode: 1
+  spawnOffset: {x: 0, y: 0, z: 0}
+  faceEngineerDirection: 0
+  dragAim: 1
+  aimFromGround: 1
+  maxDistance: 8
+  arcHeight: 1
+  flightTime: 0.48
+  showWarningCircle: 0
+  warningCircleKey: 
+  warningCircleScale: 1
+  editorIcon: {fileID: 21300000, guid: dc07b36bb13a4e80be8acdef84416db2, type: 3}
+  editorCastPrefab: {fileID: 100000, guid: b08263a0e42448918fa9dac0deff20fd, type: 3}
+  editorWarningCircle: {fileID: 0}

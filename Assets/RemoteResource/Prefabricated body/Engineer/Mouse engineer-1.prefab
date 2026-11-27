@@ -5461,9 +5461,40 @@ MonoBehaviour:
   muzzle: {fileID: 789997492378175849}
   accents: {fileID: 4763906756774237026}
   magneticArc: {fileID: 665727217768973563}
-  shotSound: {fileID: 8300000, guid: b2aec6dff3d82f9459937c4bb155c6c9, type: 3}
-  dockSound: {fileID: 8300000, guid: f3270c2516dc2af4ea8671029fc9c7eb, type: 3}
-  volume: 0.22
+  shotSound: {fileID: 8300000, guid: e40c585efd174a1faf6ef95b87ceed76, type: 3}
+  dockSound: {fileID: 8300000, guid: 061624c8d2a7498fa52a89e704b0b6af, type: 3}
+  wrenchSounds:
+    charge:
+    - {fileID: 8300000, guid: 6218b12c495d4ddda9fbdd793e067a0a, type: 3}
+    - {fileID: 8300000, guid: 10fcbcedbcf74c19af0a8631ce801a9b, type: 3}
+    - {fileID: 8300000, guid: 0b8dcdd9e7924a7a8efe3eb623a0c379, type: 3}
+    - {fileID: 8300000, guid: 5c3becefbe4946a285d65dbffc48a22c, type: 3}
+    release:
+    - {fileID: 8300000, guid: e40c585efd174a1faf6ef95b87ceed76, type: 3}
+    - {fileID: 8300000, guid: d152d456e17347a1a1ba650bcf80c1fb, type: 3}
+    - {fileID: 8300000, guid: 6e0157b9f0eb402b8981610bcfbd99c3, type: 3}
+    - {fileID: 8300000, guid: d3b38177a35d43929cb8ee1ed9fbd362, type: 3}
+    outbound:
+    - {fileID: 8300000, guid: 00d5361ccc9b435c8033717c497c5ffd, type: 3}
+    - {fileID: 8300000, guid: 39fa1705da91472da339c1540876b55f, type: 3}
+    - {fileID: 8300000, guid: 8941dc7d7383480895d3ef41e431477a, type: 3}
+    - {fileID: 8300000, guid: 07fa0497f4254551a81e2e31a3371759, type: 3}
+    turn:
+    - {fileID: 8300000, guid: 6bfd85d217ba4cac9d99a917117d270b, type: 3}
+    - {fileID: 8300000, guid: edcb39e045ed417096775bc16e28f616, type: 3}
+    - {fileID: 8300000, guid: 54bb01b404e6468595b0b064a598859b, type: 3}
+    - {fileID: 8300000, guid: 551ac9b76c84471da46b24ddeae1a6b1, type: 3}
+    inbound:
+    - {fileID: 8300000, guid: 69675f5ce9ac4f618a0436bbd08a3d0f, type: 3}
+    - {fileID: 8300000, guid: 04104034981c43b09f4eb05928a1b149, type: 3}
+    - {fileID: 8300000, guid: a74962276a764b0fa014ae8113dbd057, type: 3}
+    - {fileID: 8300000, guid: 73c1060823f34404bca54c5aa8214ca2, type: 3}
+    catchSounds:
+    - {fileID: 8300000, guid: 061624c8d2a7498fa52a89e704b0b6af, type: 3}
+    - {fileID: 8300000, guid: 076f7ebcb19b41e3b42beb9b45684ad1, type: 3}
+    - {fileID: 8300000, guid: 1200f889e0e14592b1108f3b011596e6, type: 3}
+    - {fileID: 8300000, guid: daa06f867dc44fe8b384a59c3e4d091f, type: 3}
+  volume: 1
   motion: 1
 --- !u!1 &6071582113968942456
 GameObject:

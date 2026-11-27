@@ -21,6 +21,8 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
     Collider2D targetCollider;
     SpriteRenderer ownerArt, orb, bolt;
     Transform visuals;
+    Transform burstAudio;
+    int soundTake;
     UniversalWeaponAccents accents;
     LineRenderer trail;
     Vector3 follow, velocity, boltPosition, burstPosition;
@@ -37,6 +39,8 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
         ownerArt = GetComponent<SpriteRenderer>();
         visuals = new GameObject("StormOrbVisuals").transform;
         visuals.SetParent(transform, false);
+        burstAudio = new GameObject("Storm discharge audio").transform;
+        burstAudio.SetParent(visuals, false);
         orb = MakeSprite("StormCore", Tuning.bodyTexture);
         bolt = MakeSprite("BallLightning", Tuning.projectileTexture);
         for (int i = 0; i < shells.Length; i++) shells[i] = MakeSprite("BronzeShell", Tuning.shellTexture, false);
@@ -83,11 +87,19 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
 
     void ResetAttack()
     {
+        if (positioned && AudioManager.Instance)
+        {
+            AudioManager.Instance.StopEffectsAt(orb.transform);
+            AudioManager.Instance.StopEffectsAt(bolt.transform);
+            AudioManager.Instance.StopEffectsAt(burstAudio);
+        }
+        soundTake = -1;
         positioned = false;
         target = null;
         targetCollider = null;
         chargeAt = firedAt = burstAt = float.NegativeInfinity;
-        nextShot = nextScan = nextSpark = Time.time;
+        nextShot = float.PositiveInfinity;
+        nextScan = nextSpark = Time.time;
         remaining = 0f;
         bolt.enabled = false;
         if (trail) trail.enabled = false;
@@ -105,7 +117,8 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
             return;
         }
         visuals.gameObject.SetActive(true);
-        if (Time.deltaTime <= 0f) return;
+        if (Time.deltaTime <= 0f ||
+            !EngineerWeaponEquipment.TryArmFirstAttack(ref nextShot, Tuning.Cooldown)) return;
 
         float now = Time.time;
         Vector3 desired = Tuning.FollowPosition(transform.position, now);
@@ -119,6 +132,7 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
         Vector3 scale = transform.lossyScale;
         visuals.localScale = new Vector3(InverseScale(scale.x), InverseScale(scale.y), 1f);
         visuals.rotation = Quaternion.identity;
+        if (!float.IsNegativeInfinity(burstAt)) burstAudio.position = burstPosition;
 
         if (remaining > 0f) AdvanceBolt(now);
         if (remaining <= 0f && now >= nextShot) UpdateCharge(now);
@@ -137,6 +151,8 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
             !HoverWrenchWeapon.IsEnemy(target, owner.Side) ||
             (targetCollider.ClosestPoint(origin) - origin).sqrMagnitude > Tuning.Range * Tuning.Range)
         {
+            if (!float.IsNegativeInfinity(chargeAt) && AudioManager.Instance)
+                AudioManager.Instance.StopEffectsAt(orb.transform);
             target = null;
             targetCollider = null;
             chargeAt = float.NegativeInfinity;
@@ -156,7 +172,8 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
             if (!targetCollider) return;
             chargeAt = now;
             nextSpark = now;
-            Play(Tuning.chargeSound, .25f);
+            soundTake = (soundTake + 1) % Mathf.Max(1, Tuning.chargeSounds?.Length ?? 0);
+            Play(Tuning.chargeSounds, orb.transform, Tuning.chargeTime, Tuning.chargeSound, .25f);
         }
 
         if (now >= nextSpark)
@@ -178,7 +195,12 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
         target = null;
         targetCollider = null;
         accents.Burst(follow, heading, Electric, 9);
-        Play(Tuning.shotSound, .35f);
+        var audio = AudioManager.Instance;
+        if (audio) audio.StopEffectsAt(orb.transform);
+        Play(Tuning.releaseSounds, orb.transform, fallback: Tuning.shotSound, fallbackGain: .35f);
+        bolt.transform.position = boltPosition;
+        float flightSeconds = Mathf.Max(.01f, Vector2.Distance(origin, contact) / Tuning.Speed);
+        Play(Tuning.flightSounds, bolt.transform, flightSeconds);
         stats.OnAtt?.Invoke();
     }
 
@@ -203,7 +225,11 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
         }
         boltPosition += (Vector3)heading * step;
         remaining -= step;
-        if (remaining <= 0f) accents.Burst(boltPosition, -heading, Electric, 3);
+        if (remaining <= 0f)
+        {
+            if (AudioManager.Instance) AudioManager.Instance.StopEffectsAt(bolt.transform);
+            accents.Burst(boltPosition, -heading, Electric, 3);
+        }
     }
 
     Damage MakeDamage()
@@ -212,7 +238,7 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
         damage.source = gameObject;
         damage.side = owner.Side;
         damage.type = DamageType.magic;
-        damage.initialDamage = Mathf.Max(1, Mathf.RoundToInt(stats.atk * Tuning.DamageMultiplier));
+        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.DamageMultiplier);
         damage.repel = Tuning.knockback;
         return damage;
     }
@@ -231,14 +257,18 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
         remaining = 0f;
         burstPosition = point;
         burstAt = now;
+        burstAudio.position = point;
+        if (AudioManager.Instance) AudioManager.Instance.StopEffectsAt(bolt.transform);
         var damage = MakeDamage();
         struck.Clear();
         Physics2D.OverlapCircle(point, Tuning.impactRadius, Tuning.TargetFilter(), overlaps);
         Strike(contact, point, damage);
         foreach (var collider in overlaps) Strike(collider, point, damage);
+        accents.strokes.Play(WeaponStroke.Lightning, point + (Vector3)heading * .24f, heading, 1.47f, .22f, StrokeMotion.Sweep, .16f);
         accents.Burst(point, Vector2.zero, Electric, 17);
         accents.Burst(point, Vector2.up, Violet, 11);
-        Play(Tuning.hitSound, .43f);
+        Play(Tuning.strikeSounds, burstAudio, fallback: Tuning.hitSound, fallbackGain: .43f);
+        Play(Tuning.forkSounds, burstAudio);
     }
 
     void Strike(Collider2D collider, Vector3 point, Damage damage)
@@ -343,9 +373,14 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
         sprite.transform.localScale = Vector3.one * scale;
     }
 
-    void Play(AudioClip clip, float volume)
+    void Play(AudioClip[] takes, Transform origin, float seconds = 0f, AudioClip fallback = null, float fallbackGain = 1f)
     {
+        if (!isActiveAndEnabled || soundTake < 0) return;
+        var clip = takes?.Length > 0 ? takes[soundTake % takes.Length] : null;
+        float gain = Tuning.volume;
+        float pitch = clip && seconds > 0f ? Mathf.Clamp(clip.length / seconds, .1f, 3f) : 1f;
+        if (!clip) { clip = fallback; gain *= fallbackGain; }
         if (clip && AudioManager.Instance)
-            AudioManager.Instance.PlayEffectClip(clip, 100, visuals, volume * Tuning.volume, 1f);
+            AudioManager.Instance.PlayEffectClip(clip, 100, origin, gain, pitch);
     }
 }

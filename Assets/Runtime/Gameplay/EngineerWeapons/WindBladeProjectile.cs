@@ -12,6 +12,7 @@ public sealed class WindBladeProjectile : MonoBehaviour
     EngineerController owner;
     Vector2 direction;
     float speed, remaining;
+    float lastContact;
     Damage damage;
     ContactFilter2D filter;
     bool launched;
@@ -21,6 +22,7 @@ public sealed class WindBladeProjectile : MonoBehaviour
     void OnEnable() { launched = false; struck.Clear(); weapon = null; owner = null; }
     void OnDisable()
     {
+        if (weapon && AudioManager.Instance) AudioManager.Instance.StopEffectsAt(transform);
         launched = false; struck.Clear();
         if (weapon) weapon.ProjectileReturned(this);
         weapon = null; owner = null;
@@ -34,6 +36,8 @@ public sealed class WindBladeProjectile : MonoBehaviour
         damage.initialDamage = amount; damage.repel = repel; damage.type = DamageType.magic;
         filter = new ContactFilter2D { useTriggers = true }; filter.SetLayerMask(layers);
         struck.Clear(); launched = true;
+        lastContact = float.NegativeInfinity;
+        if (shooter.feedback) shooter.feedback.LaunchWindBlade(transform);
         var sprite = GetComponent<SpriteRenderer>(); var reference = caster.GetComponent<SpriteRenderer>();
         sprite.sortingLayerID = reference.sortingLayerID; sprite.sortingOrder = reference.sortingOrder + 12;
         sprite.color = Color.white;
@@ -57,6 +61,8 @@ public sealed class WindBladeProjectile : MonoBehaviour
             struck.Add(prop);
             damage.target = prop.gameObject; damage.collideDir = direction.x < 0 ? -1 : 1;
             var impact = hit.collider.GetComponentInParent<IProjectileImpactHandler>();
+            if (weapon.feedback) weapon.feedback.BroomContact(prop.transform, Time.time - lastContact < .24f);
+            lastContact = Time.time;
             receiver.OnCollide(damage);
             if (presentation) presentation.Impact(start + direction * hit.distance, direction);
             if (impact is Component component && component) impact.OnProjectileDamageTriggered(start + direction * hit.distance);

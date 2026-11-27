@@ -7,6 +7,17 @@ using UnityEngine;
 public static class CompanionPolishSetup
 {
     const string Folder = "Assets/RemoteResource/EngineerWeapons/Feedback";
+    static AudioClip[] LoadTakes(string bank, string cue)
+    {
+        var clips = new AudioClip[4];
+        for (int i = 0; i < clips.Length; i++)
+        {
+            string path = $"{Folder}/{bank}/{cue}-{i + 1}.wav";
+            clips[i] = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            if (!clips[i]) throw new FileNotFoundException("Missing companion sound", path);
+        }
+        return clips;
+    }
     public static void Build()
     {
         Directory.CreateDirectory(Folder); AssetDatabase.Refresh();
@@ -41,16 +52,37 @@ public static class CompanionPolishSetup
                 if (i == 0)
                 {
                     var w = root.GetComponent<HoverRivetWeapon>(); w.feedback = f;
+                    f.rivetSounds = new CompanionFeedback.RivetSounds {
+                        feed = LoadTakes("Rivet", "feed"), lead = LoadTakes("Rivet", "lead"),
+                        repeat = LoadTakes("Rivet", "repeat"), last = LoadTakes("Rivet", "last"),
+                        impact = LoadTakes("Rivet", "impact")
+                    };
+                    f.shotSound = f.rivetSounds.lead[0];
+                    f.volume = 1f;
                     f.body = w.visualRoot.Find("Body"); f.movingPart = w.barrel; f.muzzle = w.muzzle;
                 }
                 else if (i == 1)
                 {
                     var w = root.GetComponent<HoverBroomWeapon>(); w.feedback = f;
+                    f.broomSounds = new CompanionFeedback.BroomSounds {
+                        draw = LoadTakes("Broom", "draw"), sweep = LoadTakes("Broom", "sweep"),
+                        blade = LoadTakes("Broom", "blade"), contact = LoadTakes("Broom", "contact")
+                    };
+                    f.shotSound = f.broomSounds.sweep[0];
+                    f.volume = .501187f;
                     f.body = f.movingPart = w.barrel; f.hanging = w.chimes; f.muzzle = w.muzzle;
                 }
                 else
                 {
                     var w = root.GetComponent<HoverWrenchWeapon>(); w.feedback = f;
+                    f.wrenchSounds = new CompanionFeedback.WrenchSounds {
+                        charge = LoadTakes("Wrench", "charge"), release = LoadTakes("Wrench", "throw"),
+                        outbound = LoadTakes("Wrench", "flight_out"), turn = LoadTakes("Wrench", "turn"),
+                        inbound = LoadTakes("Wrench", "flight_in"), catchSounds = LoadTakes("Wrench", "dock")
+                    };
+                    f.shotSound = f.wrenchSounds.release[0];
+                    f.dockSound = f.wrenchSounds.catchSounds[0];
+                    f.volume = 1f;
                     f.body = f.movingPart = w.barrel; f.dock = w.dockedWrench.transform; f.muzzle = w.muzzle;
                     var arcHost = w.muzzle.Find("MagneticArc");
                     if (!arcHost) { arcHost = new GameObject("MagneticArc").transform; arcHost.SetParent(w.muzzle, false); }

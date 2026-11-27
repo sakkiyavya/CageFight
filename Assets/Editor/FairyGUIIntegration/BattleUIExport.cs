@@ -24,11 +24,9 @@ public static class BattleUIExport
             int count = (int)group.GetType().GetMethod("GetBuiltinCount").Invoke(group, null) + (int)group.GetType().GetMethod("GetCustomCount").Invoke(group, null);
             var viewType = assembly.GetType("UnityEditor.GameView");
             viewType.GetProperty("selectedSizeIndex", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(EditorWindow.GetWindow(viewType), count - 1);
-            foreach (string name in new[] { "GamePlayCanvas", "JoyStickCanvas", "GameOverCanvas" })
-            {
-                var canvas = Resources.FindObjectsOfTypeAll<Canvas>().First(c => c.gameObject.scene.IsValid() && c.name == name);
-                Export(canvas, name);
-            }
+            var resultCanvas = Resources.FindObjectsOfTypeAll<Canvas>()
+                .First(c => c.gameObject.scene.IsValid() && c.name == "GameOverCanvas");
+            Export(resultCanvas, "GameOverCanvas");
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/RemoteResource/Prefabricated body/UI/TroopTrainingPanel.prefab");
             var instance = UnityEngine.Object.Instantiate(prefab);
             instance.name = "TroopTrainingPanel";

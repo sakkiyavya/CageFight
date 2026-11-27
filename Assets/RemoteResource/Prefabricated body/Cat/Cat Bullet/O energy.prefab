@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 490837457307739796}
   - component: {fileID: -6486960376856987236}
   - component: {fileID: -8793352972733247431}
+  - component: {fileID: 8411303901630700003}
   m_Layer: 0
   m_Name: O energy
   m_TagString: Untagged
@@ -293,3 +294,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4526005836907310756, guid: c6339cd6af44f614682661b30ac09366, type: 3}
   m_PrefabInstance: {fileID: 3884442387541299444}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8411303901630700003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2194218748204655672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5159582426af4db091eae9fb59189754, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  style: 2
+  material: {fileID: 2100000, guid: af976f13ee294f72bb8a88893591ebac, type: 2}

@@ -158,6 +158,18 @@ public class EngineerCameraFollow : MonoBehaviour
             : renderer.bounds.min.y;
     }
 
+    internal void SetPresentationPosition(Vector3 position)
+    {
+        transform.position = ClampCamera(position);
+        UpdateBackground();
+    }
+
+    internal void KickOnImpact()
+    {
+        // The existing damped follow absorbs the impulse and returns to its target.
+        cameraVelocity = new Vector3(-2.5f, -4.5f, 0f);
+    }
+
     Vector3 ClampCamera(Vector3 desired)
     {
         if (!MapCells.Instance) return desired;

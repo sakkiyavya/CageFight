@@ -53,6 +53,25 @@ public static class UpgradeLevelRules
             ShopSecondaryDialogs.Diamond, cost, info.DiamondCount >= cost);
     }
 
+    public static long GetWeaponUpgradeCost(int level) => (long)BaseCostPerLevel * level;
+
+    internal static void ConfirmWeaponUpgrade(object source, System.Action<bool> completed)
+    {
+        var info = UserGlobalInfo.Instance;
+        if (info == null) return;
+
+        int level = info.EngineerWeaponLevel;
+        long price = GetWeaponUpgradeCost(level);
+        if (price > int.MaxValue) return;
+
+        int cost = (int)price;
+        bool affordable = info.GoldBarCount >= cost;
+        ShopSecondaryDialogs.Confirm(source, affordable ? "确认升级" : "金条不足",
+            $"工程师武器  Lv.{level} → Lv.{level + 1}",
+            () => completed(info == UserGlobalInfo.Instance && info.TryUpgradeEngineerWeapon(level, cost)),
+            ShopSecondaryDialogs.Gold, cost, affordable);
+    }
+
     /// <summary>魔法每级基础钻石消耗：升到 L+1 级需要 BaseDiamondCostPerLevel × L。</summary>
     public const int BaseDiamondCostPerLevel = 100;
 

@@ -190,6 +190,7 @@ public class EngineerController : MonoBehaviour, ICollide
     public Damage OnCollide(Damage damage)
     {
         if (defeated || IsFriendly(damage)) return damage;
+        if (ShieldSpell.TryBlock(property, ref damage)) return damage;
         damage = DamageComputor.DamageCompute(damage);
         CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, damage.finalDamage));
         OnHitted?.Invoke(damage);

@@ -1,30 +1,20 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Lightning Cat（闪电猫）机制：攻击动画事件 CastLightning 触发——
-/// 对主目标与攻击范围内最近的第二个敌方单位各结算一次电击伤害（经框架
-/// ICollide.OnCollide 统一入口），并在发射点与目标之间各展示一条电柱视觉。
-///
-/// 重写要点（电柱不显示问题的最终修复）：
-/// 1. 电柱展示改为本脚本协程驱动：从对象池取电柱预制体后，直接完成
-///    定位/旋转/拉伸/定时回收，不依赖预制体上序列化挂载的运行时组件，
-///    杜绝“预制体反序列化出错误组件”一类挂载问题；
-/// 2. 电柱预制体已登记进 Addressables 分组（Remote Cat bullet）并纳入
-///    公共预载清单，进入对局即就绪；
-/// 3. 记录在展示中的电柱，单位死亡/回收时统一归还，防止悬挂视觉。
+/// 动画事件 CastLightning 对主目标和最近的第二个敌人各结算一次电击。
 /// </summary>
 [RequireComponent(typeof(GameObjectProperty))]
 [RequireComponent(typeof(ParalysisDebuff))]
 public class LightningCatScript : BehaviourBase
 {
-    [Header("电柱素材")]
+    [Header("闪电表现")]
     [SerializeField, ResourceKey(typeof(GameObject))]
     private string lightningPrefabKey = "LightningBeam";
 
     [SerializeField, Min(0.01f)]
-    private float lightningDuration = 0.2f;
+    private float lightningDuration = .56f;
 
     [Header("第二目标")]
     [SerializeField, Min(0f)]
@@ -33,13 +23,11 @@ public class LightningCatScript : BehaviourBase
     [SerializeField] private Transform shootPoint;
 
     private GameObjectProperty prop;
-    private ParalysisDebuff paralysisBuff;
-    private BuffBase[] _paralysisBuffs;          // 预构建的麻痹 Buff 数组（避免每次攻击分配）。
-    private GameObject _lightningPrefab;         // 经 ResourceManager 解析的电柱预制体缓存。
-    private readonly HashSet<GameObject> nearbyUnits =
-        new HashSet<GameObject>();
-    private readonly List<GameObject> _activeBeams =
-        new List<GameObject>();                  // 仍在展示中的电柱（死亡/回收时统一归还）。
+    private BuffBase[] _paralysisBuffs;
+    private GameObject _lightningPrefab;
+    private Action<LightningBeamRuntime> _onBeamDisabled;
+    private readonly HashSet<GameObject> nearbyUnits = new HashSet<GameObject>();
+    private readonly List<LightningBeamRuntime> _activeBeams = new List<LightningBeamRuntime>(2);
 
     /// <summary>经 CharacterAI 调度初始化：依赖已在 Awake 缓存，此处仅兜底补齐。</summary>
     public override void Init(GameObject self, GameObjectProperty prop, CharacterHealth health)
@@ -57,7 +45,8 @@ public class LightningCatScript : BehaviourBase
     private void Awake()
     {
         prop = GetComponent<GameObjectProperty>();
-        paralysisBuff = GetComponent<ParalysisDebuff>();
+        var paralysisBuff = GetComponent<ParalysisDebuff>();
+        _onBeamDisabled = ForgetBeam;
 
         if (paralysisBuff != null)
             _paralysisBuffs = new BuffBase[] { paralysisBuff };
@@ -68,14 +57,20 @@ public class LightningCatScript : BehaviourBase
 
     private void OnDisable()
     {
-        // 单位死亡/回收：归还仍在展示的电柱，防止悬挂在场景中。
-        for (int i = _activeBeams.Count - 1; i >= 0; i--)
+        var pool = GameObjectPool.Instance;
+        while (_activeBeams.Count > 0)
         {
-            if (_activeBeams[i] != null)
-                GameObjectPool.Instance.Release(_activeBeams[i]);
+            int last = _activeBeams.Count - 1;
+            var beam = _activeBeams[last];
+            _activeBeams.RemoveAt(last);
+            if (!beam) continue;
+
+            if (pool) pool.Release(beam.gameObject);
+            else beam.gameObject.SetActive(false);
         }
-        _activeBeams.Clear();
     }
+
+    private void ForgetBeam(LightningBeamRuntime beam) => _activeBeams.Remove(beam);
 
     /// <summary>
     /// 攻击动画事件入口：对主目标与范围内第二目标各结算一次电击，
@@ -92,8 +87,8 @@ public class LightningCatScript : BehaviourBase
         if (!IsValidEnemy(firstTarget))
             return;
 
-        AttackTarget(firstTarget);
-        AttackTarget(FindSecondTarget(firstTarget));
+        AttackTarget(firstTarget, true);
+        AttackTarget(FindSecondTarget(firstTarget), false);
 
         prop.OnAtt?.Invoke();
     }
@@ -101,7 +96,7 @@ public class LightningCatScript : BehaviourBase
     /// <summary>
     /// 对单个目标结算电击伤害（经框架 ICollide 统一入口）并展示电柱视觉。
     /// </summary>
-    private void AttackTarget(GameObjectProperty target)
+    private void AttackTarget(GameObjectProperty target, bool showMuzzle)
     {
         if (!IsValidEnemy(target))
             return;
@@ -122,13 +117,24 @@ public class LightningCatScript : BehaviourBase
         damage.type = DamageType.normal;
         damage.buffs = _paralysisBuffs;
 
+        Vector3 origin = shootPoint ? shootPoint.position : transform.position;
+        Vector3 hitPoint = GetHitPoint(target);
+        Vector3 hitOffset = hitPoint - target.transform.position;
+        int hitVersion = target.SpawnVersion;
         targetHealth.OnCollide(damage);
 
-        Vector3 start = shootPoint != null
-            ? shootPoint.position
-            : transform.position;
+        if (isActiveAndEnabled && !prop.isDead)
+            ShowLightningBeam(origin, target, hitVersion, hitPoint, hitOffset, showMuzzle);
+    }
 
-        ShowLightningBeam(start, target.transform.position);
+    private static Vector3 GetHitPoint(GameObjectProperty target)
+    {
+        var hitbox = target.GetComponent<BoxCollider2D>();
+        if (hitbox && hitbox.enabled)
+            return hitbox.bounds.center;
+
+        var sprite = target.GetComponentInChildren<SpriteRenderer>();
+        return sprite ? sprite.bounds.center : target.transform.position + Vector3.up * .6f;
     }
 
     /// <summary>
@@ -208,76 +214,25 @@ public class LightningCatScript : BehaviourBase
         return health != null && !health.IsDead();
     }
 
-    /// <summary>
-    /// 展示电柱：按资源键解析池化预制体，从对象池取实例，再由协程完成
-    /// 定位、拉伸与定时回收（不依赖预制体上挂载的运行时组件）。
-    /// </summary>
-    private void ShowLightningBeam(Vector3 start, Vector3 end)
+    private void ShowLightningBeam(Vector3 start, GameObjectProperty target, int targetVersion,
+        Vector3 hitPoint, Vector3 hitOffset, bool showMuzzle)
     {
-        if (ResourceManager.Instance == null)
-            return;
+        var resources = ResourceManager.Instance;
+        var pool = GameObjectPool.Instance;
+        if (!resources || !pool) return;
 
-        // 延迟补齐：键已进公共预载清单，正常对局首次攻击时即已就绪。
-        if (_lightningPrefab == null && !string.IsNullOrEmpty(lightningPrefabKey))
-            _lightningPrefab = ResourceManager.Instance.GetGameObject(lightningPrefabKey);
+        if (!_lightningPrefab && !string.IsNullOrEmpty(lightningPrefabKey))
+            _lightningPrefab = resources.GetGameObject(lightningPrefabKey);
 
-        if (_lightningPrefab == null)
-            return;
+        var instance = pool.Get(_lightningPrefab);
+        if (!instance) return;
 
-        GameObject beam =
-            GameObjectPool.Instance.Get(
-                _lightningPrefab
-            );
-
-        if (beam == null)
-            return;
-
-        _activeBeams.Add(beam);
-        StartCoroutine(BeamLifetime(beam, start, end));
-    }
-
-    /// <summary>
-    /// 电柱生命周期：按两点定位旋转，X 轴按“距离 ÷ 精灵固有长度”拉伸，
-    /// 持续 lightningDuration 秒后归还对象池。
-    /// </summary>
-    private IEnumerator BeamLifetime(GameObject beam, Vector3 start, Vector3 end)
-    {
-        Vector3 direction = end - start;
-        float distance = direction.magnitude;
-
-        if (distance <= 0.0001f)
+        if (instance.TryGetComponent(out LightningBeamRuntime beam) &&
+            beam.Show(start, target, targetVersion, hitPoint, hitOffset, lightningDuration, showMuzzle, _onBeamDisabled))
         {
-            ReleaseBeam(beam);
-            yield break;
+            _activeBeams.Add(beam);
+            return;
         }
-
-        // 精灵固有包围盒长度与当前缩放无关，是拉伸换算的可靠基准。
-        float spriteLength = 1f;
-        SpriteRenderer renderer = beam.GetComponentInChildren<SpriteRenderer>();
-        if (renderer != null && renderer.sprite != null)
-            spriteLength = Mathf.Max(0.01f, renderer.sprite.bounds.size.x);
-
-        beam.transform.position = (start + end) * 0.5f;
-        beam.transform.rotation = Quaternion.Euler(0f, 0f,
-            Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
-        beam.transform.localScale =
-            new Vector3(distance / spriteLength, 1f, 1f);
-
-        if (renderer != null)
-        {
-            renderer.sortingLayerID = 495858691;    // OnMap 层。
-            renderer.sortingOrder = 1;              // 盖在单位身体（order 0）之上。
-        }
-
-        yield return new WaitForSeconds(Mathf.Max(0.01f, lightningDuration));
-        ReleaseBeam(beam);
-    }
-
-    /// <summary>归还一条电柱并从在途列表移除。</summary>
-    private void ReleaseBeam(GameObject beam)
-    {
-        _activeBeams.Remove(beam);
-        if (beam != null)
-            GameObjectPool.Instance.Release(beam);
+        pool.Release(instance);
     }
 }

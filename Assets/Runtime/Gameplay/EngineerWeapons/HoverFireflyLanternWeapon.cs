@@ -18,7 +18,7 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
     EngineerController owner;
     GameObjectProperty stats, target;
     Collider2D targetCollider;
-    SpriteRenderer ownerArt, lamp, firefly;
+    SpriteRenderer ownerArt, lamp, litLamp, firefly;
     Sprite closedLamp, openLamp;
     Transform visuals;
     UniversalWeaponAccents accents;
@@ -26,7 +26,7 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
     Vector3 lampPosition, lampVelocity, flightStart, insectPosition;
     float legStart, legDuration, nextAttack, nextSearch, nextTrail;
     int hitCount;
-    float poseAt = float.NegativeInfinity;
+    float poseAt = float.NegativeInfinity, lidOpen;
     bool positioned, flying, returning;
 
     public static bool HasArt() => Tuning.bodyTexture && Tuning.projectileTexture;
@@ -59,6 +59,7 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
         openLamp = UniversalEngineerWeaponSettings.SpriteFor(Tuning.openTexture, true);
         var fireflyArt = UniversalEngineerWeaponSettings.SpriteFor(Tuning.projectileTexture, true);
         lamp = MakeSprite("Lantern", closedLamp);
+        litLamp = MakeSprite("Lantern opening", openLamp);
         firefly = MakeSprite("Firefly", fireflyArt);
         for (int i = 0; i < trail.Length; i++) trail[i] = MakeSprite("FireflyTrail", glow);
         for (int i = 0; i < flashes.Length; i++) flashes[i] = MakeSprite("FireflyImpact", glow);
@@ -79,6 +80,7 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
     {
         accents.Clear();
         poseAt = float.NegativeInfinity;
+        lidOpen = 0f;
         flying = returning = false;
         target = null;
         targetCollider = null;
@@ -96,7 +98,8 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
     void OnEnable()
     {
         positioned = false;
-        nextAttack = nextSearch = Time.time;
+        nextAttack = float.PositiveInfinity;
+        nextSearch = Time.time;
         ClearFlight();
     }
 
@@ -117,7 +120,8 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
             return;
         }
         visuals.gameObject.SetActive(true);
-        if (Time.deltaTime <= 0) return;
+        if (Time.deltaTime <= 0f ||
+            !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, Tuning.Cooldown)) return;
 
         float now = Time.time;
         var desired = Tuning.FollowPosition(transform.position, now);
@@ -152,10 +156,13 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
         }
         if (flying) AdvanceFlight(now);
 
-        lamp.sprite = flying && openLamp ? openLamp : closedLamp;
+        lidOpen = Mathf.MoveTowards(lidOpen, flying && openLamp ? 1f : 0f, Time.deltaTime * (flying ? 10f : 6f));
         float poseAge = now - poseAt;
         float settle = poseAge < .45f ? Mathf.Sin(poseAge * 24f) * Mathf.Exp(-poseAge * 8f) : 0f;
-        Paint(lamp, lampPosition, Mathf.Sin(now * 4f) * 4f + settle * 21f * Tuning.motion, .9f, Color.white, 7);
+        float sway = Mathf.Sin(now * 4f) * 4f + settle * 21f * Tuning.motion;
+        Paint(lamp, lampPosition, sway, .9f, new Color(1, 1, 1, 1f - lidOpen), 7);
+        Paint(litLamp, lampPosition + Vector3.up * (.035f * lidOpen), sway, .9f, new Color(1, 1, 1, lidOpen), 8);
+        litLamp.enabled = lidOpen > .005f;
         DrawFlight(now);
         accents.Draw(now);
     }
@@ -169,7 +176,7 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
         damage.side = owner.Side;
         damage.type = DamageType.magic;
         damage.repel = Tuning.knockback;
-        damage.initialDamage = Mathf.Max(1, Mathf.RoundToInt(stats.atk * (Tuning.DamageMultiplier - Tuning.DamageFalloff * hitCount)));
+        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, (Tuning.DamageMultiplier - Tuning.DamageFalloff * hitCount));
         return damage;
     }
 
@@ -237,6 +244,7 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
             flying = false;
             nextAttack = now + Tuning.Cooldown;
             poseAt = now;
+            accents.strokes.Play(WeaponStroke.Firefly, lampPosition, Vector2.up, .85f, .32f, StrokeMotion.Contract, turn: 30f);
             accents.Burst(lampPosition, Vector2.zero, Accent, 5);
             Play(Tuning.returnSound, .13f, 1.75f);
             return;
@@ -251,6 +259,7 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
             damage.collideDir = insectPosition.x < flightStart.x ? -1 : 1;
             flashPoints[hitCount] = insectPosition;
             flashUntil[hitCount++] = now + .24f;
+            accents.strokes.Play(WeaponStroke.Firefly, insectPosition, insectPosition - flightStart, .95f, .29f, StrokeMotion.Sweep, .15f, -19f);
             accents.Burst(insectPosition, insectPosition - flightStart, Accent);
             receiver.OnCollide(damage);
             stats.OnAtt?.Invoke();

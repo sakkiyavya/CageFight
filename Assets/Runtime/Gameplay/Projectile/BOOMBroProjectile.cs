@@ -43,6 +43,7 @@ public class BOOMBroProjectile : MonoBehaviour
     private bool initialized;
     private bool exploding;
     private bool damageDealt;
+    private bool deflected;
     private Coroutine fallbackReleaseRoutine;
 
     private void Awake()
@@ -71,6 +72,7 @@ public class BOOMBroProjectile : MonoBehaviour
         initialized = false;
         exploding = false;
         damageDealt = false;
+        deflected = false;
 
         body.velocity = Vector2.zero;
 
@@ -112,15 +114,42 @@ public class BOOMBroProjectile : MonoBehaviour
             flightElapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(flightElapsed / flightDuration);
             Vector3 groundPoint = Vector3.Lerp(launchPoint, targetPoint, progress);
-            transform.position = groundPoint + Vector3.up * (4f * arcHeight * progress * (1f - progress));
+            Vector3 next = groundPoint + Vector3.up * (4f * arcHeight * progress * (1f - progress));
+            if (InterceptFlight(next)) return;
+            transform.position = next;
             if (attackVisual) attackVisual.SetFlightProgress(progress);
             if (progress >= 1f) BeginExplosion();
             return;
         }
 
-        transform.position = Vector3.MoveTowards(transform.position, targetPoint, moveSpeed * Time.deltaTime);
+        Vector3 nextPoint = Vector3.MoveTowards(transform.position, targetPoint, moveSpeed * Time.deltaTime);
+        if (InterceptFlight(nextPoint)) return;
+        transform.position = nextPoint;
         if (Vector2.Distance(transform.position, targetPoint) <= arriveDistance)
             BeginExplosion();
+    }
+
+    private bool InterceptFlight(Vector3 next)
+    {
+        if (!canBeIntercepted || deflected ||
+            !HoverWorkshopWeapon.TryIntercept(damageSource, transform.position, next, out var contact, out var redirect))
+            return false;
+        if (redirect == Vector2.zero)
+        {
+            HoverWorkshopWeapon.ConsumeProjectile(gameObject);
+            return true;
+        }
+
+        deflected = true;
+        const float deflectionDistance = 3f;
+        transform.position = launchPoint = contact;
+        targetPoint = contact + (Vector3)redirect * deflectionDistance;
+        flightElapsed = 0f;
+        flightDuration = Mathf.Max(.12f, deflectionDistance / Mathf.Max(.01f, moveSpeed));
+        arcHeight = Mathf.Min(maxArcHeight, .28f);
+        damageSource.target = null;
+        if (attackVisual) attackVisual.Launch(spriteRenderer, launchPoint, targetPoint, arcHeight, explosionRadius);
+        return true;
     }
 
     private void InitializeFlight()

@@ -155,6 +155,13 @@ public static class EngineerSpellCaster
             return false;
         }
 
+        if (instance.TryGetComponent<IEngineerTargetedSpellInstance>(out var targeted))
+        {
+            if (targeted.TryInitialize(caster, definition, target)) return true;
+            pool.Release(instance);
+            return false;
+        }
+
         IEngineerAimedSpellInstance aimed = instance.GetComponent(
             typeof(IEngineerAimedSpellInstance)) as IEngineerAimedSpellInstance;
         if (aimed != null)
@@ -191,6 +198,12 @@ public interface IEngineerSpellInstance
 public interface IEngineerAimedSpellInstance
 {
     void Initialize(EngineerController caster, SpellDefinition definition, Vector3 target);
+}
+
+/// <summary>For spells that require a valid unit at the aimed point before committing the cast.</summary>
+public interface IEngineerTargetedSpellInstance
+{
+    bool TryInitialize(EngineerController caster, SpellDefinition definition, Vector3 target);
 }
 
 /// <summary>Implement on a direct-spawn spell prefab root.</summary>

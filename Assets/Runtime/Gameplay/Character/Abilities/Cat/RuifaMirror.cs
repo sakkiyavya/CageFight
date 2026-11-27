@@ -64,6 +64,12 @@ public class RuifaMirror : BehaviourBase, ISummonedUnit
         this.creator = creator;
         creatorHealth = creator != null ? creator.GetComponent<CharacterHealth>() : null;
         creatorProp = creator != null ? creator.GetComponent<GameObjectProperty>() : null;
+        if (creatorProp != null)
+        {
+            prop.side = creatorProp.side;
+            prop.isFacingLeft = creatorProp.isFacingLeft;
+            prop.target = null;
+        }
     }
     #endregion
 

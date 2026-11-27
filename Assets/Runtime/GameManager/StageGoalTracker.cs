@@ -6,7 +6,7 @@ using UnityEngine;
 /// 三种模式：
 ///   Defense：计时结束且我方大本营存活 → 胜；提前推掉敌方大本营 → 胜；我方大本营被拆 → 败。
 ///   Attack ：摧毁敌方大本营 → 胜；计时到点未摧毁 → 败；我方大本营被拆 → 败。
-///   Boss   ：限时内击败 Boss → 胜；计时到点 → 败；我方大本营被拆 → 败。
+///   Boss   ：击败 Boss → 胜；我方大本营被拆 → 败。计时归零后继续战斗。
 /// 工程师无敌（失败判定不含工程师阵亡）。
 /// 敌方大本营按 enemyBaseDistance 自动摆放在我方大本营右侧（第一支敌方队伍的种族大本营）；
 /// Boss 按 bossPrefabKey / bossGridPosition 生成（Boss 血条由预制体 CharacterHealth.alwaysShowBar 常显）。
@@ -20,13 +20,12 @@ public sealed class StageGoalTracker : MonoBehaviour
 
     private StageConfig _config;
     private UserGlobalInfo.StageType _stageType;
-    private GameObject _friendlyBase;
     private GameObject _enemyBase;
     private GameObject _boss;
     private BuildingHealth _friendlyHealth;
     private BuildingHealth _enemyHealth;
     private CharacterHealth _bossHealth;
-    private bool _friendlyBaseExpected;
+    private bool _friendlyBaseDestroyed;
     private bool _enemyBaseSpawned;
     private bool _bossSpawned;
     private float _levelStart;
@@ -55,9 +54,12 @@ public sealed class StageGoalTracker : MonoBehaviour
         _bossHealth = null;
         _bossSpawned = false;
 
-        _friendlyBase = StageObjectInstantiator.LastFriendlyMainBase;
-        _friendlyHealth = _friendlyBase != null ? _friendlyBase.GetComponent<BuildingHealth>() : null;
-        _friendlyBaseExpected = config != null && config.hasFriendlyMainBaseGridPosition && _friendlyBase != null;
+        UntrackFriendlyBase();
+        _friendlyBaseDestroyed = false;
+        var friendlyBase = StageObjectInstantiator.LastFriendlyMainBase;
+        if (config != null && config.hasFriendlyMainBaseGridPosition && friendlyBase != null &&
+            friendlyBase.TryGetComponent(out _friendlyHealth))
+            _friendlyHealth.Died += OnFriendlyBaseDied;
 
         if (config == null)
         {
@@ -93,8 +95,9 @@ public sealed class StageGoalTracker : MonoBehaviour
     {
         _finished = true;
         _config = null;
-        _friendlyBase = _enemyBase = _boss = null;
-        _friendlyHealth = _enemyHealth = null;
+        UntrackFriendlyBase();
+        _enemyBase = _boss = null;
+        _enemyHealth = null;
         _bossHealth = null;
         LastEnemyMainBase = null;
         _timeLimit = 0f;
@@ -118,9 +121,13 @@ public sealed class StageGoalTracker : MonoBehaviour
             }
         }
 
-        bool friendlyDead = _friendlyBaseExpected &&
-            (_friendlyHealth == null || _friendlyHealth.IsDead() ||
-             !_friendlyBase.activeInHierarchy);
+        if (_friendlyBaseDestroyed || (_friendlyHealth != null && _friendlyHealth.IsDead()))
+        {
+            FinishDefeat(BattleDefeatReason.FriendlyMainBaseDestroyed, _friendlyHealth);
+            return;
+        }
+
+        bool timeExpired = _timeLimit > 0f && Time.time - _levelStart >= _timeLimit;
 
         switch (_stageType)
         {
@@ -128,45 +135,53 @@ public sealed class StageGoalTracker : MonoBehaviour
                 bool enemyBaseDead = _enemyBaseSpawned &&
                     (_enemyHealth == null || _enemyHealth.IsDead() ||
                      !_enemyBase.activeInHierarchy);
-                if (friendlyDead)
-                    Finish(false);
-                else if (enemyBaseDead)
-                    Finish(true);   // 提前推掉敌方大本营 = 直接胜利。
-                else if (_timeLimit > 0f && Time.time - _levelStart >= _timeLimit)
-                    Finish(true);
+                if (enemyBaseDead || timeExpired)
+                    FinishVictory();
                 break;
 
             case UserGlobalInfo.StageType.Attack:
                 bool enemyDead = _enemyBaseSpawned &&
                     (_enemyHealth == null || _enemyHealth.IsDead() ||
                      !_enemyBase.activeInHierarchy);
-                if (friendlyDead)
-                    Finish(false);
-                else if (enemyDead)
-                    Finish(true);
-                else if (_timeLimit > 0f && Time.time - _levelStart >= _timeLimit)
-                    Finish(false);
+                if (enemyDead)
+                    FinishVictory();
+                else if (timeExpired)
+                    FinishDefeat(BattleDefeatReason.AttackTimedOut, _enemyHealth);
                 break;
 
             case UserGlobalInfo.StageType.Boss:
                 bool bossDead = _bossSpawned &&
                     (_bossHealth == null || _bossHealth.IsDead() ||
                      !_boss.activeInHierarchy);
-                if (friendlyDead)
-                    Finish(false);
-                else if (bossDead)
-                    Finish(true);
-                else if (_timeLimit > 0f && Time.time - _levelStart >= _timeLimit)
-                    Finish(false);
+                if (bossDead)
+                    FinishVictory();
                 break;
         }
     }
 
-    private void Finish(bool victory)
+    private void FinishVictory()
     {
         _finished = true;
         SetCountdownVisible(false);
-        GameOverManager.Instance.TriggerGameOver(victory);
+        GameOverManager.Instance.TriggerGameOver(true);
+    }
+
+    private void FinishDefeat(BattleDefeatReason reason, BuildingHealth focus)
+    {
+        _finished = true;
+        SetCountdownVisible(false);
+        GameOverManager.Instance.TriggerDefeat(reason, focus);
+    }
+
+    private void OnFriendlyBaseDied(GameObject _) => _friendlyBaseDestroyed = true;
+
+    private void OnDestroy() => UntrackFriendlyBase();
+
+    private void UntrackFriendlyBase()
+    {
+        if (_friendlyHealth != null)
+            _friendlyHealth.Died -= OnFriendlyBaseDied;
+        _friendlyHealth = null;
     }
 
     private void SetCountdownVisible(bool visible)

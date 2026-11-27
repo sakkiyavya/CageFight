@@ -25,6 +25,7 @@ GameObject:
   - component: {fileID: 4479834267287591400}
   - component: {fileID: -3446437498274610748}
   - component: {fileID: -73596691102859084}
+  - component: {fileID: 4837816345024608118}
   m_Layer: 0
   m_Name: Miner rat
   m_TagString: Unit
@@ -863,3 +864,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1155950490628687680, guid: f1dfe0092e4f02740afc8f1414718f40, type: 3}
   m_PrefabInstance: {fileID: 5937544320244872568}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4837816345024608118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 672173276656494716}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98987727941b4aff884309e5a9aa7cdd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  style: 0
+  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}

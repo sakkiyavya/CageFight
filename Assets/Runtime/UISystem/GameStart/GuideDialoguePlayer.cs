@@ -234,16 +234,23 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
             if (entry == null || string.IsNullOrEmpty(entry.text))
                 continue;
 
-            // 语音提前播放：台词开始即出声（约比字幕弹出早 1 秒，覆盖头像出场 + 停顿），
-            // 不再跟随字幕弹入动画的时间点。
+            Sprite avatar = null;
+            var resources = ResourceManager.Instance;
+            if (!string.IsNullOrEmpty(entry.avatarSpriteKey) && resources)
+            {
+                avatar = resources.GetSprite(entry.avatarSpriteKey);
+                if (!avatar)
+                {
+                    // Selecting another stage stops the dialogue, but the shared portrait can finish loading.
+                    yield return resources.StartCoroutine(resources.LoadPresentationSprite(entry.avatarSpriteKey));
+                    if (resources) avatar = resources.GetSprite(entry.avatarSpriteKey);
+                }
+            }
+
+            // 语音从头像弹入时开始，覆盖头像出场和字幕前的停顿。
             PlayAudio(entry.audioKey);
 
-            // 1) 头像弹入并按条目换头像。FairyGUI 组件存在时优先驱动包内对象，
-            // 否则保留原 uGUI 显示作为回退。
-            Sprite avatar = null;
-            if (!string.IsNullOrEmpty(entry.avatarSpriteKey) && ResourceManager.Instance != null)
-                avatar = ResourceManager.Instance.GetSprite(entry.avatarSpriteKey);
-
+            // FairyGUI 组件存在时优先驱动包内对象，否则使用原 uGUI 头像。
             if (_fairyAvatar != null)
             {
                 if (avatar != null)
@@ -623,7 +630,8 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
     /// <summary>关卡配置加载完成后预载导游对话资源（头像精灵 + 音频，幂等）。</summary>
     public static void Preload(StageConfig config)
     {
-        if (config == null || config.guideDialogues == null || ResourceManager.Instance == null)
+        var resources = ResourceManager.Instance;
+        if (config == null || config.guideDialogues == null || !resources)
             return;
 
         for (int i = 0; i < config.guideDialogues.Count; i++)
@@ -633,9 +641,9 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
                 continue;
 
             if (!string.IsNullOrEmpty(entry.avatarSpriteKey))
-                ResourceManager.Instance.LoadExtraResourceAsync<Sprite>(entry.avatarSpriteKey);
+                resources.StartCoroutine(resources.LoadPresentationSprite(entry.avatarSpriteKey));
             if (!string.IsNullOrEmpty(entry.audioKey))
-                ResourceManager.Instance.LoadExtraResourceAsync<AudioClip>(entry.audioKey);
+                resources.LoadExtraResourceAsync<AudioClip>(entry.audioKey);
         }
     }
 }

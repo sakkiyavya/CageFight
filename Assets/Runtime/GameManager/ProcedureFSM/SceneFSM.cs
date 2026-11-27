@@ -52,6 +52,7 @@ public class SceneFSM : MonoBehaviour
     /// </summary>
     private void OnDestroy()
     {
+        RemoteStartup.Instance?.HideLoading(this);
         if (_instance == this)
             _instance = null;
     }
@@ -194,10 +195,18 @@ public class SceneFSM : MonoBehaviour
     private IEnumerator TransitionToStateRoutine(GameState targetState)
     {
         _isTransitioning = true;
+        RemoteStartup cover = null;
 
         while (true)
         {
             _queuedState = null;
+
+            if (targetState == GameState.Loading && cover == null)
+            {
+                cover = RemoteStartup.GetForStageLoading();
+                cover?.ShowLoading(this, immediate: true);
+                yield return null;
+            }
 
             if (_currentState != null)
                 yield return StartCoroutine(_currentState.Exit());
@@ -222,6 +231,14 @@ public class SceneFSM : MonoBehaviour
         }
 
         _isTransitioning = false;
+        if (cover)
+        {
+            // Let the destination attach its UI in LateUpdate before revealing it.
+            yield return null;
+            while (_isTransitioning)
+                yield return null;
+            cover.HideLoading(this);
+        }
     }
     #endregion
 }

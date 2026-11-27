@@ -42,10 +42,12 @@ public class CharacterAI : MonoBehaviour
     private void OnEnable()
     {
         _attackLatchStamp = -1f;
+        CollapseWinch = null;
     }
     #endregion
 
     public float MoveSpeed => _prop.moveSpeed;                                          // 当前角色的移动速度。
+    internal HoverCollapseWinchWeapon CollapseWinch { get; set; }
 
     #region 受击与 AI 行为
     /// <summary>
@@ -107,7 +109,7 @@ public class CharacterAI : MonoBehaviour
         if (_prop.isDead)
             return;
 
-        if (_prop.MinecartCarrier)
+        if (_prop.MinecartCarrier || (CollapseWinch && !_prop.isRepel))
         {
             _prop.isAttack = false;
             if (_animator) _animator.SetBool("IsAtt", false);
@@ -167,7 +169,7 @@ public class CharacterAI : MonoBehaviour
     /// </summary>
     public void ShootProjectile()
     {
-        if (_prop == null || _prop.MinecartCarrier || string.IsNullOrEmpty(_prop.atkObj)) return;
+        if (_prop == null || _prop.MinecartCarrier || CollapseWinch || string.IsNullOrEmpty(_prop.atkObj)) return;
 
         GameObject atkPrefab = ResourceManager.Instance.GetGameObject(_prop.atkObj);    // 当前角色配置的攻击预制体。
         if (atkPrefab == null)
@@ -205,6 +207,7 @@ public class CharacterAI : MonoBehaviour
             // 会表现为互相背身空 A。
             ProjectileDirector director = projectile.GetComponent<ProjectileDirector>();
             if (director == null && ds != null && ds.target != null &&
+                projectile.GetComponent<DerivativeProjectile>() == null &&
                 projectile.GetComponent<Rigidbody2D>() == null &&
                 projectile.GetComponent<ISummonedUnit>() == null)
             {

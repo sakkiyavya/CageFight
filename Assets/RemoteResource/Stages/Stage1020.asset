@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4ef6c8b64f543249a7d45a2148ddbf4, type: 3}
+  m_Name: Stage1020
+  m_EditorClassIdentifier: 
+  stageId: 1020
+  chapterId: 2
+  stageType: 1
+  DefenseTime: 0
+  icon: {fileID: 0}
+  displayIcons:
+  - {fileID: 1291600291, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: 308236321, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: -430047314, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: 865518172, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  objects: []
+  hasFriendlyMainBaseGridPosition: 1
+  friendlyMainBaseGridPosition: {x: 0, y: 3}
+  prefabs:
+  - Cat Base1
+  - Cat Barracks1
+  - Cat Dark barracks1
+  - Cat Sentry tower1
+  - Mouse Base1
+  - Mouse Barracks1
+  - Mouse Dark barracks1
+  - Mouse Sentry tower1
+  - ConnectMasterCircle
+  - UnitVisualFollower
+  - Bullet-Thunderstorm
+  audios: []
+  textures: []
+  animationClips: []
+  animatorControllers: []
+  sprites:
+  - Bullet2 AP_12
+  useIncomeCurve: 1
+  guideDialogues: []
+  baseGoldPerSecond: 100
+  incomeGrowth:
+  - startTime: 0
+    endTime: 250
+    stepInterval: 10
+    stepAmount: 10
+  hasPlayerStartGold: 1
+  playerStartGold: 4900
+  enemyBarracksLevel: 19
+  enemyDarkBarracksLevel: 19
+  enemySentryTowerLevel: 19
+  enemyDefenseMagicLevel: 11
+  enemyAttackMagicLevel: 11
+  enemyBaseDistance: 60
+  enemyTeams:
+  - teamId: 2
+    raceId: Cat
+    startGold: 7950
+    baseGoldPerSecond: 185
+    incomeGrowth:
+    - startTime: 0
+      endTime: 250
+      stepInterval: 10
+      stepAmount: 13
+    reserve: 0
+    defenseSpendRatio: 0.4
+    surplusSeconds: 10
+    strategy: 2
+    darkTechAdvanceSeconds: 0
+    threatThreshold: 500
+    defendRadius: 12
+    homeGridPosition: {x: 60, y: 3}
+    buildSlots:
+    - buildingType: 1
+      gridPosition: {x: 58, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 57, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 52, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 52, y: 3}
+    - buildingType: 3
+      gridPosition: {x: 49, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 49, y: 2}
+    randomizeBuildOrder: 0
+    buildGapRange: {x: 1.5, y: 5}
+    positionJitter: 1
+    maxBarracks: 2
+    maxDarkBarracks: 2
+    maxSentries: 2
+    troopUnlocks:
+    - troop: {fileID: 11400000, guid: fd6160265b49451fabf1c8ef8110e01c, type: 2}
+      unlockTime: 0
+      preferred: 0
+    - troop: {fileID: 11400000, guid: 62e6a3e8793d4a388f3e699cd13ccce9, type: 2}
+      unlockTime: 38
+      preferred: 1
+    - troop: {fileID: 11400000, guid: b5232645f0644383b670118cf97264c6, type: 2}
+      unlockTime: 135
+      preferred: 1
+    - troop: {fileID: 11400000, guid: b923f99af5c04575beaf3c9fd4c43e63, type: 2}
+      unlockTime: 175
+      preferred: 1
+  globalRules: []
+  victoryGoldBars: 30
+  victoryDiamonds: 20
+  customNormalReward: 1
+  normalVictoryGoldBars: 20
+  normalVictoryDiamonds: 10
+  attackTimeLimit: 800
+  bossTimeLimit: 0
+  bossPrefabKey: 
+  bossGridPosition: {x: 0, y: 0}
+  references:
+    version: 2
+    RefIds: []

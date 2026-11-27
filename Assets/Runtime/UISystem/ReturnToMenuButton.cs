@@ -74,7 +74,7 @@ public sealed class ReturnToMenuButton : MonoBehaviour, IPointerDownHandler, IPo
     private void OnApplicationPause(bool paused) { if (paused) CancelPress(); }
 
     /// <summary>
-    /// 局内点击只进入结算；结算页 Back 或选关页返回按钮才回到主菜单。
+    /// 局内、选关或结算页面的返回按钮统一回到主菜单。
     /// </summary>
     /// <param name="eventData">本次点击的指针事件数据。</param>
     public void OnPointerClick(PointerEventData eventData)
@@ -82,18 +82,20 @@ public sealed class ReturnToMenuButton : MonoBehaviour, IPointerDownHandler, IPo
         if (!clickReady || eventData.pointerId != pointerId ||
             eventData.button != PointerEventData.InputButton.Left) return;
         clickReady = false;
+        ReturnToMenu();
+    }
+
+    internal void ReturnToMenu()
+    {
         SceneFSM fsm = SceneFSM.Instance;
         if (fsm != null && fsm.IsTransitioning) return;
         if (fsm != null)
         {
             if (fsm.CurrentStateEnum == GameState.Gameplay)
             {
-                // 只提交一次结算请求，不再排入 Menu 请求跳过结算页面。
-                if (GameOverManager.Instance != null)
-                    GameOverManager.Instance.TriggerGameOver(false);
-
-                else
-                    fsm.LoadState(GameState.GameOver);
+                if (settingsPanel != null) settingsPanel.SetActive(false);
+                fsm.LoadState(GameState.Menu);
+                return;
             }
             else if (fsm.CurrentStateEnum == GameState.StageSelect ||
                      fsm.CurrentStateEnum == GameState.GameOver)

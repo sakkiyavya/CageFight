@@ -2,404 +2,704 @@ using System;
 using System.Collections.Generic;
 using FairyGUI;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.UI;
-using Image = UnityEngine.UI.Image;
 
-/// <summary>Uses published HUD positions for both art and native pointer targets.</summary>
+/// <summary>Uses the published Battle components for both rendering and pointer input.</summary>
 public sealed class FairyGuiBattleHudLayout : IDisposable
 {
-    sealed class RectState
+    internal const string BuildToggle = "BuildToggleInput";
+    internal const string JoystickInput = "JoystickInput";
+    internal const string SettingsInput = "SettingsInput";
+    internal const string BookInput = "BookInput";
+
+    private sealed class Hit
     {
-        public RectTransform rect;
-        public Vector2 min,max,pivot,size,pos;
-        public Vector3 scale;
-        public Quaternion rotation;
-        public void Restore() { if(!rect)return; rect.anchorMin=min;rect.anchorMax=max;rect.pivot=pivot;rect.sizeDelta=size;rect.anchoredPosition=pos;rect.localScale=scale;rect.localRotation=rotation; }
+        public GObject node;
+        public Rect design;
     }
-    sealed class Target { public RectTransform rect; public Rect design; }
-    sealed class ButtonMotion
+
+    private sealed class SpellSlot
     {
-        public GObject art;
-        public BattleHudPointerTarget input;
-        public bool held;
-        public float releasedAt=-10;
+        public GImage frame;
+        public GImage icon;
+        public GImage cooldown;
+        public GTextField label;
+        public GGraph mask;
+        public GComponent clip;
+        public GObject hit;
+        public Sprite sprite;
+        public NTexture framedTexture;
+        public string key;
+        public int seconds = -1;
     }
-    readonly List<ButtonMotion> buttonMotions=new List<ButtonMotion>();
-    float fanAmount,fanFrom,fanStarted=-10;
-    bool FanVisible=>Expanded||fanAmount>.001f;
-    readonly Transform root;
-    readonly GComponent view;
-    readonly List<Target> targets = new List<Target>();
-    readonly List<RectState> saved = new List<RectState>();
-    readonly List<BattleHudPointerTarget> inputs = new List<BattleHudPointerTarget>();
-    readonly Dictionary<GObject,Rect> decorations = new Dictionary<GObject,Rect>();
-    readonly Dictionary<GTextField,int> textSizes=new Dictionary<GTextField,int>();
-    public float TextScale=>Fit(new Rect(0,0,1920,824)).width/1920f;
-    readonly Dictionary<Behaviour,bool> disabled = new Dictionary<Behaviour,bool>();
-    readonly Controller fan;
-    readonly GameplaySpellBar spells;
-    readonly StageGoalTracker goal;
-    readonly float enteredAt;
-    readonly Dictionary<int,NTexture> spellTextures = new Dictionary<int,NTexture>();
-    readonly List<GGraph> masks = new List<GGraph>();
-    readonly GComponent resourcePlate;
-    readonly GObject resourceArtwork;
-    readonly Rect resourceArtRect;
-    readonly GImage upgradeArt,removeArt;
-    float countdownAlpha = 1;
-    readonly GTextField battleTimer;
-    readonly GTextField[] cooldownLabels = new GTextField[3];
-    readonly int[] displayedCooldowns = { int.MinValue, int.MinValue, int.MinValue };
-    int displayedTimer = -1;
+
+    private const int NoTouch = int.MinValue;
+    private readonly FairyGuiBattleControls controls;
+    private readonly FairyGuiSettingsPanel settings;
+    private readonly Func<Sprite, NTexture> texture;
+    private readonly GComponent view, joystick;
+    private readonly GImage joystickBase, joystickHandle;
+    private readonly GImage upgrade, remove;
+    private readonly GTextField timer, balance, income;
+    private readonly GObject fanPlate, buildToggle, cancel;
+    private readonly GComponent resourcePlate;
+    private readonly GObject resourceArtwork;
+    private readonly Rect resourceArtworkDesign;
+    private readonly Controller fan;
+    private readonly Dictionary<GObject, Rect> authored = new Dictionary<GObject, Rect>();
+    private readonly Dictionary<GTextField, int> fontSizes = new Dictionary<GTextField, int>();
+    private readonly List<Hit> hits = new List<Hit>();
+    private readonly Dictionary<int, NTexture> framedTextures = new Dictionary<int, NTexture>();
+    private readonly GObject[] buildingArt = new GObject[3];
+    private readonly GObject[] buildingHits = new GObject[3];
+    private readonly SpellSlot[] spellSlots = new SpellSlot[3];
+    private readonly GLoader[] ruleIcons = new GLoader[10];
+    private readonly GGraph ruleCatcher;
+    private readonly GComponent rulePopup;
+    private readonly GTextField ruleText;
+    private GComponent bookModal, book;
+    private FairyGuiBookPresenter bookPresenter;
+    private float nextBookRefresh;
+    private readonly float started = Time.time;
+    private float fanProgress, fanFrom, fanStart = -10;
+    private int heldBuilding = -1;
+    private readonly float[] buildingReleased = { -10f, -10f, -10f };
+    private float toggleReleased = -10f;
+    private bool toggleHeld;
+    private int buildingTouch = NoTouch, spellTouch = NoTouch, joystickTouch = NoTouch;
+    private int aimedSlot = -1;
+    private bool draggingSpell;
+    private Vector2 stickOffset;
+    private int displayedBalance = -1, displayedIncome = -1, displayedTimer = -1;
     public bool Expanded { get; private set; }
-    public int BuildingPointer = int.MinValue, SpellPointer = int.MinValue;
+    internal bool ModalOpen => settings.IsOpen || bookModal != null;
 
-    public FairyGuiBattleHudLayout(Transform root,GComponent view,FairyGuiBattleBridge.Item[] items)
+    internal FairyGuiBattleHudLayout(FairyGuiBattleControls controls, FairyGuiSettingsPanel settings, Func<Sprite, NTexture> texture)
     {
-        this.root=root;this.view=view;enteredAt=Time.time;
-        fan=view.GetController("BuildFan");
-        battleTimer=view.GetChild("BattleTimer")?.asTextField;
-        for (int i = 0; i < cooldownLabels.Length; i++)
+        this.controls = controls;
+        this.settings = settings;
+        this.texture = texture;
+        view = UIPackage.CreateObject("Battle", "BattleHUD").asCom;
+        joystick = UIPackage.CreateObject("Battle", "BattleJoystick").asCom;
+        view.opaque = false;
+        joystick.opaque = false;
+        joystickBase = joystick.GetChild("BackGround_0").asImage;
+        joystickHandle = joystick.GetChild("Handle_1").asImage;
+        fan = view.GetController("BuildFan");
+        view.GetController("BattlePreview").selectedIndex = 1;
+        foreach (var child in view.GetChildren())
         {
-            var label = view.GetChild("CooldownText" + (i + 1))?.asTextField;
-            cooldownLabels[i] = label;
-            if (label == null) continue;
-            label.sortingOrder = 1;
-            label.touchable = false;
+            child.touchable = false;
+            Remember(child);
+            if (child.name.StartsWith("GlobalRule", StringComparison.Ordinal) ||
+                child.name.StartsWith("Triangle", StringComparison.Ordinal) ||
+                child.name.StartsWith("LoadStage", StringComparison.Ordinal) ||
+                child.name == "Text__Legacy__33")
+                child.visible = false;
         }
-        foreach(var item in items)
+        Remember(joystickBase);
+        Remember(joystickHandle);
+        fanPlate = view.GetChild("FanPlate");
+        if (fanPlate is GImage plate)
         {
-            if(!Managed(item.relativePath))continue;
-            var source=root.Find(item.relativePath) as RectTransform;
-            var art=view.GetChild(item.target);
-            if(source==null||art==null)continue;
-            saved.Add(new RectState{rect=source,min=source.anchorMin,max=source.anchorMax,pivot=source.pivot,size=source.sizeDelta,pos=source.anchoredPosition,scale=source.localScale,rotation=source.localRotation});
-            targets.Add(new Target{rect=source,design=new Rect(art.x,art.y,art.width,art.height)});
+            var filter = new ColorFilter();
+            filter.AdjustSaturation(-1);
+            plate.filter = filter;
         }
-        resourcePlate=view.GetChild("BG_25")?.asCom;
-        foreach(var item in items)
-        {
-            if(item.relativePath=="Building/BuildUpgrade")upgradeArt=view.GetChild(item.target)?.asImage;
-            if(item.relativePath=="Building/RemoveBuild")removeArt=view.GetChild(item.target)?.asImage;
-        }
-        resourceArtwork=resourcePlate?.GetChild("Artwork");
-        if(resourceArtwork!=null)resourceArtRect=new Rect(resourceArtwork.x,resourceArtwork.y,resourceArtwork.width,resourceArtwork.height);
-        foreach(string name in new[]{"FanPlate","BuildMain","SpellFrame1","SpellFrame2","SpellFrame3","BattleTimer","ResourceLabel1","ResourceLabel2","CooldownText1","CooldownText2","CooldownText3"})
-        {
-            var art=view.GetChild(name);
-            if(art!=null)decorations.Add(art,new Rect(art.x,art.y,art.width,art.height));
-            if(art is GTextField text)
-            {
-                var format=text.textFormat;textSizes[text]=format.size;
-                // FairyGUI editor outlines are pixels; TMP's shader expects a
-                // normalized SDF width. Passing 1/2 directly fills the glyphs.
-                if(format.outline>0)
-                {format.outline=Mathf.Clamp(format.outline/Mathf.Max(1,format.size),0,.12f);text.textFormat=format;}
-            }
-        }
-        foreach(var triangle in root.GetComponentsInChildren<TriangleButton>(true))Disable(triangle);
-        foreach(var edge in root.GetComponentsInChildren<EdgeSlotLayout>(true))Disable(edge);
-        spells=root.GetComponentInChildren<GameplaySpellBar>(true);
-        if(spells)spells.SetExternalLayout(true);
-        goal=UnityEngine.Object.FindObjectOfType<StageGoalTracker>();
-        if(goal&&goal.CountdownLabel)countdownAlpha=goal.CountdownLabel.canvasRenderer.GetAlpha();
-        for(int i=0;i<3;i++)
-        {
-            var clip=new GComponent{name="SpellClip"+(i+1),touchable=false};clip.SetSize(1920,824);view.AddChild(clip);
-            var mask=new GGraph{name="CircleMask",touchable=false};clip.AddChild(mask);masks.Add(mask);
-            foreach(var item in items)
-                if(item.relativePath=="Item/Magic"+(i+1)||item.relativePath=="Item/Magic"+(i+1)+"/CooldownMask")
-                {
-                    var image = view.GetChild(item.target);
-                    if (image == null) continue;
-                    clip.AddChild(image);
-                    if (item.relativePath.EndsWith("/CooldownMask", StringComparison.Ordinal))
-                        image.sortingOrder = 1;
-                }
-            clip.mask=mask.displayObject;
-        }
-        AddInput("BuildMain",decorationsRect("BuildMain"),null,null,false,true);
-        AddInput("Camp",new Rect(1165,590,195,200),root.Find("Building/CampButton"),new[]{new Vector2(0,200),new Vector2(5,105),new Vector2(90,0),new Vector2(195,110),new Vector2(170,190)},false,false);
-        AddInput("DarkCamp",new Rect(1260,525,190,185),root.Find("Building/DarkCampButton"),new[]{new Vector2(0,70),new Vector2(105,0),new Vector2(190,0),new Vector2(160,160),new Vector2(105,185)},false,false);
-        AddInput("Tower",new Rect(1430,535,180,195),root.Find("Building/Tower"),new[]{new Vector2(30,0),new Vector2(100,35),new Vector2(180,120),new Vector2(65,195),new Vector2(0,155)},false,false);
-        for(int i=0;i<3;i++)AddInput("Spell"+i,decorationsRect("SpellFrame"+(i+1)),root.Find("Item/Magic"+(i+1)),null,true,false);
-        foreach(var input in inputs)
-        {
-            if(input.IsSpell)continue;
-            GObject art=null;
-            if(input.IsToggle)art=view.GetChild("BuildMain");
-            else foreach(var item in items)
-                if(root.Find(item.relativePath)==input.Source?.transform){art=view.GetChild(item.target);break;}
-            if(art==null)continue;
-            buttonMotions.Add(new ButtonMotion{art=art,input=input});
-        }
-        // The source sheet bakes a permanent gold selection into its middle sector.
-        // Keep resting metal neutral without adding a selection outline.
-        if(view.GetChild("FanPlate") is GImage plate)
-        {var filter=new ColorFilter();filter.AdjustSaturation(-1);plate.filter=filter;}
-        SetExpanded(false);
-    }
+        buildToggle = view.GetChild("BuildMain");
+        upgrade = view.GetChild("BuildUpgrade_10").asImage;
+        remove = view.GetChild("RemoveBuild_11").asImage;
+        balance = view.GetChild("CoinCount_26").asTextField;
+        income = view.GetChild("CoinPerSecond_27").asTextField;
+        timer = view.GetChild("BattleTimer").asTextField;
+        resourcePlate = view.GetChild("BG_25")?.asCom;
+        resourceArtwork = resourcePlate?.GetChild("Artwork");
+        if (resourceArtwork != null)
+            resourceArtworkDesign = RectOf(resourceArtwork);
 
-    Rect decorationsRect(string name){foreach(var pair in decorations)if(pair.Key.name==name)return pair.Value;return new Rect();}
-    void Disable(Behaviour component){disabled[component]=component.enabled;component.enabled=false;}
-    static bool Managed(string path)=>path.StartsWith("Coins/",StringComparison.Ordinal)||path=="Building/CampButton"||path=="Building/DarkCampButton"||path=="Building/Tower"||path=="Building/BuildUpgrade"||path=="Building/RemoveBuild"||path=="Item/Magic1"||path=="Item/Magic2"||path=="Item/Magic3"||path.EndsWith("/CooldownMask",StringComparison.Ordinal);
-    public bool Hidden(string path)
-    {
-        if(path.EndsWith("/Triangle1",StringComparison.Ordinal)||path.StartsWith("Test/",StringComparison.Ordinal))return true;
-        if(path.StartsWith("Building/",StringComparison.Ordinal)&&path.Contains("/Image"))return true;
-        if(path.StartsWith("Item/Magic",StringComparison.Ordinal)&&path.Contains("/Image"))return true;
-        return !FanVisible&&(path=="Building/CampButton"||path=="Building/DarkCampButton"||path=="Building/Tower");
-    }
-    public bool ProxyOwns(string path)=>path=="Building/CampButton"||path=="Building/DarkCampButton"||path=="Building/Tower"||path.StartsWith("Item/Magic",StringComparison.Ordinal);
-    public void Toggle(){if(BuildingPointer==int.MinValue)SetExpanded(!Expanded);}
-    public void SetExpanded(bool expanded)
-    {
-        fanFrom=fanAmount;fanStarted=Time.unscaledTime;
-        Expanded=expanded;
-        if(fan!=null)fan.selectedIndex=FanVisible?1:0;
-        foreach(var input in inputs)if(input.IsBuilding)input.gameObject.SetActive(expanded);
-    }
-    public void Press(BattleHudPointerTarget input)
-    {foreach(var motion in buttonMotions)if(motion.input==input)motion.held=true;}
-    public void ReleasePress(BattleHudPointerTarget input)
-    {foreach(var motion in buttonMotions)if(motion.input==input&&motion.held){motion.held=false;motion.releasedAt=Time.unscaledTime;}}
-    void AddInput(string name,Rect rect,Transform source,Vector2[] polygon,bool spell,bool toggle)
-    {
-        if(!toggle&&source==null)return;
-        var host=new GameObject("BattleInput_"+name,typeof(RectTransform),typeof(Image),typeof(BattleHudPointerTarget));
-        host.transform.SetParent(root,false);
-        var input=host.GetComponent<BattleHudPointerTarget>();
-        input.Owner=this;input.Source=source?source.gameObject:null;input.Design=rect;input.Polygon=polygon;input.IsSpell=spell;input.IsToggle=toggle;
-        inputs.Add(input);
-    }
-    Rect Fit(Rect design)
-    {
-        Rect safe=Screen.safeArea;
-        float sx=GRoot.inst.width/Screen.width,sy=GRoot.inst.height/Screen.height;
-        var area=new Rect(safe.x*sx,(Screen.height-safe.yMax)*sy,safe.width*sx,safe.height*sy);
-        float scale=Mathf.Min(area.width/1920,area.height/824);
-        float x=design.x>960?area.xMax-(1920-design.x)*scale:area.x+design.x*scale;
-        float y=design.y>412?area.yMax-(824-design.y)*scale:area.y+design.y*scale;
-        if(design.x==840)x=area.center.x-design.width*scale*.5f;
-        return new Rect(x,y,design.width*scale,design.height*scale);
-    }
-    static void SetNativeRect(RectTransform rect,Rect gui)
-    {
-        if(!rect||!(rect.parent is RectTransform parent))return;
-        var canvas=rect.GetComponentInParent<Canvas>();
-        var camera=canvas&&canvas.renderMode!=RenderMode.ScreenSpaceOverlay?canvas.worldCamera:null;
-        Vector2 screen=new Vector2(gui.center.x/GRoot.inst.width*Screen.width,Screen.height-gui.center.y/GRoot.inst.height*Screen.height);
-        if(!RectTransformUtility.ScreenPointToWorldPointInRectangle(parent,screen,camera,out var world))return;
-        Vector2 a=RectTransformUtility.WorldToScreenPoint(camera,parent.position);
-        float ux=Vector2.Distance(a,RectTransformUtility.WorldToScreenPoint(camera,parent.TransformPoint(Vector3.right)));
-        float uy=Vector2.Distance(a,RectTransformUtility.WorldToScreenPoint(camera,parent.TransformPoint(Vector3.up)));
-        if(ux<.0001f||uy<.0001f)return;
-        rect.pivot=new Vector2(.5f,.5f);rect.localScale=Vector3.one;rect.rotation=Quaternion.identity;
-        rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,gui.width/GRoot.inst.width*Screen.width/ux);
-        rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,gui.height/GRoot.inst.height*Screen.height/uy);
-        rect.position=world;
-    }
-    public void Update(bool visible)
-    {
-        float t=Mathf.Clamp01((Time.unscaledTime-fanStarted)/(Expanded?.3f:.18f));
-        float eased=1-Mathf.Pow(1-t,3);
-        fanAmount=Mathf.Lerp(fanFrom,Expanded?1:0,eased);
-        if(fan!=null)fan.selectedIndex=FanVisible?1:0;
-        foreach(var target in targets)SetNativeRect(target.rect,Fit(target.design));
-        foreach(var pair in decorations)
-        {Rect r=Fit(pair.Value);pair.Key.SetXY(r.x,r.y);pair.Key.SetSize(r.width,r.height);}
-        float textScale=TextScale;
-        foreach(var pair in textSizes)
+        cancel = view.GetChild("NoSpell_34");
+        authored[cancel] = new Rect(1638, 30, 150, 150);
+        cancel.alpha = 1;
+        cancel.visible = false;
+
+        var toggleInput = AddHit(view, BuildToggle, buildToggle, () => SetExpanded(!Expanded));
+        toggleInput.onTouchBegin.Add(context =>
         {
-            var format=pair.Key.textFormat;
-            int size=Mathf.Max(1,Mathf.RoundToInt(pair.Value*textScale));
-            if(format.size!=size){format.size=size;pair.Key.textFormat=format;}
+            if (ModalOpen || context.inputEvent.button > 0) return;
+            toggleHeld = true;
+            context.CaptureTouch();
+        });
+        toggleInput.onTouchEnd.Add(() =>
+        {
+            toggleHeld = false;
+            toggleReleased = Time.unscaledTime;
+        });
+        AddHit(view, SettingsInput, view.GetChild("Set_28"), () =>
+        {
+            CancelTouches();
+            settings.Open();
+        });
+        AddHit(view, BookInput, view.GetChild("Hand_book_30"), OpenBook);
+        AddHit(view, "UpgradeInput", upgrade, controls.Upgrade.ToggleUpgrade);
+        AddHit(view, "RemoveInput", remove, controls.Remove.ToggleRemove);
+
+        string[] buildingNames = { "CampButton_4", "DarkCampButton_1", "Tower_7" };
+        var sectors = new[]
+        {
+            new Rect(1165, 590, 195, 200), new Rect(1260, 525, 190, 185), new Rect(1430, 535, 180, 195)
+        };
+        var polygons = new[]
+        {
+            new[] {new Vector2(0,200),new Vector2(5,105),new Vector2(90,0),new Vector2(195,110),new Vector2(170,190)},
+            new[] {new Vector2(0,70),new Vector2(105,0),new Vector2(190,0),new Vector2(160,160),new Vector2(105,185)},
+            new[] {new Vector2(30,0),new Vector2(100,35),new Vector2(180,120),new Vector2(65,195),new Vector2(0,155)}
+        };
+        for (int i = 0; i < buildingArt.Length; i++)
+        {
+            int index = i;
+            buildingArt[i] = view.GetChild(buildingNames[i]);
+            var hit = CreateHit(view, "BuildingInput" + i, sectors[i], polygons[i]);
+            buildingHits[i] = hit;
+            hit.onTouchBegin.Add(context => StartBuilding(index, context));
+            hit.onTouchMove.Add(MoveBuilding);
+            hit.onTouchEnd.Add(EndBuilding);
+            hit.visible = false;
         }
-        for(int i=0;i<masks.Count;i++)
+
+        int[] spellIds = { 13, 17, 21 };
+        for (int i = 0; i < spellSlots.Length; i++)
         {
-            Rect r=Fit(decorationsRect("SpellFrame"+(i+1)));
-            var mask=masks[i];mask.SetXY(r.x,r.y);
-            if(mask.width!=r.width||mask.height!=r.height)mask.DrawEllipse(r.width,r.height,Color.white);
-            mask.parent.SetSize(GRoot.inst.width,GRoot.inst.height);
-            view.GetChild("SpellFrame"+(i+1)).visible=SpellTexture("Item/Magic"+(i+1))==null;
-            var cooldown=cooldownLabels[i];
-            if(cooldown!=null)
+            int index = i;
+            GImage frame = view.GetChild("SpellFrame" + (i + 1)).asImage;
+            GImage icon = view.GetChild("Magic" + (i + 1) + "_" + spellIds[i]).asImage;
+            GImage cooldown = view.GetChild("CooldownMask_" + (spellIds[i] + 1)).asImage;
+            GTextField label = view.GetChild("CooldownText" + (i + 1)).asTextField;
+            var clip = new GComponent { name = "SpellClip" + (i + 1), touchable = false };
+            var mask = new GGraph { touchable = false };
+            clip.AddChild(mask);
+            clip.mask = mask.displayObject;
+            view.AddChild(clip);
+            clip.AddChild(icon);
+            clip.AddChild(cooldown);
+            cooldown.fillMethod = FillMethod.Radial360;
+            cooldown.fillOrigin = (int)Origin360.Bottom;
+            cooldown.fillClockwise = true;
+            cooldown.sortingOrder = 1;
+            label.sortingOrder = 2;
+            var hit = CreateHit(view, "SpellInput" + i, authored[frame]);
+            hit.sortingOrder = 3;
+            hit.onTouchBegin.Add(context => StartSpell(index, context));
+            hit.onTouchMove.Add(MoveSpell);
+            hit.onTouchEnd.Add(EndSpell);
+            spellSlots[i] = new SpellSlot
             {
-                float remaining=spells?spells.RemainingCooldown(i):0;
-                int seconds=remaining>.05f?Mathf.CeilToInt(remaining):0;
-                if(seconds!=displayedCooldowns[i])
-                {
-                    displayedCooldowns[i]=seconds;
-                    cooldown.text=seconds>0?seconds.ToString():"";
-                }
-            }
+                frame = frame, icon = icon, cooldown = cooldown, label = label, hit = hit, clip = clip, mask = mask
+            };
         }
-        foreach(var input in inputs)
+
+        var stick = CreateHit(joystick, JoystickInput, authored[joystickBase]);
+        stick.onTouchBegin.Add(StartJoystick);
+        stick.onTouchMove.Add(MoveJoystick);
+        stick.onTouchEnd.Add(EndJoystick);
+
+        for (int i = 0; i < ruleIcons.Length; i++)
         {
-            bool wanted=visible&&(!input.IsBuilding||Expanded);
-            if(input.gameObject.activeSelf!=wanted)input.gameObject.SetActive(wanted);
-            SetNativeRect((RectTransform)input.transform,Fit(input.Design));
+            int index = i;
+            var target = CreateHit(view, "RuleInput" + i, new Rect(230 + i * 53, 272, 48, 48));
+            var icon = new GLoader { fill = FillType.Scale, touchable = false };
+            icon.SetSize(48, 48);
+            icon.AddRelation(target, RelationType.Size);
+            target.AddChild(icon);
+            target.onClick.Add(() => ShowRule(index));
+            ruleIcons[i] = icon;
         }
-        if(battleTimer!=null)
-        {
-            float seconds=goal&&goal.HasCountdown?goal.RemainingSeconds:Time.time-enteredAt;
-            int whole=Mathf.Max(0,Mathf.CeilToInt(seconds));
-            if(whole!=displayedTimer)
-            {
-                displayedTimer=whole;
-                battleTimer.text=$"{whole/60:00}:{whole%60:00}";
-            }
-        }
-    }
-    // Called after graphic mirroring, so presentation motion is never overwritten
-    // by the legacy RectTransforms or applied to their drag/placement coordinates.
-    public void Animate()
-    {
-        if(upgradeArt!=null&&BuildingUpgradeButton.Active)upgradeArt.color*=new Color(.65f,.92f,1f);
-        if(removeArt!=null&&BuildingRemoveButton.Active)removeArt.color*=new Color(1f,.58f,.48f);
-        if(resourcePlate!=null&&resourceArtwork!=null)
-        {
-            float sx=resourcePlate.width/resourcePlate.sourceWidth,sy=resourcePlate.height/resourcePlate.sourceHeight;
-            resourceArtwork.SetXY(resourceArtRect.x*sx,resourceArtRect.y*sy);
-            resourceArtwork.SetSize(resourceArtRect.width*sx,resourceArtRect.height*sy);
-        }
-        Vector2 origin=(Vector2)view.GetChild("BuildMain").position+view.GetChild("BuildMain").size*.5f;
-        float openTime=Time.unscaledTime-fanStarted;
-        var plate=view.GetChild("FanPlate");
-        float plateSpread=.15f+.85f*(Expanded?Mathf.LerpUnclamped(fanFrom,1,Pop(openTime/.3f)):fanAmount);
-        if(plate!=null){TransformArt(plate,origin,plateSpread,1);plate.alpha=fanAmount;}
-        foreach(var motion in buttonMotions)
-        {
-            float release=Mathf.Clamp01((Time.unscaledTime-motion.releasedAt)/.22f);
-            float pressScale=motion.held?.91f:1+Mathf.Sin(release*Mathf.PI*2)*.045f*(1-release);
-            float reveal=1;
-            if(!motion.input.IsToggle)
-            {
-                int index=buttonMotions.IndexOf(motion)-1;
-                float stagger=Mathf.Clamp01((openTime-Mathf.Max(0,index)*.035f)/.25f);
-                reveal=Expanded?1-Mathf.Pow(1-stagger,3):fanAmount;
-                float spread=Expanded?.15f+.85f*Mathf.LerpUnclamped(fanFrom,1,Pop(stagger)):.15f+.85f*reveal;
-                TransformArt(motion.art,origin,spread,pressScale);
-                motion.art.alpha*=reveal;
-            }
-            else TransformArt(motion.art,origin,1,pressScale);
-        }
-    }
-    static void TransformArt(GObject art,Vector2 origin,float spread,float localScale)
-    {
-        Vector2 center=(Vector2)art.position+art.size*.5f;
-        Vector2 size=art.size*spread*localScale;
-        center=origin+(center-origin)*spread;
-        art.SetSize(size.x,size.y);art.SetXY(center.x-size.x*.5f,center.y-size.y*.5f);
-    }
-    static float Pop(float progress)
-    {float t=Mathf.Clamp01(progress)-1;return 1+2.70158f*t*t*t+1.70158f*t*t;}
-    public static bool TryGetSpellLayer(string path, out int slot, out bool isCooldownFill)
-    {
-        const string prefix = "Item/Magic";
-        slot = -1;
-        isCooldownFill = false;
-        if (!path.StartsWith(prefix, StringComparison.Ordinal) || path.Length <= prefix.Length)
-            return false;
-        slot = path[prefix.Length] - '1';
-        if (slot < 0 || slot > 2) return false;
-        isCooldownFill = path.EndsWith("/CooldownMask", StringComparison.Ordinal);
-        return path.Length == prefix.Length + 1 ||
-            (isCooldownFill && path.Length == prefix.Length + 1 + "/CooldownMask".Length);
+        ruleCatcher = new GGraph { name = "RuleDismiss" };
+        ruleCatcher.onClick.Add(CloseRule);
+        view.AddChild(ruleCatcher);
+        rulePopup = new GComponent { name = "RuleDescription", touchable = false };
+        var plateBackground = new GGraph { touchable = false };
+        plateBackground.DrawRect(360, 98, 1, new Color(.74f,.57f,.31f), new Color(.12f,.09f,.07f,.94f));
+        rulePopup.AddChild(plateBackground);
+        ruleText = new GTextField { touchable = false, verticalAlign = VertAlignType.Middle };
+        ruleText.SetXY(12, 6);
+        ruleText.SetSize(336, 86);
+        ruleText.textFormat = new TextFormat { font = "Noto Sans SC Medium", size = 18, color = Color.white };
+        rulePopup.SetSize(360, 98);
+        rulePopup.AddChild(ruleText);
+        view.AddChild(rulePopup);
+        CloseRule();
+
+        controls.Spells.ResetForBattle();
+        controls.Spells.HudCancelZone = IsCancelPoint;
+        if (BuildingPlace.Instance) BuildingPlace.Instance.HudCancelZone = IsCancelPoint;
+        GRoot.inst.AddChild(view);
+        GRoot.inst.AddChild(joystick);
     }
 
-    public Rect SpellIconRect(int slot, bool framed, float aspect)
+    private static Rect RectOf(GObject node) => new Rect(node.x, node.y, node.width, node.height);
+
+    private void Remember(GObject node)
     {
-        Rect frame = Fit(decorationsRect("SpellFrame" + (slot + 1)));
-        float diameter = Mathf.Min(frame.width, frame.height);
-        // Framed atlas entries already include a ring. For raw sprites, fit the
-        // entire rectangle inside the visible inner circle, including its corners.
-        if (framed)
-        {
-            float size = diameter * .88f;
-            return new Rect(frame.center - Vector2.one * (size * .5f), Vector2.one * size);
-        }
-        aspect = Mathf.Max(.01f, aspect);
-        Vector2 scale = aspect >= 1f ? new Vector2(1f, 1f / aspect) : new Vector2(aspect, 1f);
-        Vector2 fit = scale.normalized * (diameter * .78f);
-        return new Rect(frame.center - fit * .5f, fit);
+        authored[node] = RectOf(node);
+        if (!(node is GTextField label)) return;
+        var format = label.textFormat;
+        fontSizes[label] = format.size;
+        if (format.outline <= 0) return;
+        format.outline = Mathf.Clamp(format.outline / Mathf.Max(1, format.size), 0, .12f);
+        label.textFormat = format;
     }
 
-    public NTexture SpellTexture(string path)
+    private GComponent CreateHit(GComponent parent, string name, Rect design, Vector2[] polygon = null)
     {
-        if (!TryGetSpellLayer(path, out int slot, out _)) return null;
-        var loadout=FairyGuiMenuServices.Instance?.Loadout;
-        if(slot<0||slot>2||loadout==null||!loadout.TryGetGameplaySpell(slot,out var definition))return null;
-        string key=definition.IconKey;
-        if(key==null||!key.StartsWith("Magic UI_",StringComparison.Ordinal)||!int.TryParse(key.Substring(9),out int index)||index<0||index>=35)return null;
-        if(spellTextures.TryGetValue(index,out var cached))return cached;
-        var package=UIPackage.GetByName("Battle");
-        var item=package?.GetItem("designSpellAtlas");
-        if(item==null)return null;
+        var node = new GComponent { name = name, opaque = polygon == null };
+        if (polygon != null)
+        {
+            var shape = new GGraph();
+            shape.DrawPolygon(design.width, design.height, polygon, Color.clear);
+            shape.AddRelation(node, RelationType.Size);
+            node.AddChild(shape);
+        }
+        parent.AddChild(node);
+        hits.Add(new Hit { node = node, design = design });
+        return node;
+    }
+
+    private GComponent AddHit(GComponent root, string name, GObject art, Action action)
+    {
+        var hit = CreateHit(root, name, authored[art]);
+        hit.onClick.Add(() =>
+        {
+            if (!ModalOpen) action();
+        });
+        return hit;
+    }
+
+    private static Vector2 ScreenPoint(InputEvent input) => new Vector2(input.x, Screen.height - input.y);
+    private static bool WasCanceled(int id)
+    {
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+            var touch = Input.GetTouch(i);
+            if (touch.fingerId == id) return touch.phase == TouchPhase.Canceled;
+        }
+        return false;
+    }
+
+    private void StartBuilding(int index, EventContext context)
+    {
+        if (ModalOpen || !Expanded || buildingTouch != NoTouch || spellTouch != NoTouch) return;
+        var input = context.inputEvent;
+        if (input.button > 0 || !controls.Buildings[index].BeginPlacement(Input.touchCount > 0 ? input.touchId : -1)) return;
+        buildingTouch = input.touchId;
+        heldBuilding = index;
+        context.CaptureTouch();
+        BuildingPlace.Instance.UpdatePlacement(ScreenPoint(input));
+    }
+
+    private void MoveBuilding(EventContext context)
+    {
+        if (context.inputEvent.touchId == buildingTouch)
+            BuildingPlace.Instance?.UpdatePlacement(ScreenPoint(context.inputEvent));
+    }
+
+    private void EndBuilding(EventContext context)
+    {
+        var input = context.inputEvent;
+        if (input.touchId != buildingTouch) return;
+        buildingTouch = NoTouch;
+        if (heldBuilding >= 0) buildingReleased[heldBuilding] = Time.unscaledTime;
+        heldBuilding = -1;
+        var place = BuildingPlace.Instance;
+        if (!place) return;
+        if (WasCanceled(input.touchId)) place.CancelPlacement();
+        else
+        {
+            place.UpdatePlacement(ScreenPoint(input));
+            place.ExitPlaceMode();
+        }
+    }
+
+    private void StartSpell(int index, EventContext context)
+    {
+        if (ModalOpen || buildingTouch != NoTouch || spellTouch != NoTouch) return;
+        var input = context.inputEvent;
+        if (input.button > 0 || !controls.Spells.TryGetSpell(index, out var definition)) return;
+        bool aiming = controls.Spells.BeginAim(index, ScreenPoint(input));
+        if (definition.DragAim && !aiming) return;
+        draggingSpell = aiming;
+        aimedSlot = index;
+        spellTouch = input.touchId;
+        context.CaptureTouch();
+    }
+
+    private void MoveSpell(EventContext context)
+    {
+        if (draggingSpell && context.inputEvent.touchId == spellTouch)
+            controls.Spells.UpdateAim(aimedSlot, ScreenPoint(context.inputEvent));
+    }
+
+    private void EndSpell(EventContext context)
+    {
+        var input = context.inputEvent;
+        if (input.touchId != spellTouch) return;
+        spellTouch = NoTouch;
+        if (WasCanceled(input.touchId)) controls.Spells.CancelAim();
+        else if (draggingSpell)
+        {
+            controls.Spells.UpdateAim(aimedSlot, ScreenPoint(input));
+            controls.Spells.ReleaseAim(aimedSlot);
+        }
+        else controls.Spells.Cast(aimedSlot);
+
+        draggingSpell = false;
+        aimedSlot = -1;
+    }
+
+    private void StartJoystick(EventContext context)
+    {
+        if (ModalOpen || joystickTouch != NoTouch || context.inputEvent.button > 0) return;
+        joystickTouch = context.inputEvent.touchId;
+        context.CaptureTouch();
+        MoveJoystick(context);
+    }
+
+    private void MoveJoystick(EventContext context)
+    {
+        if (context.inputEvent.touchId != joystickTouch) return;
+        Vector2 point = GRoot.inst.GlobalToLocal(context.inputEvent.position);
+        Vector2 offset = point - RectOf(joystickBase).center;
+        float radius = Mathf.Max(1, joystickBase.width * .35f);
+        stickOffset = Vector2.ClampMagnitude(offset, radius);
+        controls.Joystick.SetHudDirection(new Vector2(stickOffset.x, -stickOffset.y));
+    }
+
+    private void EndJoystick(EventContext context)
+    {
+        if (context.inputEvent.touchId != joystickTouch) return;
+        ResetJoystick();
+    }
+
+    private void ResetJoystick()
+    {
+        joystickTouch = NoTouch;
+        stickOffset = Vector2.zero;
+        if (controls && controls.Joystick) controls.Joystick.SetHudDirection(Vector2.zero);
+    }
+
+    internal void CancelTouches()
+    {
+        ResetJoystick();
+        spellTouch = NoTouch;
+        aimedSlot = -1;
+        draggingSpell = false;
+        buildingTouch = NoTouch;
+        heldBuilding = -1;
+        toggleHeld = false;
+        if (controls && controls.Spells) controls.Spells.CancelAim();
+        BuildingPlace.Instance?.CancelPlacement();
+    }
+
+    private bool IsCancelPoint(Vector2 screenPoint) =>
+        Fit(authored[cancel]).Contains(GRoot.inst.GlobalToLocal(new Vector2(screenPoint.x, Screen.height - screenPoint.y)));
+
+    internal bool BlocksWorldPoint(Vector2 screenPoint)
+    {
+        if (ModalOpen || ruleCatcher.visible) return true;
+        Vector2 point = GRoot.inst.GlobalToLocal(new Vector2(screenPoint.x, Screen.height - screenPoint.y));
+        foreach (var hit in hits)
+            if (hit.node.visible && RectOf(hit.node).Contains(point)) return true;
+        return false;
+    }
+
+    private void SetExpanded(bool expanded)
+    {
+        if (buildingTouch != NoTouch) return;
+        fanFrom = fanProgress;
+        fanStart = Time.unscaledTime;
+        Expanded = expanded;
+        foreach (var hit in buildingHits) hit.visible = expanded;
+        if (expanded) fan.selectedIndex = 1;
+    }
+
+    private Rect viewport;
+    private float viewportScale;
+
+    private void UpdateViewport()
+    {
+        var root = GRoot.inst;
+        Rect safe = Screen.safeArea;
+        float sx = root.width / Mathf.Max(1, Screen.width);
+        float sy = root.height / Mathf.Max(1, Screen.height);
+        viewport = safe.width > 0 && safe.height > 0
+            ? new Rect(safe.x * sx, (Screen.height - safe.yMax) * sy, safe.width * sx, safe.height * sy)
+            : new Rect(0, 0, root.width, root.height);
+        viewportScale = Mathf.Min(viewport.width / 1920f, viewport.height / 824f);
+    }
+
+    private Rect Fit(Rect design)
+    {
+        Rect area = viewport;
+        float scale = viewportScale;
+        float x = design.x > 960 ? area.xMax - (1920 - design.x) * scale : area.x + design.x * scale;
+        float y = design.y > 412 ? area.yMax - (824 - design.y) * scale : area.y + design.y * scale;
+        if (design.x == 840) x = area.center.x - design.width * scale * .5f;
+        return new Rect(x, y, design.width * scale, design.height * scale);
+    }
+
+    private static void ApplyRect(GObject node, Rect rect)
+    {
+        node.SetXY(rect.x, rect.y);
+        node.SetSize(rect.width, rect.height);
+    }
+
+    internal void Update()
+    {
+        var root = GRoot.inst;
+        view.SetSize(root.width, root.height);
+        joystick.SetSize(root.width, root.height);
+        UpdateViewport();
+        float scale = viewportScale;
+        foreach (var pair in authored) ApplyRect(pair.Key, Fit(pair.Value));
+        foreach (var hit in hits) ApplyRect(hit.node, Fit(hit.design));
+        foreach (var pair in fontSizes)
+        {
+            var format = pair.Key.textFormat;
+            int size = Mathf.Max(1, Mathf.RoundToInt(pair.Value * scale));
+            if (format.size != size)
+            {
+                format.size = size;
+                pair.Key.textFormat = format;
+            }
+        }
+
+        if (resourceArtwork != null && resourcePlate.sourceWidth > 0 && resourcePlate.sourceHeight > 0)
+        {
+            float sx = resourcePlate.width / resourcePlate.sourceWidth;
+            float sy = resourcePlate.height / resourcePlate.sourceHeight;
+            ApplyRect(resourceArtwork, new Rect(resourceArtworkDesign.x * sx, resourceArtworkDesign.y * sy,
+                resourceArtworkDesign.width * sx, resourceArtworkDesign.height * sy));
+        }
+        joystickHandle.SetXY(joystickHandle.x + stickOffset.x, joystickHandle.y + stickOffset.y);
+        cancel.visible = controls.Spells.IsAiming || (BuildingPlace.Instance && BuildingPlace.Instance.IsPlacing);
+        upgrade.color = BuildingUpgradeButton.Active ? new Color(.65f,.92f,1f) : Color.white;
+        remove.color = BuildingRemoveButton.Active ? new Color(1f,.58f,.48f) : Color.white;
+
+        float elapsed = Time.unscaledTime - fanStart;
+        float progress = Mathf.Clamp01(elapsed / (Expanded ? .3f : .18f));
+        fanProgress = Mathf.Lerp(fanFrom, Expanded ? 1 : 0, 1 - Mathf.Pow(1 - progress, 3));
+        fan.selectedIndex = Expanded || fanProgress > .001f ? 1 : 0;
+        Vector2 origin = RectOf(buildToggle).center;
+        AnimateFan(fanPlate, origin, fanProgress, 1f);
+        AnimateFan(buildToggle, origin, 1f, PressScale(toggleHeld, toggleReleased));
+        for (int i = 0; i < buildingArt.Length; i++)
+        {
+            float stagger = Mathf.Clamp01((elapsed - i * .035f) / .25f);
+            float amount = Expanded ? Mathf.Lerp(fanFrom, 1f, 1 - Mathf.Pow(1 - stagger, 3)) : fanProgress;
+            AnimateFan(buildingArt[i], origin, amount, PressScale(heldBuilding == i, buildingReleased[i]));
+        }
+
+        for (int i = 0; i < spellSlots.Length; i++) UpdateSpell(i);
+        UpdateCounters();
+        UpdateRules();
+        if (bookModal != null)
+        {
+            bookModal.SetSize(root.width, root.height);
+            FitBook();
+            if (Time.unscaledTime >= nextBookRefresh)
+            {
+                nextBookRefresh = Time.unscaledTime + .15f;
+                bookPresenter.Refresh();
+            }
+        }
+    }
+
+    private static float PressScale(bool held, float releaseTime)
+    {
+        if (held) return .91f;
+        float t = Mathf.Clamp01((Time.unscaledTime - releaseTime) / .22f);
+        return 1f + Mathf.Sin(t * Mathf.PI * 2) * .045f * (1f - t);
+    }
+
+    private static void AnimateFan(GObject node, Vector2 origin, float amount, float pressScale)
+    {
+        Rect rect = RectOf(node);
+        float spread = .15f + .85f * amount;
+        Vector2 size = rect.size * (spread * pressScale);
+        Vector2 center = Vector2.LerpUnclamped(origin, rect.center, spread);
+        ApplyRect(node, new Rect(center - size * .5f, size));
+        node.alpha = amount;
+    }
+
+    private void UpdateCounters()
+    {
+        var coins = Coins.Instance;
+        if (coins && displayedBalance != coins.CurrentCoins) balance.text = (displayedBalance = coins.CurrentCoins).ToString();
+        if (coins && displayedIncome != coins.NetCoinPerSec) income.text = (displayedIncome = coins.NetCoinPerSec).ToString();
+        var goal = controls.Goal;
+        int seconds = Mathf.Max(0, Mathf.CeilToInt(goal && goal.HasCountdown ? goal.RemainingSeconds : Time.time - started));
+        if (seconds != displayedTimer)
+        {
+            displayedTimer = seconds;
+            timer.text = $"{seconds / 60:00}:{seconds % 60:00}";
+        }
+    }
+
+    private void UpdateSpell(int index)
+    {
+        SpellSlot slot = spellSlots[index];
+        bool available = controls.Spells.TryGetSpell(index, out var definition);
+        slot.hit.visible = available;
+        slot.icon.visible = available;
+        slot.cooldown.visible = available;
+        string key = available ? definition.IconKey : null;
+        if (slot.key != key)
+        {
+            slot.key = key;
+            slot.framedTexture = FramedSpell(key);
+            slot.sprite = null;
+        }
+        var sprite = available && ResourceManager.Instance ? ResourceManager.Instance.GetSprite(key) : null;
+        if (sprite != slot.sprite || !available)
+            slot.sprite = sprite;
+        var art = slot.framedTexture ?? texture(slot.sprite);
+        slot.frame.visible = slot.framedTexture == null;
+        slot.icon.visible = slot.cooldown.visible = available && art != null;
+        if (art != null)
+        {
+            if (slot.icon.texture != art) slot.icon.texture = slot.cooldown.texture = art;
+            Rect frame = RectOf(slot.frame);
+            float diameter = Mathf.Min(frame.width, frame.height);
+            Vector2 size = Vector2.one * (diameter * .88f);
+            if (slot.framedTexture == null && slot.sprite != null)
+                size = slot.sprite.rect.size.normalized * (diameter * .78f);
+            Rect rect = new Rect(frame.center - size * .5f, size);
+            ApplyRect(slot.icon, rect);
+            ApplyRect(slot.cooldown, rect);
+            slot.clip.SetSize(view.width, view.height);
+            slot.mask.SetXY(frame.x, frame.y);
+            if (slot.mask.width != frame.width || slot.mask.height != frame.height)
+                slot.mask.DrawEllipse(frame.width, frame.height, Color.white);
+        }
+
+        float remaining = available ? controls.Spells.RemainingCooldown(index) : 0;
+        slot.icon.color = new Color(.38f, .38f, .38f);
+        slot.cooldown.color = Color.white;
+        slot.cooldown.fillAmount = available && definition.Cooldown > 0 ? 1f - Mathf.Clamp01(remaining / definition.Cooldown) : 1f;
+        int seconds = remaining > .05f ? Mathf.CeilToInt(remaining) : 0;
+        if (seconds == slot.seconds) return;
+        slot.seconds = seconds;
+        slot.label.text = seconds > 0 ? seconds.ToString() : string.Empty;
+    }
+
+    private NTexture FramedSpell(string key)
+    {
+        if (key == null || !key.StartsWith("Magic UI_", StringComparison.Ordinal) ||
+            !int.TryParse(key.Substring(9), out int index) || index < 0 || index >= 35) return null;
+        if (framedTextures.TryGetValue(index, out var cached)) return cached;
+        var package = UIPackage.GetByName("Battle");
+        var item = package?.GetItem("designSpellAtlas");
+        if (item == null) return null;
         package.GetItemAsset(item);
-        var atlas=item.texture;
-        if(atlas==null)return null;
-        var rect=new Rect(15+(index%5)*201-atlas.offset.x,15+(index/5)*202-atlas.offset.y,190,190);
-        var texture=new NTexture(atlas,rect,atlas.rotated){destroyMethod=DestroyMethod.None};
-        spellTextures.Add(index,texture);return texture;
+        var atlas = item.texture;
+        if (atlas == null) return null;
+        var rect = new Rect(15 + index % 5 * 201 - atlas.offset.x, 15 + index / 5 * 202 - atlas.offset.y, 190, 190);
+        var result = new NTexture(atlas, rect, atlas.rotated) { destroyMethod = DestroyMethod.None };
+        framedTextures.Add(index, result);
+        return result;
     }
-    public void HideNative(){foreach(var input in inputs)if(input)input.GetComponent<Image>().canvasRenderer.SetAlpha(0);if(goal&&goal.CountdownLabel)goal.CountdownLabel.canvasRenderer.SetAlpha(0);}
+
+    private void UpdateRules()
+    {
+        var rules = controls.Rules.Entries;
+        for (int i = 0; i < ruleIcons.Length; i++)
+        {
+            var icon = ruleIcons[i];
+            icon.parent.visible = i < rules.Count && rules[i].icon != null;
+            if (icon.parent.visible)
+                icon.texture = texture(rules[i].icon);
+        }
+        if (!ruleCatcher.visible) return;
+        if (ruleCatcher.width != view.width || ruleCatcher.height != view.height)
+            ruleCatcher.DrawRect(view.width, view.height, 0, Color.clear, Color.clear);
+        Rect near = Fit(new Rect(230, 324, 360, 98));
+        rulePopup.SetScale(near.width / 360f, near.height / 98f);
+        rulePopup.SetXY(near.x, near.y);
+    }
+
+    private void ShowRule(int index)
+    {
+        if (ModalOpen || index >= controls.Rules.Entries.Count) return;
+        ruleText.text = controls.Rules.Entries[index].description;
+        ruleCatcher.visible = rulePopup.visible = true;
+    }
+
+    private void CloseRule() => ruleCatcher.visible = rulePopup.visible = false;
+
+    private void OpenBook()
+    {
+        if (!FairyGuiPackageLoader.EnsureReady("MenuPanels") || !FairyGuiPackageLoader.EnsureReady("StageSelect")) return;
+        var panel = UIPackage.CreateObject("MenuPanels", "BookPanel")?.asCom;
+        var presenter = FairyGuiMenuBridge.BindBattleBook(panel, FairyGuiMenuServices.Ensure().Data, texture);
+        if (presenter == null)
+        {
+            panel?.Dispose();
+            return;
+        }
+        CancelTouches();
+        book = panel;
+        bookPresenter = presenter;
+        var close = book.GetChild("CloseButton");
+        if (close == null)
+        {
+            close = UIPackage.CreateObjectFromURL("ui://cgpanl01bp0_a20");
+            if (close == null)
+            {
+                book.Dispose();
+                book = null;
+                bookPresenter = null;
+                return;
+            }
+            close.name = "CloseButton";
+            close.SetXY(1058, 110);
+            book.AddChild(close);
+        }
+        if (close is GButton button) button.relatedController = null;
+        close.onClick.Add(() => FairyGuiMotion.Close(book, CloseBook));
+        FairyGuiMotion.Install(book);
+        bookModal = new GComponent { name = "BattleBook", opaque = true, sortingOrder = 9999 };
+        var root = GRoot.inst;
+        bookModal.SetSize(root.width, root.height);
+        root.AddChild(bookModal);
+        bookModal.AddChild(book);
+        FitBook();
+        bookPresenter.Refresh();
+    }
+
+    private void FitBook()
+    {
+        float scale = Mathf.Min(bookModal.width / book.width, bookModal.height / book.height);
+        book.SetScale(scale, scale);
+        book.SetXY((bookModal.width - book.width * scale) * .5f, (bookModal.height - book.height * scale) * .5f);
+        if (Input.GetKeyDown(KeyCode.Escape)) FairyGuiMotion.Close(book, CloseBook);
+    }
+
+    private void CloseBook()
+    {
+        bookModal?.Dispose();
+        bookModal = book = null;
+        bookPresenter = null;
+    }
+
     public void Dispose()
     {
-        foreach(var input in inputs)if(input)UnityEngine.Object.Destroy(input.gameObject);
-        foreach(var state in saved)state.Restore();
-        foreach(var pair in disabled)if(pair.Key)pair.Key.enabled=pair.Value;
-        if(spells)spells.SetExternalLayout(false);
-        if(goal&&goal.CountdownLabel)goal.CountdownLabel.canvasRenderer.SetAlpha(countdownAlpha);
-        foreach(var texture in spellTextures.Values)texture.Dispose();
-        BuildingUpgradeButton.CloseAll();BuildingRemoveButton.CloseAll();
+        settings.Dismiss();
+        CloseBook();
+        CancelTouches();
+        if (controls && controls.Spells) controls.Spells.HudCancelZone = null;
+        if (BuildingPlace.Instance) BuildingPlace.Instance.HudCancelZone = null;
+        BuildingUpgradeButton.CloseAll();
+        BuildingRemoveButton.CloseAll();
+        view.Dispose();
+        joystick.Dispose();
+        foreach (var cached in framedTextures.Values) cached.Dispose();
     }
-}
-
-/// <summary>Preserves native EventSystem capture and pointer IDs for the new hit shapes.</summary>
-public sealed class BattleHudPointerTarget : MonoBehaviour,IPointerDownHandler,IPointerUpHandler,IDragHandler,IPointerClickHandler,ICanvasRaycastFilter
-{
-    public FairyGuiBattleHudLayout Owner;
-    public GameObject Source;
-    public Rect Design;
-    public Vector2[] Polygon;
-    public bool IsSpell,IsToggle;
-    public bool IsBuilding=>!IsSpell&&!IsToggle;
-    int pointer=int.MinValue;
-    public bool IsRaycastLocationValid(Vector2 screenPoint,Camera eventCamera)
-    {
-        var rect=(RectTransform)transform;
-        if(!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect,screenPoint,eventCamera,out var point))return false;
-        var bounds=rect.rect;
-        Vector2 unit=new Vector2((point.x-bounds.xMin)/bounds.width,(bounds.yMax-point.y)/bounds.height);
-        if(IsSpell)return (unit-new Vector2(.5f,.5f)).sqrMagnitude<=.25f;
-        if(Polygon==null)return true;
-        point=new Vector2(unit.x*Design.width,unit.y*Design.height);
-        bool inside=false;
-        for(int i=0,j=Polygon.Length-1;i<Polygon.Length;j=i++)
-        {var a=Polygon[i];var b=Polygon[j];if((a.y>point.y)!=(b.y>point.y)&&point.x<(b.x-a.x)*(point.y-a.y)/(b.y-a.y)+a.x)inside=!inside;}
-        return inside;
-    }
-    public void OnPointerDown(PointerEventData data)
-    {
-        if(pointer!=int.MinValue)return;
-        if(IsToggle){pointer=data.pointerId;Owner.Press(this);return;}
-        if(!Source||!Source.activeInHierarchy)return;
-        if(IsBuilding&&Owner.BuildingPointer!=int.MinValue||IsSpell&&Owner.SpellPointer!=int.MinValue)return;
-        pointer=data.pointerId;
-        Owner.Press(this);
-        if(IsBuilding)Owner.BuildingPointer=pointer;else Owner.SpellPointer=pointer;
-        ExecuteEvents.Execute(Source,data,ExecuteEvents.pointerDownHandler);
-    }
-    public void OnDrag(PointerEventData data){if(pointer==data.pointerId&&Source)ExecuteEvents.Execute(Source,data,ExecuteEvents.dragHandler);}
-    public void OnPointerUp(PointerEventData data)
-    {
-        if(pointer!=data.pointerId)return;
-        if(Source)ExecuteEvents.Execute(Source,data,ExecuteEvents.pointerUpHandler);
-        Release();
-    }
-    public void OnPointerClick(PointerEventData data){if(IsToggle)Owner.Toggle();}
-    void Release(){if(Owner!=null){Owner.ReleasePress(this);if(IsBuilding)Owner.BuildingPointer=int.MinValue;else if(IsSpell)Owner.SpellPointer=int.MinValue;}pointer=int.MinValue;}
-    void OnDisable(){if(pointer!=int.MinValue&&IsSpell&&Source)Source.GetComponentInParent<GameplaySpellBar>()?.CancelAim();Release();}
 }

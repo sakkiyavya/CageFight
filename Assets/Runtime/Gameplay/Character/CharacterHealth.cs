@@ -52,6 +52,8 @@ public class CharacterHealth : MonoBehaviour, ICollide
         new System.Collections.Generic.List<HitColorTarget>();                                          // 可参与受击闪色的渲染目标。
     private MaterialPropertyBlock _hitPropertyBlock;                                                    // 不实例化材质即可修改颜色的属性块。
     private HeavyWoundState _heavyWound;                                                                // 缓存的“重伤”状态组件（低血量时挂载一次，避免每帧 GetComponent）。
+    private Quaternion _launchBaseRotation;
+    private float _launchTilt;
     private Vector3 _barUpBaseScale = Vector3.one;                                                      // 前景血条在预制体里的设计缩放。
     private Vector3 _barBottomBaseScale = Vector3.one;                                                  // 背景血条在预制体里的设计缩放。
 
@@ -130,7 +132,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// <returns>经过伤害计算器处理后的伤害结果；角色已死亡时原样返回。</returns>
     public Damage OnCollide(Damage damage)
     {   
-        if (_prop.isDead)
+        if (_prop.isDead || ShieldSpell.TryBlock(_prop, ref damage))
             return damage;
 
         if(damage.buffs != null && damage.buffs.Length > 0)
@@ -149,7 +151,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
             }
         }
 
-        return TakeDamage(damage);
+        return ResolveDamage(damage);
     }
 
     /// <summary>
@@ -330,6 +332,12 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// <returns>写入最终伤害值后的计算结果。</returns>
     public Damage TakeDamage(Damage damage)
     {
+        if (ShieldSpell.TryBlock(_prop, ref damage)) return damage;
+        return ResolveDamage(damage);
+    }
+
+    private Damage ResolveDamage(Damage damage)
+    {
         Damage d = DamageComputor.DamageCompute(damage);
         if (_prop.isDead)
             return d;
@@ -346,6 +354,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
         _prop.currentHp = Mathf.Max(_prop.currentHp - d.finalDamage, 0);
 
         // 先写入击退（特效按实际击退值缩放果冻强度，需在特效启动前就绪）。
+        float tilt = 0f;
         if (_prop.blockHits > 0)
         {
             // 坚毅格挡：本次伤害已被降为 1 点，免疫击退，并消耗一层格挡。
@@ -357,9 +366,17 @@ public class CharacterHealth : MonoBehaviour, ICollide
             // 重伤等倍率修正：受击退倍率（默认 1，重伤时 1.3）在最终击退位移上乘算。
             _prop.StartRepel(transform.position,
                 d.repel / _prop.antiRepel * d.collideDir * _prop.repelTakenMultiplier);
+            GroundLaunch launch = damage.groundLaunch;
+            if (launch.duration > 0f && _prop.isRepel && d.finalDamage > 0 && !d.missed)
+            {
+                if (MapCells.Instance) _prop.repelEnd = MapCells.Instance.ClampToMap(_prop.repelEnd);
+                _prop.repelControl = (_prop.repelStart + _prop.repelEnd) * .5f + Vector3.up * launch.height;
+                _prop.repelDuration = launch.duration;
+                tilt = launch.tilt;
+            }
         }
 
-        RestartHitEffect();
+        if (!damage.hasCustomHitVisual) RestartHitEffect(tilt);
         ShowBarTemporarily();
         if(_prop.currentHp <= 0)
         {
@@ -382,16 +399,24 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// 受到治疗倍率（重伤时 0.5）作用于本次治疗量。
     /// </summary>
     /// <param name="value">计划恢复的生命值。</param>
-    public void Heal(int value) 
-    { 
-        if (_prop.isDead)
-            return;
+    public void Heal(int value) => Heal(value, true);
 
+    // Area spells with their own feedback can display it only when health actually increases.
+    internal int Heal(int value, bool showStandardFeedback)
+    {
+        if (_prop.isDead)
+            return 0;
+
+        int previousHp = _prop.currentHp;
         int healValue = Mathf.Max(0, Mathf.RoundToInt(value * _prop.healTakenMultiplier));
         _prop.currentHp = Mathf.Min(_prop.currentHp + healValue, _prop.maxHp);
-        ShowBarTemporarily();
-
-        DamageTextPool.Instance?.ShowHeal(healValue, transform.position + Vector3.up * 1.5f);
+        if (showStandardFeedback)
+        {
+            ShowBarTemporarily();
+            DamageTextPool.Instance?.ShowHeal(healValue, transform.position + Vector3.up * 1.5f);
+        }
+        else ApplyBarVisual();
+        return _prop.currentHp - previousHp;
     }
 
     /// <summary>
@@ -544,7 +569,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// <summary>
     /// 停止并恢复旧受击效果，保存当前变换状态，然后重新启动闪色与果冻形变协程。
     /// </summary>
-    private void RestartHitEffect()
+    private void RestartHitEffect(float tilt)
     {
         if (_hitEffectCoroutine != null)
         {
@@ -554,6 +579,8 @@ public class CharacterHealth : MonoBehaviour, ICollide
         }
 
         _jellyPlayed = false;
+        _launchTilt = tilt;
+        if (tilt != 0f) _launchBaseRotation = transform.localRotation;
         _hitEffectBasePosition = transform.position;
         _hitEffectBaseScale = transform.localScale;
         _hasHitEffectState = true;
@@ -577,15 +604,26 @@ public class CharacterHealth : MonoBehaviour, ICollide
             Mathf.Abs(_prop.repelDistance) / Mathf.Max(0.001f, jellyRepelReference),
             0f,
             jellyMaxFactor);
-        _jellyPlayed = jellyFactor > 0.001f;
+        _jellyPlayed = _launchTilt == 0f && jellyFactor > 0.001f;
         float effectDuration = _jellyPlayed
             ? Mathf.Max(hitFlashDuration, jellyDuration)
             : hitFlashDuration;
+        float flashDuration = hitFlashDuration;
+        if (_launchTilt != 0f)
+        {
+            effectDuration = _prop.repelDuration;
+            flashDuration = Mathf.Min(flashDuration, .075f);
+        }
 
         // 受击闪色：略微偏白的红（纯红过于刺眼）。
         SetHitColor(new Color(1f, 0.4f, 0.4f, 1f));
         while (elapsed < effectDuration)
         {
+            if (_launchTilt != 0f)
+            {
+                float progress = Mathf.Clamp01(_prop.repelElapsed / effectDuration);
+                transform.localRotation = _launchBaseRotation * Quaternion.Euler(0f, 0f, _launchTilt * Mathf.Sin(progress * Mathf.PI));
+            }
             if (_jellyPlayed && elapsed < jellyDuration)
             {
                 float jellyTime = elapsed / jellyDuration;
@@ -603,7 +641,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
                     _hitEffectBaseScale.y * (1f + jelly * 0.22f),
                     _hitEffectBaseScale.z);
             }
-            if (!colorRestored && elapsed >= hitFlashDuration)
+            if (!colorRestored && elapsed >= flashDuration)
             {
                 RestoreOriginalColors();
                 colorRestored = true;
@@ -617,13 +655,33 @@ public class CharacterHealth : MonoBehaviour, ICollide
         _hitEffectCoroutine = null;
     }
 
-    /// <summary>
-    /// 按致死方向驱动角色做带旋转的抛物线飞出效果；
-    /// 结束后恢复初始变换，并将死亡实例回收进对象池（不再自动重生）。
-    /// </summary>
-    /// <param name="damage">用于决定水平抛飞方向的致死伤害。</param>
-    /// <returns>逐帧更新死亡抛飞效果直到结束的协程。</returns>
-    private IEnumerator DeathEffectCoroutine(Damage damage, bool useRepelPath)
+    /// <summary>胜利冲击帧复用角色掉落动作，保留本局的死亡与击杀统计。</summary>
+    internal float PlayVictoryDrop(int direction)
+    {
+        if (!isActiveAndEnabled || IsDead() || _deathEffectCoroutine != null)
+            return 0f;
+
+        SetBarActive(false);
+        if (_hitEffectCoroutine != null)
+        {
+            StopCoroutine(_hitEffectCoroutine);
+            _hitEffectCoroutine = null;
+            RestoreOriginalColors();
+            RestoreHitTransform();
+        }
+
+        Damage presentation = Damage.DefaultDamage;
+        presentation.collideDir = direction;
+        _deathEffectCoroutine = StartCoroutine(DeathEffectCoroutine(presentation, false, true));
+        return deathEffectDuration;
+    }
+
+    internal static Vector3 DeathDropOffset(float horizontalSpeed, float verticalSpeed, float acceleration, float time)
+    {
+        return new Vector3(horizontalSpeed * time, verticalSpeed * time + .5f * acceleration * time * time, 0f);
+    }
+
+    private IEnumerator DeathEffectCoroutine(Damage damage, bool useRepelPath, bool victoryPresentation = false)
     {
         Vector3 startPosition = transform.position;
         Quaternion startRotation = transform.rotation;
@@ -648,18 +706,17 @@ public class CharacterHealth : MonoBehaviour, ICollide
             }
             else
             {
-                transform.position = startPosition + new Vector3(
-                    horizontalSpeed * time,
-                    deathInitialVelocity.y * time + 0.5f * deathParabolaAcceleration * time * time,
-                    0f);
+                transform.position = startPosition + DeathDropOffset(
+                    horizontalSpeed, deathInitialVelocity.y, deathParabolaAcceleration, time);
             }
+
+            float delta = victoryPresentation ? Time.unscaledDeltaTime : Time.deltaTime;
             if (!useRepelPath || time < repelDuration)
-                transform.Rotate(Vector3.forward, deathAngularSpeed * Time.deltaTime);
+                transform.Rotate(Vector3.forward, deathAngularSpeed * delta);
 
             // 死亡掉落过程渐隐：逐渐变半透明、变黑一点。
             SetDeathColor(Mathf.Clamp01(elapsed / deathEffectDuration));
-
-            elapsed += Time.deltaTime;
+            elapsed += delta;
             yield return null;
         }
 
@@ -769,6 +826,11 @@ public class CharacterHealth : MonoBehaviour, ICollide
     {
         if (!_hasHitEffectState)
             return;
+        if (_launchTilt != 0f)
+        {
+            transform.localRotation = _launchBaseRotation;
+            _launchTilt = 0f;
+        }
         if (!_jellyPlayed)
         {
             _hasHitEffectState = false;

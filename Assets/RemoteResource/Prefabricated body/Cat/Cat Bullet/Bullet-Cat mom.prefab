@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 2816977191659775289}
   - component: {fileID: 3643800043919171667}
   - component: {fileID: 6280090846494083786}
+  - component: {fileID: 8411303901630700001}
   m_Layer: 6
   m_Name: Bullet-Cat mom
   m_TagString: Untagged
@@ -231,3 +232,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buffApplyTime: 0
   duration: 3
+--- !u!114 &8411303901630700001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6428707452747295540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5159582426af4db091eae9fb59189754, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  style: 0
+  material: {fileID: 2100000, guid: af976f13ee294f72bb8a88893591ebac, type: 2}

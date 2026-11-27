@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using FairyGUI;
 using TMPro;
@@ -17,7 +18,9 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private StageConfigLoader _loader;
     private StageConfig _selected;
     private GuideDialoguePlayer _guide;
-    private int _page = -1;
+    private GComponent _track;
+    private readonly List<GComponent> _slots = new List<GComponent>();
+    private int _selectedSlot = -1;
     private int _count = -1;
     private int _chapter = -1;
     private bool _visible;
@@ -26,6 +29,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private Vector2 _lastSize;
     private Rect _lastSafe;
     private bool _plateLoading;
+    private float _plateRetryAt;
     private NTexture _numberPlate;
     private float _nextProgressRefresh;
     private bool _lastProgressMaster;
@@ -64,7 +68,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             GRoot.inst.AddChild(_view);
             FairyGuiCameraVisibility.Refresh();
             _visible = true;
-            _page = _count = -1;
+            _chapter = _count = -1;
             _lastSize = Vector2.zero;
             _guide = FairyGuiMenuServices.Ensure().Guide;
             _guide?.SetFairyGuiPresentation(_view.GetChild("GuideDialogue")?.asCom);
@@ -79,7 +83,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         UpdateSelectionFramePosition();
         LoadNumberPlate();
         if (_loader == null) _loader=FairyGuiMenuServices.Ensure().Stages;
-        if (_loader != null && (_chapter != _loader.CurrentChapter || _page != _loader.CurrentPage || _count != _loader.LoadedConfigs.Count))
+        if (_loader != null && (_chapter != _loader.CurrentChapter || _count != _loader.LoadedConfigs.Count))
             RefreshStages();
         RefreshMode();
         _chapters?.Update(_loader);
@@ -109,27 +113,23 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             if (modeNotice != null) modeNotice.visible = false;
             modeButton.onClick.Add(ToggleMode);
             _view.GetChild("Back").onClick.Add(Back);
-            _view.GetChild("Previous").onClick.Add(() => TurnPage(false));
-            _view.GetChild("Next").onClick.Add(() => TurnPage(true));
             _view.GetChild("Back").touchable = true;
-            _view.GetChild("Previous").touchable = true;
-            _view.GetChild("Next").touchable = true;
-            DetailPart("Start").onClick.Add(StartStage);
+            _view.GetChild("Previous")?.Dispose();
+            _view.GetChild("Next")?.Dispose();
+            _track = _view.GetChild("StageTrack")?.asCom;
+            if (_track?.scrollPane == null)
+                throw new InvalidOperationException("请发布包含连续关卡拖动条的 StageSelect 包。");
+            _slots.Clear();
             for (int i = 0; i < 7; i++)
-            {
-                int slot = i;
-                GObject button = _view.GetChild("StageSlot" + i);
-
-                button.visible = false;
-                button.onClick.Add(() => SelectSlot(slot));
-            }
+                BindSlot(_track.GetChild("StageSlot" + i).asCom);
+            DetailPart("Start").onClick.Add(StartStage);
             _view.GetController("StageSelection").selectedIndex = 0;
             RefreshDetails();
             GlobalRuleManager.LoadMasterRulePool();
             FairyGuiMotion.Install(_view);
             _chapters=new FairyGuiChapterSelect(_view,()=>
             {
-                while(_loader!=null&&_loader.CanTurnPage(false))_loader.TurnPage(false);
+                _track.scrollPane.SetPosX(0, false);
                 ClearSelection();RefreshStages();
             });
             return true;
@@ -164,30 +164,56 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         throw new InvalidOperationException("缺少已加载的思源黑体 SDF 字体。");
     }
 
+    private void BindSlot(GComponent button)
+    {
+        int index = _slots.Count;
+        _slots.Add(button);
+        button.visible = false;
+        button.onClick.Add(() => SelectSlot(index));
+    }
+
     private void RefreshStages()
     {
-        bool pageChanged = _page != _loader.CurrentPage || _chapter != _loader.CurrentChapter;
+        bool chapterChanged = _chapter != _loader.CurrentChapter;
         _chapter = _loader.CurrentChapter;
-        _page = _loader.CurrentPage;
         _count = _loader.LoadedConfigs.Count;
-        if (pageChanged)
+        if (chapterChanged)
         {
+            _track.scrollPane.SetPosX(0, false);
+            _selectedSlot = -1;
             _selected = null;
             _view.GetTransition("DetailEnter")?.Stop();
             _view.GetTransition("DetailRefresh")?.Stop();
             _view.GetController("StageSelection").selectedIndex = 0;
         }
-        for (int i = 0; i < 7; i++)
+        // Keep each stage at a stable position, including gaps in a chapter's configuration.
+        while (_slots.Count < _count)
+        {
+            int i = _slots.Count;
+            var button = UIPackage.CreateObject("StageSelect", "StageSlot").asCom;
+            button.name = "StageSlot" + i;
+            button.SetXY(_slots[6].x + (i - 6) * 148, _slots[i % 2 == 0 ? 0 : 1].y);
+            _track.AddChild(button);
+            BindSlot(button);
+        }
+        // Remove surplus nodes so a shorter chapter also gets a shorter scroll range.
+        while (_slots.Count > Mathf.Max(7, _count))
+        {
+            int last = _slots.Count - 1;
+            _slots[last].Dispose();
+            _slots.RemoveAt(last);
+        }
+        for (int i = 0; i < _slots.Count; i++)
         {
             StageConfig config = ConfigAt(i);
-            _view.GetChild("StageSlot" + i).visible = config != null;
+            _slots[i].visible = config != null;
             GLoader icon = StagePart("StageIcon", i).asLoader;
             icon.visible = config != null;
             if (config != null && config.icon != null)
                 icon.texture = Wrap(config.icon);
             else
                 icon.url = "ui://cgstage1atk001";
-            GLoader lockedIcon = _view.GetChild("StageSlot" + i).asCom.GetChild("lockedIcon")?.asLoader;
+            GLoader lockedIcon = _slots[i].asCom.GetChild("lockedIcon")?.asLoader;
             if (lockedIcon != null)
             {
                 if (config != null && config.icon != null)
@@ -197,7 +223,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
                 }
                 else lockedIcon.url = "ui://cgstage1darkatk";
             }
-            GLoader goldIcon = _view.GetChild("StageSlot" + i).asCom.GetChild("goldIcon")?.asLoader;
+            GLoader goldIcon = _slots[i].asCom.GetChild("goldIcon")?.asLoader;
             if (goldIcon != null)
             {
                 if (config != null && config.icon != null)
@@ -223,15 +249,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             GTextField label = StagePart("StageNumber", i).asTextField;
             label.color = config != null && config == _selected
                 ? new Color(0.65f, 0.17f, 0.03f) : new Color(0.15f, 0.09f, 0.04f);
-            label.text = config != null ? _loader.CurrentChapter + "-" + (_loader.CurrentPage * 7 + i + 1) : "";
+            label.text = config != null ? _loader.CurrentChapter + "-" + (i + 1) : "";
         }
-        GTextField pageNumber = _view.GetChild("PageNumber")?.asTextField;
-        if (pageNumber != null)
-            pageNumber.text = (_page + 1) + " / " + _loader.PageCount;
-        _view.GetChild("Previous").alpha = _loader.CanTurnPage(false) ? 1f : 0.3f;
-        _view.GetChild("Next").alpha = _loader.CanTurnPage(true) ? 1f : 0.3f;
-        _view.GetChild("Previous").touchable = _loader.CanTurnPage(false);
-        _view.GetChild("Next").touchable = _loader.CanTurnPage(true);
         RefreshDetails();
         RefreshProgressVisuals();
     }
@@ -252,13 +271,13 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         UserGlobalInfo info = UserGlobalInfo.Instance;
         bool master = GlobalRuleManager.IsMasterMode;
         _lastProgressMaster = master;
-        for (int slot = 0; slot < 7; slot++)
+        for (int slot = 0; slot < _slots.Count; slot++)
         {
             StageConfig config = ConfigAt(slot);
             if (config == null) continue;
             bool available = IsAvailable(info, config, master);
-            _view.GetChild("StageSlot" + slot).touchable = available;
-            Controller progress = _view.GetChild("StageSlot" + slot).asCom.GetController("Progress");
+            _slots[slot].touchable = available;
+            Controller progress = _slots[slot].asCom.GetController("Progress");
             if (progress == null) continue;
             bool cleared = IsClearedInMode(info, config.stageId, master);
             progress.selectedIndex = cleared ? 2 : available ? 1 : 0;
@@ -270,8 +289,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private StageConfig ConfigAt(int slot)
     {
-        int index = (_loader != null ? _loader.CurrentPage : 0) * 7 + slot;
-        return _loader != null && index < _loader.LoadedConfigs.Count ? _loader.LoadedConfigs[index] : null;
+        return _loader != null && slot < _loader.LoadedConfigs.Count ? _loader.LoadedConfigs[slot] : null;
     }
 
     private void SelectSlot(int slot)
@@ -279,12 +297,13 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         StageConfig config = ConfigAt(slot);
         if (!IsAvailable(UserGlobalInfo.Instance, config, GlobalRuleManager.IsMasterMode)) return;
         _selected = config;
-        _view.GetController("StageSelection").selectedIndex = slot + 1;
-        for (int i = 0; i < 7; i++)
+        _selectedSlot = slot;
+        _view.GetController("StageSelection").selectedIndex = slot % 7 + 1;
+        for (int i = 0; i < _slots.Count; i++)
         {
             GTextField number = StagePart("StageNumber", i).asTextField;
             number.color = i == slot ? new Color(0.65f, 0.17f, 0.03f) : new Color(0.25f, 0.15f, 0.06f);
-            number.text = ConfigAt(i) == null ? "" : _loader.CurrentChapter + "-" + (_loader.CurrentPage * 7 + i + 1);
+            number.text = ConfigAt(i) == null ? "" : _loader.CurrentChapter + "-" + (i + 1);
         }
         RefreshDetails();
         _guide?.PlayStage(config);
@@ -292,9 +311,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private GObject StagePart(string prefix, int slot)
     {
-        GComponent button = _view.GetChild("StageSlot" + slot)?.asCom;
         string childName = prefix == "StageIcon" ? "icon" : prefix == "StagePlate" ? "plate" : "title";
-        return button != null ? button.GetChild(childName) : _view.GetChild(prefix + slot);
+        return _slots[slot].GetChild(childName);
     }
 
     private GObject DetailPart(string name)
@@ -304,15 +322,13 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private void UpdateSelectionFramePosition()
     {
-        int slot = _view.GetController("StageSelection").selectedIndex - 1;
-        if (slot < 0 || slot >= 7) return;
-        GObject button = _view.GetChild("StageSlot" + slot);
-        if (button == null) return;
+        int slot = _selectedSlot;
         for (int i = 0; i < 6; i++)
         {
-            GObject contour = _view.GetChild(i == 0 ? "SelectedStageFrame" : "SelectedStageGlow" + i);
+            GObject contour = _track.GetChild(i == 0 ? "SelectedStageFrame" : "SelectedStageGlow" + i);
             if (contour == null) continue;
-            contour.SetXY(button.x, button.y);
+            contour.visible = slot >= 0 && slot < _slots.Count;
+            if (contour.visible) contour.SetXY(_slots[slot].x, _slots[slot].y);
         }
     }
 
@@ -371,17 +387,24 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private void LoadNumberPlate()
     {
-        if (_numberPlate != null || _plateLoading || ResourceManager.Instance == null) return;
+        var resources = ResourceManager.Instance;
+        if (_numberPlate != null || _plateLoading || !resources || Time.unscaledTime < _plateRetryAt) return;
         _plateLoading = true;
-        ResourceManager.Instance.LoadExtraResourceAsync<Sprite>("Level selection lcon AP_0", sprite =>
-        {
-            if (this == null || _view == null) return;
-            _plateLoading = false;
-            if (sprite == null) return;
-            _numberPlate = Wrap(sprite);
-            for (int i = 0; i < 7; i++)
-                StagePart("StagePlate", i).asLoader.texture = _numberPlate;
-        });
+        StartCoroutine(LoadNumberPlate(resources));
+    }
+
+    private IEnumerator LoadNumberPlate(ResourceManager resources)
+    {
+        const string key = "Level selection lcon AP_0";
+        yield return resources.LoadPresentationSprite(key);
+        _plateLoading = false;
+        _plateRetryAt = Time.unscaledTime + 1f;
+        if (!resources || _view == null) yield break;
+
+        _numberPlate = Wrap(resources.GetSprite(key));
+        if (_numberPlate == null) yield break;
+        for (int i = 0; i < _slots.Count; i++)
+            StagePart("StagePlate", i).asLoader.texture = _numberPlate;
     }
 
     private void ToggleMode()
@@ -407,12 +430,12 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private void ClearSelection()
     {
+        _selectedSlot = -1;
         _selected = null;
         _view.GetController("StageSelection").selectedIndex = 0;
         RefreshDetails();
     }
 
-    private void TurnPage(bool next) { if (_loader != null) _loader.TurnPage(next); }
     private void Back() { if(_chapters!=null&&_chapters.IsOpen){_chapters.Close();return;}SceneFSM.Instance.LoadState(GameState.Menu); }
     private void StartStage()
     {

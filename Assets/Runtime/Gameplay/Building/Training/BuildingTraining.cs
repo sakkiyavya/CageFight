@@ -144,6 +144,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     /// <summary>点击处理：命中建筑根物体上的 BoxCollider2D（由预制体配置）时打开训练面板。</summary>
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (FairyGuiBattleBridge.BlocksWorldPointer(eventData.position)) return;
         RaycastResult raycast = eventData.pointerPressRaycast;
         if (raycast.gameObject == null) return;
         if (raycast.gameObject != gameObject) return;

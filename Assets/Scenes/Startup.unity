@@ -163,7 +163,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f6df0129ee04e4c8795368c27fab56e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  startupCover: {fileID: 21300000, guid: 019036d83a21f7b478e02dacf70749ca, type: 3}
+  startupCover: {fileID: 2800000, guid: 43df097a4aeb5794ab1947f2a220d921, type: 3}
+  startupCoverShader: {fileID: 4800000, guid: c0da87895c184ec2b1a7bcdf55c6852a, type: 3}
   frames:
   - {fileID: -925607183, guid: ee92bf2fc2ecfe64293d0cce1b63613b, type: 3}
   - {fileID: -2081811396, guid: ee92bf2fc2ecfe64293d0cce1b63613b, type: 3}

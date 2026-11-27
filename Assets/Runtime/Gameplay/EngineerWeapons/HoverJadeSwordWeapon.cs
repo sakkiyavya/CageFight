@@ -34,6 +34,8 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
     Vector3 follow, velocity, position, aim, from, bend, to;
     float phaseAt, duration, nextAttack, angle, nextEcho, nextParticle;
     int facing, echoIndex;
+    int comboTake, contactTake;
+    float lastContactSound;
     bool positioned;
 
     public static bool HasArt() => Tuning.bodyTexture;
@@ -105,7 +107,7 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
     void OnEnable()
     {
         ResetVisuals();
-        nextAttack = Time.time;
+        nextAttack = float.PositiveInfinity;
     }
 
     void OnDisable()
@@ -116,6 +118,14 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
 
     void ResetVisuals()
     {
+        if (positioned && AudioManager.Instance)
+        {
+            AudioManager.Instance.StopEffectsAt(blade.transform);
+            AudioManager.Instance.StopEffectsAt(impactRing ? impactRing.transform : visuals);
+        }
+        comboTake = -1;
+        contactTake = 0;
+        lastContactSound = float.NegativeInfinity;
         phase = Phase.Idle;
         positioned = false;
         blade.enabled = false;
@@ -143,7 +153,8 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
             return;
         }
         visuals.gameObject.SetActive(true);
-        if (Time.deltaTime <= 0f) return;
+        if (Time.deltaTime <= 0f ||
+            !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, Tuning.Cooldown)) return;
         float now = Time.time;
         var desired = Tuning.FollowPosition(transform.position, now);
         if (!positioned)
@@ -169,7 +180,8 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
                     facing = aim.x < follow.x ? -1 : 1;
                     nextEcho = nextParticle = now;
                     BeginSlash(Phase.AscendSlash, aim + new Vector3(facing * 1.3f, .65f), now);
-                    Play(Tuning.shotSound, .34f, .92f);
+                    comboTake = (comboTake + 1) % Mathf.Max(1, Tuning.ascendSounds?.Length ?? 0);
+                    PlayPhase(Tuning.ascendSounds, Tuning.shotSound, .34f, .92f);
                     stats.OnAtt?.Invoke();
                 }
             }
@@ -262,17 +274,18 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
         {
             case Phase.AscendSlash:
                 BeginSlash(Phase.CrossSlash, aim + new Vector3(-facing * 1.25f, -.47f), now);
-                Play(Tuning.shotSound, .37f, 1.12f);
+                PlayPhase(Tuning.crossSounds, Tuning.shotSound, .37f, 1.12f);
                 break;
             case Phase.CrossSlash:
                 Begin(Phase.Rise, aim + Vector3.up * 2.5f, Vector3.zero, .12f, now);
                 break;
             case Phase.Rise:
                 Begin(Phase.Charge, position, Vector3.zero, Tuning.chargeTime, now);
+                PlayPhase(Tuning.gatherSounds);
                 break;
             case Phase.Charge:
                 Begin(Phase.Plunge, aim, Vector3.zero, .15f, now);
-                Play(Tuning.shotSound, .48f, .75f);
+                PlayPhase(Tuning.plungeSounds, Tuning.shotSound, .48f, .75f);
                 break;
             case Phase.Plunge:
                 Physics2D.OverlapCircle(aim, Tuning.impactRadius, Tuning.TargetFilter(), overlaps);
@@ -281,8 +294,11 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
                 impactAt = now;
                 accents.Burst(aim, Vector2.zero, Jade, 22);
                 accents.Burst(aim, Vector2.up, Gold, 13);
-                Play(Tuning.hitSound, .5f, .82f);
+                var impactOrigin = impactRing ? impactRing.transform : visuals;
+                if (impactRing) impactOrigin.position = aim;
+                PlayTake(Tuning.strikeSounds, comboTake, impactOrigin, fallback: Tuning.hitSound, fallbackGain: .5f, fallbackPitch: .82f);
                 Begin(Phase.Return, follow, Vector3.zero, .31f, now);
+                PlayPhase(Tuning.returnSounds);
                 break;
             case Phase.Return:
                 phase = Phase.Idle;
@@ -334,7 +350,14 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
             var point = new Vector3(contact.point.x, contact.point.y, position.z);
             hit |= Hit(contact.collider, point, heading, Tuning.DamageMultiplier, true);
         }
-        if (hit) Play(Tuning.hitSound, .28f, phase == Phase.CrossSlash ? 1.13f : 1f);
+        if (hit && Time.time - lastContactSound > .03f)
+        {
+            float gain = Time.time - lastContactSound < .10f ? .62f : 1f;
+            PlayTake(Tuning.contactSounds, contactTake, blade.transform, gain: gain, fallback: Tuning.hitSound,
+                fallbackGain: .28f, fallbackPitch: phase == Phase.CrossSlash ? 1.13f : 1f);
+            contactTake = (contactTake + 1) % Mathf.Max(1, Tuning.contactSounds?.Length ?? 0);
+            lastContactSound = Time.time;
+        }
     }
 
     bool Hit(Collider2D collider, Vector3 point, Vector2 direction, float multiplier, bool emit)
@@ -345,7 +368,7 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
         damage.side = owner.Side;
         damage.type = DamageType.magic;
         damage.target = target.gameObject;
-        damage.initialDamage = Mathf.Max(1, Mathf.RoundToInt(stats.atk * multiplier));
+        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, multiplier);
         damage.repel = Tuning.knockback;
         damage.collideDir = direction.x == 0f ? facing : direction.x < 0f ? -1 : 1;
         if (emit) accents.Burst(point, direction, Jade, 5);
@@ -415,9 +438,18 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
         if (clear) trail.Clear();
     }
 
-    void Play(AudioClip clip, float volume, float pitch)
+    void PlayPhase(AudioClip[] takes, AudioClip fallback = null, float fallbackGain = 1f, float fallbackPitch = 1f)
     {
+        PlayTake(takes, comboTake, blade.transform, duration, fallback: fallback, fallbackGain: fallbackGain, fallbackPitch: fallbackPitch);
+    }
+
+    void PlayTake(AudioClip[] takes, int take, Transform origin, float phaseDuration = 0f, float gain = 1f,
+        AudioClip fallback = null, float fallbackGain = 1f, float fallbackPitch = 1f)
+    {
+        var clip = takes?.Length > 0 ? takes[take % takes.Length] : null;
+        float pitch = clip && phaseDuration > 0f ? Mathf.Clamp(clip.length / phaseDuration, .1f, 3f) : 1f;
+        if (!clip) { clip = fallback; gain = fallbackGain; pitch = fallbackPitch; }
         if (clip && AudioManager.Instance)
-            AudioManager.Instance.PlayEffectClip(clip, 100, visuals, volume * Tuning.volume, pitch);
+            AudioManager.Instance.PlayEffectClip(clip, 100, origin, gain * Tuning.volume, pitch);
     }
 }

@@ -46,7 +46,7 @@ AnimationClip:
       value: {fileID: 1963838409, guid: 1ce1eabe531d8564fb6831c09eb54219, type: 3}
     - time: 1.55
       value: {fileID: -696742734, guid: 1ce1eabe531d8564fb6831c09eb54219, type: 3}
-    - time: 1.6833333
+    - time: 1.7166667
       value: {fileID: -1369146536, guid: 1ce1eabe531d8564fb6831c09eb54219, type: 3}
     - time: 1.8166667
       value: {fileID: 1226202090, guid: 1ce1eabe531d8564fb6831c09eb54219, type: 3}
@@ -124,7 +124,21 @@ AnimationClip:
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
   m_Events:
-  - time: 1.4833333
+  - time: 1.5
+    functionName: PlayMeleeSwing
+    data:
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 1.55
+    functionName: PlayMeleeGround
+    data:
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 1.55
     functionName: PlayEffect
     data: 
     objectReferenceParameter: {fileID: 0}

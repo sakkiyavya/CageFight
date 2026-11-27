@@ -1,0 +1,120 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4ef6c8b64f543249a7d45a2148ddbf4, type: 3}
+  m_Name: Stage1012
+  m_EditorClassIdentifier: 
+  stageId: 1012
+  chapterId: 2
+  stageType: 0
+  DefenseTime: 500
+  icon: {fileID: 0}
+  displayIcons:
+  - {fileID: -1175045800, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: 559187795, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: -327513736, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: 308236321, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  objects: []
+  hasFriendlyMainBaseGridPosition: 1
+  friendlyMainBaseGridPosition: {x: 0, y: 3}
+  prefabs:
+  - Cat Base1
+  - Cat Barracks1
+  - Cat Dark barracks1
+  - Cat Sentry tower1
+  - Mouse Base1
+  - Mouse Barracks1
+  - Mouse Dark barracks1
+  - Mouse Sentry tower1
+  - ConnectMasterCircle
+  - Bullet-Cat Knight
+  audios: []
+  textures: []
+  animationClips: []
+  animatorControllers: []
+  sprites: []
+  useIncomeCurve: 1
+  guideDialogues: []
+  baseGoldPerSecond: 100
+  incomeGrowth:
+  - startTime: 0
+    endTime: 250
+    stepInterval: 10
+    stepAmount: 10
+  hasPlayerStartGold: 1
+  playerStartGold: 3500
+  enemyBarracksLevel: 14
+  enemyDarkBarracksLevel: 14
+  enemySentryTowerLevel: 14
+  enemyDefenseMagicLevel: 8
+  enemyAttackMagicLevel: 8
+  enemyBaseDistance: 60
+  enemyTeams:
+  - teamId: 2
+    raceId: Cat
+    startGold: 5700
+    baseGoldPerSecond: 164
+    incomeGrowth:
+    - startTime: 0
+      endTime: 250
+      stepInterval: 10
+      stepAmount: 13
+    reserve: 0
+    defenseSpendRatio: 0.4
+    surplusSeconds: 10
+    strategy: 2
+    darkTechAdvanceSeconds: 0
+    threatThreshold: 500
+    defendRadius: 12
+    homeGridPosition: {x: 60, y: 3}
+    buildSlots:
+    - buildingType: 1
+      gridPosition: {x: 58, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 57, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 52, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 52, y: 3}
+    - buildingType: 3
+      gridPosition: {x: 49, y: 4}
+    randomizeBuildOrder: 0
+    buildGapRange: {x: 1.5, y: 5}
+    positionJitter: 1
+    maxBarracks: 2
+    maxDarkBarracks: 2
+    maxSentries: 1
+    troopUnlocks:
+    - troop: {fileID: 11400000, guid: b04f301f7bbf438cb2ae8ead33256617, type: 2}
+      unlockTime: 0
+      preferred: 0
+    - troop: {fileID: 11400000, guid: 88d5f3a49d0e45baa9850b28618c8b85, type: 2}
+      unlockTime: 32
+      preferred: 1
+    - troop: {fileID: 11400000, guid: 4d02fcf9ec994e84830f377f51e2419d, type: 2}
+      unlockTime: 66
+      preferred: 1
+    - troop: {fileID: 11400000, guid: 62e6a3e8793d4a388f3e699cd13ccce9, type: 2}
+      unlockTime: 108
+      preferred: 1
+  globalRules: []
+  victoryGoldBars: 30
+  victoryDiamonds: 20
+  customNormalReward: 1
+  normalVictoryGoldBars: 20
+  normalVictoryDiamonds: 10
+  attackTimeLimit: 0
+  bossTimeLimit: 0
+  bossPrefabKey: 
+  bossGridPosition: {x: 0, y: 0}
+  references:
+    version: 2
+    RefIds: []

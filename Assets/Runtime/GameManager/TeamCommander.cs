@@ -384,15 +384,15 @@ public sealed class TeamCommander : MonoBehaviour
         BuildUP selected = null;
         int bestPriority = int.MinValue;
         // 基地科技随局内时间逐渐进入升级候选，不抢占开局生产线预算。
-        // 一分钟后开始评估；紧急兵种解锁和防守升级仍有更高优先级。
-        if (LevelTime >= 60f && _config.maxDarkBarracks > 0 && _mainBase != null &&
+        float darkTechTime = 60f - Mathf.Clamp(_config.darkTechAdvanceSeconds, 0f, 60f);
+        if (LevelTime >= darkTechTime && _config.maxDarkBarracks > 0 && _mainBase != null &&
             _mainBase.Level < 2 && HasAllowedDarkTroop())
         {
             var upgrade = _mainBase.GetComponent<BuildUP>();
             if (upgrade != null && upgrade.CanUpgrade)
             {
                 selected = upgrade;
-                bestPriority = Mathf.Min(200, 100 + Mathf.FloorToInt((LevelTime - 60f) * .5f));
+                bestPriority = Mathf.Min(200, 100 + Mathf.FloorToInt((LevelTime - darkTechTime) * .5f));
             }
         }
         foreach (var building in _buildings)

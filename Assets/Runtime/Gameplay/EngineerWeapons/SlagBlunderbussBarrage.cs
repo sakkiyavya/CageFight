@@ -22,6 +22,8 @@ public sealed class SlagBlunderbussBarrage : MonoBehaviour
     SpriteRenderer flash;
     float firedAt;
 
+    internal SpriteRenderer SecondRowLead => shards[(shards.Length + 1) / 2].renderer;
+
     void Awake()
     {
         var sprite = UniversalEngineerWeaponSettings.SpriteFor(shardTexture, false);

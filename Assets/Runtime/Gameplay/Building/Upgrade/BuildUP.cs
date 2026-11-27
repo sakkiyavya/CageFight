@@ -504,6 +504,7 @@ class BuildingUpgradeCoinClick : MonoBehaviour, IPointerDownHandler
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (FairyGuiBattleBridge.BlocksWorldPointer(eventData.position)) return;
         // 队伍规则：玩家只能升级/拆除队伍 1 的建筑。
         if (owner == null || !owner.IsPlayerTeam)
             return;

@@ -17,6 +17,7 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
     GameObjectProperty stats;
     SpriteRenderer ownerArt, bell;
     Transform visuals;
+    Transform landingAudio;
     UniversalWeaponAccents accents;
     static readonly Color Accent = new Color(1f, .54f, .21f);
     Vector3 follow, velocity, throwOrigin, landing;
@@ -25,6 +26,7 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
     float flightTime;
     bool landed;
     int impactCursor;
+    int castTake, pulseTake;
 
     public static bool HasArt() => Tuning.bodyTexture && Tuning.projectileTexture;
 
@@ -35,6 +37,8 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
         ownerArt = GetComponent<SpriteRenderer>();
         visuals = new GameObject("EchoBellVisuals").transform;
         visuals.SetParent(transform, false);
+        landingAudio = new GameObject("Leaf circle audio").transform;
+        landingAudio.SetParent(visuals, false);
         accents = new UniversalWeaponAccents(visuals, ownerArt);
         bell = MakeSprite("Bell", UniversalEngineerWeaponSettings.SpriteFor(Tuning.bodyTexture, true));
         var leafSprite = UniversalEngineerWeaponSettings.SpriteFor(Tuning.projectileTexture, true);
@@ -55,14 +59,18 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
 
     void OnEnable()
     {
+        landed = false;
+        castTake = -1;
+        pulseTake = 0;
         positioned = false;
         started = float.NegativeInfinity;
-        nextAttack = Time.time;
+        nextAttack = float.PositiveInfinity;
         for (int i = 0; i < impactTimes.Length; i++) impactTimes[i] = float.NegativeInfinity;
     }
 
     void OnDisable()
     {
+        StopSounds();
         accents.Clear();
         if (visuals) visuals.gameObject.SetActive(false);
     }
@@ -73,12 +81,13 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
         visuals.gameObject.SetActive(alive);
         if (!alive)
         {
-            if (positioned) accents.Clear();
+            if (positioned) { accents.Clear(); StopSounds(); }
             started = float.NegativeInfinity;
             positioned = false;
             return;
         }
-        if (Time.deltaTime <= 0) return;
+        if (Time.deltaTime <= 0f ||
+            !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, Tuning.Cooldown)) return;
 
         float now = Time.time;
         var desired = Tuning.FollowPosition(transform.position, now);
@@ -94,6 +103,13 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
         visuals.localScale = new Vector3(InverseScale(scale.x), InverseScale(scale.y), 1);
         visuals.rotation = Quaternion.identity;
 
+        if (!float.IsNegativeInfinity(started)) landingAudio.position = landing;
+        if (landed && now - started - flightTime >= Tuning.Duration)
+        {
+            landed = false;
+            Play(Tuning.scatterSounds, castTake, landingAudio);
+        }
+
         Vector2 aimOrigin = follow - new Vector3(0, 1.65f);
         if (now >= nextAttack)
         {
@@ -102,11 +118,14 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
                 throwOrigin = follow + Vector3.down * .27f;
                 landing = new Vector3(target.x, target.y, follow.z);
                 flightTime = Mathf.Clamp(Vector2.Distance(aimOrigin, target) / Tuning.TossSpeed, .25f, .55f);
+                castTake = (castTake + 1) % Mathf.Max(1, Tuning.tossSounds?.Length ?? 0);
+                landingAudio.position = landing;
                 started = now;
                 landed = false;
                 nextAttack = now + flightTime + Tuning.Duration + Tuning.Cooldown;
+                accents.strokes.Play(WeaponStroke.Leaf, throwOrigin, landing - throwOrigin, .76f, .28f, StrokeMotion.Sweep, .38f);
                 accents.Burst(throwOrigin, landing - throwOrigin, Accent);
-                Play(Tuning.shotSound, .35f);
+                Play(Tuning.tossSounds, castTake, bell.transform, Tuning.shotSound, .35f);
             }
             else nextAttack = now + Tuning.scanInterval;
         }
@@ -119,19 +138,24 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
             {
                 landed = true;
                 nextTick = now;
+                accents.strokes.Play(WeaponStroke.Leaf, landing + Vector3.up * .13f, Vector2.right, 1.65f, .45f, aspect: .70f);
                 accents.Burst(landing, Vector2.zero, Accent, 10);
-                Play(Tuning.danceSound, .22f);
+                Play(Tuning.orbitSounds, castTake, landingAudio, Tuning.danceSound, .22f, Tuning.Duration);
             }
             if (now >= nextTick)
             {
                 nextTick = now + Tuning.Tick;
-                if (DamageAt(landing)) Play(Tuning.hitSound, .25f);
+                if (DamageAt(landing))
+                {
+                    Play(Tuning.pulseSounds, pulseTake, landingAudio, Tuning.hitSound, .25f);
+                    pulseTake = (pulseTake + 1) % Mathf.Max(1, Tuning.pulseSounds?.Length ?? 0);
+                }
             }
         }
 
-        float sway = age >= 0 && age < flightTime
-            ? Mathf.Sin(age / flightTime * Mathf.PI) * (landing.x < throwOrigin.x ? -22f : 22f)
-            : Mathf.Sin(now * 4f) * 4f;
+        float sway = Mathf.Sin(now * 4f) * 4f;
+        if (age >= 0 && age < flightTime + .48f)
+            sway += Mathf.Sin(age * 20f) * Mathf.Exp(-age * 4.8f) * (landing.x < throwOrigin.x ? -28f : 28f);
         int order = ownerArt ? ownerArt.sortingOrder : 0;
         float kick = age >= 0 ? Mathf.Exp(-age * 19f) : 0f;
         kick *= Tuning.motion;
@@ -173,7 +197,7 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
         damage.side = owner.Side;
         damage.type = DamageType.magic;
         damage.repel = Tuning.knockback;
-        damage.initialDamage = Mathf.Max(1, Mathf.RoundToInt(stats.atk * Tuning.DamageMultiplier));
+        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.DamageMultiplier);
         return damage;
     }
 
@@ -267,9 +291,22 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
         sprite.transform.localScale = Vector3.one * scale;
     }
 
-    void Play(AudioClip clip, float volume)
+    void StopSounds()
     {
-        if (clip && AudioManager.Instance)
-            AudioManager.Instance.PlayEffectClip(clip, 100, visuals, volume * Tuning.volume, 1f);
+        landed = false;
+        var audio = AudioManager.Instance;
+        if (!audio) return;
+        if (bell) audio.StopEffectsAt(bell.transform);
+        if (landingAudio) audio.StopEffectsAt(landingAudio);
+    }
+
+    void Play(AudioClip[] takes, int take, Transform origin, AudioClip fallback = null,
+        float fallbackGain = 1f, float duration = 0f)
+    {
+        var clip = takes?.Length > 0 ? takes[take % takes.Length] : null;
+        float gain = clip ? Tuning.volume : Tuning.volume * fallbackGain;
+        float pitch = clip && duration > 0f ? Mathf.Clamp(clip.length / duration, .1f, 3f) : 1f;
+        if (!clip) clip = fallback;
+        if (clip && AudioManager.Instance) AudioManager.Instance.PlayEffectClip(clip, 100, origin, gain, pitch);
     }
 }

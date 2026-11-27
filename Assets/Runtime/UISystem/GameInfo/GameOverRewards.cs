@@ -34,6 +34,9 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
 
     private int _baseGold;          // 本次已发放的基础金条奖励（X3 成功后再补 2 倍）。
     private int _baseDiamond;       // 本次已发放的基础钻石奖励。
+    private int _settlementVersion;
+    private bool _tripled;
+    private bool _showRewardPopup;
     private bool _x3Used;           // 本次结算是否已使用过 X3。
     private bool _rewardGranted;    // 本次结算是否已发放基础奖励（幂等）。
     private Vector3 originalScale;
@@ -41,8 +44,16 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
     private bool pressing;
     private bool scaled;
 
-    public void BeginSettlement()
+    internal long GoldReward => (long)_baseGold * (_tripled ? 3 : 1);
+    internal long DiamondReward => (long)_baseDiamond * (_tripled ? 3 : 1);
+    internal bool CanTriple => !_x3Used && (_baseGold > 0 || _baseDiamond > 0) &&
+        !string.IsNullOrEmpty(adUnitId);
+
+    public void BeginSettlement(bool showRewardPopup = true)
     {
+        _settlementVersion++;
+        _showRewardPopup = showRewardPopup;
+        _tripled = false;
         _baseGold = 0;
         _baseDiamond = 0;
         _x3Used = false;
@@ -155,7 +166,7 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
             StageProgression.RecordVictory(info, config.stageId, false);
         }
 
-        ShopSecondaryDialogs.GrantCurrency(info, _baseGold, _baseDiamond);
+        ShopSecondaryDialogs.GrantCurrency(info, _baseGold, _baseDiamond, _showRewardPopup);
     }
 
     /// <summary>X3：播放激励视频，完整观看后补发 2 倍基础奖励（合计 3 倍）。按下时先给点按反馈。</summary>
@@ -172,6 +183,11 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         transform.localScale = originalScale * pressedScale;
         MenuClickFeedback.PlayUiClickSound(this);
 
+        TryTriple();
+    }
+
+    internal void TryTriple()
+    {
         if (_x3Used || (_baseGold <= 0 && _baseDiamond <= 0))
             return;
 
@@ -191,15 +207,26 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
 
         _x3Used = true;
         gameObject.SetActive(false);
+        BattleResultPresentation.RefreshRewards(this);
 
-        DouyinRewardedVideoAd.Show(adUnitId, () =>
+        int version = _settlementVersion;
+        long goldBonus = (long)_baseGold * 2;
+        long diamondBonus = (long)_baseDiamond * 2;
+        bool showPopup = _showRewardPopup;
+        DouyinRewardedVideoAd.ShowWithResult(adUnitId, completed =>
         {
-            if (info == null)
+            if (completed && info != null)
+                ShopSecondaryDialogs.GrantCurrency(info, goldBonus, diamondBonus, showPopup);
+            if (this == null || version != _settlementVersion)
                 return;
 
-            ShopSecondaryDialogs.GrantCurrency(info, (long)_baseGold * 2, (long)_baseDiamond * 2);
-            if (_baseGold > 0 && goldText != null) goldText.text = "+" + ((long)_baseGold * 3);
-            if (_baseDiamond > 0 && diamondText != null) diamondText.text = "+" + ((long)_baseDiamond * 3);
+            _x3Used = completed;
+            _tripled = completed;
+            if (showPopup)
+                gameObject.SetActive(CanTriple);
+            if (_baseGold > 0 && goldText != null) goldText.text = "+" + GoldReward;
+            if (_baseDiamond > 0 && diamondText != null) diamondText.text = "+" + DiamondReward;
+            BattleResultPresentation.RefreshRewards(this);
         });
     }
 }

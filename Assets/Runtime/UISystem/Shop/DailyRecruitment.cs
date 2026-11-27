@@ -32,7 +32,7 @@ internal static class DailyRecruitment
     }
 
     internal static bool Eligible(UserGlobalInfo user, ShopProductDefinition product) =>
-        product != null && product.kind == ShopProductKind.Troop && product.recruitGoldPrice > 0
+        product != null && product.kind == ShopProductKind.Troop && product.currency == ShopCurrency.Diamond && product.recruitDiamondPrice > 0
         && !string.IsNullOrWhiteSpace(product.recruitName) && !user.IsTroopOwned(product.contentId)
         && (product.recruitAfterStage <= 0 || user.IsStageCleared(product.recruitAfterStage, false)
             || user.IsStageCleared(product.recruitAfterStage, true));

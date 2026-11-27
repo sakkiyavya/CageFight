@@ -22,6 +22,7 @@ public sealed class ReturningWrenchProjectile : MonoBehaviour
     void OnEnable() { launched = false; Returning = false; weapon = null; owner = null; age = 0; outboundHits.Clear(); inboundHits.Clear(); }
     void OnDisable()
     {
+        if (weapon && AudioManager.Instance) AudioManager.Instance.StopEffectsAt(transform);
         launched = false;
         if (weapon) weapon.ProjectileReturned(this);
         weapon = null; owner = null; outboundHits.Clear(); inboundHits.Clear();
@@ -38,6 +39,7 @@ public sealed class ReturningWrenchProjectile : MonoBehaviour
         var renderer = GetComponent<SpriteRenderer>(); var source = caster.GetComponent<SpriteRenderer>();
         renderer.sortingLayerID = source.sortingLayerID; renderer.sortingOrder = source.sortingOrder + 12;
         if (presentation) presentation.Begin(shooter.feedback);
+        if (shooter.feedback) shooter.feedback.PlayWrench(shooter.feedback.wrenchSounds.outbound, transform, remaining / speed);
     }
     void Update()
     {
@@ -81,7 +83,22 @@ public sealed class ReturningWrenchProjectile : MonoBehaviour
             transform.rotation = Quaternion.RotateTowards(transform.rotation, weapon.barrelPivot.rotation * Quaternion.Euler(0, 0, 90), 1440 * Time.deltaTime);
         else transform.Rotate(0, 0, spinSpeed * Time.deltaTime);
         if (Returning) { if (caught) { if (weapon.feedback) weapon.feedback.Docked(); ReturnToPool(); } }
-        else { remaining -= step; if (remaining <= .001f) Returning = true; }
+        else
+        {
+            remaining -= step;
+            if (remaining <= .001f)
+            {
+                Returning = true;
+                var fx = weapon.feedback;
+                if (fx)
+                {
+                    if (AudioManager.Instance) AudioManager.Instance.StopEffectsAt(transform);
+                    fx.PlayWrench(fx.wrenchSounds.turn, transform);
+                    float returnSpeed = Mathf.Max(speed * 1.35f, owner.moveSpeed + 3);
+                    fx.PlayWrench(fx.wrenchSounds.inbound, transform, dockDistance / returnSpeed);
+                }
+            }
+        }
     }
     public void ReturnToPool()
     {

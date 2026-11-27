@@ -19,9 +19,9 @@ MonoBehaviour:
   icon: {fileID: 0}
   displayIcons:
   - {fileID: -823088979, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: 92428464, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   - {fileID: -1073133994, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   - {fileID: 1104108523, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: -1042530612, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
@@ -325,7 +325,7 @@ MonoBehaviour:
   useIncomeCurve: 1
   guideDialogues:
   - avatarSpriteKey: Guide_8
-    text: "\u4F60\u4E00\u5B9A\u662F\u4E00\u4E2A\u52E4\u52B3\u7684\u6307\u6325\u5B98\uFF01"
+    text: "\u5730\u4E0B\u6700\u725B\u7684\u62F3\u51FB\u624B\uFF01"
     audioKey: DabaDoctor talk1
   baseGoldPerSecond: 100
   incomeGrowth:
@@ -389,13 +389,10 @@ MonoBehaviour:
       unlockTime: 0
       preferred: 0
     - troop: {fileID: 11400000, guid: 3ddbfbadf61c4b6b824c6e639df0af3e, type: 2}
-      unlockTime: 0
-      preferred: 0
+      unlockTime: 45
+      preferred: 1
     - troop: {fileID: 11400000, guid: 278325967edcda5429ae294ac904c073, type: 2}
-      unlockTime: 30
-      preferred: 0
-    - troop: {fileID: 11400000, guid: 1438486b41fb4017a901c79e669a3286, type: 2}
-      unlockTime: 30
+      unlockTime: 105
       preferred: 1
   globalRules: []
   victoryGoldBars: 30

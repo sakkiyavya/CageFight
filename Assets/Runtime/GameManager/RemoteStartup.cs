@@ -14,14 +14,21 @@ public sealed class RemoteStartup : MonoBehaviour
     public static RemoteStartup Instance { get; private set; }
     public const string PreloadLabel = "StartupPreload";
     public const string MenuAddress = "StartupMenuScene";
-    public const string StartupCoverPath = "Assets/Resource/LocalResource/UIImage/Loading AP.png";
+    public const string StartupCoverPath = "Assets/Plugins/ByteGame/com.bytedance.starksdk/DefaultTemplate/backgroundlandscape.png";
+    public const string StartupCoverShaderPath = "Assets/Runtime/GameManager/StartupCover.shader";
     public const string StageAnimationPath = "Assets/Resource/LocalResource/Animation/Load Anime AP.png";
-    [SerializeField] private Sprite startupCover;
+    [SerializeField] private Texture2D startupCover;
+    [SerializeField] private Shader startupCoverShader;
     [SerializeField] private Sprite[] frames;
     [SerializeField, Min(1)] private float framesPerSecond = 12;
 
     private Image animationImage;
-    private Image coverImage;
+    private RawImage coverImage;
+    private Material coverMaterial;
+    private float coverTime;
+    private const float CoverLoopSeconds = 6f;
+    private static readonly int CoverPhase = Shader.PropertyToID("_CoverPhase");
+    private static readonly int MotionWeight = Shader.PropertyToID("_MotionWeight");
     private GameObject overlay;
     private float elapsed;
     private string message;
@@ -49,10 +56,7 @@ public sealed class RemoteStartup : MonoBehaviour
             // 按数字帧号排序，避免第 10 帧排在第 2 帧之前。
             sprites.Sort((a, b) => GetFrameNumber(a).CompareTo(GetFrameNumber(b)));
             if (sprites.Count == 0)
-            {
                 Debug.LogWarning("[RemoteStartup] 未找到本地加载动画帧。");
-                return null;
-            }
             var preview = new GameObject("Stage loading preview").AddComponent<RemoteStartup>();
             preview.frames = sprites.ToArray();
             preview.complete = true;
@@ -83,10 +87,11 @@ public sealed class RemoteStartup : MonoBehaviour
     }
 
     /// <summary>复用首包内置动画；多个加载流程全部结束后才隐藏遮罩。</summary>
-    public void ShowLoading(object owner)
+    public void ShowLoading(object owner, bool immediate = false)
     {
         if (owner == null || !loadingOwners.Add(owner)) return;
         if (loadingOwners.Count == 1) loadingStartedAt = Time.realtimeSinceStartupAsDouble;
+        if (immediate) loadingStartedAt = Time.realtimeSinceStartupAsDouble - LoadingOverlayDelay;
         if (!overlay) return;
         if (!overlay.activeSelf)
         {
@@ -98,6 +103,7 @@ public sealed class RemoteStartup : MonoBehaviour
             message = "Loading resources...";
             statusText.text = message;
             retryButton.gameObject.SetActive(false);
+            if (immediate) overlay.SetActive(true);
         }
     }
 
@@ -145,14 +151,22 @@ public sealed class RemoteStartup : MonoBehaviour
         background.rectTransform.anchorMin = Vector2.zero;
         background.rectTransform.anchorMax = Vector2.one;
         background.rectTransform.sizeDelta = Vector2.zero;
-        coverImage = new GameObject("Startup cover", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        coverImage = new GameObject("Startup cover", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
         coverImage.transform.SetParent(canvasObject.transform, false);
-        coverImage.sprite = startupCover;
-        coverImage.rectTransform.anchorMin = Vector2.zero;
-        coverImage.rectTransform.anchorMax = Vector2.one;
-        coverImage.rectTransform.offsetMin = Vector2.zero;
-        coverImage.rectTransform.offsetMax = Vector2.zero;
-        coverImage.preserveAspect = false; // Fill the entire screen on every aspect ratio.
+        coverImage.texture = startupCover;
+        coverImage.raycastTarget = false;
+        if (startupCover)
+        {
+            var fitter = coverImage.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectRatio = (float)startupCover.width / startupCover.height;
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            if (startupCoverShader && startupCoverShader.isSupported)
+            {
+                coverMaterial = new Material(startupCoverShader);
+                coverMaterial.SetFloat(MotionWeight, 0f);
+                coverImage.material = coverMaterial;
+            }
+        }
         animationImage = new GameObject("Loading animation", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         animationImage.transform.SetParent(canvasObject.transform, false);
         animationImage.rectTransform.sizeDelta = new Vector2(300, 300);
@@ -177,7 +191,7 @@ public sealed class RemoteStartup : MonoBehaviour
     private void ApplyLoadingVisuals()
     {
         coverImage.gameObject.SetActive(!complete);
-        animationImage.gameObject.SetActive(complete);
+        animationImage.gameObject.SetActive(complete && frames != null && frames.Length > 0);
         statusText.gameObject.SetActive(true);
     }
 
@@ -187,6 +201,12 @@ public sealed class RemoteStartup : MonoBehaviour
             Time.realtimeSinceStartupAsDouble - loadingStartedAt >= LoadingOverlayDelay)
             overlay.SetActive(true);
         if (statusText) statusText.text = message ?? "Loading...";
+        if (!complete && coverMaterial)
+        {
+            coverTime += Time.unscaledDeltaTime;
+            coverMaterial.SetFloat(CoverPhase, Mathf.Repeat(coverTime / CoverLoopSeconds, 1f));
+            coverMaterial.SetFloat(MotionWeight, Mathf.Clamp01(coverTime / .35f));
+        }
         if (!complete || !overlay || !overlay.activeInHierarchy || !animationImage || frames == null || frames.Length == 0) return;
         elapsed += Time.unscaledDeltaTime;
         animationImage.sprite = frames[(int)(elapsed * framesPerSecond) % frames.Length];
@@ -263,12 +283,20 @@ public sealed class RemoteStartup : MonoBehaviour
             yield break;
         }
         yield return null;
+        // Keep the startup cover visible while the menu attaches its UI and restores its portrait.
+        while (loadingOwners.Count > 0)
+            yield return null;
+
         complete = true;
         elapsed = 0;
         ApplyLoadingVisuals();
+        coverImage.texture = null;
+        coverImage.material = null;
+        startupCover = null;
+        if (coverMaterial) Destroy(coverMaterial);
+        coverMaterial = null;
         message = "Loading resources...";
-        overlay.SetActive(loadingOwners.Count > 0 &&
-            Time.realtimeSinceStartupAsDouble - loadingStartedAt >= LoadingOverlayDelay);
+        overlay.SetActive(false);
     }
 
     private void Fail(string error)
@@ -301,6 +329,7 @@ public sealed class RemoteStartup : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+        if (coverMaterial) Destroy(coverMaterial);
         if (assets.IsValid()) Addressables.Release(assets);
         if (menu.IsValid()) Addressables.Release(menu);
     }

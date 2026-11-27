@@ -9,7 +9,6 @@ using Image=UnityEngine.UI.Image;
 
 public static class BookToolCompatibility
 {
-    [MenuItem("工具/FairyGUI/同步图鉴显示资源")]
     public static void Configure()
     {
         var data=AssetDatabase.LoadAssetAtPath<FairyGuiMenuData>("Assets/Resources/FairyGUI/MenuData.asset");

@@ -42,6 +42,8 @@ public struct Damage
     public int finalDamage;            // 完成全部伤害修正后实际扣除的生命值。
     [NonSerialized] internal AttackAim swingAim;
     [NonSerialized] internal bool useRepelPathOnDeath;
+    [NonSerialized] internal GroundLaunch groundLaunch;
+    [NonSerialized] internal bool hasCustomHitVisual;
     public bool missed;                // 本次伤害是否因未命中（目盲）而落空。
     public int collideDir;             // 命中方向，通常以 -1 或 1 表示左右。
 
@@ -104,6 +106,8 @@ public static class DamageComputor
         // Derived damage must not inherit this hit's aim state or death motion.
         f.swingAim = null;
         f.useRepelPathOnDeath = false;
+        f.groundLaunch = default;
+        f.hasCustomHitVisual = false;
         if (missed)
         {
             f.finalDamage = 0;

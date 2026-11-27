@@ -89,6 +89,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
         DisposeRecruitmentIcons();
         DisposeCounterProps();
+        foreach (var icon in _extraWeaponIcons.Values) icon.Dispose();
+        _extraWeaponIcons.Clear();
         _instance = null;
     }
 
@@ -485,6 +487,10 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private Controller _weaponPreviewSelection;
     private GTextField _weaponShopStatus;
     private GButton _equipWeaponButton;
+    private readonly Dictionary<int, NTexture> _extraWeaponIcons = new Dictionary<int, NTexture>();
+    private GComponent _extraWeaponPreview;
+    private GLoader _extraWeaponArt;
+    private GTextField _extraWeaponName, _extraWeaponDescription;
 
     private void BindEngineerWeaponShop()
     {
@@ -492,10 +498,12 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         var page = tabs?.GetChild("EngineerWeaponShopPage")?.asCom;
         if (page == null) return;
 
-        _weaponCatalogSelection = page.GetChild("Catalog")?.asCom?.GetController("Weapons");
+        var catalog = page.GetChild("Catalog")?.asCom;
+        _weaponCatalogSelection = catalog?.GetController("Weapons");
         _weaponPreviewSelection = page.GetController("PreviewWeapon");
         _weaponShopStatus = page.GetChild("EquipmentStatus")?.asTextField;
         _equipWeaponButton = page.GetChild("EquipWeapon")?.asButton;
+        AddExtraWeaponsToShop(page, catalog);
         _weaponCatalogSelection?.onChanged.Add(RefreshEngineerWeaponShop);
         _equipWeaponButton?.onClick.Add(EquipShopWeapon);
         RefreshEngineerWeaponShop();
@@ -510,9 +518,18 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
         if (_weaponPreviewSelection != null)
             _weaponPreviewSelection.selectedPage = _weaponCatalogSelection.selectedPage;
-
         var user = UserGlobalInfo.Instance;
         int equipmentIndex = SelectedShopWeaponIndex;
+        if (_extraWeaponPreview != null)
+        {
+            _extraWeaponPreview.visible = _extraWeaponIcons.TryGetValue(equipmentIndex, out var icon);
+            if (icon != null)
+            {
+                _extraWeaponArt.texture = icon;
+                if (_extraWeaponName != null) _extraWeaponName.text = EngineerWeaponEquipment.Names[equipmentIndex];
+                if (_extraWeaponDescription != null) _extraWeaponDescription.text = EngineerWeaponEquipment.Description(equipmentIndex);
+            }
+        }
         bool canEquip = user != null && EngineerWeaponEquipment.IsUniversal(equipmentIndex);
         bool equipped = canEquip && user.EquippedEngineerWeaponIndex == equipmentIndex;
         if (_weaponShopStatus != null)
@@ -520,6 +537,73 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         _equipWeaponButton.title = equipped ? "已装备" : "装备武器";
         _equipWeaponButton.touchable = canEquip && !equipped;
         _equipWeaponButton.grayed = !_equipWeaponButton.touchable;
+    }
+
+    private void AddExtraWeaponsToShop(GComponent page, GComponent catalog)
+    {
+        if (_weaponCatalogSelection == null || _weaponPreviewSelection == null) return;
+        var first = catalog.GetChild("Weapon8");
+        var otherColumn = catalog.GetChild("Weapon9");
+        var nextRow = catalog.GetChild("Weapon3");
+        if (first == null || otherColumn == null || nextRow == null) return;
+        float rowHeight = nextRow.y - first.y;
+        for (int index = EngineerWeaponEquipment.CollapseWinchIndex; index < EngineerWeaponEquipment.Names.Length; index++)
+        {
+            string name = EngineerWeaponEquipment.Names[index];
+            var art = UniversalEngineerWeaponSettings.Current.PreviewTexture(index);
+            if (!art || _weaponCatalogSelection.HasPage(name)) continue;
+            var button = UIPackage.CreateObject(PackageName, "EngineerWeaponShopChoice")?.asButton;
+            if (button == null) break;
+
+            int slot = _weaponCatalogSelection.pageCount;
+            _weaponCatalogSelection.AddPage(name);
+            _weaponPreviewSelection.AddPage(name);
+            button.name = "Weapon" + index;
+            button.SetXY(slot % 2 == 0 ? first.x : otherColumn.x, first.y + slot / 2 * rowHeight);
+            button.relatedController = _weaponCatalogSelection;
+            button.relatedPageId = _weaponCatalogSelection.GetPageIdByName(name);
+            catalog.AddChild(button);
+            var icon = new NTexture(art) { destroyMethod = DestroyMethod.None };
+            _extraWeaponIcons.Add(index, icon);
+            AddWeaponShopArt(catalog, button.x + 25f, button.y + 7f, 118f, 66f).texture = icon;
+            var label = AddWeaponShopLabel(catalog, catalog.GetChild("Label9")?.asTextField, name);
+            label?.SetXY(button.x + 5f, button.y + 75f);
+        }
+        if (_extraWeaponIcons.Count == 0) return;
+        catalog.EnsureBoundsCorrect();
+        _extraWeaponPreview = new GComponent { name = "ExtraWeaponPreview", touchable = false };
+        page.AddChild(_extraWeaponPreview);
+        _extraWeaponArt = AddWeaponShopArt(_extraWeaponPreview, 401f, 28f, 390f, 372f);
+        _extraWeaponName = AddWeaponShopLabel(_extraWeaponPreview, page.GetChild("Name9")?.asTextField, "");
+        AddWeaponShopLabel(_extraWeaponPreview, page.GetChild("Type9")?.asTextField, "通用武器");
+        _extraWeaponDescription = AddWeaponShopLabel(_extraWeaponPreview, page.GetChild("Description9")?.asTextField, "");
+    }
+
+    private static GLoader AddWeaponShopArt(GComponent parent, float x, float y, float width, float height)
+    {
+        var loader = new GLoader
+        {
+            fill = FillType.Scale, align = AlignType.Center,
+            verticalAlign = VertAlignType.Middle, touchable = false
+        };
+        loader.SetXY(x, y);
+        loader.SetSize(width, height);
+        parent.AddChild(loader);
+        return loader;
+    }
+
+    private static GTextField AddWeaponShopLabel(GComponent parent, GTextField template, string label)
+    {
+        if (template == null) return null;
+        var text = new GTextField
+        {
+            autoSize = AutoSizeType.None, align = template.align, verticalAlign = template.verticalAlign,
+            textFormat = template.textFormat, text = label, touchable = false
+        };
+        text.SetSize(template.width, template.height);
+        text.SetXY(template.x, template.y);
+        parent.AddChild(text);
+        return text;
     }
 
     private void EquipShopWeapon()
@@ -554,19 +638,10 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         if (tabs != null)
             tabs.onChanged.Add(RefreshSpellSlotsIfVisible);
 
-        GObject previous = _spellPage.GetChild("SpellPagePrev");
-        if (previous != null)
-        {
-            previous.touchable = true;
-            previous.onClick.Add(() => TurnSpellPage(-1));
-        }
-
-        GObject next = _spellPage.GetChild("SpellPageNext");
-        if (next != null)
-        {
-            next.touchable = true;
-            next.onClick.Add(() => TurnSpellPage(1));
-        }
+        // Published shop packages may still contain the old arrow controls.
+        foreach (string name in new[] { "SpellPagePrev", "SpellPageNext", "SpellPagePrevLabel", "SpellPageNextLabel" })
+            _spellPage.GetChild(name)?.Dispose();
+        BindBookSwipe();
 
         Controller selection = _spellPage.GetController("SpellSelection");
         if (selection != null)
@@ -700,20 +775,6 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
                 name.text = spell.DisplayName;
         }
 
-        GObject previous = _spellPage.GetChild("SpellPagePrev");
-        if (previous != null)
-            previous.visible = _spellPageIndex > 0;
-        GObject previousLabel = _spellPage.GetChild("SpellPagePrevLabel");
-        if (previousLabel != null)
-            previousLabel.visible = _spellPageIndex > 0;
-
-        GObject next = _spellPage.GetChild("SpellPageNext");
-        if (next != null)
-            next.visible = _spellPageIndex < SpellPageCount() - 1;
-        GObject nextLabel = _spellPage.GetChild("SpellPageNextLabel");
-        if (nextLabel != null)
-            nextLabel.visible = _spellPageIndex < SpellPageCount() - 1;
-
         if (_spellPage.GetChild("SpellPageIndex") is GTextField indexText)
             indexText.text = SpellPageCount() <= 1
                 ? string.Empty
@@ -726,20 +787,12 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         RefreshSpellDetail();
     }
 
-    private void TurnSpellPage(int delta)
+    private void BindBookSwipe()
     {
-        if (_spellPage == null || _spellList.Count == 0)
-            return;
-
-        int target = Mathf.Clamp(_spellPageIndex + delta, 0, SpellPageCount() - 1);
-        if (target == _spellPageIndex)
-            return;
-
-        _spellPageIndex = target;
-        Controller selection = _spellPage.GetController("SpellSelection");
-        if (selection != null)
-            selection.selectedIndex = 0;
-        RefreshSpellSlots();
+        if (_spellPage.GetChild("SpellBook") is GImage book)
+            FairyGuiBookSwipe.Bind(_spellPage, book, book.texture,
+                delta => _spellPageIndex + delta >= 0 && _spellPageIndex + delta < SpellPageCount(),
+                delta => { _spellPageIndex += delta; RefreshSpellSlots(); });
     }
 
     private void RefreshSpellDetail()

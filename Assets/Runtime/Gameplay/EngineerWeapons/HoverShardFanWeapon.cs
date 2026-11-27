@@ -16,12 +16,12 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
         public float remaining, impactUntil;
     }
 
-    readonly Shard[] shards = new Shard[9];
+    readonly Shard[] shards = new Shard[UniversalEngineerWeaponSettings.Fan.MaxShards];
     readonly List<Collider2D> nearby = new List<Collider2D>(32);
     readonly List<RaycastHit2D> hits = new List<RaycastHit2D>(32);
     EngineerController owner;
     GameObjectProperty stats;
-    SpriteRenderer ownerArt, fan;
+    SpriteRenderer ownerArt, fan, openFan;
     Sprite closedArt, openArt;
     Transform visuals;
     UniversalWeaponAccents accents;
@@ -49,6 +49,7 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
         openArt = UniversalEngineerWeaponSettings.SpriteFor(Tuning.openTexture, false);
         var shardArt = UniversalEngineerWeaponSettings.SpriteFor(Tuning.projectileTexture, false);
         fan = MakeSprite("Fan", closedArt);
+        openFan = MakeSprite("Spreading fan", openArt);
         for (int i = 0; i < shards.Length; i++)
         {
             var shard = new Shard { body = MakeSprite("Shard", shardArt) };
@@ -88,7 +89,7 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
 
     void OnEnable()
     {
-        nextVolley = Time.time;
+        nextVolley = float.PositiveInfinity;
         ResetVolley();
     }
 
@@ -108,7 +109,8 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
             return;
         }
         visuals.gameObject.SetActive(true);
-        if (Time.deltaTime <= 0) return;
+        if (Time.deltaTime <= 0f ||
+            !EngineerWeaponEquipment.TryArmFirstAttack(ref nextVolley, Tuning.Cooldown)) return;
 
         float now = Time.time;
         Vector3 desired = Tuning.FollowPosition(transform.position, now);
@@ -130,12 +132,14 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
             Vector2.Angle(heading, DesiredHeading()) <= 3f)
             Fire(heading, now);
         float age = now - burstAt;
-        bool open = age < .18f;
-        fan.sprite = open && openArt ? openArt : closedArt;
-        fan.flipY = heading.x < 0;
+        float prepare = lockedCollider && !volleyActive ? Mathf.InverseLerp(.20f, .01f, nextVolley - now) : 0f;
+        float opening = openArt ? Mathf.Max(.45f * prepare, 1f - Mathf.SmoothStep(0, 1, (age - .11f) / .17f)) : 0f;
         float angle = Mathf.Atan2(heading.y, heading.x) * Mathf.Rad2Deg;
         float recoil = age < .24f ? .19f * (1f - age / .24f) : 0f;
-        Paint(fan, follow - (Vector3)heading * (recoil * Tuning.motion), angle, open ? .92f : 1.05f, Color.white, 7);
+        Vector3 pivot = follow - (Vector3)heading * ((recoil + .06f * prepare) * Tuning.motion);
+        Paint(fan, pivot, angle, 1.05f, new Color(1, 1, 1, 1f - opening), 7);
+        Paint(openFan, pivot, angle, Mathf.Lerp(.82f, .99f, opening), new Color(1, 1, 1, opening), 8);
+        openFan.enabled = opening > .005f;
         foreach (var shard in shards) DrawImpact(shard, now);
         accents.Draw(now);
     }
@@ -203,7 +207,7 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
         volleyDamage.side = owner.Side;
         volleyDamage.type = DamageType.magic;
         volleyDamage.repel = Tuning.knockback;
-        volleyDamage.initialDamage = Mathf.Max(1, Mathf.RoundToInt(stats.atk * Tuning.DamageMultiplier));
+        volleyDamage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.DamageMultiplier);
         int burstCount = Mathf.Clamp(Tuning.burstCount, 1, shards.Length);
         for (int i = 0; i < burstCount; i++)
         {
@@ -275,6 +279,7 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
         var damage = volleyDamage;
         damage.target = victim.gameObject;
         damage.collideDir = shard.direction.x < 0f ? -1 : 1;
+        accents.strokes.Play(WeaponStroke.Crystal, shard.impactPoint, -shard.direction, .76f, .22f, travel: .24f, turn: 15f);
         accents.Burst(shard.impactPoint, -shard.direction, Accent, 5);
         receiver.OnCollide(damage);
         if (contact.collider)

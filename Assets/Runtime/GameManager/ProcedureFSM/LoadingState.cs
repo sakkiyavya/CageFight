@@ -15,21 +15,6 @@ public class LoadingState : SceneStateBase
     /// <returns>等待资源加载和关卡实例化完成的协程。</returns>
     protected override IEnumerator OnEnter()
     {
-        RemoteStartup.GetForStageLoading()?.ShowLoading(this);
-        try
-        {
-            yield return null;
-            yield return LoadStage();
-        }
-        finally
-        {
-            RemoteStartup.Instance?.HideLoading(this);
-        }
-    }
-
-    // 遮罩覆盖关卡预载、出战资源预载以及关卡实例化的完整过程。
-    private IEnumerator LoadStage()
-    {
         if (CurrentStageConfig == null)
         {
             Debug.LogError("[LoadingState] StageConfig is missing.");
@@ -99,16 +84,6 @@ public class LoadingState : SceneStateBase
         SceneFSM.Instance.LoadState(GameState.Gameplay);
     }
 
-    /// <summary>
-    /// 完成加载状态的退出流程；当前无需额外清理，仅等待一帧。
-    /// </summary>
-    /// <returns>加载状态的退出协程。</returns>
-    protected override IEnumerator OnExit()
-    {
-        RemoteStartup.Instance?.HideLoading(this);
-        yield return null;
-    }
-
     private void RecoverFromLoadFailure()
     {
         GameObjectPool.Instance?.ReleaseAllActive();
@@ -116,9 +91,5 @@ public class LoadingState : SceneStateBase
         SceneFSM.Instance.LoadState(GameState.StageSelect);
     }
 
-    private void OnDisable()
-    {
-        RemoteStartup.Instance?.HideLoading(this);
-    }
     #endregion
 }

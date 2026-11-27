@@ -13,12 +13,15 @@ MonoBehaviour:
   m_Name: Stage18
   m_EditorClassIdentifier: 
   stageId: 18
+  chapterId: 1
   stageType: 1
   DefenseTime: 0
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: -2095667181, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: -213248309, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: 1530857509, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -1042530612, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -62552608, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -1926494488, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
@@ -46,86 +49,56 @@ MonoBehaviour:
     stepAmount: 10
   hasPlayerStartGold: 1
   playerStartGold: 4000
-  enemyBarracksLevel: 11
-  enemyDarkBarracksLevel: 11
-  enemySentryTowerLevel: 11
-  enemyDefenseMagicLevel: 6
-  enemyAttackMagicLevel: 6
+  enemyBarracksLevel: 13
+  enemyDarkBarracksLevel: 13
+  enemySentryTowerLevel: 13
+  enemyDefenseMagicLevel: 8
+  enemyAttackMagicLevel: 8
   enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
     raceId: mouse_race_1
-    startGold: 4000
+    startGold: 5200
     baseGoldPerSecond: 100
     incomeGrowth:
     - startTime: 0
-      endTime: 300
+      endTime: 400
       stepInterval: 10
-      stepAmount: 15
+      stepAmount: 13
     reserve: 0
     defenseSpendRatio: 0.4
     surplusSeconds: 10
     strategy: 1
+    darkTechAdvanceSeconds: 0
     threatThreshold: 500
     defendRadius: 12
     homeGridPosition: {x: 60, y: 3}
     buildSlots:
     - buildingType: 1
-      gridPosition: {x: 58, y: 6}
-    - buildingType: 1
-      gridPosition: {x: 57, y: 3}
-    - buildingType: 1
-      gridPosition: {x: 55, y: 6}
-    - buildingType: 1
-      gridPosition: {x: 54, y: 3}
+      gridPosition: {x: 55, y: 5}
     - buildingType: 2
-      gridPosition: {x: 52, y: 6}
-    - buildingType: 2
-      gridPosition: {x: 51, y: 3}
+      gridPosition: {x: 45, y: 3}
     - buildingType: 3
-      gridPosition: {x: 48, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 48, y: 2}
-    - buildingType: 3
-      gridPosition: {x: 48, y: 6}
-    - buildingType: 3
-      gridPosition: {x: 45, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 45, y: 2}
-    randomizeBuildOrder: 1
+      gridPosition: {x: 49, y: 6}
+    randomizeBuildOrder: 0
     buildGapRange: {x: 1.5, y: 5}
-    positionJitter: 1
-    maxBarracks: 4
-    maxDarkBarracks: 2
-    maxSentries: 5
+    positionJitter: 0
+    maxBarracks: 1
+    maxDarkBarracks: 1
+    maxSentries: 1
     troopUnlocks:
-    - troop: {fileID: 11400000, guid: 3071e56d01cd4ef0baf80bdab986e96d, type: 2}
+    - troop: {fileID: 11400000, guid: 1325a0c91aad48e9bdddb408f92f6c4d, type: 2}
       unlockTime: 0
-      preferred: 1
-    - troop: {fileID: 11400000, guid: be5d4a3c7a2b44649646f6f7d15af9b0, type: 2}
-      unlockTime: 0
-      preferred: 1
+      preferred: 0
     - troop: {fileID: 11400000, guid: 1438486b41fb4017a901c79e669a3286, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: 278325967edcda5429ae294ac904c073, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: a232f8922195f33418bb445cb87404b3, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: ada45bfd0eb84bbebbe18b8d615e751b, type: 2}
-      unlockTime: 0
-      preferred: 0
+      unlockTime: 36
+      preferred: 1
+    - troop: {fileID: 11400000, guid: 026c88abb6be4a0686493fbba68b455e, type: 2}
+      unlockTime: 65
+      preferred: 1
     - troop: {fileID: 11400000, guid: 9cb6e31f0a0d47c4b47a7277d5336d66, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: c53d72be022d44f9a9edf95c4a65b3a5, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: 881ab067d3ea4a71813003b32bc16446, type: 2}
-      unlockTime: 0
-      preferred: 0
+      unlockTime: 155
+      preferred: 1
   globalRules: []
   victoryGoldBars: 80
   victoryDiamonds: 40

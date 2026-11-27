@@ -44,9 +44,9 @@ AnimationClip:
       value: {fileID: 138216430, guid: 606dab9fa6dacda4ea7f0a445d8ddc87, type: 3}
     - time: 0.85
       value: {fileID: 197176532, guid: 606dab9fa6dacda4ea7f0a445d8ddc87, type: 3}
-    - time: 0.9
+    - time: 0.9166667
       value: {fileID: 1930515939, guid: 606dab9fa6dacda4ea7f0a445d8ddc87, type: 3}
-    - time: 0.95
+    - time: 0.96666664
       value: {fileID: 1866086836, guid: 606dab9fa6dacda4ea7f0a445d8ddc87, type: 3}
     - time: 1
       value: {fileID: -209333150, guid: 606dab9fa6dacda4ea7f0a445d8ddc87, type: 3}
@@ -112,6 +112,13 @@ AnimationClip:
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
   m_Events:
+  - time: 0.85
+    functionName: PlayMeleeSwing
+    data:
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
   - time: 0.9166667
     functionName: ShootProjectile
     data: 

@@ -45,13 +45,13 @@ public static class StageSelectValidation
             if (added) UIPackage.AddPackage("FairyGUI/StageSelect");
             view = UIPackage.CreateObject("StageSelect", "MainRoute")?.asCom;
             Require(view != null, "MainRoute loads from published package");
-            foreach (string name in new[] { "Back", "Previous", "Next", "ModeButton" })
+            foreach (string name in new[] { "Back", "ModeButton" })
                 Require(view.GetChild(name)?.asButton != null, name + " native button exists");
             Require(view.GetChild("ModeButton").asCom.GetChild("YellowLantern") != null ||
                 view.GetChild("ModeButton").asCom.numChildren > 1, "Lantern resources exist");
             for (int i = 0; i < 7; i++)
             {
-                GComponent slot = view.GetChild("StageSlot" + i)?.asCom;
+                GComponent slot = view.GetChild("StageTrack").asCom.GetChild("StageSlot" + i)?.asCom;
                 Require(slot != null && slot.GetController("Progress")?.pageCount == 3,
                     "StageSlot" + i + " has locked/available/cleared states");
                 SessionState.SetFloat("CageFight.StageSelectValidation.Y" + i, slot.y);
@@ -158,7 +158,7 @@ public static class StageSelectValidation
                     return;
                 }
                 Require(StageCamera.main.enabled, "Reopening selection re-enables the UI camera");
-                view.GetChild("StageSlot0").displayObject.onClick.Call();
+                view.GetChild("StageTrack").asCom.GetChild("StageSlot0").displayObject.onClick.Call();
                 view.GetChild("DetailPanel").asCom.GetChild("Start").displayObject.onClick.Call();
                 Require(fsm.CurrentStageConfig == loader.LoadedConfigs[0], "Start passes the selected configuration to loading");
                 Advance(8);
@@ -176,10 +176,10 @@ public static class StageSelectValidation
                 // At the design aspect ratio, the published slot positions must survive runtime adaptation.
                 if (Mathf.Abs((float)Screen.width / Screen.height - 1920f / 824) < 0.01f)
                     for (int i = 0; i < 7; i++)
-                        Require(Mathf.Abs(view.GetChild("StageSlot" + i).y -
+                        Require(Mathf.Abs(view.GetChild("StageTrack").asCom.GetChild("StageSlot" + i).y -
                             SessionState.GetFloat("CageFight.StageSelectValidation.Y" + i, 0)) < 1,
                             "Authored slot " + i + " position preserved");
-                view.GetChild("StageSlot0").displayObject.onClick.Call();
+                view.GetChild("StageTrack").asCom.GetChild("StageSlot0").displayObject.onClick.Call();
                 Require(view.GetController("StageSelection").selectedIndex == 1, "Click selects first stage");
                 Require(view.GetChild("DetailPanel").asCom.GetChild("StageTitle").asTextField.text.Contains(
                     loader.LoadedConfigs[0].stageId.ToString()), "Detail title uses real stage configuration");
@@ -211,7 +211,7 @@ public static class StageSelectValidation
                 }
                 Require(view.GetChild("DetailPanel").displayObject.parent != null,
                     "Stage click reveals detail panel");
-                Require(view.GetChild("SelectedStageFrame").displayObject.parent != null,
+                Require(view.GetChild("StageTrack").asCom.GetChild("SelectedStageFrame").displayObject.parent != null,
                     "Stage click reveals gold selection contour");
                 CheckLayouts(bridge, view);
                 CaptureStage("selected.png");
@@ -223,36 +223,27 @@ public static class StageSelectValidation
                 Require(GlobalRuleManager.IsMasterMode == original, "Difficulty restored after check");
                 if (loader.PageCount > 1)
                 {
-                    view.GetChild("Next").displayObject.onClick.Call();
+                    SwipeMap(view, true);
                     Advance(3);
                 }
                 else Advance(4);
             }
             else if (step == 3)
             {
-                Require(loader.CurrentPage == 1, "Right arrow advances existing stage loader");
-                Require(view.GetChild("StageSlot0").asCom.GetChild("title").asTextField.text ==
-                    "1-" + loader.LoadedConfigs[7].stageId, "Page two uses stage eight data");
-                Require(view.GetController("StageSelection").selectedIndex == 0, "Page turn clears previous selection");
-                var guide = UnityEngine.Object.FindObjectOfType<GuideDialoguePlayer>();
-                Require(guide == null || !guide.IsPlaying, "Page turn stops previous guide dialogue");
-                while (loader.CanTurnPage(true)) loader.TurnPage(true);
+                var track = view.GetChild("StageTrack").asCom;
+                Require(track.scrollPane.posX > 0 && track.scrollPane.hzScrollBar != null,
+                    "Map drag moves the continuous stage track");
+                Require(track.GetChild("StageSlot7").asCom.GetChild("title").text == loader.CurrentChapter + "-8",
+                    "Eighth stage has its own slot");
+                Require(view.GetController("StageSelection").selectedIndex == 1, "Dragging preserves selection");
+                SwipeMap(view, false);
                 Advance(4);
             }
             else if (step == 4)
             {
-                int remaining = loader.LoadedConfigs.Count - loader.CurrentPage * 7;
-                for (int i = 0; i < 7; i++)
-                    Require(view.GetChild("StageSlot" + i).visible == (i < remaining),
-                        "Last page hides every unused slot including lock/check markers");
-                Require(!view.GetChild("Next").touchable, "Last page disables right arrow");
-                if (loader.CanTurnPage(false))
-                {
-                    int page = loader.CurrentPage;
-                    view.GetChild("Previous").displayObject.onClick.Call();
-                    Require(loader.CurrentPage == page - 1, "Left arrow goes back");
-                }
-                Debug.Log("[StageSelectValidation] Loaded " + loader.LoadedConfigs.Count + " stages, " + loader.PageCount + " pages");
+                var track = view.GetChild("StageTrack").asCom;
+                Require(track.scrollPane.posX < 2, "Dragging back returns to the first stages");
+                Require(view.GetChild("Next") == null && view.GetChild("Previous") == null, "Route has no arrow buttons");
                 Advance(5);
             }
             else if (step == 5)
@@ -263,6 +254,22 @@ public static class StageSelectValidation
             }
         }
         catch (Exception error) { Finish(error); }
+    }
+
+    private static void SwipeMap(GComponent view, bool next)
+    {
+        var map = view.GetChild("StageTrack");
+        var stage = FairyGUI.Stage.inst;
+        var update = typeof(FairyGUI.Stage).GetMethod("InternalUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
+        void Pointer(float x, bool down)
+        {
+            var point = map.LocalToGlobal(new Vector2(map.width * x, map.height * .6f));
+            stage.SetCustomInput(new Vector2(point.x, Screen.height - point.y), down);
+            update.Invoke(stage, null);
+        }
+        Pointer(next ? .7f : .3f, true);
+        Pointer(next ? .3f : .7f, true);
+        Pointer(next ? .3f : .7f, false);
     }
 
     private static void Advance(int step)
@@ -295,7 +302,7 @@ public static class StageSelectValidation
                 "Detail panel stays anchored when aspect ratio changes to " + size);
             for (int i = 0; i < 7; i++)
             {
-                GObject slot = view.GetChild("StageSlot" + i);
+                GObject slot = view.GetChild("StageTrack").asCom.GetChild("StageSlot" + i);
                 if (size.y == 824 && Screen.safeArea == new Rect(0, 0, Screen.width, Screen.height))
                     Require(Mathf.Abs(slot.y - SessionState.GetFloat("CageFight.StageSelectValidation.Y" + i, 0)) < 1,
                         "Published slot " + i + " position preserved at design ratio");

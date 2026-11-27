@@ -1,5 +1,12 @@
 using UnityEngine;
 
+public enum BattleDefeatReason
+{
+    None,
+    AttackTimedOut,
+    FriendlyMainBaseDestroyed
+}
+
 /// <summary>
 /// 统一接收局内结束信号，并切换到游戏结算流程。
 /// </summary>
@@ -13,6 +20,8 @@ public sealed class GameOverManager : MonoBehaviour
 
     /// <summary>本局结束时玩家是否获胜。</summary>
     public bool IsVictory { get; private set; }
+    public BattleDefeatReason DefeatReason { get; private set; }
+    internal BuildingHealth DefeatFocus { get; private set; }
 
     private void Awake()
     {
@@ -28,7 +37,10 @@ public sealed class GameOverManager : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this)
+        {
+            BattleResultPresentation.Close();
             Instance = null;
+        }
     }
 
     /// <summary>
@@ -36,12 +48,23 @@ public sealed class GameOverManager : MonoBehaviour
     /// </summary>
     public void TriggerGameOver(bool isVictory)
     {
-        if (IsGameOver)
-            return;
+        if (isVictory) Finish(true, BattleDefeatReason.None);
+    }
+
+    internal void TriggerDefeat(BattleDefeatReason reason, BuildingHealth focus)
+    {
+        if (reason == BattleDefeatReason.AttackTimedOut || reason == BattleDefeatReason.FriendlyMainBaseDestroyed)
+            Finish(false, reason, focus);
+    }
+
+    private void Finish(bool victory, BattleDefeatReason reason, BuildingHealth focus = null)
+    {
+        if (IsGameOver) return;
 
         IsGameOver = true;
-        IsVictory = isVictory;
-
+        IsVictory = victory;
+        DefeatReason = reason;
+        DefeatFocus = focus;
         if (SceneFSM.Instance != null)
             SceneFSM.Instance.LoadState(GameState.GameOver);
     }
@@ -53,5 +76,7 @@ public sealed class GameOverManager : MonoBehaviour
     {
         IsGameOver = false;
         IsVictory = false;
+        DefeatReason = BattleDefeatReason.None;
+        DefeatFocus = null;
     }
 }

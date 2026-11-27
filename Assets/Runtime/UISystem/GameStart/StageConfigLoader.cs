@@ -72,14 +72,15 @@ public class StageConfigLoader : MonoBehaviour
 
     /// <summary>Shared stage data for alternate selection interfaces.</summary>
     public IReadOnlyList<StageConfig> LoadedConfigs => _configs;
-    public IReadOnlyList<StageConfig> AllConfigs => _allConfigs;
+    // 逐项加载期间不展示半个章节，否则先返回的猫族关卡会被暂时标成 2-1。
+    public IReadOnlyList<StageConfig> AllConfigs { get; private set; } = System.Array.Empty<StageConfig>();
     public int CurrentChapter { get; private set; } = 1;
     public int ChapterCount
     {
         get
         {
             int count = Mathf.Max(2, StageChapterSettings.Load().chapterCount);
-            foreach (var config in _allConfigs) count = Mathf.Max(count, config.chapterId);
+            foreach (var config in AllConfigs) count = Mathf.Max(count, config.chapterId);
             return count;
         }
     }
@@ -93,8 +94,16 @@ public class StageConfigLoader : MonoBehaviour
     void FilterChapter()
     {
         _configs.Clear();
-        foreach (var config in _allConfigs)
-            if (Mathf.Max(1, config.chapterId) == CurrentChapter) _configs.Add(config);
+        foreach (var config in AllConfigs)
+        {
+            if (Mathf.Max(1, config.chapterId) != CurrentChapter) continue;
+            if (CurrentChapter == StageProgression.CatChapter && StageProgression.IsCatStage(config.stageId))
+            {
+                int slot = config.stageId - StageProgression.FirstCatStage;
+                while (_configs.Count < slot) _configs.Add(null);
+            }
+            _configs.Add(config);
+        }
     }
 
     /// <summary>总页数（测试用翻页功能）。</summary>
@@ -249,6 +258,7 @@ public class StageConfigLoader : MonoBehaviour
             GuideDialoguePlayer.Preload(config);
         }
         _allConfigs.Sort((a,b) => a.stageId.CompareTo(b.stageId));
+        AllConfigs = _allConfigs.ToArray();
         FilterChapter();
         _allLoaded = complete && _allConfigs.Count > 0;
         if (_allConfigs.Count == 0)
@@ -294,7 +304,7 @@ public class StageConfigLoader : MonoBehaviour
             if (button == null) continue;
 
             int configIndex = startIndex + i;                                                           // 当前按钮对应的配置索引。
-            bool hasConfig = configIndex < _configs.Count;                                              // 当前按钮是否有可绑定的配置。
+            bool hasConfig = configIndex < _configs.Count && _configs[configIndex] != null;
             button.Init(hasConfig ? _configs[configIndex] : null);
             button.gameObject.SetActive(hasConfig);
 

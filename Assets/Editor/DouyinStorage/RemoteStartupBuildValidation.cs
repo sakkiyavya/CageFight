@@ -84,7 +84,8 @@ public sealed class RemoteStartupBuildValidation : IPreprocessBuildWithReport
         foreach (string path in dependencies)
         {
             if (path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || path == "Assets/Scenes/Startup.unity" ||
-                path == RemoteStartup.StageAnimationPath || path == RemoteStartup.StartupCoverPath) continue;
+                path == RemoteStartup.StageAnimationPath || path == RemoteStartup.StartupCoverPath ||
+                path == RemoteStartup.StartupCoverShaderPath) continue;
             errors.Add("启动场景出现额外资源依赖：" + path);
         }
         return errors;

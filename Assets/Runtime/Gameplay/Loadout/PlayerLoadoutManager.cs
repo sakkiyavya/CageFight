@@ -214,17 +214,19 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
     {
         if (!IsReady || !ResourceManager.Instance) yield break;
 
-        foreach (EngineerDefinition engineer in ResourceManager.Instance.EngineerDefinitions)
+        var resources = ResourceManager.Instance;
+        foreach (EngineerDefinition engineer in resources.EngineerDefinitions)
         {
-            yield return ResourceManager.Instance.LoadRegisteredSprite(engineer.IconKey);
-            yield return ResourceManager.Instance.LoadRegisteredSprite(engineer.PortraitFrameKey);
+            if (!engineer) continue;
+            yield return resources.LoadPresentationSprite(engineer.IconKey);
+            yield return resources.LoadPresentationSprite(engineer.PortraitFrameKey);
             foreach (string key in engineer.IdlePortraitFrameKeys)
-                yield return ResourceManager.Instance.LoadRegisteredSprite(key);
+                yield return resources.LoadPresentationSprite(key);
         }
-        foreach (RaceDefinition race in ResourceManager.Instance.RaceDefinitions)
-            yield return ResourceManager.Instance.LoadRegisteredSprite(race.IconKey);
-        foreach (SpellDefinition spell in ResourceManager.Instance.SpellDefinitions)
-            yield return ResourceManager.Instance.LoadRegisteredSprite(spell.IconKey);
+        foreach (RaceDefinition race in resources.RaceDefinitions)
+            if (race) yield return resources.LoadPresentationSprite(race.IconKey);
+        foreach (SpellDefinition spell in resources.SpellDefinitions)
+            if (spell) yield return resources.LoadPresentationSprite(spell.IconKey);
     }
 
     private void HandleChanged() => Changed?.Invoke();

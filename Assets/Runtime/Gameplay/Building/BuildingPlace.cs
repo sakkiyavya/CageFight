@@ -95,6 +95,8 @@ public class BuildingPlace : MonoBehaviour
 
     private BuildingBase currentBuilding;                                                        // 当前正在拖动预览的建筑。
     private bool isInPlaceMode = false;                                                          // 是否正在处理建筑放置输入。
+    internal bool IsPlacing => isInPlaceMode;
+    internal System.Func<Vector2, bool> HudCancelZone { get; set; }
     private bool cancelRequested;                                                                // 指针是否已拖入取消区。
     private static bool warnedMissingCamera;                                                     // 主相机缺失的一次性警告标记。
     private UserGlobalInfo _subscribedInfo;                                                      // 已订阅等级变化事件的玩家全局信息（懒订阅）。
@@ -129,6 +131,7 @@ public class BuildingPlace : MonoBehaviour
             ApplyPlayerLevels(building);
 
         currentBuilding = building;
+        lastBasePos = new Vector2Int(-999, -999);
         isInPlaceMode = true;
         cancelRequested = false;
         SetCancelZoneVisible(true);
@@ -149,18 +152,9 @@ public class BuildingPlace : MonoBehaviour
     {
         if (!isInPlaceMode || currentBuilding == null) return false;
 
-        // 拖入取消区抬起：取消放置并回收预览建筑。
         if (cancelRequested)
         {
-            if (GameObjectPool.Instance != null)
-                GameObjectPool.Instance.Release(currentBuilding.gameObject);
-            else
-                currentBuilding.gameObject.SetActive(false);
-            currentBuilding = null;
-            isInPlaceMode = false;
-            cancelRequested = false;
-            SetCancelZoneVisible(false);
-            fingerHandler.Unbind();
+            CancelPlacement();
             return false;
         }
 
@@ -238,6 +232,22 @@ public class BuildingPlace : MonoBehaviour
     }
     #endregion
 
+    internal void CancelPlacement()
+    {
+        if (currentBuilding != null)
+        {
+            if (GameObjectPool.Instance != null)
+                GameObjectPool.Instance.Release(currentBuilding.gameObject);
+            else
+                currentBuilding.gameObject.SetActive(false);
+        }
+        currentBuilding = null;
+        isInPlaceMode = false;
+        cancelRequested = false;
+        SetCancelZoneVisible(false);
+        fingerHandler.Unbind();
+    }
+
     private Vector2Int lastBasePos = new Vector2Int(-999, -999);                                 // 记录上次检测时的网格起始坐标
 
     #region 生命周期与回调
@@ -251,7 +261,7 @@ public class BuildingPlace : MonoBehaviour
         // 懒订阅重试：UserGlobalInfo 后于本组件就绪时，在这里补上订阅（每帧一次判空，成本可忽略）。
         SubscribeIfReady();
 
-        if (!isInPlaceMode || currentBuilding == null) return;
+        if (!isInPlaceMode || currentBuilding == null || HudCancelZone != null) return;
 
         // 1. 如果还没绑定手指，寻找第一个有效手指（不在 UI 上）
         if (!fingerHandler.IsOccupied)
@@ -303,8 +313,13 @@ public class BuildingPlace : MonoBehaviour
         if (!pointer.HasValue)
             return;
 
-        // 3. 拖入取消区标记取消（抬起时由 ExitPlaceMode 取消放置）
-        cancelRequested = IsInCancelZone(pointer.Value);
+        UpdatePlacement(pointer.Value);
+    }
+
+    internal void UpdatePlacement(Vector2 pointer)
+    {
+        if (!isInPlaceMode || !currentBuilding) return;
+        cancelRequested = IsInCancelZone(pointer);
 
         // 4. 移动预览建筑并吸附网格
         // 相机上下文缺失时中止本次坐标更新，禁止回退到原点放置（规范要求安全失败）。
@@ -318,7 +333,7 @@ public class BuildingPlace : MonoBehaviour
             return;
         }
 
-        Vector3 worldPos = AudioManager.Instance.MainCamera.ScreenToWorldPoint(pointer.Value);
+        Vector3 worldPos = AudioManager.Instance.MainCamera.ScreenToWorldPoint(pointer);
         worldPos.z = 0;
 
         GameObjectProperty prop = currentBuilding.GetComponent<GameObjectProperty>();    // 当前建筑的占地属性。
@@ -349,6 +364,7 @@ public class BuildingPlace : MonoBehaviour
     /// <summary>判断屏幕坐标是否位于取消区内；未配置取消区时始终返回 false。</summary>
     private bool IsInCancelZone(Vector2 screenPoint)
     {
+        if (HudCancelZone != null) return HudCancelZone(screenPoint);
         if (cancelZone == null)
             return false;
 

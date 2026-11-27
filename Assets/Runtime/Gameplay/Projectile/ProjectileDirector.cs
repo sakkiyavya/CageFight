@@ -9,6 +9,7 @@ public class ProjectileDirector : MonoBehaviour
     private DamageSource damageSource;
     private Vector3 moveDirection = Vector3.right;
     private bool hasSetDirection;
+    private bool deflected;
 
     private void Awake()
     {
@@ -18,6 +19,7 @@ public class ProjectileDirector : MonoBehaviour
     private void OnEnable()
     {
         hasSetDirection = false;
+        deflected = false;
         moveDirection = transform.right;
     }
 
@@ -52,6 +54,21 @@ public class ProjectileDirector : MonoBehaviour
             transform.right = moveDirection;
         }
 
-        transform.position += moveDirection * speed * Time.deltaTime;
+        Vector3 from = transform.position;
+        Vector3 to = from + moveDirection * speed * Time.deltaTime;
+        if (!deflected && HoverWorkshopWeapon.TryIntercept(damageSource, from, to, out var contact, out var redirect))
+        {
+            if (redirect == Vector2.zero)
+            {
+                HoverWorkshopWeapon.ConsumeProjectile(gameObject);
+                return;
+            }
+            deflected = true;
+            damageSource.target = null;
+            moveDirection = redirect;
+            transform.right = moveDirection;
+            to = contact + moveDirection * Vector3.Distance(contact, to);
+        }
+        transform.position = to;
     }
 }

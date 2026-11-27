@@ -25,6 +25,7 @@ public sealed class UserGlobalInfoData
     public int darkBarracksLevel = 1;
     [Min(1), Tooltip("哨塔等级（至少 1 级起步）")]
     public int sentryTowerLevel = 1;
+    [Min(1)] public int engineerWeaponLevel = 1;
     [Min(0)] public int diamondCount;
     [Min(0)] public int brassKeyCount;
     [Min(0)] public int crystalKeyCount;

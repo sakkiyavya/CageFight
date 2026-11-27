@@ -1,40 +1,55 @@
 using UnityEngine;
 
-/// <summary>
-/// Dark cat 攻击图标运行时：从目标位置飞向暗猫并缩小消失，结束后归还对象池。
-/// </summary>
 public class DarkCatIcon : MonoBehaviour
 {
-    Transform target;
-    Vector3 startPosition, startScale;
-    float duration, timer;
+    private Transform destination;
+    private GameObjectProperty owner;
+    private int ownerVersion;
+    private CatProjectileVisual visual;
+    private Vector3 origin, originalScale;
+    private float started, duration;
 
-    public void Play(Transform destination, float time)
+    private void Awake()
     {
-        target = destination;
-        startPosition = transform.position;
-        startScale = transform.localScale;
-        duration = Mathf.Max(.01f, time);
-        timer = 0;
+        originalScale = transform.localScale;
+        visual = GetComponent<CatProjectileVisual>();
     }
 
-    void Update()
+    public void Play(Transform target, GameObjectProperty caster, float time)
     {
-        if (!target) return;
+        destination = target;
+        owner = caster;
+        ownerVersion = caster.SpawnVersion;
+        origin = transform.position;
+        Vector3 toward = target.position - origin;
+        if (toward.sqrMagnitude > .0001f) transform.right = toward;
+        duration = Mathf.Max(.01f, time);
+        started = Time.time;
+        visual?.Begin();
+    }
 
-        timer += Time.deltaTime;
-        float t = Mathf.Clamp01(timer / duration);
-
-        transform.position =
-            Vector3.Lerp(startPosition, target.position, t);
-
-        transform.localScale =
-            Vector3.Lerp(startScale, Vector3.zero, t);
-
-        if (t >= 1)
+    private void Update()
+    {
+        if (!destination || !owner || !owner.isActiveAndEnabled || owner.SpawnVersion != ownerVersion)
         {
-            transform.localScale = startScale;
             GameObjectPool.Instance.Release(gameObject);
+            return;
         }
+
+        float progress = Mathf.Clamp01((Time.time - started) / duration);
+        Vector3 end = destination.position;
+        transform.position = Vector3.Lerp(origin, end, progress) +
+            Vector3.up * (.44f * Mathf.Sin(progress * Mathf.PI));
+        if (visual) visual.SetRemaining(1f - progress);
+        else transform.localScale = originalScale * (1f - progress);
+
+        if (progress >= 1f) GameObjectPool.Instance.Release(gameObject);
+    }
+
+    private void OnDisable()
+    {
+        destination = null;
+        owner = null;
+        transform.localScale = originalScale;
     }
 }

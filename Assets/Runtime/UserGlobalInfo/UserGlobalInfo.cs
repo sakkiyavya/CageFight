@@ -50,6 +50,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
     public int BarracksLevel => Data.barracksLevel;
     public int DarkBarracksLevel => Data.darkBarracksLevel;
     public int SentryTowerLevel => Data.sentryTowerLevel;
+    public int EngineerWeaponLevel => Data.engineerWeaponLevel;
     public int DiamondCount => Data.diamondCount;
     public int BrassKeyCount => Data.brassKeyCount;
     public int CrystalKeyCount => Data.crystalKeyCount;
@@ -286,10 +287,11 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     internal bool CommitRecruitmentPurchase(ShopProductDefinition product)
     {
-        if (product == null || product.kind != ShopProductKind.Troop || product.recruitGoldPrice <= 0
-            || IsTroopOwned(product.contentId) || Data.goldBarCount < product.recruitGoldPrice)
+        if (product == null || product.kind != ShopProductKind.Troop || product.currency != ShopCurrency.Diamond
+            || product.recruitDiamondPrice <= 0 || IsTroopOwned(product.contentId)
+            || Data.diamondCount < product.recruitDiamondPrice)
             return false;
-        Data.goldBarCount -= product.recruitGoldPrice;
+        Data.diamondCount -= product.recruitDiamondPrice;
         EnsureOwnedIds(ShopProductKind.Troop).Add(product.contentId);
         SaveRecruitment();
         return true;
@@ -319,7 +321,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
     /// <summary>扣除钻石并登记唯一商品；一次 Changed 触发一次存档请求。</summary>
     public bool TryPurchaseProduct(ShopProductDefinition product)
     {
-        if (product == null || (product.kind == ShopProductKind.Troop && product.recruitGoldPrice > 0) ||
+        if (product == null || (product.kind == ShopProductKind.Troop && product.recruitDiamondPrice > 0) ||
             product.currency != ShopCurrency.Diamond ||
             product.diamondPrice < 1 || string.IsNullOrWhiteSpace(product.contentId)) return false;
         if (!ShopProductCatalog.TryGetProduct(product.productId, out ShopProductDefinition configured) ||
@@ -390,6 +392,19 @@ public sealed class UserGlobalInfo : MonoBehaviour
     {
         EnsureDataExists();
         return SetNonNegativeValue(ref data.diamondCount, value, nameof(DiamondCount));
+    }
+
+    internal bool TryUpgradeEngineerWeapon(int expectedLevel, int cost)
+    {
+        var profile = Data;
+        if (profile.engineerWeaponLevel != expectedLevel || expectedLevel == int.MaxValue ||
+            cost <= 0 || profile.goldBarCount < cost)
+            return false;
+
+        profile.goldBarCount -= cost;
+        profile.engineerWeaponLevel++;
+        Changed?.Invoke();
+        return true;
     }
 
     public bool SetGoldBarCount(int value)
@@ -835,6 +850,12 @@ public sealed class UserGlobalInfo : MonoBehaviour
             return false;
         }
 
+        if (candidate.engineerWeaponLevel < 1)
+        {
+            error = "engineerWeaponLevel 不能小于 1。";
+            return false;
+        }
+
         if (candidate.diamondCount < 0)
         {
             error = "diamondCount 不能小于 0。";
@@ -898,6 +919,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
         data.barracksLevel = Mathf.Max(1, data.barracksLevel);
         data.darkBarracksLevel = Mathf.Max(1, data.darkBarracksLevel);
         data.sentryTowerLevel = Mathf.Max(1, data.sentryTowerLevel);
+        data.engineerWeaponLevel = Mathf.Max(1, data.engineerWeaponLevel);
         data.diamondCount = Mathf.Max(0, data.diamondCount);
         data.brassKeyCount = Mathf.Max(0, data.brassKeyCount);
         data.crystalKeyCount = Mathf.Max(0, data.crystalKeyCount);

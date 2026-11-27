@@ -16,10 +16,12 @@ internal sealed class UniversalWeaponAccents
     readonly Spark[] sparks = new Spark[48];
     readonly SpriteRenderer reference;
     int cursor;
+    public readonly WeaponStrokePlayer strokes;
 
     public UniversalWeaponAccents(Transform parent, SpriteRenderer reference)
     {
         this.reference = reference;
+        strokes = new WeaponStrokePlayer(parent, reference);
         if (!art)
         {
             const int size = 24;
@@ -117,6 +119,7 @@ internal sealed class UniversalWeaponAccents
 
     public void Draw(float now)
     {
+        strokes.Draw(now);
         foreach (var spark in sparks)
         {
             var sprite = spark.renderer;
@@ -136,6 +139,7 @@ internal sealed class UniversalWeaponAccents
 
     public void Clear()
     {
+        strokes.Clear();
         for (int i = 0; i < sparks.Length; i++)
         {
             sparks[i].duration = 0f;

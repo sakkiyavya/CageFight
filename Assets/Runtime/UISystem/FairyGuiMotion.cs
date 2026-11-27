@@ -8,7 +8,7 @@ using UnityEngine;
 public static class FairyGuiMotion
 {
     static readonly ConditionalWeakTable<GComponent,Scope> Scopes=new ConditionalWeakTable<GComponent,Scope>();
-    static readonly string[] MenuPages={"","SettingsPage","ShopPage","BookPage","MinePage","UpgradePage","DailyLoginPage","SidebarPage","StageSelectPage","RacePage","SpellPage","EngineerPage","HelpPage","MagicUpgradePage"};
+    static readonly string[] MenuPages={"","SettingsPage","ShopPage","BookPage","MinePage","UpgradePage","DailyLoginPage","SidebarPage","StageSelectPage","RacePage","SpellPage","EngineerPage","HelpPage","MagicUpgradePage","WeaponPage"};
     public static void Install(GComponent root,bool menu=false)
     {
         if(root==null||Scopes.TryGetValue(root,out _))return;
@@ -54,9 +54,13 @@ public static class FairyGuiMotion
         if(!Scopes.TryGetValue(root,out var scope)||previous==0||previous>=MenuPages.Length)
         {controller.selectedIndex=target;return;}
         var page=root.GetChild(MenuPages[previous])?.asCom;
-        if(page==null){controller.selectedIndex=target;return;}
+        if(page==null||(target>0&&target<MenuPages.Length&&SharesWorkshopFrame(page,root.GetChild(MenuPages[target])?.asCom)))
+        {controller.selectedIndex=target;return;}
         scope.Exit(page,()=>controller.selectedIndex=target);
     }
+    static bool SharesWorkshopFrame(GComponent first,GComponent second)
+        => first?.GetChild("WorkshopFrame") != null && second?.GetChild("WorkshopFrame") != null;
+
     sealed class Scope
     {
         readonly GComponent root;
@@ -105,33 +109,56 @@ public static class FairyGuiMotion
         void BindFade(GObject button)
         {
             GTweener tween=null;float original=button.alpha;bool active=false;
-            Action restore=()=>{tween?.Kill(false);tween=null;if(active&&!button.isDisposed)button.alpha=original;active=false;};
+            // FairyGUI recycles completed tweeners. The token belongs to this press binding
+            // even when a tween was cancelled externally without a completion callback.
+            var owner = new object();
+            void StopPress()
+            {
+                if (tween?.userData == owner) tween.Kill(false);
+                tween = null;
+            }
+            Action restore=()=>{StopPress();if(active&&!button.isDisposed)button.alpha=original;active=false;};
             Action<float,float> fade=(value,duration)=>
             {
                 if(button.isDisposed||button.grayed||!button.touchable||button.alpha<.55f)return;
                 if(!active&&button.alpha<.99f)return; // do not capture a card's entrance opacity as its resting value
                 if(!active){original=button.alpha;active=true;}
-                tween?.Kill(false);tween=button.TweenFade(original*value,duration).SetIgnoreEngineTimeScale(true);
+                StopPress();
+                tween=button.TweenFade(original*value,duration).SetUserData(owner)
+                    .SetIgnoreEngineTimeScale(true).OnComplete(() => tween = null);
             };
             button.onTouchBegin.Add(()=>fade(.88f,.055f));
             button.onTouchEnd.Add(()=>fade(1,.1f));
             button.onRemovedFromStage.Add(()=>restore());buttonResets.Add(restore);
         }
+        void StopEntrance(GComponent page)
+        {
+            if (!enters.TryGetValue(page, out var tween)) return;
+            enters.Remove(page);
+            if (tween.userData == this && tween.target == page) tween.Kill(false);
+        }
         public void Enter(GComponent page)
         {
             if(page.isDisposed)return;
-            if(enters.TryGetValue(page,out var old))old.Kill(false);
+            StopEntrance(page);
             page.alpha=1;
             if(mainMenu&&ReferenceEquals(page,root)){RestoreHomeEntries();return;}
+            if (mainMenu && page.parent == root && page.GetChild("WorkshopFrame") != null)
+            {
+                int previous = root.GetController("MenuPage").previousIndex;
+                if (previous > 0 && previous < MenuPages.Length &&
+                    SharesWorkshopFrame(root.GetChild(MenuPages[previous])?.asCom, page)) return;
+            }
             // Native component transitions keep editor preview and player identical.
             if(page.GetTransition("UiEnter")!=null||page.GetTransition("UiHomeEnter")!=null)return;
             page.alpha=0;
-            enters[page]=page.TweenFade(1,.18f).SetEase(EaseType.QuadOut).SetIgnoreEngineTimeScale(true);
+            enters[page]=page.TweenFade(1,.18f).SetEase(EaseType.QuadOut).SetUserData(this)
+                .SetIgnoreEngineTimeScale(true).OnComplete(() => enters.Remove(page));
         }
         public void Exit(GComponent page,Action completed)
         {
             if(exit!=null&&!exit.completed)return; // repeated clicks cannot queue exits
-            if(enters.TryGetValue(page,out var enter))enter.Kill(false);
+            StopEntrance(page);
             exiting=page;exitTouchable=page.touchable;page.touchable=false;
             page.GetTransition("UiEnter")?.Stop(false,false);
             page.GetTransition("UiExit")?.Play();
@@ -146,7 +173,12 @@ public static class FairyGuiMotion
         {
             exit?.Kill(false);exit=null;
             if(exiting!=null&&!exiting.isDisposed){exiting.GetTransition("UiExit")?.Stop(false,false);exiting.alpha=1;exiting.touchable=exitTouchable;}exiting=null;
-            foreach(var item in enters){item.Value?.Kill(false);if(!item.Key.isDisposed)item.Key.alpha=1;}enters.Clear();
+            foreach (var item in enters)
+            {
+                if (item.Value.userData == this && item.Value.target == item.Key) item.Value.Kill(false);
+                if (!item.Key.isDisposed) item.Key.alpha=1;
+            }
+            enters.Clear();
             foreach(var reset in buttonResets)reset();
             if(!root.isDisposed)root.alpha=1;
             RestoreHomeEntries();

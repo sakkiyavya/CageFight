@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+#if UNITY_EDITOR
+using System.Linq;
+#endif
 using FairyGUI;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -16,8 +19,7 @@ public static class FairyGuiPackageLoader
     {
         public bool Ready;
         public bool Failed;
-        public string Error;
-        public bool Warned;
+        public float RetryAt;
         public bool OwnsPackage;
         public AsyncOperationHandle<IList<UnityEngine.Object>> Handle;
         public Action<AsyncOperationHandle<IList<UnityEngine.Object>>> Completion;
@@ -28,14 +30,52 @@ public static class FairyGuiPackageLoader
     private sealed class ResourceResolver
     {
         private readonly PackageState _state;
+#if UNITY_EDITOR
+        private readonly string _package;
+        private readonly byte[] _description;
+        private bool? _localDescriptionMatches;
+#endif
 
-        public ResourceResolver(PackageState state) { _state = state; }
+        public ResourceResolver(PackageState state, string package, byte[] description)
+        {
+            _state = state;
+#if UNITY_EDITOR
+            _package = package;
+            _description = description;
+#endif
+        }
 
         public object Load(string name, string extension, Type type, out DestroyMethod destroyMethod)
         {
             destroyMethod = DestroyMethod.None;
             if (name != null && _state.Textures.TryGetValue(name, out Texture2D texture))
                 return texture;
+#if UNITY_EDITOR
+            // A publish can add atlas pages after Addressables built its editor locator.
+            // Only combine local atlases with the exact descriptor they were published with.
+            if (name != null && name.StartsWith(_package + "_atlas", StringComparison.Ordinal) &&
+                string.Equals(extension, ".png", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!_localDescriptionMatches.HasValue)
+                {
+                    var localDescription = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(
+                        "Assets/FairyGUI/" + _package + "_fui.bytes");
+                    _localDescriptionMatches = localDescription != null &&
+                        _description.SequenceEqual(localDescription.bytes);
+                }
+
+                if (_localDescriptionMatches.Value)
+                {
+                    var localTexture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(
+                        "Assets/FairyGUI/" + name + extension);
+                    if (localTexture != null)
+                    {
+                        _state.Textures[name] = localTexture;
+                        return localTexture;
+                    }
+                }
+            }
+#endif
             Debug.LogError("[FairyGuiPackageLoader] 包内缺少资源：" + name + extension);
             return null;
         }
@@ -92,10 +132,10 @@ public static class FairyGuiPackageLoader
             BeginLoad(package);
             return false;
         }
-        if (state.Failed && !state.Warned)
+        if (state.Failed && Time.unscaledTime >= state.RetryAt)
         {
-            state.Warned = true;
-            Debug.LogError("[FairyGuiPackageLoader] " + package + " 加载失败：" + state.Error);
+            States.Remove(package);
+            BeginLoad(package);
         }
         return false;
     }
@@ -122,11 +162,9 @@ public static class FairyGuiPackageLoader
         state.Completion = null;
         if (handle.Status != AsyncOperationStatus.Succeeded)
         {
-            state.Failed = true;
-            state.Error = handle.OperationException != null
+            Fail(package, state, handle.OperationException != null
                 ? handle.OperationException.Message
-                : "Addressables 返回失败（标签 fgui_" + package + " 是否已配置？）";
-            ReleaseState(state);
+                : "Addressables 返回失败（标签 fgui_" + package + " 是否已配置？）");
             return;
         }
 
@@ -143,7 +181,7 @@ public static class FairyGuiPackageLoader
             if (description == null) throw new InvalidOperationException("未找到 " + package + "_fui.bytes");
             if (UIPackage.GetByName(package) == null)
             {
-                var resolver = new ResourceResolver(state);
+                var resolver = new ResourceResolver(state, package, description);
                 UIPackage.AddPackage(description, package, resolver.Load);
                 state.OwnsPackage = true;
             }
@@ -152,9 +190,15 @@ public static class FairyGuiPackageLoader
         }
         catch (Exception error)
         {
-            state.Failed = true;
-            state.Error = error.Message;
-            ReleaseState(state);
+            Fail(package, state, error.Message);
         }
+    }
+
+    private static void Fail(string package, PackageState state, string error)
+    {
+        state.Failed = true;
+        state.RetryAt = Time.unscaledTime + 5f;
+        ReleaseState(state);
+        Debug.LogError("[FairyGuiPackageLoader] " + package + " 加载失败：" + error);
     }
 }

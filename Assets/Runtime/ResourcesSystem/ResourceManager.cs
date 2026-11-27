@@ -82,10 +82,12 @@ public class ResourceManager : MonoBehaviour
     private Dictionary<string, RuntimeAnimatorController> _animatorControllerDict = new Dictionary<string, RuntimeAnimatorController>();    // 已加载动画控制器按资源键建立的缓存。
     private Dictionary<string, Sprite> _spriteDict = new Dictionary<string, Sprite>();                                                      // 已加载精灵按资源键建立的缓存。
     public List<string> _spriteKeys = new List<string>();                                                                                   // 当前缓存中可供调试或界面查询的精灵资源键。
+    private readonly Dictionary<string, Sprite> _presentationSprites = new Dictionary<string, Sprite>();
 
     // 统一管理所有加载成功后的句柄，以便统一释放
     private List<AsyncOperationHandle> _handlesToRelease = new List<AsyncOperationHandle>();                                                // 由本管理器持有、卸载关卡时必须释放的 Addressables 句柄。
     private readonly List<AsyncOperationHandle> _persistentAudioHandles = new List<AsyncOperationHandle>();
+    private readonly List<AsyncOperationHandle> _presentationSpriteHandles = new List<AsyncOperationHandle>();
     private readonly List<AsyncOperationHandle> _registryHandles = new List<AsyncOperationHandle>();
     private readonly List<AsyncOperationHandle> _pendingHandles = new List<AsyncOperationHandle>();
 
@@ -223,6 +225,7 @@ public class ResourceManager : MonoBehaviour
         ReleaseOwnedHandles(_pendingHandles);
         ReleaseOwnedHandles(_handlesToRelease);
         ReleaseOwnedHandles(_persistentAudioHandles);
+        ReleaseOwnedHandles(_presentationSpriteHandles);
         ReleaseOwnedHandles(_registryHandles);
         _persistentAudioDict.Clear();
         if (Instance == this)
@@ -391,14 +394,15 @@ public class ResourceManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 从当前关卡的精灵缓存中按资源键查询精灵。
+    /// 按资源键查询当前关卡或菜单展示缓存中的精灵。
     /// </summary>
     /// <param name="key">精灵资源键。</param>
     /// <returns>已加载的精灵；缓存中不存在时返回 <see langword="null"/>。</returns>
     public Sprite GetSprite(string key)
     {
-        // Debug.Log("ResourceManager.GetSprit:" + key + "  " + _spriteDict.ContainsKey(key));
-        return _spriteDict.TryGetValue(key, out var res) ? res : null;
+        if (string.IsNullOrEmpty(key)) return null;
+        if (_spriteDict.TryGetValue(key, out var stageSprite) && stageSprite) return stageSprite;
+        return _presentationSprites.TryGetValue(key, out var presentation) ? presentation : null;
     }
 
     #region 选装定义查询（负责人决议 2026-08-22：保留并正式接管为框架 API）
@@ -509,9 +513,17 @@ public class ResourceManager : MonoBehaviour
     /// <summary>
     /// 通过 SpriteRegistry 预载一个图标到当前缓存。该协程仅用于菜单和关卡加载期。
     /// </summary>
-    public IEnumerator LoadRegisteredSprite(string key)
+    public IEnumerator LoadRegisteredSprite(string key) => LoadRegisteredSprite(key, false);
+
+    /// <summary>保留菜单和选关使用的图标，直到资源管理器销毁。</summary>
+    public IEnumerator LoadPresentationSprite(string key) => LoadRegisteredSprite(key, true);
+
+    private IEnumerator LoadRegisteredSprite(string key, bool presentation)
     {
-        if (string.IsNullOrWhiteSpace(key) || _spriteDict.ContainsKey(key)) yield break;
+        if (string.IsNullOrWhiteSpace(key)) yield break;
+        var cache = presentation ? _presentationSprites : _spriteDict;
+        if (cache.TryGetValue(key, out var cached) && cached) yield break;
+        if (!presentation && GetSprite(key)) yield break;
         if (!spriteRegistry)
         {
             Debug.LogWarning("[ResourceManager] SpriteRegistry 未就绪，已跳过选装图标预载。", this);
@@ -522,8 +534,8 @@ public class ResourceManager : MonoBehaviour
         Sprite editorSprite = spriteRegistry.GetAsset(key);
         if (editorSprite)
         {
-            _spriteDict[key] = editorSprite;
-            if (!_spriteKeys.Contains(key)) _spriteKeys.Add(key);
+            cache[key] = editorSprite;
+            if (!presentation && !_spriteKeys.Contains(key)) _spriteKeys.Add(key);
             yield break;
         }
 #endif
@@ -535,22 +547,27 @@ public class ResourceManager : MonoBehaviour
             yield break;
         }
 
+        int generation = _stageGeneration;
         IResourceLocation location = null;
         yield return ResolveResourceLocation(key, reference, typeof(Sprite), result => location = result);
-        if (location == null) yield break;
+        if (location == null || (!presentation && generation != _stageGeneration)) yield break;
         var handle = Addressables.LoadAssetAsync<Sprite>(location);
         yield return AwaitOwnedOperation(handle);
-        if (handle.Status == AsyncOperationStatus.Succeeded)
+        if (presentation || generation == _stageGeneration)
         {
-            _spriteDict[key] = handle.Result;
-            if (!_spriteKeys.Contains(key)) _spriteKeys.Add(key);
-            _handlesToRelease.Add(handle);
+            if (handle.Status == AsyncOperationStatus.Succeeded && handle.Result)
+            {
+                if (!cache.TryGetValue(key, out var existing) || !existing)
+                {
+                    cache[key] = handle.Result;
+                    if (!presentation && !_spriteKeys.Contains(key)) _spriteKeys.Add(key);
+                    (presentation ? _presentationSpriteHandles : _handlesToRelease).Add(handle);
+                    yield break;
+                }
+            }
+            else Debug.LogError($"[ResourceManager] 预载图标失败：{key}", this);
         }
-        else
-        {
-            Debug.LogError($"[ResourceManager] 预载图标失败：{key}", this);
-            if (handle.IsValid()) Addressables.Release(handle);
-        }
+        if (handle.IsValid()) Addressables.Release(handle);
     }
     #endregion
 

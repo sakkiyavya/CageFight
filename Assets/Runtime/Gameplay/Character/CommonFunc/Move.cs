@@ -35,7 +35,7 @@ public class Move : BehaviourBase
     public override bool AIBehaviour(GameObject self, GameObjectProperty prop, CharacterHealth health)
     {
         // 否定条件占位符：如果没有路径数据，则无法移动
-        if (prop.path == null || prop.path.Count == 0)
+        if (prop.RootSpell || prop.path == null || prop.path.Count == 0)
         {
             return false;
         }

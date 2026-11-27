@@ -27,6 +27,20 @@ public sealed class FairyGuiBookPresenter
         book.GetController("BookPageState").selectedIndex=0;
         foreach(var pair in hits){int index=pair.Key;pair.Value.relatedController=null;pair.Value.onClick.Add(()=>Select(index));}
         foreach(var child in book.GetChildren())if(child.name.StartsWith("AuthoredAvatarSelection",StringComparison.Ordinal))child.visible=false;
+        // Old published packages have separate arrow art, grid buttons and overlay buttons.
+        foreach (string name in new[] { "Visual1", "Visual2", "Action0", "Action1" })
+        {
+            var arrow = grid.GetChild(name);
+            if (arrow != null) arrow.visible = false;
+        }
+        foreach (string name in new[] { "Page0Action0", "Page0Action1" })
+        {
+            var arrow = book.GetChild(name);
+            if (arrow != null) arrow.visible = false;
+        }
+        if (grid.GetChild("Visual0") is GLoader spread)
+            FairyGuiBookSwipe.Bind(book, spread, spread.texture,
+                delta => page + delta >= 0 && page + delta < PageCount, Turn);
         book.onRemovedFromStage.Add(ResetAvatarFeedback);
     }
     public void OpenCategory(string id){ResetAvatarFeedback();category=id;page=0;book.GetController("CardSelection").selectedIndex=0;Refresh();}

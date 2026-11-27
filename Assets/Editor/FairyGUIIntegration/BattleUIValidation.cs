@@ -6,7 +6,6 @@ using System.Reflection;
 using FairyGUI;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using TMPro;
 
 [InitializeOnLoad]
@@ -18,7 +17,7 @@ public static class BattleUIValidation
     static int frame;
     static GameObject training;
     static int expectedCoins;
-    static readonly List<CanvasRenderer> captionRenderers=new List<CanvasRenderer>();
+    static BuildingBase barracks, sentry;
     static readonly List<string> results = new List<string>();
     static string Folder => Path.Combine(Application.dataPath, "../output/BattleValidation");
     static BattleUIValidation() { EditorApplication.update += Tick; }
@@ -26,7 +25,7 @@ public static class BattleUIValidation
     {
         if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty)
             throw new InvalidOperationException("Save the current scene before battle validation.");
-        results.Clear();captionRenderers.Clear();step=0;deadline=0;next=0;
+        results.Clear();step=0;deadline=0;next=0;
         RunBatch();
     }
 
@@ -38,51 +37,111 @@ public static class BattleUIValidation
             "Unity decodes the editor placeholder PNG");
         UnityEngine.Object.DestroyImmediate(placeholder);
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-        FairyGuiAddressablesSetup.RunFromMenu();
-        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/ToolTest 1.unity");
-        var assembly = typeof(EditorWindow).Assembly;
-        var flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
-        var sizesType = assembly.GetType("UnityEditor.GameViewSizes");
-        var sizes = sizesType.BaseType.GetProperty("instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy).GetValue(null);
-        var group = sizesType.GetProperty("currentGroup", flags).GetValue(sizes);
-        var size = Activator.CreateInstance(assembly.GetType("UnityEditor.GameViewSize"), flags, null,
-            new object[] { Enum.ToObject(assembly.GetType("UnityEditor.GameViewSizeType"), 1), 1920, 824, "Battle validation" }, null);
-        group.GetType().GetMethod("AddCustomSize").Invoke(group, new[] { size });
-        int count = (int)group.GetType().GetMethod("GetBuiltinCount").Invoke(group,null) + (int)group.GetType().GetMethod("GetCustomCount").Invoke(group,null);
-        var viewType = assembly.GetType("UnityEditor.GameView");
-        viewType.GetProperty("selectedSizeIndex", flags).SetValue(EditorWindow.GetWindow(viewType),count-1);
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Startup.unity");
         SessionState.SetBool(Key, true);
         EditorApplication.EnterPlaymode();
     }
 
-    static GComponent View(string name) => GRoot.inst.GetChildren().OfType<GComponent>().FirstOrDefault(c => c.resourceURL == UIPackage.GetItemURL("Battle", name));
+    static GComponent View(string name, string package = "Battle")
+    {
+        string url = UIPackage.GetItemURL(package, name);
+        return url == null ? null : GRoot.inst.GetChildren().OfType<GComponent>()
+            .FirstOrDefault(component => component.resourceURL == url);
+    }
+
+    static GComponent CheckStagePortraits(string exit)
+    {
+        var route = View("MainRoute", "StageSelect");
+        var stages = FairyGuiMenuServices.Instance.Stages;
+        if (route == null || stages.LoadedConfigs.Count == 0) return null;
+        Click(route.GetChild("StageTrack").asCom.GetChild("StageSlot0"));
+        var details = route.GetChild("DetailPanel").asCom;
+        int portraits = 0;
+        var icons = stages.LoadedConfigs[0].displayIcons;
+        for (int i = 0; i < icons.Count && i < 4; i++)
+        {
+            if (!icons[i]) continue;
+            var image = details.GetChild("EnemyIcon" + i).asLoader;
+            Check(image.texture?.nativeTexture == icons[i].texture, exit + " restores enemy portrait " + (i + 1));
+            portraits++;
+        }
+        Check(portraits > 0 && route.GetController("StageSelection").selectedIndex == 1 &&
+            details.visible && details.GetChild("Start").touchable,
+            exit + " reopens a usable stage selection and detail panel");
+        return details;
+    }
+
+    static readonly MethodInfo UpdateFairyGuiStage = typeof(FairyGUI.Stage)
+        .GetMethod("InternalUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
+
+    static void SendPointer(GObject target, bool down, float x = .5f)
+    {
+        Vector2 position = target.LocalToGlobal(new Vector2(target.width * x, target.height * .5f));
+        SendScreenPointer(new Vector2(position.x, Screen.height - position.y), down);
+    }
+
+    static void SendScreenPointer(Vector2 position, bool down)
+    {
+        var stage = FairyGUI.Stage.inst;
+        stage.SetCustomInput(position, down);
+        UpdateFairyGuiStage.Invoke(stage, null);
+    }
+
+    static BuildingBase PlaceBuilding(GComponent hud, int slot, string name)
+    {
+        var coins = Coins.Instance;
+        int before = coins.CurrentCoins;
+        var button = hud.GetChild("BuildingInput" + slot);
+        SendPointer(button, true);
+        var preview = typeof(BuildingPlace).GetField("currentBuilding", BindingFlags.Instance | BindingFlags.NonPublic)
+            .GetValue(BuildingPlace.Instance) as BuildingBase;
+        Check(preview && preview.IsPlacementPreview, name + " pointer creates a placement preview");
+
+        var safeArea = Screen.safeArea;
+        Vector2? drop = null;
+        for (int y = 3; y <= 7 && !drop.HasValue; y++)
+        {
+            for (int x = 2; x <= 7 && !drop.HasValue; x++)
+            {
+                var point = safeArea.position + new Vector2(safeArea.width * x / 10, safeArea.height * y / 10);
+                SendScreenPointer(point, true);
+                if (preview.ChechValid()) drop = point;
+            }
+        }
+        Check(drop.HasValue, name + " can be dragged to a legal position");
+        Check(coins.CurrentCoins == before, name + " preview leaves the balance unchanged");
+        int cost = preview.GetComponent<BuildUP>().levels[0].cost;
+        Check(cost > 0 && before >= cost, name + " has an affordable nonzero construction cost (" + cost + ")");
+        var cells = preview.GetOccupyCells();
+        Check(cells.Count > 0 && MapCells.Instance.GetOccupiers(cells).Count == 0,
+            name + " preview leaves the target cells free");
+
+        int charges = 0, chargedCoins = 0;
+        void OnCharge(int amount) { charges++; chargedCoins += amount; }
+        coins.OnConsumeCoins += OnCharge;
+        try { SendScreenPointer(drop.Value, false); }
+        finally { coins.OnConsumeCoins -= OnCharge; }
+
+        Check(charges == 1 && chargedCoins == cost && coins.CurrentCoins == before - cost,
+            name + " charges " + cost + " exactly once (" + before + " -> " + coins.CurrentCoins + ")");
+        Check(preview.gameObject.activeInHierarchy && !preview.IsPlacementPreview &&
+            !BuildingPlace.Instance.IsBuildingInPreview(preview) &&
+            cells.All(cell => MapCells.Instance.GetOccupiers(cell.x, cell.y).Contains(preview.gameObject)),
+            name + " is placed in every occupied map cell");
+        return preview;
+    }
+
+    static void Click(GObject target)
+    {
+        SendPointer(target, true);
+        SendPointer(target, false);
+    }
     static void Check(bool condition, string message)
     {
         results.Add((condition ? "PASS " : "FAIL ") + message);
         if (!condition) throw new Exception(message);
     }
-    static void Capture(string name)
-    {
-        var target = RenderTexture.GetTemporary(Screen.width,Screen.height,24);
-        var previous = RenderTexture.active;
-        try
-        {
-            foreach (var camera in Camera.allCameras.OrderBy(c=>c.depth))
-            {
-                var data = camera.GetComponents<Component>().FirstOrDefault(c=>c.GetType().Name == "UniversalAdditionalCameraData");
-                if (data != null && data.GetType().GetProperty("renderType").GetValue(data).ToString() == "Overlay") continue;
-                var old = camera.targetTexture;
-                try { camera.targetTexture = target; camera.Render(); }
-                finally { camera.targetTexture = old; }
-            }
-            RenderTexture.active = target;
-            var image = new Texture2D(target.width,target.height,TextureFormat.RGBA32,false);
-            image.ReadPixels(new Rect(0,0,target.width,target.height),0,0); image.Apply();
-            File.WriteAllBytes(Path.Combine(Folder,name),image.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(image);
-        }
-        finally { RenderTexture.active = previous; RenderTexture.ReleaseTemporary(target); }
-    }
+    static void Capture(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(Folder, name));
     [Serializable] sealed class Preview { public List<PreviewItem> items = new List<PreviewItem>(); }
     [Serializable] sealed class PreviewItem
     {
@@ -125,7 +184,7 @@ public static class BattleUIValidation
             if (step == 0)
             {
                 var stages = FairyGuiMenuServices.Ensure().Stages;
-                if (fsm.CurrentStateEnum != GameState.Menu || stages.LoadedConfigs.Count == 0) return;
+                if (fsm.CurrentStateEnum != GameState.Menu || stages.LoadedConfigs.Count == 0 || UIPackage.GetByName("MainMenu") == null) return;
                 fsm.BeginStageLoad(stages.LoadedConfigs[0]);
                 step = 1; next = EditorApplication.timeSinceStartup + 2; return;
             }
@@ -142,7 +201,7 @@ public static class BattleUIValidation
                 var catcher = preview.GetChildren().First(c=>c.name.StartsWith("GlobalRuleClickCatcher_"));
                 Check(catcher.alpha == 0, "Hidden full-screen input catcher does not cover the editor preview");
                 preview.Dispose();
-                Check(!View("BattleHUD").touchable, "Presentation does not intercept native multi-pointer input");
+                Check(View("BattleHUD").touchable, "The published HUD owns its controls");
                 float textScale=Mathf.Min(Screen.safeArea.width*GRoot.inst.width/Screen.width/1920f,
                     Screen.safeArea.height*GRoot.inst.height/Screen.height/824f);
                 foreach(string name in new[]{"CoinCount_26","CoinPerSecond_27"})
@@ -155,16 +214,8 @@ public static class BattleUIValidation
                     Check(View("BattleHUD").GetChild(name).asTextField.textFormat.size==Mathf.Max(1,Mathf.RoundToInt(18*textScale)),name+" keeps a single-line caption font size");
                 foreach(string name in new[]{"BattleTimer","ResourceLabel1","ResourceLabel2"})
                     Check(View("BattleHUD").GetChild(name).asTextField.textFormat.outline<=.12f,name+" uses a safe TMP outline width");
-                var gameplayCanvas=UnityEngine.Object.FindObjectsOfType<Canvas>().First(c=>c.name=="GamePlayCanvas");
-                foreach(string path in new[]{"Coins/Set/Text (TMP)","Coins/Hand book/Text (TMP)"})
-                {
-                    var legacyLabel=gameplayCanvas.transform.Find(path).GetComponent<TMP_Text>();
-                    legacyLabel.ForceMeshUpdate();
-                    Canvas.ForceUpdateCanvases();
-                    var renderers=legacyLabel.GetComponentsInChildren<CanvasRenderer>(true);
-                    captionRenderers.AddRange(renderers);
-                    Check(renderers.Length>0&&renderers.All(r=>r.GetAlpha()==0),path+" hides every native font renderer after mesh rebuild");
-                }
+                Check(View("BattleHUD").GetChild("SettingsInput") != null &&
+                    View("BattleHUD").GetChild("BookInput") != null, "Settings and book use FairyGUI hit targets");
                 var fillOrigin = typeof(FairyGuiBattleBridge).GetMethod("ConvertFillOrigin",BindingFlags.NonPublic|BindingFlags.Static);
                 Check((int)fillOrigin.Invoke(null,new object[]{UnityEngine.UI.Image.FillMethod.Vertical,0}) == (int)OriginVertical.Bottom,
                     "Bottom-up cooldown fill preserves its origin across UI frameworks");
@@ -179,36 +230,25 @@ public static class BattleUIValidation
             {
                 Check(Time.frameCount > frame + 2, "Gameplay advances across frames");
                 var joystick = JoyStick.Instance;
-                Check(joystick != null && joystick.isActiveAndEnabled, "Native joystick input/model stays enabled");
-                var canvas = joystick.GetComponentInParent<Canvas>();
-                var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-                Vector2 center = RectTransformUtility.WorldToScreenPoint(camera, joystick.background.position);
-                var input = new PointerEventData(EventSystem.current) { pointerId = 17, position = center + Vector2.right * 60 };
-                ExecuteEvents.Execute(joystick.gameObject,input,ExecuteEvents.pointerDownHandler);
-                Check(joystick.InputDir.x > .5f, "Pointer-down updates joystick direction");
-                var other = new PointerEventData(EventSystem.current) { pointerId = 18, position = center - Vector2.right * 60 };
-                ExecuteEvents.Execute(joystick.gameObject,other,ExecuteEvents.dragHandler);
-                Check(joystick.InputDir.x > .5f, "Second pointer cannot steal joystick drag");
-                ExecuteEvents.Execute(joystick.gameObject,input,ExecuteEvents.pointerUpHandler);
-                Check(joystick.InputDir == Vector2.zero, "Pointer-up clears joystick input");
+                Check(joystick != null && joystick.isActiveAndEnabled && joystick.GetComponentInParent<Canvas>() == null,
+                    "Joystick input model is independent of a Canvas");
+                var stick = View("BattleJoystick").GetChild("JoystickInput");
+                Check(stick != null, "Published joystick owns its hit target");
+                SendPointer(stick, true, .65f);
+                Check(joystick.InputDir.x > .5f, "FairyGUI pointer down moves the joystick (target: " + FairyGUI.Stage.inst.GetTouchTarget(0)?.name + ", direction: " + joystick.InputDir + ")");
+                SendPointer(stick, false, .65f);
+                Check(joystick.InputDir == Vector2.zero, "FairyGUI pointer up clears joystick input");
                 var hud=View("BattleHUD");
                 Check(hud.GetController("BuildFan").selectedIndex==0,"Building fan starts folded");
-                var toggle=UnityEngine.Object.FindObjectsOfType<BattleHudPointerTarget>().First(p=>p.IsToggle);
-                ExecuteEvents.Execute(toggle.gameObject,new PointerEventData(EventSystem.current){pointerId=30},ExecuteEvents.pointerClickHandler);
+                hud.GetChild("BuildToggleInput").onClick.Call();
                 Check(hud.GetController("BuildFan").selectedIndex==1,"Build button opens the three-sector fan");
-                Check( UnityEngine.Object.FindObjectsOfType<BattleHudPointerTarget>().Count(p=>p.IsBuilding)==3,"Expanded fan exposes three native building targets");
-                var upgrade=UnityEngine.Object.FindObjectOfType<BuildingUpgradeButton>();
-                upgrade.ToggleUpgrade();
+                Check(Enumerable.Range(0,3).All(i=>hud.GetChild("BuildingInput"+i).visible), "Fan exposes three FairyGUI hit targets");
+                hud.GetChild("UpgradeInput").onClick.Call();
                 Check(BuildingUpgradeButton.Active&&!BuildingRemoveButton.Active,"Right-side upgrade action enters upgrade mode");
-                BuildingRemoveButton.Instance.ToggleRemove();
+                hud.GetChild("RemoveInput").onClick.Call();
                 Check(BuildingRemoveButton.Active&&!BuildingUpgradeButton.Active,"Demolition keeps upgrade and removal mutually exclusive");
                 BuildingRemoveButton.CloseAll();
                 Check(hud.GetChild("BattleTimer").text.Contains(":"),"Timer is presented at the top center");
-                var raycast = new List<RaycastResult>();
-                EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = center }, raycast);
-                Check(raycast.Any(r=>r.gameObject.transform.IsChildOf(joystick.transform)), "Invisible native joystick remains raycastable");
-                var graphic = joystick.background.GetComponent<UnityEngine.UI.Graphic>();
-                Check(graphic.canvasRenderer.GetAlpha() == 0, "Native joystick artwork is suppressed after presentation binds");
                 step = 19; next = EditorApplication.timeSinceStartup + .5; return;
             }
             if (step == 19)
@@ -216,9 +256,24 @@ public static class BattleUIValidation
                 var hud=View("BattleHUD");
                 Check(hud.GetChild("FanPlate").onStage,"Expanded fan plate reaches the rendered stage");
                 Capture("Battle-FanOpen.png");
-                var toggle=UnityEngine.Object.FindObjectsOfType<BattleHudPointerTarget>().First(p=>p.IsToggle);
-                ExecuteEvents.Execute(toggle.gameObject,new PointerEventData(EventSystem.current){pointerId=31},ExecuteEvents.pointerClickHandler);
-                Check(!UnityEngine.Object.FindObjectsOfType<BattleHudPointerTarget>().Any(p=>p.IsBuilding),"Fold immediately disables building input while its artwork animates out");
+                barracks = PlaceBuilding(hud, 0, "Barracks");
+                sentry = PlaceBuilding(hud, 2, "Sentry");
+                expectedCoins = Coins.Instance.CurrentCoins;
+                step = 23; next = EditorApplication.timeSinceStartup + .2; return;
+            }
+            if (step == 23)
+            {
+                var hud = View("BattleHUD");
+                if (!barracks.IsCompleted || !sentry.IsCompleted) return;
+                Check(int.TryParse(hud.GetChild("CoinCount_26").text, out int shownCoins) &&
+                    shownCoins == Coins.Instance.CurrentCoins && shownCoins >= expectedCoins,
+                    "HUD balance reflects construction charges and subsequent income");
+                Check(barracks.gameObject.activeInHierarchy && sentry.gameObject.activeInHierarchy,
+                    "Both placed buildings complete construction and stay active");
+                Capture("Battle-BuildingsPlaced.png");
+                hud.GetChild("BuildToggleInput").onClick.Call();
+                Check(Enumerable.Range(0,3).All(i=>!hud.GetChild("BuildingInput"+i).visible),
+                    "Fold immediately disables the FairyGUI building targets");
                 Coins.Instance.GainCoins(7); expectedCoins = Coins.Instance.CurrentCoins;
                 training = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/RemoteResource/Prefabricated body/UI/TroopTrainingPanel.prefab"));
                 training.SetActive(true);
@@ -244,7 +299,7 @@ public static class BattleUIValidation
             {
                 if (fsm.CurrentStateEnum != GameState.GameOver) return;
                 Check(View("BattleResult") != null && View("BattleResult").visible, "Result presentation activates on GameOver");
-                Check(!View("BattleHUD").visible, "HUD disappears after gameplay exit");
+                Check(View("BattleHUD") == null, "HUD disappears after gameplay exit");
                 var resultArt = View("BattleResult").GetChildren().OfType<GImage>().First();
                 Check(resultArt.width <= GRoot.inst.width + 1 && resultArt.height <= GRoot.inst.height + 1, "Result plate fits the viewport together with native hit targets");
                 Capture("Result.png");
@@ -255,22 +310,54 @@ public static class BattleUIValidation
             if (step == 4)
             {
                 Check(View("BattleHUD") == null && View("BattleResult") == null, "Returning to menu disposes battle presentation");
-                var joystick = Resources.FindObjectsOfTypeAll<JoyStick>().First(j=>j.gameObject.scene.IsValid());
-                Check(joystick.background.GetComponent<UnityEngine.UI.Graphic>().canvasRenderer.GetAlpha() > .99f, "Native artwork alpha restores on teardown");
-                Check(captionRenderers.All(r=>!r||r.GetAlpha()>.99f),"Native caption and font submesh alpha restores on teardown");
-                fsm.BeginStageLoad(FairyGuiMenuServices.Instance.Stages.LoadedConfigs[0]);
+                Check(JoyStick.Instance && JoyStick.Instance.InputDir == Vector2.zero, "Joystick input resets on teardown");
+                var menu = View("MenuMain", "MainMenu");
+                Check(menu != null && menu.visible, "Result exit restores the published main menu");
+                Click(menu.GetChild("BeginButton"));
+                step = 24; next = EditorApplication.timeSinceStartup + .5; return;
+            }
+            if (step == 24)
+            {
+                var details = CheckStagePortraits("Result exit");
+                if (details == null) return;
+                Click(details.GetChild("Start"));
                 step = 5; next = EditorApplication.timeSinceStartup + 2; return;
             }
             if (step == 5)
             {
                 if (fsm.CurrentStateEnum != GameState.Gameplay || View("BattleHUD") == null) return;
                 Check(GRoot.inst.GetChildren().Count(c=>c.resourceURL == UIPackage.GetItemURL("Battle","BattleHUD")) == 1, "Second battle creates exactly one HUD");
-                fsm.LoadState(GameState.Menu);
+                Click(View("BattleHUD").GetChild("SettingsInput"));
+                step = 22; next = EditorApplication.timeSinceStartup + .3; return;
+            }
+            if (step == 22)
+            {
+                var settings = GRoot.inst.GetChild("BattleSettings")?.asCom;
+                if (settings == null) return;
+                Click(settings.GetChildAt(0).asCom.GetChild("ReturnToMenuButton"));
                 step = 6; next = EditorApplication.timeSinceStartup + 2; return;
             }
             if (step == 6)
             {
-                Check(View("BattleHUD") == null, "Second battle also tears down cleanly");
+                Check(fsm.CurrentStateEnum == GameState.Menu && View("BattleHUD") == null &&
+                    GRoot.inst.GetChild("BattleSettings") == null, "Settings exit tears down the second battle");
+                var menu = View("MenuMain", "MainMenu");
+                Check(menu != null && menu.visible, "Settings exit restores the published main menu");
+                Click(menu.GetChild("BeginButton"));
+                step = 25; next = EditorApplication.timeSinceStartup + .5; return;
+            }
+            if (step == 25)
+            {
+                if (CheckStagePortraits("Settings exit") == null) return;
+                step = 26; next = EditorApplication.timeSinceStartup + .5; return;
+            }
+            if (step == 26)
+            {
+                Capture("StageSelect-AfterSettingsExit.png");
+                step = 27; next = EditorApplication.timeSinceStartup + .3; return;
+            }
+            if (step == 27)
+            {
                 File.WriteAllLines(Path.Combine(Folder,"results.txt"), results);
                 SessionState.SetBool(Key,false);
                 if(Application.isBatchMode)EditorApplication.Exit(0);else EditorApplication.ExitPlaymode();

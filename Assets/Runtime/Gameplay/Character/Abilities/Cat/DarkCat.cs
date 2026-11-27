@@ -110,6 +110,8 @@ public class DarkCat : BehaviourBase
         damage.initialDamage = prop.atk;
         damage.repel = prop.repel;
 
+        var hitbox = target.GetComponent<BoxCollider2D>();
+        Vector3 hitPoint = hitbox && hitbox.enabled ? hitbox.bounds.center : target.transform.position;
         Damage result = target.GetComponent<ICollide>().OnCollide(damage);
 
         // 击杀敌人（含建筑）：给自己叠加一层妄业之力。
@@ -136,12 +138,13 @@ public class DarkCat : BehaviourBase
         GameObject icon =
             GameObjectPool.Instance.Get(iconPrefab);
 
-        icon.transform.position = target.transform.position;
+        if (!icon) return result.missed ? 0 : result.finalDamage;
+        icon.transform.position = hitPoint;
 
         DarkCatIcon fly = icon.GetComponent<DarkCatIcon>();
         if (!fly) fly = icon.AddComponent<DarkCatIcon>();
 
-        fly.Play(iconTarget, iconTime);
+        fly.Play(iconTarget ? iconTarget : transform, prop, iconTime);
         return result.missed ? 0 : result.finalDamage;
     }
 

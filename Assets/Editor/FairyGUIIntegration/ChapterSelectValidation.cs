@@ -99,7 +99,7 @@ public static class ChapterSelectValidation
             foreach(var size in new[]{new Vector2(1920,824),new Vector2(1920,1080),new Vector2(2360,1080)})
             {
                 GRoot.inst.SetSize(size.x,size.y);fit.Invoke(bridge,null);
-                foreach(string name in new[]{"Map","ChooseChapter","StageSlot0","StageSlot1","StageSlot2","StageSlot3","StageSlot4","StageSlot5","StageSlot6"})
+                foreach(string name in new[]{"Map","ChooseChapter","StageTrack"})
                 {
                     var actual=view.GetChild(name);var expected=authored.GetChild(name);
                     Check(Vector2.Distance(actual.position,expected.position)<.1f&&Vector2.Distance(actual.size,expected.size)<.1f,

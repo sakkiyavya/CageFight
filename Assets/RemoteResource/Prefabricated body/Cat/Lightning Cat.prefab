@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 2649053946978706092}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.16, y: 1.32, z: 0}
+  m_LocalPosition: {x: 0.84, y: 1.04, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -560,7 +560,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lightningPrefabKey: LightningBeam
-  lightningDuration: 1
+  lightningDuration: 0.56
   secondTargetRange: 10
   shootPoint: {fileID: 6156323331844156329}
 --- !u!1001 &1000209810875653606

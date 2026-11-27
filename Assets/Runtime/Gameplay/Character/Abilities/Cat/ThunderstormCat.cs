@@ -63,6 +63,7 @@ public class ThunderstormCat : BehaviourBase
     private float _moveSpeedBefore;                     // 定身前的移动速度（退出时恢复）。
     private float _antiRepelBefore;                     // 定身前的击退抗性（退出时恢复）。
 
+    [SerializeField] private Material guardVisualMaterial;
     private UnitVisualFollower _shieldFollower;         // 雷盾视觉（池化跟随对象）。
     private GameObject _shieldVisualPrefab;             // 视觉预制体缓存（按资源键解析）。
     private Sprite _shieldSprite;                       // 视觉贴图缓存（按资源键解析）。
@@ -98,7 +99,7 @@ public class ThunderstormCat : BehaviourBase
         if (ResourceManager.Instance != null)
         {
             ResourceManager.Instance.LoadExtraResourceAsync<GameObject>(shieldVisualPrefabKey);
-            ResourceManager.Instance.LoadExtraResourceAsync<Sprite>(shieldVisualSpriteKey);
+            if (!guardVisualMaterial) ResourceManager.Instance.LoadExtraResourceAsync<Sprite>(shieldVisualSpriteKey);
         }
     }
 
@@ -340,10 +341,10 @@ public class ThunderstormCat : BehaviourBase
         // 延迟补齐：资源就绪前本次跳过，后续进入雷霆模式时重试。
         if (_shieldVisualPrefab == null && !string.IsNullOrEmpty(shieldVisualPrefabKey))
             _shieldVisualPrefab = ResourceManager.Instance.GetGameObject(shieldVisualPrefabKey);
-        if (_shieldSprite == null && !string.IsNullOrEmpty(shieldVisualSpriteKey))
+        if (!guardVisualMaterial && _shieldSprite == null && !string.IsNullOrEmpty(shieldVisualSpriteKey))
             _shieldSprite = ResourceManager.Instance.GetSprite(shieldVisualSpriteKey);
 
-        if (_shieldVisualPrefab == null || _shieldSprite == null)
+        if (_shieldVisualPrefab == null || (!_shieldSprite && !guardVisualMaterial))
             return;
 
         GameObject go = GameObjectPool.Instance.Get(_shieldVisualPrefab);
@@ -370,6 +371,13 @@ public class ThunderstormCat : BehaviourBase
         go.transform.localScale = Vector3.one * shieldVisualScale;
         follower.Init(gameObject, new Vector3(0f, shieldVisualHeight, 0f),
             breathSpeed, breathMinAlpha, breathMaxAlpha);
+        if (guardVisualMaterial)
+        {
+            var guard = go.GetComponent<CatCombatFieldVisual>();
+            if (!guard) guard = go.AddComponent<CatCombatFieldVisual>();
+            guard.BeginThunderGuard(guardVisualMaterial, shieldVisualScale * .72f,
+                breathMaxAlpha, Mathf.Max(.1f, _thunderEndTime - Time.time));
+        }
         _shieldFollower = follower;
     }
 
@@ -415,6 +423,7 @@ internal class ThunderBoltRuntime : MonoBehaviour
         _aimPosition = target != null ? target.transform.position : start;
         transform.position = start;
         _flying = true;
+        GetComponent<CatProjectileVisual>()?.Begin();
     }
 
     private void OnEnable()
@@ -461,7 +470,13 @@ internal class ThunderBoltRuntime : MonoBehaviour
         {
             ICollide collide = _target.GetComponent<ICollide>();
             if (collide != null)
-                collide.OnCollide(_damage);
+            {
+                var hitbox = _target.GetComponent<BoxCollider2D>();
+                Vector3 hitPoint = hitbox && hitbox.enabled ? hitbox.bounds.center : transform.position;
+                Damage result = collide.OnCollide(_damage);
+                if (result.finalDamage > 0 && !result.missed)
+                    GetComponent<CatProjectileVisual>()?.Impact(hitPoint);
+            }
         }
 
         GameObjectPool.Instance.Release(gameObject);

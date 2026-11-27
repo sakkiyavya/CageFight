@@ -102,6 +102,8 @@ public class EnemyTeamConfig
 
     [Header("策略与反应")]
     public EnemyStrategy strategy = EnemyStrategy.Balanced;
+    [Tooltip("提前多少秒开始考虑升级大本营以解锁黑暗兵营；0 沿用开局 60 秒后评估的节奏。")]
+    [Range(0f, 60f)] public float darkTechAdvanceSeconds;
     [Tooltip("回防威胁阈值：己方阵地半径内玩家单位威胁值超过该值进入回防态")]
     [Min(0)] public float threatThreshold = 500f;
     [Tooltip("回防半径（格）：以阵地锚点为中心统计玩家威胁的范围")]
@@ -297,7 +299,7 @@ public class StageConfig : ScriptableObject
     [Tooltip("进攻关时限（秒，0 = 不限时）：到点未摧毁敌方大本营即失败")]
     [Min(0)] public float attackTimeLimit = 180f;
 
-    [Tooltip("Boss 关时限（秒，0 = 不限时）：到点未击败 Boss 即失败")]
+    [Tooltip("Boss 关倒计时显示（秒，0 = 不显示）：归零后继续战斗")]
     [Min(0)] public float bossTimeLimit = 180f;
 
     [ResourceKey(typeof(GameObject))]

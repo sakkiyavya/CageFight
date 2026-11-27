@@ -7,10 +7,12 @@ public class BuildingUpgradeButton : MonoBehaviour
         new List<BuildUP>();
 
     public static bool Active { get; private set; }
+    Coins subscribedCoins;
 
     // 升级按钮调用：开启或关闭升级模式
     public void ToggleUpgrade()
     {
+        BindCoins();
         // 与拆除模式互斥：进入升级模式时先关闭拆除模式。
         if (!Active)
             BuildingRemoveButton.CloseAll();
@@ -56,22 +58,22 @@ public class BuildingUpgradeButton : MonoBehaviour
         }
     }
 
-    void OnEnable()
-    {
-        if (!Coins.Instance)
-            return;
+    void OnEnable() => BindCoins();
 
-        Coins.Instance.OnGainCoins += OnCoinsChanged;
-        Coins.Instance.OnConsumeCoins += OnCoinsChanged;
+    void BindCoins()
+    {
+        if (subscribedCoins || !Coins.Instance) return;
+        subscribedCoins = Coins.Instance;
+        subscribedCoins.OnGainCoins += OnCoinsChanged;
+        subscribedCoins.OnConsumeCoins += OnCoinsChanged;
     }
 
     void OnDisable()
     {
-        if (!Coins.Instance)
-            return;
-
-        Coins.Instance.OnGainCoins -= OnCoinsChanged;
-        Coins.Instance.OnConsumeCoins -= OnCoinsChanged;
+        if (!subscribedCoins) return;
+        subscribedCoins.OnGainCoins -= OnCoinsChanged;
+        subscribedCoins.OnConsumeCoins -= OnCoinsChanged;
+        subscribedCoins = null;
     }
 
     void OnCoinsChanged(int amount)

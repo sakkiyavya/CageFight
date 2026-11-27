@@ -139,49 +139,33 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
     {
         UIClickFeedback.Play(this, transform);              // 按下即轻回弹 + 点击音效（不依赖本次是否成功放置）。
 
-        GameObject prefab = ResolvePrefab();
-        if (prefab == null || BuildingPlace.Instance == null) return;
-
-        // 点击时按本次实际解析结果同步角标，保证角标费用与将要建造的费用一致（种族变体同源解析）。
-        RefreshCostBadge(prefab);
-
-        RectTransform rectTransform = transform as RectTransform;            // 当前建筑按钮的矩形变换。
-        Vector2 localPosition;                                               // 指针相对按钮的局部坐标。
-
-        // 参考 JoyStick 的做法，使用 ScreenPointToLocalPointInRectangle 将屏幕点转换为 UI 局部坐标
-        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, eventData.position, eventData.pressEventCamera, out localPosition))
-        {
-            // // 在局部坐标系下判断点击点距离中心的长度是否在半径内
-            // if (localPosition.magnitude <= buttonRadius)
-            // {
-                // 经对象池生成建筑并进入放置模式（池服务未就绪时安全失败，不实例化新对象）。
-                GameObject obj = GameObjectPool.Instance != null
-                    ? GameObjectPool.Instance.Get(prefab)
-                    : null;
-                if (obj == null) return;
-
-                // 测试工具设定过阵营时，放置建筑沿用该阵营（产兵经 prop.side 自动跟随）。
-                if (FightTest.DesiredSide >= 0)
-                {
-                    GameObjectProperty prop = obj.GetComponent<GameObjectProperty>();
-                    if (prop != null)
-                        prop.side = FightTest.DesiredSide;
-                }
-
-                BuildingBase building = obj.GetComponent<BuildingBase>();    // 建筑的放置与建造逻辑组件。
-
-                if (building != null)
-                {
-                    BuildingPlace.Instance.EnterPlaceMode(building, eventData.pointerId);
-                }
-            // }
-        }
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                transform as RectTransform, eventData.position, eventData.pressEventCamera, out _))
+            BeginPlacement(eventData.pointerId);
     }
 
-    /// <summary>
-    /// 指针抬起时请求放置系统结束当前放置模式，并根据当前位置决定建造或取消。
-    /// </summary>
-    /// <param name="eventData">本次抬起事件的指针数据；放置系统使用此前绑定的指针状态。</param>
+    internal bool BeginPlacement(int pointerId)
+    {
+        GameObject prefab = ResolvePrefab();
+        var place = BuildingPlace.Instance;
+        var pool = GameObjectPool.Instance;
+        if (!prefab || !place || !pool || place.IsPlacing) return false;
+
+        RefreshCostBadge(prefab);
+        var instance = pool.Get(prefab);
+        if (!instance) return false;
+        if (!instance.TryGetComponent<BuildingBase>(out var building))
+        {
+            pool.Release(instance);
+            return false;
+        }
+        if (FightTest.DesiredSide >= 0 && instance.TryGetComponent<GameObjectProperty>(out var property))
+            property.side = FightTest.DesiredSide;
+
+        place.EnterPlaceMode(building, pointerId);
+        return true;
+    }
+
     public void OnPointerUp(PointerEventData eventData)
     {
         // 手指抬起，尝试在当前位置放下建筑

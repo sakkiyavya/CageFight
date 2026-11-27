@@ -13,12 +13,14 @@ MonoBehaviour:
   m_Name: Stage9
   m_EditorClassIdentifier: 
   stageId: 9
+  chapterId: 1
   stageType: 0
   DefenseTime: 400
   icon: {fileID: 0}
   displayIcons:
+  - {fileID: 1530857509, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: 1104108523, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   - {fileID: 1102624762, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: -62552608, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
@@ -46,11 +48,11 @@ MonoBehaviour:
     stepAmount: 10
   hasPlayerStartGold: 1
   playerStartGold: 2000
-  enemyBarracksLevel: 6
-  enemyDarkBarracksLevel: 6
-  enemySentryTowerLevel: 6
-  enemyDefenseMagicLevel: 2
-  enemyAttackMagicLevel: 2
+  enemyBarracksLevel: 8
+  enemyDarkBarracksLevel: 8
+  enemySentryTowerLevel: 8
+  enemyDefenseMagicLevel: 4
+  enemyAttackMagicLevel: 4
   enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
@@ -61,11 +63,12 @@ MonoBehaviour:
     - startTime: 0
       endTime: 250
       stepInterval: 10
-      stepAmount: 15
+      stepAmount: 13
     reserve: 0
     defenseSpendRatio: 0.4
     surplusSeconds: 10
     strategy: 2
+    darkTechAdvanceSeconds: 0
     threatThreshold: 500
     defendRadius: 12
     homeGridPosition: {x: 60, y: 3}
@@ -97,17 +100,14 @@ MonoBehaviour:
     maxDarkBarracks: 1
     maxSentries: 5
     troopUnlocks:
-    - troop: {fileID: 11400000, guid: 7a374a17331a45a59ffac658c78ddb0a, type: 2}
+    - troop: {fileID: 11400000, guid: 1325a0c91aad48e9bdddb408f92f6c4d, type: 2}
       unlockTime: 0
       preferred: 0
-    - troop: {fileID: 11400000, guid: a232f8922195f33418bb445cb87404b3, type: 2}
-      unlockTime: 0
-      preferred: 1
     - troop: {fileID: 11400000, guid: 278325967edcda5429ae294ac904c073, type: 2}
-      unlockTime: 0
-      preferred: 0
-    - troop: {fileID: 11400000, guid: 026c88abb6be4a0686493fbba68b455e, type: 2}
-      unlockTime: 0
+      unlockTime: 30
+      preferred: 1
+    - troop: {fileID: 11400000, guid: a232f8922195f33418bb445cb87404b3, type: 2}
+      unlockTime: 80
       preferred: 1
   globalRules: []
   victoryGoldBars: 30

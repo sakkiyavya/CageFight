@@ -38,8 +38,11 @@ public sealed class FairyGuiChapterSelect : IDisposable
         }
         heading=panel.GetChild("SelectedChapter").asTextField;status=panel.GetChild("ChapterStatus").asTextField;
         enter=panel.GetChild("EnterChapter").asButton;enter.onClick.Add(Enter);
-        panel.GetChild("PreviousChapters").onClick.Add(()=>Turn(-1));
-        panel.GetChild("NextChapters").onClick.Add(()=>Turn(1));
+        panel.opaque = true;
+        panel.GetChild("PreviousChapters")?.Dispose();
+        panel.GetChild("NextChapters")?.Dispose();
+        if (panel.GetChild("Scroll") is GImage scroll)
+            FairyGuiBookSwipe.Bind(panel, scroll, scroll.texture, CanTurn, Turn, () => IsOpen);
         Select(0);
     }
     public void Update(StageConfigLoader value)
@@ -60,20 +63,29 @@ public sealed class FairyGuiChapterSelect : IDisposable
             if (cards[i].GetChild("Artwork") is GLoader artwork)
                 artwork.url = chapter switch { 1 => "ui://cgstage1chminecard", 2 => "ui://cgstage1chgrasscard", _ => null };
             cards[i].GetChild("Name").text=Title(chapter-1);
-            cards[i].GetController("Locked").selectedIndex=total>0?0:1;
+            cards[i].GetController("Locked").selectedIndex=total>0 && ChapterUnlocked(chapter)?0:1;
             cards[i].GetController("Selected").selectedIndex=selected==chapter-1?1:0;
             counts[i].text=total>0?$"{cleared} / {total}":"暂无关卡";
         }
         bool available=false;
         if(loader!=null)foreach(var config in loader.AllConfigs)
             if(UnityEngine.Mathf.Max(1,config.chapterId)==selected+1){available=true;break;}
-        status.text=available?"已开放（关卡按原有进度解锁）":"暂无关卡";
+        bool locked = available && !ChapterUnlocked(selected+1);
+        if (locked) status.text="通关鼠族普通第10关后解锁猫族";
+        else if (available && selected+1==StageProgression.CatChapter) status.text="猫族战役已开放";
+        else status.text=available?"已开放":"暂无关卡";
+        available &= !locked;
         enter.touchable=available;enter.alpha=available?1:.4f;
-        SetArrow("PreviousChapters",page>0);
-        SetArrow("NextChapters",(page+1)*3<chapters);
     }
-    void SetArrow(string name,bool enabled)
-    {var arrow=panel.GetChild(name);arrow.touchable=enabled;arrow.alpha=enabled?1:.35f;}
+
+    bool CanTurn(int delta)
+    {
+        int target = page + delta;
+        return target >= 0 && target * 3 < (loader?.ChapterCount ?? 2);
+    }
+
+    static bool ChapterUnlocked(int chapter) => chapter != StageProgression.CatChapter ||
+        StageProgression.IsCatCampaignOpen(UserGlobalInfo.Instance);
     string Title(int index)=>index<numbers.Length?numbers[index]+" "+titles[index]:"第"+(index+1)+"章";
     void Turn(int delta)
     {
@@ -113,7 +125,7 @@ public sealed class FairyGuiChapterSelect : IDisposable
         if(loader==null)return;
         bool available=false;
         foreach(var config in loader.AllConfigs)if(UnityEngine.Mathf.Max(1,config.chapterId)==selected+1){available=true;break;}
-        if(!available)return;
+        if(!available || !ChapterUnlocked(selected+1))return;
         loader.SelectChapter(selected+1);Close();enterFirst();
     }
     public void Dispose(){Close();if(!entry.isDisposed)entry.onClick.Remove(Open);panel.Dispose();}

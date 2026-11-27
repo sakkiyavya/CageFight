@@ -211,6 +211,7 @@ public class ConnectMaster : BehaviourBase
 internal class ConnectCircleRuntime : MonoBehaviour
 {
     private SpriteRenderer _renderer;
+    private CatCombatFieldVisual _visual;
     private Sprite _prefabSprite;            // ConnectMasterCircle 预制体自带渲染图片（默认外观）。
     private GameObject _source;              // 引爆伤害来源对象（放置者）。
     private int _side;                       // 引爆伤害阵营。
@@ -239,6 +240,7 @@ internal class ConnectCircleRuntime : MonoBehaviour
     private void Awake()
     {
         _renderer = GetComponent<SpriteRenderer>();
+        _visual = GetComponent<CatCombatFieldVisual>();
         // 快照预制体自带的渲染图片，作为法阵默认外观（magicCircleSpriteKey 留空时使用）。
         if (_renderer != null)
             _prefabSprite = _renderer.sprite;
@@ -273,7 +275,7 @@ internal class ConnectCircleRuntime : MonoBehaviour
         transform.position = position;
         transform.localScale = owner.CircleScale;
 
-        if (_renderer != null)
+        if ((!_visual || !_visual.Begin(_burstRadius, _startAlpha)) && _renderer != null)
         {
             // 优先使用配置的法阵素材；未配置时使用 ConnectMasterCircle 预制体自带渲染图片。
             Sprite sprite = owner.MagicCircleSprite;
@@ -294,6 +296,18 @@ internal class ConnectCircleRuntime : MonoBehaviour
         }
 
         ConnectMaster.ActiveCircles.Remove(this);   // 池化复用防重复登记。
+        // Link to an earlier allied seal once on placement. Coincident seals share the footprint.
+        ConnectCircleRuntime nearest = null;
+        float best = float.PositiveInfinity;
+        foreach (var circle in ConnectMaster.ActiveCircles)
+        {
+            if (!circle || !circle.IsOnField || circle.Side != _side) continue;
+            float distance = (circle.transform.position - position).sqrMagnitude;
+            if (distance < .04f || distance >= best) continue;
+            nearest = circle;
+            best = distance;
+        }
+        _visual?.LinkTo(nearest ? nearest._visual : null);
         ConnectMaster.ActiveCircles.Add(this);
     }
 
@@ -307,7 +321,8 @@ internal class ConnectCircleRuntime : MonoBehaviour
         _basePosition = transform.position;
         _burstStartTime = Time.time;
 
-        if (_renderer != null)
+        if (_visual) _visual.SetIntensity(1f);
+        else if (_renderer != null)
         {
             _renderer.enabled = _renderer.sprite != null;
             Color color = _renderer.color;
@@ -344,7 +359,12 @@ internal class ConnectCircleRuntime : MonoBehaviour
 
         // 升起的同时渐变透明（1 → 0）。
         transform.position = _basePosition + Vector3.up * (_riseHeight * t);
-        if (_renderer != null)
+        if (_visual)
+        {
+            _visual.SetRise(t);
+            _visual.SetIntensity(1f - t * .42f);
+        }
+        else if (_renderer != null)
         {
             Color color = _renderer.color;
             color.a = Mathf.Lerp(1f, 0f, t);
@@ -355,6 +375,7 @@ internal class ConnectCircleRuntime : MonoBehaviour
         if (!_burstDamaged && t >= 1f)
         {
             _burstDamaged = true;
+            _visual?.Flash(transform.position);
             DealBurstDamage();
             Finish();
         }
@@ -406,11 +427,12 @@ internal class ConnectCircleRuntime : MonoBehaviour
         float startTime = Time.time;
         while (Time.time - startTime < seconds)
         {
-            if (_renderer != null)
+            float opacity = Mathf.Lerp(_startAlpha, 0f, Mathf.Clamp01((Time.time - startTime) / seconds));
+            if (_visual) _visual.SetIntensity(opacity);
+            else if (_renderer != null)
             {
                 Color color = _renderer.color;
-                color.a = Mathf.Lerp(_startAlpha, 0f,
-                    Mathf.Clamp01((Time.time - startTime) / seconds));
+                color.a = opacity;
                 _renderer.color = color;
             }
 

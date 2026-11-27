@@ -13,10 +13,12 @@ internal sealed class SpellVfxMesh
     readonly Mesh mesh;
     readonly MeshRenderer renderer;
     readonly Transform node;
+    readonly Vector2 solidUV;
     Matrix4x4 toLocal;
 
-    public SpellVfxMesh(Transform parent, Material material, SpriteRenderer reference, int orderOffset = 1)
+    public SpellVfxMesh(Transform parent, Material material, SpriteRenderer reference, int orderOffset = 1, Vector2? solidTexel = null)
     {
+        solidUV = solidTexel ?? Vector2.one * .5f;
         node = new GameObject("Spell effects").transform;
         node.SetParent(parent, false);
         mesh = new Mesh { name = "Spell effects mesh" };
@@ -63,7 +65,7 @@ internal sealed class SpellVfxMesh
     {
         vertices.Add(toLocal.MultiplyPoint3x4(p));
         colors.Add(color);
-        uv.Add(Vector2.one * .5f);
+        uv.Add(solidUV);
     }
 
     void Face(int a, int b, int c)
@@ -71,6 +73,20 @@ internal sealed class SpellVfxMesh
         indices.Add(a);
         indices.Add(b);
         indices.Add(c);
+    }
+
+    // Four corners in world space, with independent texture coordinates for atlas ribbons.
+    public void TexturedQuad(Vector3 lowerLeft, Vector3 upperLeft, Vector3 upperRight, Vector3 lowerRight,
+        float u0, float u1, float v0, float v1, Color tint)
+    {
+        if (indices.Count + 6 > IndexBudget || tint.a <= 0f) return;
+        int first = vertices.Count;
+        Vertex(lowerLeft, tint); Vertex(upperLeft, tint);
+        Vertex(upperRight, tint); Vertex(lowerRight, tint);
+        uv[first] = new Vector2(u0, v0); uv[first + 1] = new Vector2(u0, v1);
+        uv[first + 2] = new Vector2(u1, v1); uv[first + 3] = new Vector2(u1, v0);
+        Face(first, first + 1, first + 2);
+        Face(first, first + 2, first + 3);
     }
 
     public void Strip(Vector3 a, Vector3 b, float widthA, float widthB, Color ca, Color cb)
@@ -84,6 +100,22 @@ internal sealed class SpellVfxMesh
         Vertex(b + y, cb); Vertex(b - y, cb);
         Face(first, first + 1, first + 2);
         Face(first, first + 2, first + 3);
+    }
+
+    public void FeatheredStrip(Vector3 a, Vector3 b, float widthA, float widthB, Color tint)
+    {
+        if (tint.a <= 0f || indices.Count + 12 > IndexBudget) return;
+        Vector3 d = b - a;
+        Vector3 normal = new Vector3(-d.y, d.x).normalized;
+        Vector3 x = normal * widthA, y = normal * widthB;
+        Color clear = Alpha(tint, 0f);
+        int first = vertices.Count;
+        Vertex(a - x, clear); Vertex(a, tint); Vertex(a + x, clear);
+        Vertex(b - y, clear); Vertex(b, tint); Vertex(b + y, clear);
+        Face(first, first + 1, first + 4);
+        Face(first, first + 4, first + 3);
+        Face(first + 1, first + 2, first + 5);
+        Face(first + 1, first + 5, first + 4);
     }
 
     public void Ring(Vector3 p, float radius, float width, float flatten, Color tint,

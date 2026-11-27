@@ -55,13 +55,13 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     internal static void ItemReward(string label, NTexture texture) =>
         Enqueue(new[] { new RewardItem(label, null, texture) });
 
-    internal static void GrantCurrency(UserGlobalInfo info, long gold, long diamond)
+    internal static void GrantCurrency(UserGlobalInfo info, long gold, long diamond, bool showRewardPopup = true)
     {
         if (info == null || info != UserGlobalInfo.Instance) return;
         int oldGold = info.GoldBarCount, oldDiamond = info.DiamondCount;
         if (gold > 0) info.SetGoldBarCount((int)Math.Min(int.MaxValue, oldGold + gold));
         if (diamond > 0) info.SetDiamondCount((int)Math.Min(int.MaxValue, oldDiamond + diamond));
-        CurrencyReward(info.GoldBarCount - oldGold, info.DiamondCount - oldDiamond);
+        if (showRewardPopup) CurrencyReward(info.GoldBarCount - oldGold, info.DiamondCount - oldDiamond);
     }
 
     private readonly struct RewardItem
@@ -161,26 +161,13 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         SetText(panel, "Price", cost.ToString("N0"));
         if (currency != null && panel.GetChild("CurrencyIcon") is GImage money)
             money.texture = UIPackage.GetItemAssetByURL(currency) as NTexture;
-        if (!purchase && confirm.asCom?.GetChild("Artwork") is GObject purchaseArt)
+        if (!purchase && confirm.asCom?.GetChild("Artwork") is GImage artwork
+            && UIPackage.GetItemAssetByURL("ui://cgshop01scokart") is NTexture confirmTexture)
         {
-            purchaseArt.visible = false;
-            var button = UIPackage.CreateObject(Package, "BuyButton")?.asCom;
-            if (button != null)
-            {
-                button.SetScale(confirm.width / button.width, confirm.height / button.height);
-                button.touchable = false;
-                confirm.asCom.AddChild(button);
-                var label = new GTextField { align = AlignType.Center, verticalAlign = VertAlignType.Middle,
-                    touchable = false, autoSize = AutoSizeType.None };
-                label.SetSize(confirm.width, confirm.height);
-                var format = label.textFormat;
-                format.size = 20;
-                format.color = new Color(1f, .9f, .7f);
-                label.textFormat = format;
-                label.text = "确定";
-                confirm.asCom.AddChild(label);
-            }
-            else purchaseArt.visible = true;
+            artwork.texture = confirmTexture;
+            // Fit the visible gold plate inside the button, accounting for the artwork's transparent margins.
+            artwork.SetSize(182, 71);
+            artwork.SetXY(-11, -14);
         }
         cancel.onClick.Add(Close);
         confirm.touchable = affordable;

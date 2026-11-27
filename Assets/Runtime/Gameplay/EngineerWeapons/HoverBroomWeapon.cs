@@ -59,13 +59,15 @@ public sealed class HoverBroomWeapon : MonoBehaviour
     void OnEnable()
     {
         target = null; targetCollider = null; velocity = Vector3.zero;
-        nextScan = nextShot = Time.time; recoil = 0; flashUntil = -1;
+        nextScan = Time.time; nextShot = float.PositiveInfinity; recoil = 0; flashUntil = -1;
         shotsRemaining = ShotsFired = 0; positioned = false; chargedAt = -1;
         if (flash) flash.enabled = false;
     }
 
     void OnDisable()
     {
+        CancelDraw();
+        if (feedback) feedback.ClearStrokes();
         target = null; targetCollider = null; shotsRemaining = 0;
         // Return callbacks remove entries; copy before iterating.
         var active = new List<WindBladeProjectile>(projectiles);
@@ -105,8 +107,9 @@ public sealed class HoverBroomWeapon : MonoBehaviour
         if (!visualRoot || !barrelPivot || !barrel || !muzzle || !projectilePrefab) return;
         bool alive = owner.enabled && !stats.isDead && owner.CurrentHp > 0;
         if (visualRoot.gameObject.activeSelf != alive) visualRoot.gameObject.SetActive(alive);
-        if (!alive) { target = null; shotsRemaining = 0; return; }
-        if (Time.deltaTime <= 0) return;
+        if (!alive) { CancelDraw(); target = null; shotsRemaining = 0; return; }
+        if (Time.deltaTime <= 0f ||
+            !EngineerWeaponEquipment.TryArmFirstAttack(ref nextShot, burstCooldown)) return;
 
         Vector3 desired = transform.position + (Vector3)followOffset;
         desired.y += Mathf.Sin(Time.time * bobFrequency * Mathf.PI * 2) * bobHeight;
@@ -124,10 +127,10 @@ public sealed class HoverBroomWeapon : MonoBehaviour
             renderers[i].sortingOrder = ownerRenderer.sortingOrder + 5 + i;
         }
 
-        if (!TargetValid()) { target = null; targetCollider = null; shotsRemaining = 0; chargedAt = -1; }
+        if (!TargetValid()) { target = null; targetCollider = null; shotsRemaining = 0; CancelDraw(); }
         if (owner.IsStunned)
         {
-            target = null; shotsRemaining = 0; chargedAt = -1;
+            target = null; shotsRemaining = 0; CancelDraw();
             nextShot = Time.time + burstCooldown;
         }
         else if (!target && Time.time >= nextScan)
@@ -137,7 +140,6 @@ public sealed class HoverBroomWeapon : MonoBehaviour
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         float current = Mathf.MoveTowardsAngle(barrelPivot.eulerAngles.z, angle, turnSpeed * Time.deltaTime);
         barrelPivot.rotation = Quaternion.Euler(0, 0, current);
-        barrelPivot.localScale = new Vector3(1, Mathf.Cos(current * Mathf.Deg2Rad) < 0 ? -1 : 1, 1);
         recoil = Mathf.MoveTowards(recoil, 0, Time.deltaTime * .6f);
         barrel.localPosition = barrelRest + Vector3.left * recoil;
         if (chimes) chimes.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 3) * 7);
@@ -147,12 +149,22 @@ public sealed class HoverBroomWeapon : MonoBehaviour
         if (feedback) feedback.Pose(charge, velocity);
         if (!owner.IsStunned && target && Time.time >= nextShot && Mathf.Abs(Mathf.DeltaAngle(current, angle)) < 8)
         {
-            if (chargedAt < 0) chargedAt = Time.time;
+            if (chargedAt < 0)
+            {
+                chargedAt = Time.time;
+                if (feedback) feedback.DrawBroom();
+            }
             if (Time.time - chargedAt >= chargeTime) { Fire(); chargedAt = -1; }
         }
     }
 
     static float SafeScale(float value) => Mathf.Abs(value) < .001f ? 1 : value;
+
+    void CancelDraw()
+    {
+        if (chargedAt >= 0 && AudioManager.Instance) AudioManager.Instance.StopEffectsAt(muzzle);
+        chargedAt = -1;
+    }
 
     void Fire()
     {
@@ -164,7 +176,7 @@ public sealed class HoverBroomWeapon : MonoBehaviour
         if (!projectile) { pool.Release(shot); return; }
         if (shotsRemaining <= 0) shotsRemaining = Mathf.Max(1, burstCount);
         shot.transform.SetPositionAndRotation(muzzle.position, barrelPivot.rotation);
-        projectile.Launch(this, owner, barrelPivot.right, Mathf.Max(1, Mathf.RoundToInt(stats.atk * damageMultiplier)),
+        projectile.Launch(this, owner, barrelPivot.right, EngineerWeaponEquipment.AttackDamage(stats, damageMultiplier),
             projectileSpeed, range + 1, knockback, targetLayers);
         projectiles.Add(projectile);
         ShotsFired++; shotsRemaining--;

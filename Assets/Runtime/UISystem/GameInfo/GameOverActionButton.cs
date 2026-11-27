@@ -98,10 +98,10 @@ public sealed class GameOverActionButton : MonoBehaviour, IPointerDownHandler,
     }
 
     /// <summary>
-    /// 胜利进入下一关：按 "Stage{当前关号+1}" 地址加载下一关配置（经 ResourceManager），
+    /// 胜利进入下一关：跳过预留的 Boss 空位，按地址加载下一关配置（经 ResourceManager），
     /// 成功后交给 SceneFSM 启动；下一关不存在时返回主界面。
     /// </summary>
-    private static void TryStartNextStage()
+    internal static void TryStartNextStage()
     {
         SceneFSM fsm = SceneFSM.Instance;
         StageConfig current = fsm != null ? fsm.CurrentStageConfig : null;
@@ -110,6 +110,8 @@ public sealed class GameOverActionButton : MonoBehaviour, IPointerDownHandler,
             Debug.LogWarning("[GameOverActionButton] SceneFSM 未就绪，无法进入下一关。");
             return;
         }
+        if (fsm.IsTransitioning || fsm.CurrentStateEnum != GameState.GameOver)
+            return;
         if (current == null)
         {
             Debug.LogWarning("[GameOverActionButton] 当前关卡配置为空，无法解析下一关（请经选关流程进入关卡）。");
@@ -121,9 +123,12 @@ public sealed class GameOverActionButton : MonoBehaviour, IPointerDownHandler,
             return;
         }
 
-        string nextKey = "Stage" + (current.stageId + 1);
+        string nextKey = "Stage" + StageProgression.NextPlayableStageId(current.stageId);
         ResourceManager.Instance.LoadExtraResourceAsync<StageConfig>(nextKey, nextConfig =>
         {
+            if (SceneFSM.Instance != fsm || fsm.CurrentStateEnum != GameState.GameOver ||
+                fsm.IsTransitioning || fsm.CurrentStageConfig != current)
+                return;
             if (nextConfig == null)
             {
                 Debug.LogWarning($"[GameOverActionButton] 下一关 {nextKey} 不存在，返回主界面。");

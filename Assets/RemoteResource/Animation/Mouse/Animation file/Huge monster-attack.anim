@@ -30,32 +30,18 @@ AnimationClip:
       value: {fileID: -1667045413, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
     - time: 0.9166667
       value: {fileID: 968583617, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 0.98333335
+    - time: 1.5833334
       value: {fileID: 940623510, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 1.0666667
+    - time: 1.8
       value: {fileID: 1527599953, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 1.15
+    - time: 1.8666667
       value: {fileID: 1370343636, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 1.2166667
-      value: {fileID: -50384082, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 1.3
-      value: {fileID: -2024193475, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 1.3833333
-      value: {fileID: 1022223176, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 1.4666667
-      value: {fileID: 2140363578, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 1.5333333
-      value: {fileID: -248887444, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 1.6166667
-      value: {fileID: 1361561283, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 1.7
-      value: {fileID: 1745743692, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 1.7666667
-      value: {fileID: 1257042480, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - time: 1.85
-      value: {fileID: -733801288, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
     - time: 1.9166666
-      value: {fileID: 630605432, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
+      value: {fileID: 1022223176, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
+    - time: 1.95
+      value: {fileID: 1745743692, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
+    - time: 1.9833333
+      value: {fileID: -733801288, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
     - time: 2
       value: {fileID: -614947792, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
     attribute: m_Sprite
@@ -88,16 +74,9 @@ AnimationClip:
     - {fileID: 940623510, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
     - {fileID: 1527599953, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
     - {fileID: 1370343636, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - {fileID: -50384082, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - {fileID: -2024193475, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
     - {fileID: 1022223176, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - {fileID: 2140363578, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - {fileID: -248887444, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - {fileID: 1361561283, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
     - {fileID: 1745743692, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - {fileID: 1257042480, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
     - {fileID: -733801288, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
-    - {fileID: 630605432, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
     - {fileID: -614947792, guid: c5fbb11ac275ea0468c266a11e5d8a38, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
@@ -124,7 +103,21 @@ AnimationClip:
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
   m_Events:
-  - time: 1.8666667
+  - time: 1.8
+    functionName: PlayMeleeSwing
+    data:
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 1.8833333
+    functionName: PlayMeleeGround
+    data:
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 1.8833333
     functionName: PlayEffect
     data: 
     objectReferenceParameter: {fileID: 0}

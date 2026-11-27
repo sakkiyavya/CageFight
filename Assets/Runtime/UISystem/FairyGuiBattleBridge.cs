@@ -8,9 +8,7 @@ using UnityEngine.Rendering.Universal;
 using UIImage = UnityEngine.UI.Image;
 
 /// <summary>
-/// Battle presentation adapter. Native controls remain the input/model owners so
-/// pointer IDs, UIStack, placement and world-space aiming retain their semantics.
-/// Only the graphics successfully represented by the published package are hidden.
+/// Hosts the FairyGUI battle HUD and renders the separate training and result panels.
 /// </summary>
 [DefaultExecutionOrder(11500)]
 public sealed class FairyGuiBattleBridge : MonoBehaviour
@@ -29,9 +27,7 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         public Color authoredColor;
         public bool raycastTarget;
         public float fontMultiplier;
-        public int authoredFontSize;
         public CanvasGroup[] groups;
-        public string path;
         public int textChildCount=-1;
         public readonly Dictionary<CanvasRenderer,float> textRenderers=new Dictionary<CanvasRenderer,float>();
     }
@@ -40,7 +36,6 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         public Transform source;
         public bool result;
         public RectTransform layout;
-        public FairyGuiBattleHudLayout hud;
         public GComponent view;
         public readonly List<Binding> bindings = new List<Binding>();
     }
@@ -49,10 +44,22 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
     readonly Dictionary<Sprite, NTexture> textures = new Dictionary<Sprite, NTexture>();
     readonly Vector3[] corners = new Vector3[4];
     Catalog catalog;
+    FairyGuiBattleHudLayout hud;
+    FairyGuiSettingsPanel settings;
+    bool warnedMissingControls;
+
+    internal static bool BlocksWorldPointer(Vector2 screenPoint) =>
+        instance != null && instance.hud != null && instance.hud.BlocksWorldPoint(screenPoint);
+
+    internal static void CancelActiveInput()
+    {
+        if (instance != null) instance.hud?.CancelTouches();
+    }
     float nextScan;
     bool active;
     Camera overlayBase, overlayCamera;
     CameraRenderType previousCameraType;
+    CameraClearFlags previousClearFlags;
     bool addedToStack;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -69,6 +76,8 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
 
     void OnEnable() { Canvas.willRenderCanvases += HideNativeGraphics; }
     void OnDisable() { Canvas.willRenderCanvases -= HideNativeGraphics; Clear(); }
+    void OnApplicationFocus(bool focused) { if (!focused) hud?.CancelTouches(); }
+    void OnApplicationPause(bool paused) { if (paused) hud?.CancelTouches(); }
 
     void LateUpdate()
     {
@@ -87,11 +96,34 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         }
         active = true;
         EnsureCameraOverlay();
+        if (fsm.CurrentStateEnum == GameState.Gameplay && !fsm.IsTransitioning)
+        {
+            if (hud == null)
+            {
+                var controls = FindObjectOfType<FairyGuiBattleControls>();
+                if (controls != null)
+                {
+                    if (!settings) settings = gameObject.AddComponent<FairyGuiSettingsPanel>();
+                    hud = new FairyGuiBattleHudLayout(controls, settings, Texture);
+                }
+                else if (!warnedMissingControls)
+                {
+                    Debug.LogError("[Battle] Missing FairyGuiBattleControls in the gameplay scene.");
+                    warnedMissingControls = true;
+                }
+            }
+            hud?.Update();
+        }
+        else
+        {
+            hud?.Dispose();
+            hud = null;
+        }
         for (int i = pages.Count - 1; i >= 0; i--)
             if (pages[i].source == null) { DisposePage(pages[i]); pages.RemoveAt(i); }
         if (Time.unscaledTime >= nextScan) { nextScan = Time.unscaledTime + .25f; Scan(); }
         foreach (var page in pages) UpdatePage(page);
-        if (pages.Count > 0) FairyGuiCameraVisibility.Refresh();
+        if (hud != null || pages.Count > 0) FairyGuiCameraVisibility.Refresh();
     }
 
     void EnsureCameraOverlay()
@@ -100,10 +132,22 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         var camera = StageCamera.main;
         var world = Camera.main;
         if (camera == null || world == null || camera == world) return;
-        var worldData = world.GetUniversalAdditionalCameraData();
-        var stack = worldData.cameraStack;
-        if (stack == null) return;
         var data = camera.GetUniversalAdditionalCameraData();
+        if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.OpenGLES2)
+        {
+            // Render the two cameras directly to the backbuffer. A URP 2D stack
+            // needs an intermediate color and depth target even without post effects.
+            previousCameraType = data.renderType;
+            previousClearFlags = camera.clearFlags;
+            data.renderType = CameraRenderType.Base;
+            camera.clearFlags = CameraClearFlags.Nothing;
+            overlayBase = world;
+            overlayCamera = camera;
+            return;
+        }
+
+        var stack = world.GetUniversalAdditionalCameraData().cameraStack;
+        if (stack == null) return;
         previousCameraType = data.renderType;
         data.renderType = CameraRenderType.Overlay;
         addedToStack = !stack.Contains(camera);
@@ -116,6 +160,7 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         Canvas[] canvases = null;
         foreach (var definition in catalog.pages)
         {
+            if (definition.component == "BattleHUD" || definition.component == "BattleJoystick") continue;
             Transform source = null;
             if (definition.source == "TrainingPanel") source = TroopTrainingPanel.Instance != null ? TroopTrainingPanel.Instance.transform : null;
             else
@@ -144,13 +189,10 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
                     authoredColor = child is GImage art ? art.color : child is GTextField text ? text.color : Color.white, raycastTarget = graphic.raycastTarget,
                     spriteInitialized = !item.liveSprite, lastSprite = graphic is UIImage image ? image.overrideSprite : null,
                     fontMultiplier = child is GTextField label && item.fontSize > 0 ? label.textFormat.size / item.fontSize : 1,
-                    authoredFontSize = child is GTextField authoredText ? authoredText.textFormat.size : 0,
-                    groups = graphic.GetComponentsInParent<CanvasGroup>(true), path = item.relativePath });
+                    groups = graphic.GetComponentsInParent<CanvasGroup>(true) });
             }
             // Attach only after bindings exist; a missing package never blanks native UI.
             if (page.bindings.Count == 0) { view.Dispose(); continue; }
-            if(definition.component=="BattleHUD"&&view.GetChild("BuildMain")!=null)
-                page.hud=new FairyGuiBattleHudLayout(source,view,definition.items);
             if (page.result)
             {
                 // Legacy result art was authored on a 2400x1350 plate under a
@@ -192,15 +234,13 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
             page.layout.localScale = Vector3.one * (scale/parentScale);
         }
         page.view.SetSize(GRoot.inst.width, GRoot.inst.height);
-        page.hud?.Update(page.view.visible);
         foreach (var binding in page.bindings)
         {
             var source = binding.source;
             var view = binding.view;
             if (source == null) { view.visible = false; continue; }
-            bool hidden=page.hud!=null&&page.hud.Hidden(binding.path);
-            source.raycastTarget = binding.raycastTarget && page.view.visible && !hidden && !(page.hud!=null&&page.hud.ProxyOwns(binding.path));
-            view.visible = source.isActiveAndEnabled && page.view.visible && !hidden;
+            source.raycastTarget = binding.raycastTarget && page.view.visible && (hud == null || !hud.ModalOpen);
+            view.visible = source.isActiveAndEnabled && page.view.visible;
             if (!view.visible) continue;
             var canvas = source.canvas;
             Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
@@ -222,41 +262,20 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
             if (source is UIImage image && view is GImage art)
             {
                 Sprite sprite = image.overrideSprite != null ? image.overrideSprite : image.sprite;
-                int spellSlot = -1;
-                bool spellFill = false;
-                bool isSpellLayer = page.hud != null &&
-                    FairyGuiBattleHudLayout.TryGetSpellLayer(binding.path, out spellSlot, out spellFill);
-                if (isSpellLayer)
+                if (!binding.spriteInitialized || binding.lastSprite != sprite)
                 {
-                    // Both layers use the same sprite and footprint. The dark base
-                    // shows the unfilled portion while the native fill advances.
-                    var replacement = page.hud.SpellTexture(binding.path);
-                    SetMirroredSprite(art, sprite, replacement);
-                    float aspect = sprite != null ? sprite.rect.width / Mathf.Max(1f, sprite.rect.height) : 1f;
-                    Rect iconRect = page.hud.SpellIconRect(spellSlot, replacement != null, aspect);
-                    view.SetXY(iconRect.x, iconRect.y);
-                    view.SetSize(iconRect.width, iconRect.height);
-                    view.rotation = 0f;
-                    art.color = spellFill ? Color.white : new Color(.38f, .38f, .38f);
-                    view.alpha = alpha;
+                    binding.spriteInitialized = true;
+                    binding.lastSprite = sprite;
+                    art.texture = Texture(sprite) ?? NTexture.Empty;
                 }
-                else
+                art.color = binding.authoredColor * new Color(image.color.r, image.color.g, image.color.b, 1);
+                if (image.preserveAspect && sprite != null && width > 0 && height > 0)
                 {
-                    if (!binding.spriteInitialized || binding.lastSprite != sprite)
-                    {
-                        binding.spriteInitialized = true;
-                        binding.lastSprite = sprite;
-                        SetMirroredSprite(art, sprite, null);
-                    }
-                    art.color = binding.authoredColor * new Color(image.color.r, image.color.g, image.color.b, 1);
-                    if (image.preserveAspect && sprite != null && width > 0 && height > 0)
-                    {
-                        float factor = Mathf.Min(width / sprite.rect.width, height / sprite.rect.height);
-                        float w = sprite.rect.width * factor, h = sprite.rect.height * factor;
-                        view.SetXY(view.x + (width - w) * source.rectTransform.pivot.x,
-                            view.y + (height - h) * (1 - source.rectTransform.pivot.y));
-                        view.SetSize(w, h);
-                    }
+                    float factor = Mathf.Min(width / sprite.rect.width, height / sprite.rect.height);
+                    float w = sprite.rect.width * factor, h = sprite.rect.height * factor;
+                    view.SetXY(view.x + (width - w) * source.rectTransform.pivot.x,
+                        view.y + (height - h) * (1 - source.rectTransform.pivot.y));
+                    view.SetSize(w, h);
                 }
                 art.fillMethod = image.type == UIImage.Type.Filled ? (FillMethod)((int)image.fillMethod + 1) : FillMethod.None;
                 art.fillOrigin = ConvertFillOrigin(image.fillMethod, image.fillOrigin);
@@ -267,28 +286,16 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
             else if (view is GTextField text)
             {
                 string value = source is TMP_Text tmp ? tmp.text : source is UnityEngine.UI.Text legacy ? legacy.text : "";
-                if (Coins.Instance != null)
-                {
-                    if (binding.path == "Coins/CoinCount") value = Coins.Instance.CurrentCoins.ToString();
-                    else if (binding.path == "Coins/CoinPerSecond") value = Coins.Instance.NetCoinPerSec.ToString();
-                }
                 if (binding.lastText != value) { text.text = value; binding.lastText = value; }
-                bool authoredHudText=page.hud!=null&&binding.path.StartsWith("Coins/",StringComparison.Ordinal);
-                text.color = authoredHudText ? binding.authoredColor : binding.authoredColor * new Color(source.color.r, source.color.g, source.color.b, 1);
+                text.color = binding.authoredColor * new Color(source.color.r, source.color.g, source.color.b, 1);
                 float fontSize = source is TMP_Text tmpFont ? tmpFont.fontSize : source is UnityEngine.UI.Text legacyFont ? legacyFont.fontSize : text.textFormat.size;
-                if(authoredHudText)
-                {
-                    var format=text.textFormat;
-                    int size=Mathf.Max(1,Mathf.RoundToInt(binding.authoredFontSize*page.hud.TextScale));
-                    if(format.size!=size){format.size=size;text.textFormat=format;}
-                }
-                else if (source.rectTransform.rect.height > 0)
+                if (source.rectTransform.rect.height > 0)
                 {
                     var format = text.textFormat;
                     int size = Mathf.Max(1, Mathf.RoundToInt(fontSize * height / source.rectTransform.rect.height * binding.fontMultiplier));
                     if (format.size != size) { format.size = size; text.textFormat = format; }
                 }
-                if (source is TMP_Text aligned && !binding.path.StartsWith("Coins/",StringComparison.Ordinal))
+                if (source is TMP_Text aligned)
                 {
                     int horizontal = (int)aligned.alignment & 255;
                     text.align = horizontal == 2 ? AlignType.Center : horizontal == 4 ? AlignType.Right : AlignType.Left;
@@ -297,20 +304,17 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
                 }
             }
         }
-        page.hud?.Animate();
     }
 
-    // Unity and FairyGUI use different origin enum orders, despite identical fill methods.
-    void SetMirroredSprite(GImage art, Sprite sprite, NTexture replacement)
+    NTexture Texture(Sprite sprite)
     {
-        var texture = replacement;
-        if (texture == null && sprite != null && !textures.TryGetValue(sprite, out texture))
+        if (!sprite) return null;
+        if (!textures.TryGetValue(sprite, out var texture))
         {
             texture = new NTexture(sprite) { destroyMethod = DestroyMethod.None };
             textures.Add(sprite, texture);
         }
-        texture = texture ?? NTexture.Empty;
-        if (art.texture != texture) art.texture = texture;
+        return texture;
     }
 
     static int ConvertFillOrigin(UIImage.FillMethod method, int origin)
@@ -330,7 +334,6 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         if (!active) return;
         foreach (var page in pages)
         {
-            page.hud?.HideNative();
             foreach (var binding in page.bindings)
             {
                 if(binding.source==null)continue;
@@ -353,7 +356,6 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
 
     static void DisposePage(LivePage page)
     {
-        page.hud?.Dispose();
         foreach (var binding in page.bindings)
         {
             if (binding.source != null) { binding.source.canvasRenderer.SetAlpha(binding.nativeAlpha); binding.source.raycastTarget = binding.raycastTarget; }
@@ -375,9 +377,19 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
     void Clear()
     {
         active = false;
+        hud?.Dispose();
+        hud = null;
+        warnedMissingControls = false;
         if (overlayCamera != null)
         {
-            if (addedToStack && overlayBase != null) overlayBase.GetUniversalAdditionalCameraData().cameraStack?.Remove(overlayCamera);
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.OpenGLES2)
+            {
+                overlayCamera.clearFlags = previousClearFlags;
+            }
+            else if (addedToStack && overlayBase != null)
+            {
+                overlayBase.GetUniversalAdditionalCameraData().cameraStack?.Remove(overlayCamera);
+            }
             overlayCamera.GetUniversalAdditionalCameraData().renderType = previousCameraType;
         }
         overlayBase = overlayCamera = null; addedToStack = false;

@@ -1,0 +1,85 @@
+using System;
+using FairyGUI;
+using UnityEngine;
+
+internal static class FairyGuiBookSwipe
+{
+    internal static void Bind(GComponent page, GObject book, NTexture texture,
+        Func<int, bool> canTurn, Action<int> changePage, Func<bool> active = null)
+    {
+        // Make the blank parchment draggable as well as the interactive entries.
+        var surface = new GGraph { name = "BookSwipeArea" };
+        surface.DrawRect(book.width, book.height, 0, Color.clear, Color.clear);
+        surface.SetXY(book.x, book.y);
+        book.parent.AddChildAt(surface, book.parent.GetChildIndex(book) + 1);
+
+        var sheet = new GComponent { name = "TurningLeaf", touchable = false, visible = false };
+        float width = book.width * .40f;
+        float height = book.height * .82f;
+        sheet.SetSize(width, height);
+        sheet.rootContainer.clipRect = new Rect(0, 0, width, height);
+        // Sample the parchment inside the existing book illustration, excluding its binding.
+        var paper = new GImage { texture = texture, touchable = false };
+        paper.SetSize(book.width, book.height);
+        paper.SetXY(-book.width * .505f, -book.height * .07f);
+        sheet.AddChild(paper);
+        page.AddChild(sheet);
+
+        int finger = -1;
+        Vector2 origin = Vector2.zero;
+        page.onTouchBegin.Add(context =>
+        {
+            var evt = context.inputEvent;
+            if (evt.button != 0 || active?.Invoke() == false) return;
+            if (finger != -1 && finger != evt.touchId && Stage.inst.GetTouchTarget(finger) != null) return;
+            Vector2 point = book.parent.GlobalToLocal(evt.position);
+            if (!new Rect(book.x, book.y - 12, book.width, book.height + 12).Contains(point)) return;
+            finger = evt.touchId;
+            origin = point;
+            context.CaptureTouch();
+        });
+        page.onTouchEnd.Add(context =>
+        {
+            var evt = context.inputEvent;
+            if (evt.touchId != finger || finger == -1) return;
+            finger = -1;
+            if (active?.Invoke() == false) return;
+            Vector2 drag = book.parent.GlobalToLocal(evt.position) - origin;
+            if (Mathf.Abs(drag.x) < 55 || Mathf.Abs(drag.x) < Mathf.Abs(drag.y) * 1.35f) return;
+            Stage.inst.CancelClick(evt.touchId);
+            int direction = drag.x < 0 ? 1 : -1;
+            if (!canTurn(direction)) return;
+
+            // Commit once on release. A second gesture can tap or reverse immediately,
+            // even if the previous decorative leaf was interrupted.
+            GTween.Kill(sheet);
+            sheet.visible = false;
+            changePage(direction);
+            if (sheet.isDisposed || !page.onStage || active?.Invoke() == false) return;
+            Vector2 hinge = book.TransformPoint(new Vector2(book.width * .502f, book.height * .066f), page);
+            float spine = hinge.x;
+            float top = hinge.y;
+            page.SetChildIndex(sheet, page.numChildren - 1);
+            sheet.alpha = 0;
+            sheet.visible = true;
+            GTween.To(0f, 1f, .34f).SetTarget(sheet).SetEase(EaseType.SineInOut)
+                .SetIgnoreEngineTimeScale(true).OnUpdate(t =>
+                {
+                    float progress = t.value.x;
+                    float angle = progress * Mathf.PI;
+                    float projected = Mathf.Cos(angle) * direction;
+                    float lift = Mathf.Sin(angle);
+                    sheet.SetScale(Mathf.Max(.003f, Mathf.Abs(projected)), 1f + .045f * lift);
+                    sheet.SetXY(spine + Mathf.Min(0f, projected) * width, top - lift * height * .03f);
+                    sheet.alpha = Mathf.Clamp01(Mathf.Min(progress, 1f - progress) * 9f);
+                    paper.color = Color.Lerp(Color.white, new Color(.70f, .56f, .40f), lift);
+                }).OnComplete(() => sheet.visible = false);
+        });
+        page.onRemovedFromStage.Add(() =>
+        {
+            finger = -1;
+            GTween.Kill(sheet);
+            sheet.visible = false;
+        });
+    }
+}

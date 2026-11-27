@@ -83,11 +83,25 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                     break;
                 case EngineerWeaponEquipment.SlagBlunderbussIndex:
                 case EngineerWeaponEquipment.PneumaticFistIndex:
+                case EngineerWeaponEquipment.CollapseWinchIndex:
+                case EngineerWeaponEquipment.RatchetAxeIndex:
+                case EngineerWeaponEquipment.RailKnifeIndex:
+                case EngineerWeaponEquipment.PressureHammerIndex:
+                case EngineerWeaponEquipment.FurnaceMaskIndex:
+                case EngineerWeaponEquipment.WindFanIndex:
+                case EngineerWeaponEquipment.SteamRotaryCannonIndex:
                     var artwork = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
                     const float weaponWidth = 98f;
                     float weaponHeight = artwork ? weaponWidth * artwork.height / artwork.width : 72f;
-                    SetWeaponPart(weaponBody, WeaponIcon(index), (112f - weaponWidth) * .5f,
-                        (76f - weaponHeight) * .5f, weaponWidth, weaponHeight, 0f);
+                    float fit = index >= EngineerWeaponEquipment.RatchetAxeIndex ? Mathf.Min(1f, 76f / weaponHeight) : 1f;
+                    if (index == EngineerWeaponEquipment.RatchetAxeIndex || index == EngineerWeaponEquipment.PressureHammerIndex ||
+                        index == EngineerWeaponEquipment.FurnaceMaskIndex)
+                    {
+                        fit *= 1.30f;
+                        weapon.SetSize(Mathf.Max(112f, weaponWidth * fit), Mathf.Max(76f, weaponHeight * fit));
+                    }
+                    SetWeaponPart(weaponBody, WeaponIcon(index), (weapon.width - weaponWidth * fit) * .5f,
+                        (weapon.height - weaponHeight * fit) * .5f, weaponWidth * fit, weaponHeight * fit, 0f);
                     break;
                 case EngineerWeaponEquipment.FireflyIndex:
                     SetWeaponPart(weaponBody, WeaponIcon(index), 33, 0, 46, 78, 0);
@@ -195,13 +209,18 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
         }
     }
 
+    public NTexture WorkbenchIcon(int index)
+    {
+        var art = UniversalEngineerWeaponSettings.Current.PreviewTexture(index);
+        return art ? ConfigurableIcon(art) : WeaponIcon(index);
+    }
+
     public NTexture WeaponIcon(int index)
     {
         if (!EngineerWeaponEquipment.IsUniversal(index))
             return WeaponTexture(index == 0 ? "MagnetBody" : index == 1 ? "RivetBody" : index == 2 ? "BroomBody" : null);
         var art = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
-        if (!art && (index == EngineerWeaponEquipment.SlagBlunderbussIndex ||
-            index == EngineerWeaponEquipment.PneumaticFistIndex)) return null;
+        if (!art && index >= EngineerWeaponEquipment.SlagBlunderbussIndex) return null;
         if (!art) return WeaponTexture(index == EngineerWeaponEquipment.EchoBellIndex ? "EchoBell" :
             index == EngineerWeaponEquipment.FireflyIndex ? "FireflyLanternClosed" :
             index == EngineerWeaponEquipment.JadeSwordIndex ? "JadeSword" :

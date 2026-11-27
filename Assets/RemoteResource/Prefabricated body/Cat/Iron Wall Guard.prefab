@@ -57,6 +57,7 @@ GameObject:
   - component: {fileID: 5229510731798114537}
   - component: {fileID: 659846522363999158}
   - component: {fileID: 3174869502388151195}
+  - component: {fileID: 4837816345024608118}
   m_Layer: 0
   m_Name: Iron Wall Guard
   m_TagString: Untagged
@@ -868,3 +869,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1266970144911561522, guid: befdb84e27fced9488bc5fdf6a2acbd2, type: 3}
   m_PrefabInstance: {fileID: 8530643145812982561}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4837816345024608118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9006477454360014554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98987727941b4aff884309e5a9aa7cdd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  style: 2
+  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}

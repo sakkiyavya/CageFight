@@ -18,6 +18,10 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
     GameObjectProperty stats;
     SpriteRenderer ownerArt, openHand, closedHand;
     Transform visuals, hand;
+    Transform impactAudio, bumpAudio;
+    Vector3 impactPosition, bumpPosition;
+    int soundTake;
+    bool bumpPlayed;
     UniversalWeaponAccents accents;
     Phase phase;
     Collider2D targetCollider;
@@ -25,7 +29,7 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
     int targetVersion;
     Vector2 targetLocalCenter, heading;
     Vector3 follow, followVelocity, flight, returnFrom;
-    float startedAt, nextScan, nextAttack, remaining, facing, desiredFacing;
+    float startedAt, nextScan, nextAttack, remaining;
     bool positioned;
     Damage punch;
 
@@ -47,6 +51,10 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         visuals.SetParent(transform, false);
         hand = new GameObject("PneumaticFistHand").transform;
         hand.SetParent(visuals, false);
+        impactAudio = new GameObject("Fist impact audio").transform;
+        impactAudio.SetParent(visuals, false);
+        bumpAudio = new GameObject("Knockback collision audio").transform;
+        bumpAudio.SetParent(visuals, false);
         openHand = CreateFrame("Open Hand", Tuning.bodyTexture);
         closedHand = CreateFrame("Closed Fist", Tuning.closedTexture);
         accents = new UniversalWeaponAccents(visuals, ownerArt);
@@ -73,11 +81,18 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
 
     void ResetAttack()
     {
+        if (AudioManager.Instance)
+        {
+            AudioManager.Instance.StopEffectsAt(hand);
+            AudioManager.Instance.StopEffectsAt(impactAudio);
+            AudioManager.Instance.StopEffectsAt(bumpAudio);
+        }
+        soundTake = -1;
         positioned = false;
         phase = Phase.Idle;
         heading = Vector2.right;
-        facing = desiredFacing = 1f;
-        nextScan = nextAttack = 0f;
+        nextScan = 0f;
+        nextAttack = float.PositiveInfinity;
         target = null;
         targetCollider = null;
         ClearCarrier();
@@ -104,7 +119,8 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         }
 
         visuals.gameObject.SetActive(true);
-        if (Time.deltaTime <= 0f) return;
+        if (Time.deltaTime <= 0f ||
+            !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, Tuning.cooldown)) return;
         float now = Time.time;
         FollowOwner(now);
         UpdateCarrier(now);
@@ -115,11 +131,17 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
             case Phase.Charging: Charge(now); break;
             case Phase.Punching: AdvancePunch(now); break;
             case Phase.Returning:
-                if (now >= startedAt + Tuning.returnTime) phase = Phase.Idle;
+                if (now >= startedAt + Tuning.returnTime)
+                {
+                    phase = Phase.Idle;
+                    Play(Tuning.seatSounds, hand);
+                }
                 break;
         }
         if (!isActiveAndEnabled) return;
         DrawHand(now);
+        impactAudio.position = impactPosition;
+        bumpAudio.position = bumpPosition;
         accents.Draw(now);
     }
 
@@ -166,9 +188,11 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         targetVersion = target.SpawnVersion;
         targetLocalCenter = targetCollider.transform.InverseTransformPoint(targetCollider.bounds.center);
         phase = Phase.Charging;
+        soundTake = (soundTake + 1) % Mathf.Max(1, Tuning.pumpSounds?.Length ?? 0);
+        Play(Tuning.pumpSounds, hand, seconds: Tuning.chargeTime);
         startedAt = now;
         punch = damage;
-        punch.initialDamage = Mathf.Max(1, Mathf.RoundToInt(stats.atk * Tuning.damageMultiplier));
+        punch.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.damageMultiplier);
         punch.swingAim = new AttackAim();
     }
 
@@ -185,8 +209,7 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         Vector2 offset = center - (Vector2)follow;
         Vector2 direction = offset.sqrMagnitude > .0001f ? offset.normalized : heading;
         Aim(direction);
-        if (now - startedAt < Tuning.chargeTime || Vector2.Angle(heading, direction) > 7f ||
-            Mathf.Abs(facing - desiredFacing) > .1f) return;
+        if (now - startedAt < Tuning.chargeTime || Vector2.Angle(heading, direction) > 7f) return;
         Physics2D.SyncTransforms();
         if ((targetCollider.ClosestPoint(follow) - (Vector2)follow).sqrMagnitude > Tuning.range * Tuning.range)
         {
@@ -197,15 +220,18 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         flight = follow - (Vector3)heading * (.13f * Tuning.motion);
         remaining = Tuning.range + Vector2.Distance(flight, follow);
         phase = Phase.Punching;
+        accents.strokes.Play(WeaponStroke.Pressure, flight, heading, .97f, .25f, travel: -.24f, aspect: 1.25f);
         nextAttack = now + Tuning.cooldown;
         target = null;
         targetCollider = null;
-        Play(Tuning.shotSound, .37f);
+        if (AudioManager.Instance) AudioManager.Instance.StopEffectsAt(hand);
+        Play(Tuning.releaseSounds, hand, Tuning.shotSound, .37f);
         stats.OnAtt?.Invoke();
     }
 
     void CancelCharge()
     {
+        if (AudioManager.Instance) AudioManager.Instance.StopEffectsAt(hand);
         phase = Phase.Idle;
         target = null;
         targetCollider = null;
@@ -216,8 +242,6 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         if (heading == Vector2.zero) heading = Vector2.right;
         float angle = Mathf.MoveTowardsAngle(AngleOf(heading), AngleOf(desired), Tuning.turnSpeed * Time.deltaTime);
         heading = Quaternion.Euler(0f, 0f, angle) * Vector3.right;
-        if (Mathf.Abs(heading.x) > .16f) desiredFacing = Mathf.Sign(heading.x);
-        facing = Mathf.MoveTowards(facing, desiredFacing, 18f * Time.deltaTime);
     }
 
     static float AngleOf(Vector2 direction) => Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
@@ -267,11 +291,15 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         var impact = receiver.OnCollide(damage);
         if (!isActiveAndEnabled || !victim || victim.SpawnVersion != version || impact.missed || impact.finalDamage <= 0) return;
 
-        accents.Burst(contact.distance > 0f ? (Vector3)contact.point : flight, heading, ImpactColor, 9);
-        Play(Tuning.hitSound, .55f);
+        Vector3 contactPoint = contact.distance > 0f ? (Vector3)contact.point : flight;
+        accents.strokes.Play(WeaponStroke.Pressure, contactPoint, heading, 1.46f, .31f, travel: .16f, aspect: 1.2f);
+        accents.Burst(contactPoint, heading, ImpactColor, 9);
+        impactAudio.position = impactPosition = contactPoint;
+        Play(Tuning.impactSounds, impactAudio, Tuning.hitSound, .55f);
         if (!launchable || !victim.isRepel || Mathf.Abs(victim.repelDistance) < Tuning.minimumLaunchDistance) return;
 
         carrier = victim;
+        bumpPlayed = false;
         carrierVersion = version;
         carrierKilled = victim.isDead;
         carrierDirection = damage.collideDir;
@@ -282,7 +310,7 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         carrierRadius = Mathf.Clamp(Mathf.Min(bounds.extents.x, bounds.extents.y) + .1f, .24f, .65f);
         bumped.Clear();
         collisionDamage = punch;
-        collisionDamage.initialDamage = Mathf.Max(1, Mathf.RoundToInt(stats.atk * Tuning.collisionDamageMultiplier));
+        collisionDamage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.collisionDamageMultiplier);
         collisionDamage.collideDir = carrierDirection;
     }
 
@@ -310,8 +338,14 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
                     victim == carrier || !bumped.Add(victim)) continue;
                 var damage = collisionDamage;
                 damage.target = victim.gameObject;
-                receiver.OnCollide(damage);
+                var result = receiver.OnCollide(damage);
                 if (!isActiveAndEnabled) return;
+                if (!bumpPlayed && !result.missed && result.finalDamage > 0)
+                {
+                    bumpAudio.position = bumpPosition = hit.point;
+                    Play(Tuning.bumpSounds, bumpAudio);
+                    bumpPlayed = true;
+                }
                 accents.Burst(hit.point, Vector2.zero, ImpactColor, 4);
             }
         }
@@ -337,7 +371,7 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         Vector3 side = Vector2.Perpendicular(heading) * .11f;
         accents.Steam(exhaust + side, -heading);
         accents.Steam(exhaust - side, -heading);
-        Play(Tuning.ventSound, .34f);
+        Play(Tuning.retractSounds, hand, Tuning.ventSound, .34f, Tuning.returnTime);
     }
 
     void DrawHand(float now)
@@ -363,7 +397,7 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         }
 
         hand.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, AngleOf(heading)));
-        hand.localScale = new Vector3(BodyWidth, BodyWidth * facing, 1f);
+        hand.localScale = new Vector3(BodyWidth, BodyWidth, 1f);
         SetFrame(openHand, 1f - closed, 7);
         SetFrame(closedHand, closed, 8);
     }
@@ -376,9 +410,14 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         frame.sortingOrder = (ownerArt ? ownerArt.sortingOrder : 0) + order;
     }
 
-    void Play(AudioClip clip, float volume)
+    void Play(AudioClip[] takes, Transform origin, AudioClip fallback = null, float fallbackGain = 1f, float seconds = 0f)
     {
+        if (soundTake < 0) return;
+        var clip = takes?.Length > 0 ? takes[soundTake % takes.Length] : null;
+        float gain = Tuning.volume;
+        float pitch = clip && seconds > 0f ? Mathf.Clamp(clip.length / seconds, .1f, 3f) : 1f;
+        if (!clip) { clip = fallback; gain *= fallbackGain; }
         if (clip && AudioManager.Instance)
-            AudioManager.Instance.PlayEffectClip(clip, 100, visuals, volume * Tuning.volume, 1f);
+            AudioManager.Instance.PlayEffectClip(clip, 100, origin, gain, pitch);
     }
 }

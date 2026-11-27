@@ -18,7 +18,19 @@ public class JoyStick : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, I
     // 摇杆移动委托
     public Action<Vector2> OnJoystickMove;                                                 // 摇杆方向变化时触发的回调。
     private Vector2 inputDir = Vector2.zero;                                               // 当前归一化输入方向。
-    public Vector2 InputDir => inputDir;                                                   // 提供给移动逻辑读取的当前方向。
+    public Vector2 InputDir => inputDir;
+
+    internal void SetHudDirection(Vector2 direction)
+    {
+        inputDir = direction.normalized;
+        OnJoystickMove?.Invoke(inputDir);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+        fingerHandler.Unbind();
+    }                                                   // 提供给移动逻辑读取的当前方向。
 
     private Vector2 inputVector;                                                           // 摇杆柄位置映射到单位半径后的输入量。
     private bool isDragging = false;                                                       // 当前是否正在由已绑定手指拖动。

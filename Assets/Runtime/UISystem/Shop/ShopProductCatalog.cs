@@ -20,7 +20,7 @@ public sealed class ShopProductDefinition
 {
     public string productId;
     public string contentId;
-    public int recruitGoldPrice;
+    public int recruitDiamondPrice;
     public int recruitAfterStage;
     public string recruitName;
     public string recruitIcon;
@@ -48,7 +48,7 @@ public static class ShopProductCatalog
     public static string RecruitRefreshAdUnitId { get { EnsureLoaded(); return data.recruitRefreshAdUnitId; } }
 
     public static bool RequiresRecruitment(string troopId) =>
-        TryGetProduct("troop/" + troopId, out var product) && product.recruitGoldPrice > 0;
+        TryGetProduct("troop/" + troopId, out var product) && product.recruitDiamondPrice > 0;
     private const string ResourcePath = "Shop/ShopProductCatalog";
 
     private static ShopProductCatalogData data;

@@ -135,7 +135,7 @@ public class MessengerOfOrder : BehaviourBase
             if (zone != null)
             {
                 zone.transform.position = center;
-                SetupZoneRender(zone);
+                SetupZoneRender(zone, attackPunishDuration);
                 _activeZones.Add(zone);
                 StartCoroutine(AttackPunishRoutine(zone));
             }
@@ -147,7 +147,7 @@ public class MessengerOfOrder : BehaviourBase
             if (zone != null)
             {
                 zone.transform.position = center + moveZoneOffset;
-                SetupZoneRender(zone);
+                SetupZoneRender(zone, movePunishDuration);
                 _activeZones.Add(zone);
                 StartCoroutine(MovePunishRoutine(zone));
             }
@@ -158,7 +158,7 @@ public class MessengerOfOrder : BehaviourBase
     /// 把领域渲染补正到 Map 层（地表层）：置于兵种与建筑之下不遮挡，
     /// 并以呼吸灯透明度上限初始化颜色。
     /// </summary>
-    private void SetupZoneRender(GameObject zone)
+    private void SetupZoneRender(GameObject zone, float duration)
     {
         SpriteRenderer renderer = zone.GetComponentInChildren<SpriteRenderer>();
         if (renderer != null)
@@ -170,6 +170,7 @@ public class MessengerOfOrder : BehaviourBase
             color.a = breathMaxAlpha;
             renderer.color = color;
         }
+        zone.GetComponent<CatCombatFieldVisual>()?.Begin(punishRadius, breathMaxAlpha, duration);
     }
 
     /// <summary>呼吸灯：每帧按正弦曲线驱动领域透明度。</summary>
@@ -217,6 +218,7 @@ public class MessengerOfOrder : BehaviourBase
         float deadline = Time.time + attackPunishDuration;
         var attackStates = new Dictionary<GameObject, bool>();   // 领域内单位的上一轮攻击状态。
         SpriteRenderer renderer = zone.GetComponentInChildren<SpriteRenderer>();
+        CatCombatFieldVisual visual = zone.GetComponent<CatCombatFieldVisual>();
         float tickTimer = 0f;
 
         while (zone != null && Time.time < deadline)
@@ -244,7 +246,7 @@ public class MessengerOfOrder : BehaviourBase
                 attackStates.TryGetValue(go, out wasAttacking);
 
                 if (enemy.isAttack && !wasAttacking)
-                    PunishAttacker(enemy);
+                    PunishAttacker(enemy, visual);
 
                 attackStates[go] = enemy.isAttack;
             }
@@ -266,6 +268,7 @@ public class MessengerOfOrder : BehaviourBase
         var lastPositions = new Dictionary<GameObject, Vector3>();
         var paralyzed = new HashSet<GameObject>();
         SpriteRenderer renderer = zone.GetComponentInChildren<SpriteRenderer>();
+        CatCombatFieldVisual visual = zone.GetComponent<CatCombatFieldVisual>();
         float tickTimer = 0f;
 
         while (zone != null && Time.time < deadline)
@@ -302,8 +305,8 @@ public class MessengerOfOrder : BehaviourBase
                 {
                     paralyzed.Add(go);
                     CharacterHealth enemyHealth = enemy.GetComponent<CharacterHealth>();
-                    if (enemyHealth != null)
-                        enemyHealth.ApplyBuff(_paralysis);
+                    if (enemyHealth != null && enemyHealth.ApplyBuff(_paralysis))
+                        visual?.Flash(PunishPoint(enemy));
                 }
             }
 
@@ -331,7 +334,7 @@ public class MessengerOfOrder : BehaviourBase
     /// 惩罚攻击者：经框架 ICollide 统一入口结算一次信使攻击力伤害，
     /// 并经生命框架统一入口施加一层寒冷。
     /// </summary>
-    private void PunishAttacker(GameObjectProperty enemy)
+    private void PunishAttacker(GameObjectProperty enemy, CatCombatFieldVisual visual)
     {
         CharacterHealth enemyHealth = enemy.GetComponent<CharacterHealth>();
         if (enemyHealth == null)
@@ -345,11 +348,19 @@ public class MessengerOfOrder : BehaviourBase
         damage.repel = 0f;
         damage.type = DamageType.normal;
 
-        enemyHealth.OnCollide(damage);
-        enemyHealth.ApplyBuff(_cold);
+        Vector3 point = PunishPoint(enemy);
+        Damage dealt = enemyHealth.OnCollide(damage);
+        bool chilled = enemyHealth.ApplyBuff(_cold);
+        if (dealt.finalDamage > 0 || chilled) visual?.Flash(point);
     }
 
     /// <summary>归还一片领域并从在途列表移除。</summary>
+    private static Vector3 PunishPoint(GameObjectProperty enemy)
+    {
+        var hitbox = enemy.GetComponent<BoxCollider2D>();
+        return hitbox && hitbox.enabled ? hitbox.bounds.center : enemy.transform.position + Vector3.up * .5f;
+    }
+
     private void ReleaseZone(GameObject zone)
     {
         _activeZones.Remove(zone);

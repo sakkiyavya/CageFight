@@ -59,9 +59,9 @@ function main() {
        * !!注意：修改设计宽高和缩放模式后，需要修改文字和进度条样式。
        */
 	  
-      designWidth: 0,
-      designHeight: 0,
-      scaleMode: scaleMode.default,
+      designWidth: 800,
+      designHeight: 343,
+      scaleMode: scaleMode.noBorder,
       // 以下配置的样式，尺寸相对设计宽高
       textConfig: {
         firstStartText: '首次加载请耐心等待',
@@ -91,7 +91,7 @@ function main() {
       },
       // 一般不修改，控制icon样式
       iconConfig: {
-        visible: true,
+        visible: false,
         style: {
           width: $ICONCONFIG_WIDTH,
           height: $ICONCONFIG_HEIGHT,

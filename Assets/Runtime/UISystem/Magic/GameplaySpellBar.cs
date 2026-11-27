@@ -52,6 +52,14 @@ public sealed class GameplaySpellBar : MonoBehaviour
     private Vector3 aimPoint;
     private HeldEngineerSpell heldSpell;
     private int aimingSlot = -1;
+    internal bool IsAiming => aimingSlot >= 0;
+    internal System.Func<Vector2, bool> HudCancelZone { get; set; }
+
+    internal void ResetForBattle()
+    {
+        CancelAim();
+        System.Array.Clear(readyTimes, 0, readyTimes.Length);
+    }
     private bool cancelRequested;                                           // 当前指针是否位于取消区内。
     private Material aimPreviewInstance;
     private Vector2 aimTextureOffset;
@@ -116,6 +124,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (aimPreviewInstance) Destroy(aimPreviewInstance);
         if (!aimTextureCrop) return;
         aimTextureCrop.Release();
         Destroy(aimTextureCrop);
@@ -289,6 +298,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
     /// </summary>
     private bool IsInCancelZone(Vector2 screenPoint)
     {
+        if (HudCancelZone != null) return HudCancelZone(screenPoint);
         if (cancelZone == null)
             return false;
 
@@ -408,7 +418,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
             loadout.TryGetGameplaySpell(slot, out spell);
     }
 
-    private bool TryGetSpell(int slot, out SpellDefinition spell)
+    internal bool TryGetSpell(int slot, out SpellDefinition spell)
     {
         spell = null;
         return (uint)slot < readyTimes.Length && loadout &&
@@ -483,7 +493,17 @@ public sealed class GameplaySpellBar : MonoBehaviour
         {
             // 多 Sprite 图中只取“虚线”所在的 UV 区域，保证流动时不会滑进旁边的准星图。
             Rect rect = aimPreviewSprite.rect;
-            aimTextureCrop = new RenderTexture((int)rect.width, (int)rect.height, 0)
+            int width = Mathf.CeilToInt(rect.width);
+            int height = Mathf.CeilToInt(rect.height);
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.OpenGLES2)
+            {
+                // WebGL 1 only supports repeat sampling on power-of-two textures.
+                width = Mathf.NextPowerOfTwo(width);
+                height = Mathf.NextPowerOfTwo(height);
+                var unlit = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+                if (unlit) aimPreviewInstance.shader = unlit;
+            }
+            aimTextureCrop = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32)
             {
                 wrapMode = TextureWrapMode.Repeat,
                 filterMode = texture.filterMode

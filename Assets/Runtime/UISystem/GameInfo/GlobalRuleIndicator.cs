@@ -17,7 +17,7 @@ public class GlobalRuleIndicator : MonoBehaviour
     public static GlobalRuleIndicator Instance { get; private set; }
 
     [Serializable]
-    private class DisplayEntry
+    internal sealed class DisplayEntry
     {
         public Sprite icon;
         public string description;
@@ -42,6 +42,7 @@ public class GlobalRuleIndicator : MonoBehaviour
     private GameObject clickCatcher;
 
     private readonly List<DisplayEntry> _entries = new List<DisplayEntry>();
+    internal IReadOnlyList<DisplayEntry> Entries => _entries;
     private int _shownMask = -1;
     private bool _shownInGame;
     private int _shownRulesSignature = -1;

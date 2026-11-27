@@ -5,13 +5,42 @@ using UnityEngine;
 /// </summary>
 public static class StageProgression
 {
+    // 第二章使用独立的关卡编号段；旧存档的 unlockedStage 始终表示鼠族进度。
+    public const int CatChapter = 2;
+    public const int FirstCatStage = 1001;
+    const int LastCatStage = FirstCatStage + 29;
+    const int MouseGate = 10;
+
+    public static bool IsCatCampaignOpen(UserGlobalInfo info)
+    {
+        return info != null && (info.IsStageCleared(MouseGate, false) || info.UnlockedStage > MouseGate);
+    }
+
+    public static bool IsCatStage(int stageId) => stageId >= FirstCatStage && stageId <= LastCatStage;
+
+    // Boss 装配时在这里移除对应的预留编号，恢复前后关的顺序。
+    static bool IsReservedBoss(int stageId) =>
+        stageId == FirstCatStage + 6 || stageId == FirstCatStage + 13 ||
+        stageId == FirstCatStage + 20 || stageId == FirstCatStage + 27;
+
+    public static int NextPlayableStageId(int stageId)
+    {
+        int next = stageId + 1;
+        return IsReservedBoss(next) ? next + 1 : next;
+    }
+
     public static bool IsNormalUnlocked(UserGlobalInfo info, int stageId)
     {
-        if (stageId < 1)
+        if (stageId < 1 || IsReservedBoss(stageId))
             return false;
 
         if (stageId == 1)
             return true;
+
+        if (IsCatStage(stageId))
+            return IsCatCampaignOpen(info) && (stageId == FirstCatStage ||
+                info.IsStageCleared(IsReservedBoss(stageId - 1) ? stageId - 2 : stageId - 1, false) ||
+                info.IsStageCleared(stageId, false));
 
         return info != null &&
             ((uint)stageId <= info.UnlockedStage || info.IsStageCleared(stageId - 1, false));
@@ -19,7 +48,7 @@ public static class StageProgression
 
     public static bool IsMasterUnlocked(UserGlobalInfo info, int stageId)
     {
-        return stageId >= 1 && info != null && info.IsStageCleared(stageId, false);
+        return stageId >= 1 && !IsReservedBoss(stageId) && info != null && info.IsStageCleared(stageId, false);
     }
 
     public static bool CanEnter(UserGlobalInfo info, int stageId, bool masterMode)
@@ -47,6 +76,9 @@ public static class StageProgression
 
             return info.MarkStageCleared(stageId, true);
         }
+
+        if (IsCatStage(stageId))
+            return IsNormalUnlocked(info, stageId) && info.MarkStageCleared(stageId, false);
 
         bool changed = info.MarkStageCleared(stageId, false);
         uint nextStage = (uint)stageId + 1u;

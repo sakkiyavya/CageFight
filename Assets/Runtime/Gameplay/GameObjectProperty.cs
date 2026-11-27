@@ -119,6 +119,8 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     }
 
     internal int SpawnVersion { get; private set; }
+    internal ShieldSpell ActiveShield { get; set; }
+    internal EntanglingRootsSpell RootSpell { get; set; }
 
     /// <summary>记录等级缩放的基准值（实例首次生成 / 应用静态数据时调用）。</summary>
     private void Awake()
@@ -131,6 +133,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     /// <summary>开始一次带轻微上抛弧线的击退。</summary>
     public void StartRepel(Vector3 start, float signedDistance)
     {
+        if (RootSpell) signedDistance = 0;
         repelDistance = signedDistance;
         repelStart = start;
         repelEnd = start + Vector3.right * signedDistance;
@@ -147,6 +150,8 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     /// </summary>
     public void ResetRuntimeState()
     {
+        ActiveShield = null;
+        RootSpell = null;
         currentHp = Mathf.Max(0, maxHp);
         isDead = false;
         isUntargetable = false;

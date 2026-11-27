@@ -53,6 +53,11 @@ public class BuildingHealth : MonoBehaviour, ICollide
     private bool _flashActive;                                                // 闪红是否生效中。
     private Vector3 _shakeBasePos;                                            // 晃动前建筑的世界坐标。
     private bool _shakeActive;                                                // 晃动是否生效中。
+    private Vector3 _deathStartPosition, _deathStartScale;
+    private Quaternion _deathStartRotation;
+    private bool _deathPoseCaptured;
+    private SpriteRenderer _defeatRuin;
+    internal Vector3 DefeatOrigin => _deathPoseCaptured ? _deathStartPosition : transform.position;
     private Coroutine _deathEffectCoroutine;                                  // 当前死亡掉落协程。
     private SpriteRenderer[] _deathRenderers;                                 // 死亡渐隐的目标渲染器（建筑本体等）。
     private Color[] _deathOriginalColors;                                     // 死亡渐隐开始前的原始颜色。
@@ -120,7 +125,7 @@ public class BuildingHealth : MonoBehaviour, ICollide
             StopCoroutine(_deathEffectCoroutine);
             _deathEffectCoroutine = null;
         }
-        RestoreDeathColors();
+        RestoreDeathPose();
     }
 
     /// <summary>
@@ -288,6 +293,7 @@ public class BuildingHealth : MonoBehaviour, ICollide
         HideHealthBar();
         StopHitEffect();
 
+        CaptureDeathPose();
         _deathEffectCoroutine = StartCoroutine(DeathEffectCoroutine(damage));
     }
 
@@ -478,9 +484,7 @@ public class BuildingHealth : MonoBehaviour, ICollide
     /// <returns>逐帧更新死亡掉落效果直到结束的协程。</returns>
     private IEnumerator DeathEffectCoroutine(Damage damage)
     {
-        Vector3 startPosition = transform.position;
-        Quaternion startRotation = transform.rotation;
-        Vector3 startScale = transform.localScale;
+        Vector3 startPosition = _deathStartPosition;
         int direction = GetDeathDirection(damage);
         float horizontalSpeed = Mathf.Abs(deathInitialVelocity.x) * direction;
         float elapsed = 0f;
@@ -500,12 +504,98 @@ public class BuildingHealth : MonoBehaviour, ICollide
             yield return null;
         }
 
-        RestoreDeathColors();
-        transform.position = startPosition;
-        transform.rotation = startRotation;
-        transform.localScale = startScale;
+        RestoreDeathPose();
         _deathEffectCoroutine = null;
         ReleaseAfterDeath();
+    }
+
+    internal IEnumerator PlayDefeatCollapse()
+    {
+        if (_deathEffectCoroutine != null)
+        {
+            StopCoroutine(_deathEffectCoroutine);
+            _deathEffectCoroutine = null;
+        }
+        RestoreDeathPose();
+        CaptureDeathPose();
+        CaptureDeathColors();
+
+        Bounds bounds = _bodyRenderer != null ? _bodyRenderer.bounds :
+            new Bounds(_deathStartPosition, new Vector3(2f, 1.6f, 0f));
+        float halfHeight = bounds.extents.y;
+        const float duration = .65f;
+        for (float elapsed = 0; elapsed < duration && isActiveAndEnabled; elapsed += Time.unscaledDeltaTime)
+        {
+            float fall = Mathf.Pow(elapsed / duration, 2f);
+            ApplyCollapsePose(halfHeight, fall);
+            yield return null;
+        }
+
+        if (isActiveAndEnabled)
+        {
+            ApplyCollapsePose(halfHeight, 1f);
+            ShowDefeatRuin(bounds);
+        }
+    }
+
+    private void ShowDefeatRuin(Bounds bounds)
+    {
+        var art = Resources.Load<Texture2D>("FairyGUI/Defeat/BaseRuin");
+        if (art == null) return;
+
+        float width = Mathf.Clamp(bounds.size.x * .8f, 1.15f, 4f);
+        var ruin = new GameObject("Main Base Ruins");
+        ruin.transform.SetParent(transform.parent, true);
+        ruin.transform.position = new Vector3(bounds.center.x, bounds.min.y + .06f, _deathStartPosition.z);
+        _defeatRuin = ruin.AddComponent<SpriteRenderer>();
+        _defeatRuin.sprite = Sprite.Create(art, new Rect(0f, 0f, art.width, art.height),
+            new Vector2(.5f, 0f), art.width / width);
+        if (_bodyRenderer != null)
+        {
+            _defeatRuin.sharedMaterial = _bodyRenderer.sharedMaterial;
+            _defeatRuin.sortingLayerID = _bodyRenderer.sortingLayerID;
+            _defeatRuin.sortingOrder = _bodyRenderer.sortingOrder;
+        }
+        foreach (var renderer in _deathRenderers)
+        {
+            if (renderer == null) continue;
+            Color hidden = renderer.color;
+            hidden.a = 0f;
+            renderer.color = hidden;
+        }
+    }
+
+    private void ApplyCollapsePose(float halfHeight, float fall)
+    {
+        transform.position = _deathStartPosition + Vector3.down * (halfHeight * .58f * fall);
+        transform.rotation = _deathStartRotation * Quaternion.Euler(0f, 0f, -19f * fall);
+        transform.localScale = Vector3.Scale(_deathStartScale, new Vector3(1f + .08f * fall, 1f - .68f * fall, 1f));
+        SetDeathColor(fall * .7f);
+    }
+
+    private void CaptureDeathPose()
+    {
+        _deathStartPosition = transform.position;
+        _deathStartRotation = transform.rotation;
+        _deathStartScale = transform.localScale;
+        _deathPoseCaptured = true;
+    }
+
+    internal void RestoreDeathPose()
+    {
+        if (_defeatRuin != null)
+        {
+            _defeatRuin.enabled = false;
+            Destroy(_defeatRuin.sprite);
+            Destroy(_defeatRuin.gameObject);
+            _defeatRuin = null;
+        }
+        RestoreDeathColors();
+        if (!_deathPoseCaptured) return;
+
+        _deathPoseCaptured = false;
+        transform.SetPositionAndRotation(_deathStartPosition, _deathStartRotation);
+        transform.localScale = _deathStartScale;
     }
 
     /// <summary>死亡渐隐开始前缓存全部建筑渲染器的当前颜色（含建筑本体与子级部件）。</summary>

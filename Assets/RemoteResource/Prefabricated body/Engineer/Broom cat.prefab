@@ -524,9 +524,30 @@ MonoBehaviour:
   muzzle: {fileID: 7884772022510498823}
   accents: {fileID: 300197924997656655}
   magneticArc: {fileID: 0}
-  shotSound: {fileID: 8300000, guid: 40d41a17a7a2e914299d5b3a2e25802b, type: 3}
+  shotSound: {fileID: 8300000, guid: ecfd7736648f4f2691aa5c7a51211b8b, type: 3}
   dockSound: {fileID: 8300000, guid: f3270c2516dc2af4ea8671029fc9c7eb, type: 3}
-  volume: 0.32
+  broomSounds:
+    draw:
+    - {fileID: 8300000, guid: b2af9c8286474ffc8499c9a91b02faf8, type: 3}
+    - {fileID: 8300000, guid: c40b990a10804a55975b51b59ed725d9, type: 3}
+    - {fileID: 8300000, guid: 5e23a30e4d2a426c9d0fad5a7e20b51a, type: 3}
+    - {fileID: 8300000, guid: 8d19a5bb1926495b86102da62c02ec3b, type: 3}
+    sweep:
+    - {fileID: 8300000, guid: ecfd7736648f4f2691aa5c7a51211b8b, type: 3}
+    - {fileID: 8300000, guid: 4ff8bb5fe97e401c974b346953117eec, type: 3}
+    - {fileID: 8300000, guid: 53b7edec2b24459398332e98075a5921, type: 3}
+    - {fileID: 8300000, guid: 208d44b26296403994ab2235c3296ea8, type: 3}
+    blade:
+    - {fileID: 8300000, guid: 4c11accfe5b0412cb061b9d6b2a712ba, type: 3}
+    - {fileID: 8300000, guid: ff805ff27635424f90ce34c2b27361a9, type: 3}
+    - {fileID: 8300000, guid: ad0a552f25fc4309be0a9b247684ece4, type: 3}
+    - {fileID: 8300000, guid: 34e045fef2c148efa38bf467cc78908a, type: 3}
+    contact:
+    - {fileID: 8300000, guid: 151a77f4d66a4a5e8dfc5a833dc924ad, type: 3}
+    - {fileID: 8300000, guid: e2ea76cee9c94b8ab7d27ed0dec342bf, type: 3}
+    - {fileID: 8300000, guid: c3a27d2587a64306961380784cbbc9df, type: 3}
+    - {fileID: 8300000, guid: 038bd6f40f04433bbe5a050f31b754db, type: 3}
+  volume: 0.501187
   motion: 1
 --- !u!1 &4614577372395064417
 GameObject:

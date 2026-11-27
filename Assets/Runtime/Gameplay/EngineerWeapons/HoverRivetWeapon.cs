@@ -44,6 +44,7 @@ public sealed class HoverRivetWeapon : MonoBehaviour
     float nextScan, nextShot, recoil, flashUntil;
     int shotsRemaining;
     bool positioned;
+    bool feeding;
 
     void Awake()
     {
@@ -56,14 +57,16 @@ public sealed class HoverRivetWeapon : MonoBehaviour
 
     void OnEnable()
     {
+        feeding = false;
         target = null; targetCollider = null; velocity = Vector3.zero;
-        nextScan = nextShot = Time.time; recoil = 0; flashUntil = -1;
+        nextScan = Time.time; nextShot = float.PositiveInfinity; recoil = 0; flashUntil = -1;
         shotsRemaining = ShotsFired = 0; positioned = false;
         if (flash) flash.enabled = false;
     }
 
     void OnDisable()
     {
+        if (feedback) feedback.ClearStrokes();
         target = null; targetCollider = null; shotsRemaining = 0;
         // Return callbacks remove entries; copy before iterating.
         var active = new List<RivetProjectile>(projectiles);
@@ -103,8 +106,9 @@ public sealed class HoverRivetWeapon : MonoBehaviour
         if (!visualRoot || !barrelPivot || !barrel || !muzzle || !projectilePrefab) return;
         bool alive = owner.enabled && !stats.isDead && owner.CurrentHp > 0;
         if (visualRoot.gameObject.activeSelf != alive) visualRoot.gameObject.SetActive(alive);
-        if (!alive) { target = null; shotsRemaining = 0; return; }
-        if (Time.deltaTime <= 0) return;
+        if (!alive) { target = null; shotsRemaining = 0; feeding = false; return; }
+        if (Time.deltaTime <= 0f ||
+            !EngineerWeaponEquipment.TryArmFirstAttack(ref nextShot, burstCooldown)) return;
 
         Vector3 desired = transform.position + (Vector3)followOffset;
         desired.y += Mathf.Sin(Time.time * bobFrequency * Mathf.PI * 2) * bobHeight;
@@ -135,11 +139,16 @@ public sealed class HoverRivetWeapon : MonoBehaviour
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         float current = Mathf.MoveTowardsAngle(barrelPivot.eulerAngles.z, angle, turnSpeed * Time.deltaTime);
         barrelPivot.rotation = Quaternion.Euler(0, 0, current);
-        barrelPivot.localScale = new Vector3(1, Mathf.Cos(current * Mathf.Deg2Rad) < 0 ? -1 : 1, 1);
         recoil = Mathf.MoveTowards(recoil, 0, Time.deltaTime * .6f);
         barrel.localPosition = barrelRest + Vector3.left * recoil;
         if (flash) { flash.enabled = Time.time < flashUntil; flash.transform.localScale = Vector3.one * Mathf.Lerp(.7f, 1.15f, Mathf.Clamp01((flashUntil - Time.time) / .055f)); }
-        if (feedback) feedback.Pose(0, velocity);
+        if (feedback)
+        {
+            float feed = target && shotsRemaining == 0 ? Mathf.InverseLerp(.21f, .025f, nextShot - Time.time) : 0f;
+            if (feed > 0f && !feeding) feedback.FeedRivet();
+            feeding = feed > 0f;
+            feedback.Pose(feed, velocity);
+        }
         if (!owner.IsStunned && target && Time.time >= nextShot && Mathf.Abs(Mathf.DeltaAngle(current, angle)) < 8)
             Fire();
     }
@@ -154,16 +163,18 @@ public sealed class HoverRivetWeapon : MonoBehaviour
         if (!shot) return;
         var projectile = shot.GetComponent<RivetProjectile>();
         if (!projectile) { pool.Release(shot); return; }
-        if (shotsRemaining <= 0) shotsRemaining = Mathf.Max(1, burstCount);
+        bool firstInBurst = shotsRemaining <= 0;
+        if (firstInBurst) shotsRemaining = Mathf.Max(1, burstCount);
         shot.transform.SetPositionAndRotation(muzzle.position, barrelPivot.rotation);
-        projectile.Launch(this, owner, barrelPivot.right, Mathf.Max(1, Mathf.RoundToInt(stats.atk * damageMultiplier)),
+        projectile.Launch(this, owner, barrelPivot.right, EngineerWeaponEquipment.AttackDamage(stats, damageMultiplier),
             projectileSpeed, range + 1, knockback, targetLayers);
         projectiles.Add(projectile);
         ShotsFired++; shotsRemaining--;
         nextShot = Time.time + (shotsRemaining > 0 ? Mathf.Max(.02f, shotInterval) : Mathf.Max(.05f, burstCooldown));
         recoil = .055f; flashUntil = Time.time + .055f;
         if (flash) flash.enabled = true;
-        if (feedback) feedback.Fired();
+        feeding = false;
+        if (feedback) feedback.Fired(firstInBurst, shotsRemaining == 0);
         stats.OnAtt?.Invoke();
     }
 
