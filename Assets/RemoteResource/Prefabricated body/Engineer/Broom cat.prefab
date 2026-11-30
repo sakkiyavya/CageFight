@@ -382,12 +382,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 0
   side: 0
-  maxHp: 100
+  baseMaxHp: 100
   defense: 10
   magicDefense: 5
   isRemoteAtk: 0
-  atk: 10
-  atkRate: 1
+  baseAtk: 10
+  baseAtkRate: 1
   magicAtk: 5
   repel: 1
   antiRepel: 1
@@ -405,8 +405,8 @@ MonoBehaviour:
   baseMissChance: 0
   barSustainTime: 2
   buildTime: 3
-  moveSpeed: 3
-  suckBlood: 0
+  baseMoveSpeed: 3
+  baseSuckBlood: 0
   currentHp: 0
   isDead: 0
   isUntargetable: 0
@@ -430,6 +430,7 @@ MonoBehaviour:
   attackMagicLevel: 1
   troopTag: 0
   threatScore: 1
+  giantBracePose: {fileID: 0}
 --- !u!114 &1733779274521999421
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -500,10 +501,11 @@ MonoBehaviour:
   scanInterval: 0.2
   burstCount: 1
   shotInterval: 0.1
-  burstCooldown: 1.2
-  damageMultiplier: 1.2
+  burstCooldown: 0.8
+  baseDamage: 60
+  damageMultiplier: 0.8
   projectileSpeed: 10
-  knockback: 0.15
+  knockback: 0.2
 --- !u!114 &1639353255246211791
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -526,6 +528,19 @@ MonoBehaviour:
   magneticArc: {fileID: 0}
   shotSound: {fileID: 8300000, guid: ecfd7736648f4f2691aa5c7a51211b8b, type: 3}
   dockSound: {fileID: 8300000, guid: f3270c2516dc2af4ea8671029fc9c7eb, type: 3}
+  wrenchSounds:
+    charge: []
+    release: []
+    outbound: []
+    turn: []
+    inbound: []
+    catchSounds: []
+  rivetSounds:
+    feed: []
+    lead: []
+    repeat: []
+    last: []
+    impact: []
   broomSounds:
     draw:
     - {fileID: 8300000, guid: b2af9c8286474ffc8499c9a91b02faf8, type: 3}

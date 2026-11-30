@@ -2,8 +2,17 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [DefaultExecutionOrder(100)]
-public sealed class EntanglingRootsSpell : MonoBehaviour, IEngineerAimedSpellInstance
+public sealed class EntanglingRootsSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellWarningArea
 {
+    public Vector2 WarningRadii => new Vector2(radius, depth);
+
+    public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
+    {
+        Vector3 origin = spell.AimFromGround ? engineer.transform.position : engineer.SpellPosition;
+        Vector3 point = SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.MaxDistance);
+        return SpellWarningFootprint.MapPoint(point);
+    }
+
     const int Duration = 10;
     [SerializeField, Min(.1f)] float radius = 2.4f;
     [SerializeField, Min(.1f)] float depth = .85f;
@@ -35,10 +44,8 @@ public sealed class EntanglingRootsSpell : MonoBehaviour, IEngineerAimedSpellIns
     {
         caster = engineer;
         side = engineer.Side;
-        Vector3 origin = definition.AimFromGround ? engineer.transform.position : engineer.SpellPosition;
-        point.z = origin.z;
-        point = origin + Vector3.ClampMagnitude(point - origin, definition.MaxDistance);
-        transform.SetPositionAndRotation(MapCells.Instance ? MapCells.Instance.ClampToMap(point) : point, Quaternion.identity);
+        Vector3 landing = EngineerSpellCaster.UsesLockedAim(engineer) ? point : GetLandingPoint(engineer, definition, point);
+        transform.SetPositionAndRotation(landing, Quaternion.identity);
         started = Time.time;
         tick = 0;
         damage = EngineerSpellCaster.ScaleDirectSpellDamage(damagePerTick);

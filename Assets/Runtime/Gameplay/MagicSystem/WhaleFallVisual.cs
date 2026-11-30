@@ -4,184 +4,317 @@ using static SpellVfxMesh;
 
 public sealed class WhaleFallVisual : MonoBehaviour
 {
-    [SerializeField] Sprite bodySprite, finSprite, tailSprite;
-    [SerializeField] Sprite whaleShadow, flukeShadow, flukeImprint, dustSprite;
-    [SerializeField] Material spriteMaterial, effectMaterial;
-    [SerializeField] AudioClip call, breach, impact;
-    SpriteRenderer body, fin, tail, shadow, imprint, breachDust, leftDust, rightDust;
-    SpellVfxMesh fx;
-    static readonly Color Silt = new Color(.71f, .50f, .31f);
-    static readonly Color Star = new Color(.57f, .85f, 1f);
+    [SerializeField] Texture2D hullArt, flukeCels, waterCels;
+    [SerializeField] Sprite flukeShadow, flukeImprint;
+    [SerializeField] Material surfaceMaterial, effectMaterial;
+    [SerializeField] AudioClip call, breach, impact, hydraulics, tailSweep, undertow;
+    readonly WhaleSpine spine = new WhaleSpine();
+    static readonly int MainTex = Shader.PropertyToID("_MainTex"), Ground = Shader.PropertyToID("_SurfaceY");
+    static readonly int Pulse = Shader.PropertyToID("_Pressure"), Pose = Shader.PropertyToID("_HullPose");
+    const float SilhouetteAspect = 674f/2048f;
+    static readonly Color Deep = new Color(.025f,.085f,.17f), Foam = new Color(.88f,.99f,1f);
+    MaterialPropertyBlock properties;
+    SpellVfxMesh hull, tail, sea, rearWater, nearWater, drops;
+    SpriteRenderer floorShadow, print;
+    Camera cameraView;
+    float lastAge;
 
     void Awake()
     {
-        shadow = Make("Ground shadow", whaleShadow, -2);
-        imprint = Make("Fluke impression", flukeImprint, -1);
-        body = Make("Breaching whale", bodySprite, 3);
-        fin = Make("Dorsal fin", finSprite, 3);
-        tail = Make("Tail flukes", tailSprite, 4);
-        breachDust = Make("Breach dust", dustSprite, 4);
-        leftDust = Make("Left impact dust", dustSprite, 6);
-        rightDust = Make("Right impact dust", dustSprite, 6);
-        fx = new SpellVfxMesh(transform, effectMaterial, tail, 1);
+        properties=new MaterialPropertyBlock();
+        floorShadow=GroundArt("Fluke shadow",flukeShadow,-2);
+        print=GroundArt("Fluke mark",flukeImprint,-1);
+        sea=Batch(effectMaterial,-17,48);
+        rearWater=Batch(surfaceMaterial,-12,380);
+        hull=Batch(surfaceMaterial,11,300);
+        tail=Batch(surfaceMaterial,12,300);
+        nearWater=Batch(surfaceMaterial,13,650);
+        drops=Batch(effectMaterial,14,1400);
+        Bind(rearWater,waterCels,-10000f);
+        Bind(nearWater,waterCels,-10000f);
     }
+    SpellVfxMesh Batch(Material material,int order,int capacity)
+        => new SpellVfxMesh(transform,material,null,order,initialCapacity:capacity);
 
-    SpriteRenderer Make(string label, Sprite sprite, int order)
+    SpriteRenderer GroundArt(string label,Sprite sprite,int order)
     {
-        var r = new GameObject(label).AddComponent<SpriteRenderer>();
-        r.transform.SetParent(transform, false);
-        r.sprite = sprite;
-        r.sharedMaterial = spriteMaterial;
-        r.sortingLayerID = SortingLayer.NameToID("OnMap");
-        r.sortingOrder = order;
-        r.enabled = false;
+        var r=new GameObject(label).AddComponent<SpriteRenderer>();
+        r.transform.SetParent(transform,false);
+        r.sprite=sprite;
+        r.sharedMaterial=effectMaterial;
+        r.sortingLayerName="OnMap";
+        r.sortingOrder=order;
+        r.enabled=false;
         return r;
     }
 
-    // Ground the trimmed, centre-pivot artwork at its lower edge.
-    static void Pose(SpriteRenderer r, Vector3 foot, float width, float stretch, bool left, Color tint, float angle = 0f)
+    void Bind(SpellVfxMesh mesh,Texture tex,float level,float pressure=-2f,float pose=-1f)
     {
-        r.enabled = r.sprite && tint.a > .01f && width > .01f;
-        if (!r.enabled) return;
-        var bounds = r.sprite.bounds;
-        float scale = width / bounds.size.x;
-        Quaternion rotation = Quaternion.Euler(0, 0, angle);
-        r.transform.SetPositionAndRotation(foot + rotation * (Vector3.up * (bounds.extents.y * scale * stretch)), rotation);
-        r.transform.localScale = new Vector3(scale, scale * stretch, 1);
-        r.flipX = left;
-        r.color = tint;
+        properties.SetTexture(MainTex,tex);
+        properties.SetFloat(Ground,level);
+        properties.SetFloat(Pulse,pressure);
+        properties.SetFloat(Pose,pose);
+        mesh.SetProperties(properties);
+    }
+    static float Ease(float a,float b,float t)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
+    static float Beat(float age,float start,float peak,float end)
+        => Ease(start,peak,age)*(1-Ease(peak,end,age));
+    static Vector3 Rot(float degrees)
+    {
+        float a=degrees*Mathf.Deg2Rad;
+        return new Vector3(Mathf.Cos(a),Mathf.Sin(a));
+    }
+    static Vector3 Up(Vector3 x)=>new Vector3(-x.y,x.x);
+
+    public void Call()
+    {
+        cameraView=Camera.main;
+        hull.SetSorting(SortingLayer.NameToID("OnMap"),2);
+        Play(call,.60f);
     }
 
-    public void Aim(Vector3 start, Vector3 end, Vector2 dir, float age, float finAge, float viewWidth)
+    public void Aim(Vector3 start,Vector3 end,Vector2 dir,float age,float finAge,float width)
     {
-        bool left = dir.x < 0;
-        float swim = Ease(age, 0f, .38f);
-        float surface = Ease(finAge, 0f, .24f);
-        float width = Mathf.Clamp(viewWidth * .56f, 4.4f, 12f);
-        Vector3 position = Vector3.Lerp(start, end, Mathf.Lerp(.22f, .92f, surface) * swim);
-        Vector3 shadowCenter = Vector3.Lerp(start, end, .47f * swim) + (Vector3)dir * width * .17f * swim;
-        shadowCenter = Vector3.Lerp(shadowCenter, position - (Vector3)dir * width * .12f, surface);
-        float yaw = Mathf.Atan2(left ? -dir.y : dir.y, Mathf.Abs(dir.x)) * Mathf.Rad2Deg;
-        shadow.sprite = whaleShadow;
-        Pose(shadow, shadowCenter - Vector3.up * .82f, width, .88f, left,
-            new Color(.79f, .72f, .67f, .80f * swim), yaw);
-        Pose(fin, position, width * .242f, Mathf.Max(.01f, surface * 1.14f), left, Alpha(Color.white, surface));
-        fx.Begin();
-        for (int i = 0; i < 9; i++)
+        float height=cameraView ? width/cameraView.aspect : width*9f/16f;
+        float arrive=Ease(0,.65f,age), steer=Ease(0,.23f,finAge);
+        float sign=dir.x<0 ? -1 : 1;
+        Vector3 p=Vector3.Lerp(start,end,Mathf.Lerp(.2f,1f,steer)*arrive);
+        Atmosphere(p,width,height,arrive*.48f);
+        hull.Begin();
+        float bladeHeight=height*.11f*steer;
+        Quad(hull,p+Vector3.up*bladeHeight*.47f,Vector3.right*(width*.056f*sign),Vector3.up*bladeHeight,
+            .537f,.592f,.82f,.997f,Alpha(Color.white,steer));
+        Bind(hull,hullArt,-10000,pose:0);
+        hull.Submit();
+        nearWater.Begin();
+        Ribbon(nearWater,0,p,width*.19f*sign,height*.040f,0,steer*.85f,age,.08f);
+        nearWater.Submit();
+    }
+
+    public void Breach()
+    {
+        lastAge=-1;
+        hull.SetSorting(SortingLayer.NameToID("OnMap"),-10);
+        Play(breach,.80f);
+    }
+    public void Impact() { Play(impact,.97f); }
+
+    public void Attack(Vector3 start,Vector3 end,Vector2 dir,float age,float hitWidth,float width,float height,float top)
+    {
+        if(age==lastAge)return;
+        // Use crossings of the actual pose clock so a paused pose cannot replay a cue.
+        if(lastAge < 1.08f && age >= 1.08f) Play(hydraulics,.66f);
+        if(lastAge < TailDrop && age >= TailDrop && age < TailImpact) Play(tailSweep,.71f);
+        if(lastAge < TailImpact + .13f && age >= TailImpact + .13f) Play(undertow,.66f);
+        lastAge=age;
+        float sign=dir.x<0 ? -1 : 1;
+        float ground=Mathf.Lerp(start.y,end.y,Ease(0,1.05f,age));
+        float center=cameraView ? cameraView.transform.position.x : (start.x+end.x)*.5f;
+        float mid=Mathf.Clamp((start.x+end.x)*.5f,center-width*.07f,center+width*.07f);
+        float origin=mid+(start.x-mid+sign*.18f*width)*(1-Ease(0,.60f,age))
+            +(end.x-mid-sign*.19f*width)*Ease(.99f,1.79f,age);
+        float lift=Mathf.Clamp((top-ground)/.68f,height*.58f,height);
+        float after=age-TailImpact;
+        float opening=Ease(1.34f,1.59f,age);
+        Atmosphere(end,width,height,(.50f+.20f*Ease(0,.40f,age))*(1-Ease(.08f,.62f,after)));
+        if(age<2.39f)
         {
-            float life = Mathf.Repeat(finAge * 2.7f + i * .19f, 1f);
-            Vector3 p = position - (Vector3)dir * (.12f + life * (1.4f + i * .095f));
-            p.y += Mathf.Sin(life * Mathf.PI) * (.15f + .09f * (i % 3));
-            Color spark = i % 3 == 0 ? new Color(1f, .67f, .27f) : Silt;
-            fx.Strip(p, p - (Vector3)dir * .23f, .025f, 0, Alpha(spark, surface * (1-life)), Color.clear);
+            float pressure=Mathf.Lerp(1.2f,-.22f,Mathf.InverseLerp(1.08f,1.86f,age));
+            // Rotate the pectoral fin through the three registered hand-drawn side cels.
+            float cel = age < .47f ? 1f-Ease(.30f,.47f,age) :
+                (age < .63f ? 0f : 2f*Ease(.63f,.82f,age));
+            Bind(hull,hullArt,ground-.035f,pressure,cel);
+            spine.Draw(hull,age,origin,ground,width,lift,sign,.90f,opening,SilhouetteAspect);
+            DrawFluke(spine.Socket,end,sign,width,lift,age,opening);
         }
-        fx.Lightning(position, position - (Vector3)dir * (2.2f * surface), .05f, .028f, 2f,
-            new Color(.28f, .17f, .11f, surface * .73f), 8);
-        fx.Submit();
+        else { hull.Hide();tail.Hide(); }
+        GroundPose(floorShadow,end,hitWidth*(.71f+.29f*Ease(1.48f,TailImpact,age)),hitWidth*.15f,
+            .85f*Ease(1.18f,1.76f,age)*(1-Ease(0,.10f,after)));
+        GroundPose(print,end,hitWidth,hitWidth*.16f,Ease(0,.13f,after)*(1-Ease(.35f,.62f,after)));
+        if(print.enabled)print.color=Alpha(new Color(.23f,.52f,.64f),print.color.a);
+        Ocean(start,end,sign,width,height,age);
     }
 
-    public void Attack(Vector3 start, Vector3 end, Vector2 dir, float age, float tailWidth, float viewWidth, float viewHeight, float viewTop)
+    void Atmosphere(Vector3 center,float width,float height,float amount)
     {
-        fin.enabled = false;
-        bool left = dir.x < 0;
-        float rise = Ease(age, 0f, RiseTime);
-        float leave = Ease(age, .73f, 1.13f);
-        float span = Mathf.Min(viewWidth * .66f, viewHeight * 1.48f);
-        Vector3 vent = Vector3.Lerp(start, end, .41f);
-        Vector3 breachBase = Vector3.Lerp(vent, Vector3.Lerp(start, end, .57f), rise)
-            + (Vector3)dir * (leave * span * .39f);
-        breachBase.y += viewHeight * (.047f * rise + .23f * leave);
-        float headroom = Mathf.Clamp(viewTop - vent.y - viewHeight * .13f, viewHeight * .28f, viewHeight * .77f);
-        float bodyHeight = Mathf.Min(1f, headroom / (span * bodySprite.bounds.size.y / bodySprite.bounds.size.x));
-        Pose(body, breachBase, span * Mathf.Lerp(.92f, 1f, rise), bodyHeight * Mathf.Lerp(.42f, 1f, rise),
-            left, Alpha(Color.white, Ease(age, 0, .13f) * (1f - leave)), (left ? -1 : 1) * Mathf.Lerp(-11f, 7f, rise));
-        float pack = Ease(age, 0f, .29f) * (1f - Ease(age, .52f, 1.10f));
-        Pose(breachDust, vent - Vector3.up * .03f, span * Mathf.Lerp(.25f, .67f, rise), .85f, left, Alpha(Color.white, pack));
+        if(cameraView)center=new Vector3(cameraView.transform.position.x,cameraView.transform.position.y,center.z);
+        sea.Begin();
+        Color wash=Alpha(Deep,amount);
+        Quad(sea,center,Vector3.right*width*1.04f,Vector3.up*height*1.04f,.5f,.5f,.5f,.5f,wash);
+        sea.Submit();
+    }
 
-        float enter = Ease(age, TailEntry, TailEntry + .29f);
-        float drop = Mathf.InverseLerp(TailDrop, TailImpact, age);
-        float after = Mathf.Max(0f, age - TailImpact);
-        float fade = 1f - Ease(after, .18f, .57f);
-        float height = viewHeight * (.32f + .15f * (1f - enter)) * (1f - drop * drop * drop);
-        height += .13f * Mathf.Sin(Ease(after, 0f, .29f) * Mathf.PI);
-        float wind = Mathf.Sin(enter * Mathf.PI) * 5f;
-        Pose(tail, end + Vector3.up * height, tailWidth, Mathf.Lerp(.82f, .74f, drop),
-            left, Alpha(Color.white, enter * fade), left ? -wind : wind);
-        shadow.sprite = flukeShadow;
-        Pose(shadow, end - Vector3.up * (.06f * tailWidth), tailWidth * Mathf.Lerp(.92f, 1f, drop), .90f,
-            left, Alpha(Color.white, enter * .73f * (1f - Ease(after, 0f, .22f))));
-        float linger = Ease(after, 0f, .18f) * (1f - Ease(after, .84f, EndTime - TailImpact));
-        Pose(imprint, end - Vector3.up * (.064f * tailWidth), tailWidth * .96f, .89f, left,
-            new Color(.86f, .77f, .67f, linger));
+    static void GroundPose(SpriteRenderer r,Vector3 at,float width,float height,float alpha)
+    {
+        r.enabled=alpha>.005f;
+        if(!r.enabled)return;
+        r.transform.position=at;
+        Vector3 sz=r.sprite.bounds.size;
+        r.transform.localScale=new Vector3(width/sz.x,height/sz.y,1);
+        r.color=Alpha(Color.white,alpha);
+    }
 
-        fx.Begin();
-        if (age < .89f) Dirt(vent, Mathf.Clamp01(age / .89f), span * .31f);
-        if (age >= TailImpact)
+    void DrawFluke(Vector3 hinge,Vector3 end,float sign,float width,float height,float age,float opening)
+    {
+        tail.Begin();
+        if(opening>0)
         {
-            float t = Mathf.Clamp01(after / (EndTime - TailImpact));
-            float spread = Ease(after, 0f, .59f);
-            float dustAlpha = .92f * (1f - Ease(after, .25f, .83f));
-            float dustWidth = tailWidth * Mathf.Lerp(.31f, .58f, spread);
-            Vector3 offset = Vector3.right * tailWidth * Mathf.Lerp(.23f, .46f, spread);
-            Pose(leftDust, end - offset, dustWidth, Mathf.Lerp(.84f, .53f, spread), true, Alpha(Color.white, dustAlpha), -14f);
-            Pose(rightDust, end + offset, dustWidth, Mathf.Lerp(.84f, .53f, spread), false, Alpha(Color.white, dustAlpha), 14f);
-            Dirt(end, t, tailWidth * .57f);
-            for (int i = 0; i < 7; i++)
-            {
-                float lane = (i - 3) / 3f;
-                Vector3 ground = end + new Vector3(lane * tailWidth * .49f, Mathf.Sin(i * 8f) * .37f);
-                fx.Lightning(end, ground, .14f, .023f, i, new Color(.19f,.12f,.09f, (1f - t) * .88f), 6);
-                Vector3 glint = ground + Vector3.up * (.27f + t * (.90f + (i % 3) * .43f));
-                float light = Mathf.Sin(Mathf.PI * t) * (.80f + .20f * Mathf.Sin(i + t * 12f));
-                StarAt(glint, .16f, light);
-            }
-            float flash = 1f - Ease(after, .02f, .19f);
-            fx.Glow(end, tailWidth * .16f, .38f, Alpha(Star, flash));
-            StarAt(end + Vector3.up * .09f, .53f, flash);
+            float arm=Ease(1.39f,1.81f,age);
+            float fall=Mathf.InverseLerp(TailDrop,TailImpact,age);
+            float strike=fall*fall;
+            float recoil=Beat(age,2.01f,2.095f,2.21f);
+            float spread=width*Mathf.Lerp(.115f,.68f,arm)*(.92f+.08f*strike);
+            float depth=height*Mathf.Lerp(.24f,.285f,arm)*(1-.63f*strike+.13f*recoil);
+            float angle=sign*Mathf.Lerp(-117f,-9f,arm)*(1-strike);
+            float after=age-TailImpact;
+            float fold=Ease(1.60f,1.73f,age), hit=Ease(1.95f,2.008f,age), snap=Ease(2.03f,2.11f,age);
+            float curl=.11f*height*(Beat(age,1.83f,1.95f,2.025f)-.35f*recoil);
+            Bind(tail,flukeCels,end.y-.06f,Mathf.Lerp(1,0,arm));
+            TailCel(0,hinge,sign,spread,depth,angle,curl,(1-fold)*opening,.86f,.98f);
+            TailCel(1,hinge,sign,spread,depth,angle,curl,fold*(1-hit),.50f,.99f);
+            TailCel(2,hinge,sign,spread,depth,angle,curl,hit*(1-snap),.50f,.74f);
+            TailCel(3,hinge,sign,spread,depth,angle,curl,snap*(1-Ease(.23f,.38f,after)),.50f,.99f);
         }
-        fx.Submit();
+        tail.Submit();
     }
 
-    void StarAt(Vector3 point, float span, float light)
+    void TailCel(int cell,Vector3 hinge,float sign,float width,float height,float angle,float curl,float alpha,float pivot,float pivotY)
     {
-        fx.Glow(point, span * 1.6f, span, Alpha(Star, light * .58f));
-        for (int i = 0; i < 4; i++)
+        if(alpha<.002f)return;
+        var uv=Tile(cell,.003f);
+        Vector3 axis=Rot(angle)*sign, vertical=Up(Rot(angle));
+        Vector3 bottom=hinge-vertical*height*pivotY;
+        const int pieces=16;
+        for(int i=0;i<pieces;i++)
         {
-            Vector3 ray = Dir(i * Mathf.PI * .5f) * span;
-            fx.Strip(point, point + ray, span * .12f, 0f, Alpha(Color.white, light), Alpha(Star, 0));
+            float a=i/(float)pieces,b=(i+1f)/pieces;
+            float ca=2*a-1,cb=2*b-1;
+            Vector3 left=bottom+axis*((a-pivot)*width)+Vector3.up*(ca*ca*curl);
+            Vector3 right=bottom+axis*((b-pivot)*width)+Vector3.up*(cb*cb*curl);
+            tail.TexturedQuad(left,left+vertical*height,right+vertical*height,right,
+                Mathf.Lerp(uv.xMin,uv.xMax,a),Mathf.Lerp(uv.xMin,uv.xMax,b),uv.yMin,uv.yMax,Alpha(Color.white,alpha));
         }
     }
 
-    static float Ease(float t, float from, float to) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, t));
-
-    void Dirt(Vector3 ground, float t, float reach)
+    void Ocean(Vector3 start,Vector3 end,float sign,float width,float height,float age)
     {
-        for (int i = 0; i < 14; i++)
+        float after=age-TailImpact;
+        float sweep=Ease(0,RiseTime,age);
+        Vector3 head=Vector3.Lerp(start,end,sweep), r=Vector3.right;
+        rearWater.Begin();
+        nearWater.Begin();
+        // The two contact points stay at the waterline while the middle of the whale clears it.
+        float breach=Beat(age,0,.31f,1.15f), returning=Beat(age,.68f,1.13f,1.69f);
+        Ribbon(rearWater,1,start-sign*r*.07f*width,-sign*width*(.19f+.09f*sweep),height*.34f*breach,0,breach,age,.17f);
+        Ribbon(nearWater,0,head-sign*r*.10f*width,sign*width*.39f,height*.14f*breach,0,breach,age,.14f);
+        Ribbon(rearWater,1,end+sign*r*.13f*width,sign*width*.28f,height*.25f*returning,0,returning,age,.15f);
+        Ribbon(nearWater,0,end-sign*r*.025f*width,sign*width*.34f,height*.092f*returning,0,returning,age,.11f);
+        float whip=Beat(age,1.865f,1.963f,2.025f);
+        Ribbon(rearWater,2,spine.Socket+new Vector3(-sign*.11f*width,-height*.012f),sign*width*.43f,height*.29f,sign*-12f,whip*.72f,age,.12f);
+        float spread=Ease(0,.38f,after);
+        for(int hand=-1;hand<=1;hand+=2)
         {
-            int side = i % 2 == 0 ? 1 : -1;
-            float distance = (.48f + (i % 5) * .18f) * reach;
-            Vector3 p = ground + new Vector3(side * distance * (.3f + t), Mathf.Sin(t * Mathf.PI) * (.28f + (i % 4) * .23f));
-            fx.Glow(p, .23f + .22f * t, .12f + .12f * t, Alpha(Silt, (1 - t) * .63f));
-            fx.Crystal(p, Dir(i * 7 + t * 5), .14f * (1 - t), .046f * (1 - t), Alpha(Silt, 1 - t));
+            float drift=hand==sign ? 0f : .038f;
+            float wave=Beat(after-drift,-.022f,.13f,.48f);
+            float travel=.13f+(hand==sign ? .36f : .28f)*spread;
+            Vector3 foot=end+r*hand*travel*width+Vector3.up*.008f*height;
+            Ribbon(nearWater,1,foot,hand*width*(.16f+.17f*spread),height*(hand==sign ? .44f : .36f)*wave,hand*7f,wave,after-drift,.17f);
+            float back=Beat(after,.15f,.32f,.62f);
+            Ribbon(rearWater,3,end+r*hand*Mathf.Lerp(.30f,.12f,Ease(.23f,.62f,after))*width,
+                -hand*width*.31f,height*.072f,0,back*.94f,after,.22f);
+        }
+        // A narrow white skid is the last contact made by the pointed flukes.
+        float skid=Beat(after,.015f,.085f,.22f);
+        Ribbon(nearWater,0,end+r*sign*.24f*width,sign*width*.38f,height*.065f*skid,0,skid,after,.13f);
+        rearWater.Submit();nearWater.Submit();
+        drops.Begin();
+        if(age<1.14f) Spray(start,sign,width,height,age,1.14f,20);
+        if(age>.74f && age<1.69f) Spray(end,-sign,width*.69f,height*.72f,age-.74f,.95f,18);
+        if(after>=0 && after<.57f)
+        {
+            Spray(end,1,width*1.28f,height*1.40f,after,.57f,28);
+            Spray(end,-1,width*1.28f,height*1.40f,after,.57f,27);
+        }
+        if(after>=.15f)
+        {
+            float blue = Beat(after,.18f,.34f,.62f);
+            drops.Glow(end,width*.087f,height*.013f,Alpha(new Color(.18f,.72f,.91f),.46f*blue));
+            float t=Mathf.Clamp01((after-.15f)/.41f);
+            Vector3 stone=end+new Vector3(sign*width*(.15f+.037f*t),height*(.007f+.12f*4*t*(1-t)));
+            drops.Crystal(stone,Rot(36f+240f*t),.094f,.045f,Alpha(new Color(.59f,.43f,.30f),1-Ease(.55f,.62f,after)));
+        }
+        drops.Submit();
+    }
+
+    void Spray(Vector3 at,float sign,float width,float height,float age,float duration,int count)
+    {
+        for(int i=0;i<count;i++)
+        {
+            int seed=i+(sign>0 ? 7 : 41);
+            float delay=.22f*Scatter(seed,17), t=(age/duration-delay)/(1-delay);
+            if(t<=0||t>=1)continue;
+            float lane=.11f+.29f*Scatter(seed,29);
+            float lift=.036f+.20f*Scatter(seed,7);
+            Vector3 p=at+new Vector3(sign*width*(.026f+.12f*Scatter(seed,67)+lane*t),height*lift*4*t*(1-t));
+            Vector3 tangent=new Vector3(sign*width*lane,height*lift*(4-8*t)).normalized;
+            float size=(.011f+.026f*Scatter(seed,53))*height*.14f;
+            drops.Strip(p-tangent*size*2,p,0f,size*.39f,Alpha(new Color(.32f,.77f,.87f),1-t),Alpha(Foam,1-t));
+            drops.Strip(p,p+tangent*size,size*.39f,0f,Alpha(Foam,1-t),Color.clear);
         }
     }
 
-    public void Call() => Play(call, .55f);
-    public void Breach() => Play(breach, .69f);
-    public void Impact() => Play(impact, .87f);
-    void Play(AudioClip clip, float gain)
+    static float Scatter(int index,int salt)
     {
-        if (clip && AudioManager.Instance) AudioManager.Instance.PlayEffectClip(clip, 32, transform, gain);
+        uint hash=unchecked((uint)(index*157+salt)*0x9e3779b9u);
+        hash=unchecked((hash^(hash>>16))*0x85ebca6bu);
+        return (hash & 65535u)/65535f;
+    }
+
+    static Rect Tile(int index,float pad)
+    {
+        float u=(index%2)*.5f,v=index<2 ? .5f : 0;
+        return Rect.MinMaxRect(u+pad,v+pad,u+.5f-pad,v+.5f-pad);
+    }
+
+    // Warp each painted water cel in strips so its crest leads the base as it rolls.
+    static void Ribbon(SpellVfxMesh m,int cell,Vector3 foot,float width,float height,float angle,float opacity,float age,float skew)
+    {
+        if(opacity<=.004f || height<=.002f)return;
+        Rect uv=Tile(cell,.0045f);
+        Vector3 axis=Rot(angle), vertical=Up(axis);
+        const int strips=9;
+        Vector3 baseline=cell==1 ? Vector3.right : axis;
+        Vector3 lastTop=default,lastFoot=default;
+        for(int i=0;i<=strips;i++)
+        {
+            float u=(float)i/strips;
+            Vector3 low=foot+baseline*((u-.5f)*width);
+            float bow=Mathf.Sin(u*Mathf.PI);
+            Vector3 high=low+vertical*(height*(1+skew*Mathf.Sin(age*8.3f-u*4.2f)*bow))
+                +axis*(height*skew*bow*Mathf.Sin(age*7.1f-u*2));
+            if(i>0)m.TexturedQuad(lastFoot,lastTop,high,low,Mathf.Lerp(uv.xMin,uv.xMax,(i-1f)/strips),
+                Mathf.Lerp(uv.xMin,uv.xMax,u),uv.yMin,uv.yMax,Alpha(Color.white,opacity));
+            lastFoot=low;lastTop=high;
+        }
+    }
+    static void Quad(SpellVfxMesh m,Vector3 p,Vector3 x,Vector3 y,float u,float u1,float v,float v1,Color tint)
+    {
+        x*=.5f;y*=.5f;
+        m.TexturedQuad(p-x-y,p-x+y,p+x+y,p+x-y,u,u1,v,v1,tint);
+    }
+    void Play(AudioClip clip,float gain)
+    {
+        if(clip && AudioManager.Instance)AudioManager.Instance.PlayEffectClip(clip,32,transform,gain);
     }
 
     public void Hide()
     {
-        if (shadow)
-        {
-            shadow.enabled = body.enabled = fin.enabled = tail.enabled = false;
-            imprint.enabled = breachDust.enabled = leftDust.enabled = rightDust.enabled = false;
-        }
-        fx?.Hide();
+        if(!floorShadow)return;
+        floorShadow.enabled=print.enabled=false;
+        sea.Hide();hull.Hide();tail.Hide();rearWater.Hide();nearWater.Hide();drops.Hide();
     }
-    void OnDestroy() => fx?.Dispose();
+    void OnDestroy()
+    {
+        sea?.Dispose();hull?.Dispose();tail?.Dispose();rearWater?.Dispose();nearWater?.Dispose();drops?.Dispose();
+    }
 }

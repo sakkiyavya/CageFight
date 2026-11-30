@@ -192,7 +192,7 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         Play(Tuning.pumpSounds, hand, seconds: Tuning.chargeTime);
         startedAt = now;
         punch = damage;
-        punch.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.damageMultiplier);
+        punch.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, Tuning.baseDamage, Tuning.damageMultiplier);
         punch.swingAim = new AttackAim();
     }
 
@@ -310,7 +310,7 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         carrierRadius = Mathf.Clamp(Mathf.Min(bounds.extents.x, bounds.extents.y) + .1f, .24f, .65f);
         bumped.Clear();
         collisionDamage = punch;
-        collisionDamage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.collisionDamageMultiplier);
+        collisionDamage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, Tuning.baseDamage, Tuning.collisionDamageMultiplier);
         collisionDamage.collideDir = carrierDirection;
     }
 
@@ -324,7 +324,8 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
             return;
         }
 
-        Vector3 current = carrier.transform.position;
+        // 死亡翻滚离开击退终点后只剩表现；最后一次扫到终点即结束碰撞。
+        Vector3 current = carrierKilled && !carrier.isRepel ? carrier.repelEnd : carrier.transform.position;
         Vector2 step = current - carrierPrevious;
         if (step.x * carrierDirection > .001f)
         {
@@ -350,7 +351,7 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
             }
         }
         carrierPrevious = current;
-        if (!carrierKilled && !carrier.isRepel) ClearCarrier();
+        if (!carrier.isRepel) ClearCarrier();
     }
 
     static bool TryReceiver(Collider2D collider, Damage damage, out GameObjectProperty victim, out ICollide receiver)

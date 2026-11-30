@@ -26,6 +26,7 @@ public sealed class HoverRivetWeapon : MonoBehaviour
     [Min(1)] public int burstCount = 3;
     [Min(.02f)] public float shotInterval = .1f;
     [Min(.05f)] public float burstCooldown = 1;
+    [Min(1)] public float baseDamage = EngineerWeaponEquipment.DefaultBaseDamage;
     [Min(0)] public float damageMultiplier = .8f;
     [Min(.1f)] public float projectileSpeed = 16;
     [Min(0)] public float knockback = .15f;
@@ -166,7 +167,7 @@ public sealed class HoverRivetWeapon : MonoBehaviour
         bool firstInBurst = shotsRemaining <= 0;
         if (firstInBurst) shotsRemaining = Mathf.Max(1, burstCount);
         shot.transform.SetPositionAndRotation(muzzle.position, barrelPivot.rotation);
-        projectile.Launch(this, owner, barrelPivot.right, EngineerWeaponEquipment.AttackDamage(stats, damageMultiplier),
+        projectile.Launch(this, owner, barrelPivot.right, EngineerWeaponEquipment.AttackDamage(stats.side, baseDamage, damageMultiplier),
             projectileSpeed, range + 1, knockback, targetLayers);
         projectiles.Add(projectile);
         ShotsFired++; shotsRemaining--;

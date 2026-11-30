@@ -33,13 +33,13 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     }
 
     internal static void Confirm(object source, string title, string details, Action apply,
-        string currency = null, int cost = 0, bool affordable = true, NTexture item = null, bool purchase = false)
+        string currency = null, int cost = 0, bool affordable = true, NTexture item = null, bool purchase = false, bool gift = false)
     {
         var ui = Get();
         ui.SyncFlow();
         if (ui.modal != null || ui.confirmation != null) return;
         ui.owner = source;
-        ui.confirmation = () => ui.OpenConfirm(title, details, apply, currency, cost, affordable, item, purchase);
+        ui.confirmation = () => ui.OpenConfirm(title, details, apply, currency, cost, affordable, item, purchase, gift);
         ui.pendingUntil = Time.realtimeSinceStartup + 20f;
         FairyGuiPackageLoader.EnsureReady(Package);
     }
@@ -50,6 +50,16 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         if (gold > 0) items.Add(new RewardItem(gold.ToString("N0"), Gold, null));
         if (diamond > 0) items.Add(new RewardItem(diamond.ToString("N0"), Diamond, null));
         if (items.Count > 0) Enqueue(items.ToArray());
+    }
+
+    internal static void GiftReward(ShopGiftPackCatalog.Offer offer, List<string> granted, NTexture art)
+    {
+        var items = new List<RewardItem>();
+        if (offer.goldBars > 0) items.Add(new RewardItem(offer.goldBars.ToString("N0"), Gold, null));
+        if (offer.diamonds > 0) items.Add(new RewardItem(offer.diamonds.ToString("N0"), Diamond, null));
+        foreach (var name in granted) items.Add(new RewardItem(name, null, art));
+        for (int i = 0; i < items.Count; i += 3)
+            Enqueue(items.GetRange(i, Math.Min(3, items.Count - i)).ToArray());
     }
 
     internal static void ItemReward(string label, NTexture texture) =>
@@ -134,7 +144,7 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     }
 
     private void OpenConfirm(string title, string details, Action apply, string currency,
-        int cost, bool affordable, NTexture item, bool purchase)
+        int cost, bool affordable, NTexture item, bool purchase, bool gift)
     {
         var panel = Create("PurchaseConfirmPanel");
         if (panel == null) { Close(); return; }
@@ -149,6 +159,13 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
             panel.GetTransition("UiEnter")?.SetAutoPlay(false, 1, 0);
             detailLabel.SetXY(48, currency == null ? 136 : 151);
             detailLabel.SetSize(384, 52);
+        }
+        if (gift && panel.GetChild("ItemName") is GTextField giftContents)
+        {
+            giftContents.SetXY(32, 90);
+            giftContents.SetSize(416, currency == null ? 166 : 116);
+            giftContents.singleLine = false;
+            giftContents.autoSize = AutoSizeType.Shrink;
         }
         var icon = panel.GetChild("ItemIcon")?.asLoader;
         if (icon != null) icon.texture = item;

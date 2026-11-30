@@ -1,150 +1,113 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Huge cheese Magic 释放型法术执行器（原地生成，增益类）：
-/// - 与冰冻法术同款拖动瞄准释放（DirectSpawn）：落点原地生成，
-///   立即播放 "Huge cheese" 释放动画（奶酪弹出帧动画）；
-/// - 动画开始时对范围内友方单位施加一层“巨化”（GiantBuff，
-///   经 CharacterHealth.ApplyBuff 统一入口施加并登记）；
-/// - 动画播放完成后回收；兜底超时（动画事件缺失/卡死时安全回收）。
-/// 实现 IEngineerDirectSpellInstance，由 EngineerSpellCaster 以对象池方式生成。
-/// </summary>
-[RequireComponent(typeof(Animator))]
-public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstance
+[RequireComponent(typeof(CheesePressVisual))]
+public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea
 {
-    [Header("巨化")]
-    [SerializeField] private GiantBuff giantBuff;       // 施加的巨化实例（预制体上预配置）。
-    [SerializeField, Min(0.1f)] private float radius = 3f;      // 巨化施加半径。
-    [SerializeField] private LayerMask targetLayers = ~0;       // 参与判定的层。
+    public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(radius);
 
-    [Header("兜底")]
-    [SerializeField, Min(0.5f)] private float fallbackTimeout = 2f; // 动画结束兜底回收秒。
+    [SerializeField] GiantBuff giantBuff;
+    [SerializeField, Min(.1f)] float radius = 3f;
+    [SerializeField] LayerMask targetLayers = ~0;
+    [SerializeField, Min(.5f)] float fallbackTimeout = 2f;
 
-    private Animator animator;
-    private int casterSide;
-    private float startedAt;
-    private bool applied;
-    private bool finished;
-
-    private static readonly Collider2D[] hitBuffer = new Collider2D[32];
-
-    private SpellFieldVisual visual;
-
-    private void Awake()
+    internal struct Delivery
     {
-        TryGetComponent(out visual);
-        animator = GetComponent<Animator>();
-        if (giantBuff == null)
-            giantBuff = GetComponent<GiantBuff>();
+        internal GameObjectProperty unit;
+        internal CharacterHealth health;
+        internal Collider2D body;
+        internal int spawn, side;
+        internal float duration;
+        internal bool received;
+        internal bool Alive => unit && unit.isActiveAndEnabled && unit.SpawnVersion == spawn && !unit.isDead && TeamRules.IsSameAlliance(unit.side,side);
+        internal Vector3 Center => body && body.enabled ? body.bounds.center : unit.transform.position + Vector3.up*.65f;
     }
 
-    private void OnEnable()
+    readonly List<Collider2D> hits = new List<Collider2D>(32);
+    readonly HashSet<GameObjectProperty> recipients = new HashSet<GameObjectProperty>();
+    readonly List<Delivery> flights = new List<Delivery>(8);
+    CheesePressVisual press;
+    SpriteRenderer sprite;
+    float start, nextDraw;
+    int casterSide;
+    bool playing, launched;
+    void Awake()
     {
-        // 池化复用入口：重置本轮状态并停用动画（等待 Initialize 重新播放）。
-        finished = false;
-        applied = false;
-        startedAt = Time.time;
-        if (animator != null)
-            animator.enabled = false;
+        press = GetComponent<CheesePressVisual>();
+        sprite = GetComponent<SpriteRenderer>();
+        if (!giantBuff) giantBuff = GetComponent<GiantBuff>();
     }
 
-    /// <summary>
-    /// 由 EngineerSpellCaster 调用：落点原地生成，立即播放奶酪释放动画，
-    /// 并对范围内友方单位施加一层巨化。
-    /// </summary>
     public void Initialize(EngineerController caster, SpellDefinition definition, Vector3 target)
     {
-        if (!caster || !IsPooled())
+        if (!caster || !GameObjectPool.Instance || !GameObjectPool.Instance.GetPrefab(gameObject))
         {
-            DisableInvalidInstance();
+            gameObject.SetActive(false);
             return;
         }
-
         transform.position = target;
-        if (visual) visual.Begin(target, radius);
         casterSide = caster.Side;
-        startedAt = Time.time;
-        applied = false;
-        finished = false;
+        start = nextDraw = Time.time;
+        playing = true;
+        press.Begin(sprite);
+    }
 
-        // 立即播放释放动画（奶酪弹出帧动画）。
-        if (animator != null)
+    void Update()
+    {
+        if (!playing) return;
+        float age = Time.time-start;
+        bool impact = false;
+        if (!launched && age >= CheesePressVisual.EjectTime)
         {
-            animator.enabled = true;
-            animator.Rebind();
-            animator.Play("Huge cheese", 0, 0f);
+            launched = true;
+            Launch();
+            press.Eject();
+            nextDraw = Time.time;
         }
-
-        ApplyGiant();
-    }
-
-    private void Update()
-    {
-        if (finished)
-            return;
-
-        // 兜底：动画事件缺失/动画卡死时安全回收。
-        if (Time.time - startedAt >= fallbackTimeout)
-            Release();
-    }
-
-    /// <summary>
-    /// 对范围内友方单位施加一层巨化（经生命框架统一入口 ApplyBuff + 登记 currentBuff）。
-    /// </summary>
-    private void ApplyGiant()
-    {
-        if (visual) visual.Pulse();
-        if (applied || giantBuff == null)
-            return;
-
-        applied = true;
-
-        int count = Physics2D.OverlapCircleNonAlloc(
-            transform.position, radius, hitBuffer, targetLayers);
-
-        for (int i = 0; i < count; i++)
+        for (int i=0; i<flights.Count; i++)
         {
-            Collider2D hit = hitBuffer[i];
-            if (hit == null)
-                continue;
-
-            GameObjectProperty prop = hit.GetComponentInParent<GameObjectProperty>();
-            if (prop == null || prop.isDead || prop.side != casterSide)
-                continue;
-
-            CharacterHealth targetHealth = prop.GetComponent<CharacterHealth>();
-            if (targetHealth == null)
-                continue;
-
-            // 经生命框架统一入口施加一层巨化。
-            if (targetHealth.ApplyBuff(giantBuff) && visual)
-                visual.Contact(hit.bounds.center, prop.GetInstanceID());
+            var f = flights[i];
+            if (f.received || age < CheesePressVisual.EjectTime + f.duration) continue;
+            f.received = true;
+            flights[i] = f;
+            if (f.Alive && f.health && giantBuff) f.health.ApplyBuff(giantBuff);
+            impact = true;
+        }
+        if (age >= Mathf.Min(CheesePressVisual.EndTime, Mathf.Max(.75f,fallbackTimeout)))
+        {
+            GameObjectPool.Instance.Release(gameObject);
+            return;
+        }
+        if (impact || Time.time >= nextDraw)
+        {
+            press.Render(age,flights);
+            nextDraw = Time.time + 1f/30f - .0001f;
         }
     }
 
-    private bool IsPooled()
+    void Launch()
     {
-        GameObjectPool pool = GameObjectPool.Instance;
-        return pool != null && pool.GetPrefab(gameObject) != null;
+        var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
+        filter.SetLayerMask(targetLayers);
+        Physics2D.OverlapCircle(transform.position, radius, filter, hits);
+        foreach (var hit in hits)
+        {
+            var unit = hit.GetComponentInParent<GameObjectProperty>();
+            if (!unit || unit.isDead || !unit.isActiveAndEnabled || !TeamRules.IsSameAlliance(unit.side,casterSide) ||
+                !recipients.Add(unit) || unit.TryGetComponent<BuildingBase>(out _) || !unit.TryGetComponent<CharacterHealth>(out var health)) continue;
+            unit.TryGetComponent<BoxCollider2D>(out var body);
+            var f = new Delivery { unit=unit, health=health, body=body ? (Collider2D)body : hit,
+                spawn=unit.SpawnVersion, side=casterSide };
+            f.duration = Mathf.Clamp(.25f + Vector2.Distance(press.Nozzle, f.Center)*.057f,.25f,.52f);
+            flights.Add(f);
+        }
+        hits.Clear();
+        recipients.Clear();
     }
 
-    private void Release()
+    void OnDisable()
     {
-        if (finished)
-            return;
-
-        finished = true;
-        GameObjectPool pool = GameObjectPool.Instance;
-        if (pool != null)
-            pool.Release(gameObject);
-        else
-            DisableInvalidInstance();
-    }
-
-    private void DisableInvalidInstance()
-    {
-        finished = true;
-        Debug.LogError("[HugeCheeseMagic] 必须由 GameObjectPool 生成。", this);
-        gameObject.SetActive(false);
+        playing = launched = false;
+        flights.Clear();
     }
 }

@@ -9,6 +9,10 @@ public abstract class HeldEngineerSpell : MonoBehaviour, IEngineerAimedSpellInst
     public abstract void Initialize(EngineerController engineer, SpellDefinition spell, Vector3 point);
     public abstract void Hold(EngineerController engineer, SpellDefinition spell);
     public abstract void Suspend(bool value);
+    public abstract bool TryLockAim(EngineerController engineer, SpellDefinition spell, Vector3 point);
     public abstract bool Discharge(EngineerController engineer, SpellDefinition spell, Vector3 point);
     public abstract void CancelHold();
+
+    protected static bool IsCasterReady(EngineerController engineer) =>
+        engineer && engineer.isActiveAndEnabled && engineer.CurrentHp > 0 && !engineer.IsStunned;
 }

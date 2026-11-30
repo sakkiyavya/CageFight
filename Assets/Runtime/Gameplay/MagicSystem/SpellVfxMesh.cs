@@ -6,18 +6,22 @@ using UnityEngine.Rendering;
 internal sealed class SpellVfxMesh
 {
     const int IndexBudget = 1800;
-    readonly List<Vector3> vertices = new List<Vector3>(IndexBudget);
-    readonly List<Color32> colors = new List<Color32>(IndexBudget);
-    readonly List<Vector2> uv = new List<Vector2>(IndexBudget);
-    readonly List<int> indices = new List<int>(IndexBudget);
+    readonly List<Vector3> vertices;
+    readonly List<Color32> colors;
+    readonly List<Vector2> uv;
+    readonly List<int> indices;
     readonly Mesh mesh;
     readonly MeshRenderer renderer;
     readonly Transform node;
     readonly Vector2 solidUV;
     Matrix4x4 toLocal;
 
-    public SpellVfxMesh(Transform parent, Material material, SpriteRenderer reference, int orderOffset = 1, Vector2? solidTexel = null)
+    public SpellVfxMesh(Transform parent, Material material, SpriteRenderer reference, int orderOffset = 1, Vector2? solidTexel = null, int initialCapacity = IndexBudget)
     {
+        vertices = new List<Vector3>(initialCapacity);
+        colors = new List<Color32>(initialCapacity);
+        uv = new List<Vector2>(initialCapacity);
+        indices = new List<int>(initialCapacity);
         solidUV = solidTexel ?? Vector2.one * .5f;
         node = new GameObject("Spell effects").transform;
         node.SetParent(parent, false);
@@ -55,6 +59,14 @@ internal sealed class SpellVfxMesh
         renderer.enabled = true;
     }
 
+    public void SetSorting(int layer, int order)
+    {
+        renderer.sortingLayerID = layer;
+        renderer.sortingOrder = order;
+    }
+
+    public void SetProperties(MaterialPropertyBlock properties) => renderer.SetPropertyBlock(properties);
+
     public void Hide() => renderer.enabled = false;
     public void Dispose() => Object.Destroy(mesh);
 
@@ -77,14 +89,14 @@ internal sealed class SpellVfxMesh
 
     // Four corners in world space, with independent texture coordinates for atlas ribbons.
     public void TexturedQuad(Vector3 lowerLeft, Vector3 upperLeft, Vector3 upperRight, Vector3 lowerRight,
-        float u0, float u1, float v0, float v1, Color tint)
+        float u0, float u1, float v0, float v1, Color tint, float? lowerRightV = null)
     {
         if (indices.Count + 6 > IndexBudget || tint.a <= 0f) return;
         int first = vertices.Count;
         Vertex(lowerLeft, tint); Vertex(upperLeft, tint);
         Vertex(upperRight, tint); Vertex(lowerRight, tint);
         uv[first] = new Vector2(u0, v0); uv[first + 1] = new Vector2(u0, v1);
-        uv[first + 2] = new Vector2(u1, v1); uv[first + 3] = new Vector2(u1, v0);
+        uv[first + 2] = new Vector2(u1, v1); uv[first + 3] = new Vector2(u1, lowerRightV ?? v0);
         Face(first, first + 1, first + 2);
         Face(first, first + 2, first + 3);
     }

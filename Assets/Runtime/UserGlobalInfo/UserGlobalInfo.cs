@@ -54,6 +54,15 @@ public sealed class UserGlobalInfo : MonoBehaviour
     public int DiamondCount => Data.diamondCount;
     public int BrassKeyCount => Data.brassKeyCount;
     public int CrystalKeyCount => Data.crystalKeyCount;
+    public int RewardedVideoCompletedCount => Data.rewardedVideoCompletedCount;
+
+    internal void RecordRewardedVideoCompletion()
+    {
+        var profile = Data;
+        if (profile.rewardedVideoCompletedCount == int.MaxValue) return;
+        profile.rewardedVideoCompletedCount++;
+        Changed?.Invoke();
+    }
     public int GoldBarCount => Data.goldBarCount;
     public uint UnlockedStage => Data.unlockedStage;
 
@@ -331,6 +340,65 @@ public sealed class UserGlobalInfo : MonoBehaviour
             return false;
         data.diamondCount -= product.diamondPrice;
         owned.Add(product.contentId);
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool OwnsGiftWeapon(int index) => Data.ownedEngineerWeaponIndices?.Contains(index) == true;
+
+    internal string GiftPurchaseIssue(ShopGiftPackCatalog.Offer offer)
+    {
+        if (offer == null || !offer.visible || !offer.CanPurchase) return "礼包不可购买";
+        var hint = offer.GetUnlockHint(this);
+        if (hint != null) return hint;
+        if (OwnsAllGiftRewards(offer)) return "奖励已全部拥有";
+        int goldCost = offer.payment == ShopGiftPackCatalog.Payment.Gold ? offer.Price : 0;
+        int gemCost = offer.payment == ShopGiftPackCatalog.Payment.Diamond ? offer.Price : 0;
+        if (GoldBarCount < goldCost) return "金币不足";
+        if (DiamondCount < gemCost) return "钻石不足";
+        if ((long)GoldBarCount - goldCost + offer.goldBars > int.MaxValue ||
+            (long)DiamondCount - gemCost + offer.diamonds > int.MaxValue) return "资源已达上限";
+        return null;
+    }
+
+    internal bool OwnsAllGiftRewards(ShopGiftPackCatalog.Offer offer)
+    {
+        if (!offer.HasItems || offer.goldBars > 0 || offer.diamonds > 0) return false;
+        if (offer.productIds != null)
+            foreach (var id in offer.productIds)
+                if (!ShopProductCatalog.TryGetProduct(id, out var product) || !IsProductOwned(product.kind, product.contentId)) return false;
+        if (offer.weaponIndices != null)
+            foreach (int index in offer.weaponIndices)
+                if (!OwnsGiftWeapon(index)) return false;
+        return true;
+    }
+
+    internal bool TryPurchaseGiftPack(ShopGiftPackCatalog.Offer offer, bool videoCompleted = false, List<string> grantedItems = null)
+    {
+        if (GiftPurchaseIssue(offer) != null || (offer.payment == ShopGiftPackCatalog.Payment.Video) != videoCompleted)
+            return false;
+        var profile = Data;
+        if (offer.payment == ShopGiftPackCatalog.Payment.Gold) profile.goldBarCount -= offer.Price;
+        if (offer.payment == ShopGiftPackCatalog.Payment.Diamond) profile.diamondCount -= offer.Price;
+        profile.goldBarCount += offer.goldBars;
+        profile.diamondCount += offer.diamonds;
+        if (offer.productIds != null)
+            foreach (string id in offer.productIds)
+            {
+                ShopProductCatalog.TryGetProduct(id, out var product);
+                var owned = EnsureOwnedIds(product.kind);
+                if (owned.Contains(product.contentId)) continue;
+                owned.Add(product.contentId);
+                grantedItems?.Add(ShopGiftPackCatalog.Offer.ProductName(product));
+            }
+        if (offer.weaponIndices != null)
+            foreach (int index in offer.weaponIndices)
+            {
+                if (profile.ownedEngineerWeaponIndices == null) profile.ownedEngineerWeaponIndices = new List<int>();
+                if (OwnsGiftWeapon(index)) continue;
+                profile.ownedEngineerWeaponIndices.Add(index);
+                grantedItems?.Add(EngineerWeaponEquipment.Names[index]);
+            }
         Changed?.Invoke();
         return true;
     }
@@ -682,6 +750,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
         candidate.brassKeyCount = Mathf.Max(0, candidate.brassKeyCount);
         candidate.crystalKeyCount = Mathf.Max(0, candidate.crystalKeyCount);
+        candidate.rewardedVideoCompletedCount = Mathf.Max(0, candidate.rewardedVideoCompletedCount);
         data = candidate;
         Changed?.Invoke();
         return true;
@@ -923,6 +992,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
         data.diamondCount = Mathf.Max(0, data.diamondCount);
         data.brassKeyCount = Mathf.Max(0, data.brassKeyCount);
         data.crystalKeyCount = Mathf.Max(0, data.crystalKeyCount);
+        data.rewardedVideoCompletedCount = Mathf.Max(0, data.rewardedVideoCompletedCount);
         data.goldBarCount = Mathf.Max(0, data.goldBarCount);
         data.mineGoldPending = Math.Max(0, data.mineGoldPending);
         data.mineDiamondPending = Math.Max(0, data.mineDiamondPending);

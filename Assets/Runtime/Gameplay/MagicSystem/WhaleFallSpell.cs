@@ -2,14 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(WhaleFallVisual))]
-public sealed class WhaleFallSpell : HeldEngineerSpell
+public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpellWarningAnchor
 {
-    enum Phase { Idle, Held, Windup, Breach }
-    internal const float RiseTime = .74f;
-    internal const float TailEntry = .84f;
-    internal const float TailDrop = 1.43f;
-    internal const float TailImpact = 1.72f;
-    internal const float EndTime = 2.80f;
+    enum Phase { Idle, Held, Locked, Windup, Breach }
+    internal const float RiseTime = .76f;
+    internal const float TailDrop = 1.84f;
+    internal const float TailImpact = 2.00f;
+    internal const float EndTime = 2.62f;
     [SerializeField, Min(1)] int breachDamage = 28, tailDamage = 62;
     [SerializeField, Min(.1f)] float tailRadius = 2f;
     readonly List<Collider2D> contacts = new List<Collider2D>(32);
@@ -25,6 +24,9 @@ public sealed class WhaleFallSpell : HeldEngineerSpell
     int side;
     float elapsed, finAge, impactHold, viewWidth, viewHeight, viewTop;
     bool suspended, interrupted, slammed, receivedAim, dragged;
+
+    public Vector2 WarningRadii => new Vector2(TailWidth * .5f, tailRadius * .675f);
+    public Vector3 GetWarningCenter(Vector3 aim) => caster && definition ? landing : aim;
 
     public override bool DrawsOwnAim => true;
     public override Vector3 AimOrigin(EngineerController engineer) => engineer.transform.position;
@@ -57,6 +59,7 @@ public sealed class WhaleFallSpell : HeldEngineerSpell
 
     public override void AimAt(Vector3 point)
     {
+        if (phase != Phase.Held && phase != Phase.Windup) return;
         if (!receivedAim)
         {
             pressedPoint = point;
@@ -83,14 +86,24 @@ public sealed class WhaleFallSpell : HeldEngineerSpell
 
     public override void Suspend(bool value)
     {
+        if (phase != Phase.Held) return;
         suspended = value;
         if (value) visual.Hide();
     }
 
+    public override bool TryLockAim(EngineerController engineer, SpellDefinition spell, Vector3 point)
+    {
+        if (phase != Phase.Held || suspended || interrupted || caster != engineer || definition != spell || !IsCasterReady(caster)) return false;
+        AimAt(point);
+        phase = Phase.Locked;
+        visual.Hide();
+        return true;
+    }
+
     public override bool Discharge(EngineerController engineer, SpellDefinition spell, Vector3 point)
     {
-        if (phase != Phase.Held || suspended || interrupted || caster != engineer || definition != spell) return false;
-        AimAt(point);
+        if (phase == Phase.Held && !TryLockAim(engineer, spell, point)) return false;
+        if (phase != Phase.Locked || interrupted || caster != engineer || definition != spell || !IsCasterReady(caster)) return false;
         Release();
         return true;
     }
@@ -106,7 +119,7 @@ public sealed class WhaleFallSpell : HeldEngineerSpell
 
     public override void CancelHold()
     {
-        if (phase == Phase.Held) GameObjectPool.Instance.Release(gameObject);
+        if (phase == Phase.Held || phase == Phase.Locked) GameObjectPool.Instance.Release(gameObject);
     }
 
     void Update()
@@ -114,15 +127,16 @@ public sealed class WhaleFallSpell : HeldEngineerSpell
         if (phase == Phase.Idle || Time.deltaTime <= 0f) return;
         if (phase != Phase.Breach)
         {
-            elapsed += Time.deltaTime;
-            if (dragged) finAge += Time.deltaTime;
-            if (!caster || !caster.isActiveAndEnabled || caster.IsStunned) interrupted = true;
+            if (!IsCasterReady(caster)) interrupted = true;
             if (interrupted)
             {
                 visual.Hide();
                 if (phase == Phase.Windup) GameObjectPool.Instance.Release(gameObject);
                 return;
             }
+            if (phase == Phase.Locked) return;
+            elapsed += Time.deltaTime;
+            if (dragged) finAge += Time.deltaTime;
             ResolveRoute();
             if (phase == Phase.Windup && elapsed >= .35f) Release();
             else if (!suspended) visual.Aim(origin, landing, axis, elapsed, finAge, viewWidth);
@@ -148,7 +162,7 @@ public sealed class WhaleFallSpell : HeldEngineerSpell
             {
                 elapsed = TailImpact;
                 slammed = true;
-                impactHold = .115f;
+                impactHold = .034f;
                 hit.Clear();
                 Physics2D.OverlapBox(landing, new Vector2(TailWidth, tailRadius * 1.35f), 0f, filter, contacts);
                 ApplyHits(false);

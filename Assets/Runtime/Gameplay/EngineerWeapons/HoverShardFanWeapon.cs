@@ -207,7 +207,7 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
         volleyDamage.side = owner.Side;
         volleyDamage.type = DamageType.magic;
         volleyDamage.repel = Tuning.knockback;
-        volleyDamage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.DamageMultiplier);
+        volleyDamage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, Tuning.baseDamage, Tuning.DamageMultiplier);
         int burstCount = Mathf.Clamp(Tuning.burstCount, 1, shards.Length);
         for (int i = 0; i < burstCount; i++)
         {

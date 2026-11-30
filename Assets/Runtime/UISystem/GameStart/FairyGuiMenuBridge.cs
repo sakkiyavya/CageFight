@@ -12,6 +12,10 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     const float StageSelectLoadTimeout = 15f;
     static FairyGuiMenuBridge _instance;
     GComponent _view, _weaponPanel;
+    GComponent _showcase, _idleActor;
+    GObject _idleWeaponAnchor;
+    int _weaponReturnPage;
+    FairyGuiHomeLayout _homeLayout;
     Action _openWeaponPanel;
     readonly Dictionary<string,float> _leftEntryDesignX=new Dictionary<string,float>();
     FairyGuiMenuServices _services;
@@ -27,6 +31,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     readonly Dictionary<Sprite,NTexture> _miningFrames=new Dictionary<Sprite,NTexture>();
     readonly List<BookEntry> _entries=new List<BookEntry>();
     string _previewSpellId;
+    int? _spellTargetSlot;
     FairyGuiBookPresenter _bookPresenter;
     FairyGuiEngineerRoster _engineerRoster;
     PresentationMap _map;
@@ -41,6 +46,8 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics(){_instance=null;}
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Bootstrap()
     {if(_instance!=null)return;var host=new GameObject(nameof(FairyGuiMenuBridge));DontDestroyOnLoad(host);_instance=host.AddComponent<FairyGuiMenuBridge>();}
+    bool HomeShowcaseVisible => _view.GetController("MenuPage").selectedIndex == 0 &&
+        _weaponPanel == null && !FairyGuiShopBridge.IsOpen && !ShopSecondaryDialogs.IsOpen;
     void LateUpdate()
     {
         var fsm = SceneFSM.Instance;
@@ -76,26 +83,32 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             FairyGuiCameraVisibility.Refresh();
             RemoteStartup.Instance?.HideLoading(this);
         }
-        FitToScreen();RefreshMiningRat();if(_view.GetController("MenuPage").selectedIndex==4)RefreshMineIncome();if(!ShopSecondaryDialogs.IsOpen&&Input.GetKeyDown(KeyCode.Escape))SetPage(0);
+        FitToScreen();RefreshMiningRat();if(_view.GetController("MenuPage").selectedIndex==4)RefreshMineIncome();
+        if (!ShopSecondaryDialogs.IsOpen && Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (_weaponPanel != null) CloseWeaponPanel();
+            else SetPage(0);
+        }
         if(_notice!=null)_notice.visible=Time.unscaledTime<_noticeUntil;
         if(Time.unscaledTime>=_refreshAt){_refreshAt=Time.unscaledTime+.15f;Refresh();}
-        if (_services.Loadout != null && _services.Loadout.IsReady && UserGlobalInfo.Instance != null)
+        bool home = HomeShowcaseVisible;
+        if (_showcase != null) _showcase.visible = home;
+        if (_idleActor != null && _services.Loadout != null && _services.Loadout.IsReady && UserGlobalInfo.Instance != null)
         {
-            var button = _view.GetChild("EngineerButton")?.asCom;
             int weaponIndex = -1;
-            if (_services.Loadout.TryGetSelectedEngineer(out var idleEngineer))
+            bool showWeapon = false;
+            if (home && _services.Loadout.TryGetSelectedEngineer(out var idleEngineer))
             {
-                _engineerIdle.Update(button, idleEngineer, Texture);
+                _engineerIdle.Update(_idleActor, idleEngineer, Texture, _idleWeaponAnchor != null);
                 int equipped = UserGlobalInfo.Instance.EquippedEngineerWeaponIndex;
                 weaponIndex = equipped != 0
                     ? equipped
                     : EngineerWeaponEquipment.StarterIndex(idleEngineer.Id);
+                showWeapon = true;
             }
-
-            bool weaponVisible = button != null && _view.GetController("MenuPage").selectedIndex == 0 &&
-                !FairyGuiShopBridge.IsOpen;
-            _engineerIdle.UpdateWeapon(button, weaponIndex, weaponVisible, _openWeaponPanel);
+            _engineerIdle.UpdateWeapon(_idleActor, weaponIndex, showWeapon, _openWeaponPanel, _idleWeaponAnchor);
         }
+        if (home) _homeLayout?.FitActorBesideRail();
     }
     bool EnsureView()
     {
@@ -113,9 +126,15 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             foreach(string cat in Categories){var list=_services.Data.bookCatalog.GetEntriesByCategory(cat);list.Sort((a,b)=>a.star.CompareTo(b.star));_entries.AddRange(list);}
             Bind(_view,"BeginButton",OpenStageSelect);
             Bind(_view,"ShooppingButton",()=>{SetPage(0);FairyGuiShopBridge.Open();});
-            var topBar = FairyGuiMenuTopBar.Install(_view);
+            _homeLayout = _view.GetChild("RaceHeader") == null ? null : new FairyGuiHomeLayout(_view);
+            _showcase = _view.GetChild("HomeShowcase")?.asCom;
+            _idleActor = _homeLayout == null ? _view.GetChild("EngineerButton")?.asCom : _showcase?.GetChild("Actor")?.asCom;
+            _idleWeaponAnchor = _showcase?.GetChild("WeaponAnchor");
+            Bind(_showcase, "Actor", () => { if (HomeShowcaseVisible) SetPage(11); });
+            var topBar = _homeLayout != null ? _view.GetChild("TopBar").asCom : FairyGuiMenuTopBar.Install(_view);
             Bind(topBar,"Get_Coin_8",()=>RewardedAd(false));Bind(topBar,"Get_Diamond_10",()=>RewardedAd(true));
-            _openWeaponPanel = OpenWeaponPanel;
+            _openWeaponPanel = () => { if (HomeShowcaseVisible) OpenWeaponPanel(); };
+            Bind(_view, "OpenEngineerWeapons", OpenWeaponPanel);
             BindSettings();BindUpgrades();BindLoadouts();BindBook();
             Bind(Page("DailyLogin"),"ClaimButton",ClaimLogin);Bind(Page("Sidebar"),"OK_3",()=>DouyinSidebarRevisit.Instance?.NavigateToSidebarFromUserClick());
             Bind(Page("Mine"),"HarvestButton",CollectMine);
@@ -292,6 +311,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             RefreshSelection();
         });
         panel.GetChild("CloseButton").onClick.Set(CloseWeaponPanel);
+        _weaponReturnPage = _view.GetController("MenuPage").selectedIndex;
         _weaponPanel = panel;
         if (authoredPage != null)
             FairyGuiMotion.NavigateMenu(_view, WeaponPageIndex);
@@ -435,7 +455,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     void CloseWeaponPanel()
     {
         if (_weaponPanel != null && _weaponPanel == Page("Weapon"))
-            SetPage(0);
+            SetPage(_weaponReturnPage);
         else
             ReleaseWeaponPanel();
     }
@@ -564,12 +584,19 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
                 bool manuscript = kind == "Spell" && page?.GetChild("SpellPreview") != null;
                 if (manuscript)
                 {
-                    Bind(page, "ConfirmSpell", () =>
+                    for (int slot = 0; slot < 2; slot++)
                     {
-                        if (!string.IsNullOrEmpty(_previewSpellId))
-                            SelectDefinition("Spell", _previewSpellId);
-                        _refreshAt = 0;
-                    });
+                        int target = slot;
+                        Bind(page, $"SpellSlot{slot + 1}", () =>
+                        {
+                            _spellTargetSlot = target;
+                            var loadout = _services.Loadout;
+                            if (loadout) loadout.UnequipSpell(target);
+                            _refreshAt = 0;
+                        });
+                    }
+                    page.onRemovedFromStage.Add(() => _spellTargetSlot = null);
+                    Bind(page, "ConfirmSpell", ConfirmPreviewSpell);
                     var catalog = page.GetChild("SpellCatalog")?.asCom;
                     if (catalog != null)
                     {
@@ -646,6 +673,24 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         _refreshAt = 0;
     }
 
+    void ConfirmPreviewSpell()
+    {
+        var info = UserGlobalInfo.Instance;
+        var resources = ResourceManager.Instance;
+        var loadout = _services.Loadout;
+        if (info == null || resources == null || loadout == null || !loadout.IsReady ||
+            string.IsNullOrEmpty(_previewSpellId) || !resources.TryGetSpell(_previewSpellId, out var spell))
+            return;
+
+        bool equipped = spell.Id == info.SelectedSpellSlot1Id || spell.Id == info.SelectedSpellSlot2Id;
+        bool changed = equipped || !_spellTargetSlot.HasValue
+            ? loadout.SelectSpellSmart(spell)
+            : loadout.SelectSpell(_spellTargetSlot.Value, spell);
+        if (changed && !equipped && Page("Spell").GetChild("SpellSlot2") != null)
+            _spellTargetSlot = 1;
+        _refreshAt = 0;
+    }
+
     void RefreshSpellCards(GComponent group, int pageIndex, ResourceManager resources,
         List<string> ids, string firstEquipped, string secondEquipped, int previewIndex)
     {
@@ -666,6 +711,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             Text(button, "Equipped", "✓ 已配置");
             SetLoadoutMarker(button, "Equipped", equipped);
             SetLoadoutMarker(button, "Focus", index == previewIndex);
+            SetLoadoutMarker(button, "FocusHighlight", index == previewIndex);
         }
     }
 
@@ -724,6 +770,18 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         }
         RefreshEquippedSlot(1, firstEquipped);
         RefreshEquippedSlot(2, secondEquipped);
+        int activeSlot = _spellTargetSlot ?? (
+            !string.IsNullOrEmpty(_previewSpellId) && _previewSpellId == firstEquipped ? 0 :
+            !string.IsNullOrEmpty(_previewSpellId) && _previewSpellId == secondEquipped ? 1 :
+            string.IsNullOrEmpty(firstEquipped) ? 0 : 1);
+        for (int slot = 0; slot < 2; slot++)
+        {
+            if (page.GetChild($"SpellSlot{slot + 1}") is GComponent button)
+            {
+                SetLoadoutMarker(button, "Focus", slot == activeSlot);
+                SetLoadoutMarker(button, "FocusHighlight", slot == activeSlot);
+            }
+        }
         string pageNumber = $"{group + 1} / {lastPage + 1}";
         Text(page, "SpellPageIndex", lastPage == 0 ? string.Empty :
             catalog == null ? pageNumber : "左右滑动   ·   " + pageNumber);
@@ -742,7 +800,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         confirm.visible = true;
         Text(page, "SpellName", preview.DisplayName);
         Text(page, "SpellCooldown", $"冷却 {preview.Cooldown:0.#} 秒");
-        Text(page, "Description", preview.Description);
+        Text(page, "Description", preview.Description ?? string.Empty);
         SetLoadoutArt(page.GetChild("SpellPreview").asLoader, Texture(resources.GetSprite(preview.IconKey)));
         bool equipped = preview.Id == firstEquipped || preview.Id == secondEquipped;
         confirm.title = equipped ? "卸下法术" : "装备法术";
@@ -894,7 +952,41 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         if (page == 5) RefreshWorkshop(info);
         if (page == 13) RefreshMagicUpgrades(info);
         if(_services.Loadout!=null&&_services.Loadout.IsReady){
-            if(_services.Loadout.TryGetSelectedRace(out var race))RefreshPortrait("RaceButton",race.IconKey);
+            if (_homeLayout != null) RefreshHomeLoadout();
+            else if(_services.Loadout.TryGetSelectedRace(out var race))RefreshPortrait("RaceButton",race.IconKey);
+        }
+    }
+    void RefreshHomeLoadout()
+    {
+        if (_services.Loadout.TryGetSelectedRace(out var race))
+        {
+            var header = _view.GetChild("RaceHeader").asCom;
+            var avatar = header.GetChild("Avatar").asLoader;
+            string label;
+            switch (race.Id)
+            {
+                case "mouse_race_1":
+                    label = "鼠族";
+                    avatar.url = "ui://cgmenu01homeMouseAvatar";
+                    break;
+                case "Cat":
+                    label = "猫族";
+                    avatar.url = "ui://cgmenu01homeCatAvatar";
+                    break;
+                default:
+                    label = race.DisplayName;
+                    SetLoadoutArt(avatar, Texture(ResourceManager.Instance.GetSprite(race.IconKey)));
+                    break;
+            }
+            header.GetChild("RaceName").asTextField.text = label;
+        }
+        if (_services.Loadout.TryGetSelectedEngineer(out var engineer))
+        {
+            var portrait = _view.GetChild("EngineerButton").asCom.GetChild("Portrait").asLoader;
+            if (engineer.Id == "mouse_engineer_1")
+                portrait.url = "ui://cgmenu01homeEngineerHead";
+            else
+                SetLoadoutArt(portrait, Texture(ResourceManager.Instance.GetSprite(engineer.PortraitFrameKey)));
         }
     }
     void RefreshMagicUpgrades(UserGlobalInfo info)
@@ -1053,6 +1145,12 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         float scale=Mathf.Max(root.width/1920f,root.height/824f);
         _view.SetScale(scale,scale);
         _view.SetXY((root.width-1920*scale)/2,(root.height-824*scale)/2);
+        if (_homeLayout != null)
+        {
+            if (scale > 0)
+                _homeLayout.Fit(new Rect(-_view.x / scale, -_view.y / scale, root.width / scale, root.height / scale));
+            return;
+        }
         // Protect the two left-side entry targets without scaling the entire
         // scene into the safe area or moving the gate/start composition.
         float safeLeft=Screen.safeArea.x*root.width/Mathf.Max(1,Screen.width);
@@ -1073,6 +1171,12 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         var background=_view.GetChild("Backdrop_0");
         if(background!=null){background.SetXY(0,0);background.SetSize(1920,824);}
     }
+#if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
+    void OnApplicationFocus(bool focused)
+    {
+        if (focused) _homeLayout?.InvalidateHostGeometry();
+    }
+#endif
     void Hide(){ReleaseWeaponPanel();ShopSecondaryDialogs.CloseOwnedBy(this);FairyGuiMotion.Reset(_view);_view?.RemoveFromParent();if(_view!=null)_view.GetController("MenuPage").selectedIndex=0;_visible=false;FairyGuiShopBridge.Close();FairyGuiCameraVisibility.Refresh();}
     void OnDestroy(){RemoteStartup.Instance?.HideLoading(this);Hide();_view?.Dispose();_engineerIdle.Dispose();foreach(var texture in _miningFrames.Values)texture.Dispose();foreach(var texture in _textures.Values)texture.Dispose();if(_instance==this)_instance=null;}
 }

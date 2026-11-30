@@ -65,9 +65,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b17649d8e72c027458289b1d87b3f7a8, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  projectileSprite: {fileID: 21300000, guid: c52663e1695b41348371ab31de9bbbf0, type: 3}
-  waveSprite: {fileID: 21300000, guid: 7f5f3829225c4e6ab7e71256df40ac42, type: 3}
-  craterSprite: {fileID: 21300000, guid: 1e43c48fde394f909b7f4085692f7cb7, type: 3}
-  spriteMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
-  debrisMaterial: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
-  impactSound: {fileID: 8300000, guid: c20388f9bbdd4861ac942ce6ca05ea5b, type: 3}
+  flightAtlas: {fileID: 2800000, guid: 3c33208e648045f1968aaf7bd3885cde, type: 3}
+  effectMaterial: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
+  impactSound: {fileID: 8300000, guid: 656dc4e6061a44d09c8511bc51f60aa8, type: 3}
+  approachSound: {fileID: 8300000, guid: 2a86ffa7def243069bf8a5410c80cd59, type: 3}

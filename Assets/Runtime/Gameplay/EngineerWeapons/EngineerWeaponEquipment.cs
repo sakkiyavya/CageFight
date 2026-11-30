@@ -42,21 +42,22 @@ public static class EngineerWeaponEquipment
         _ => "使用当前工程师的初始武器。"
     };
 
+    public const float DefaultBaseDamage = 10f;
     public const int DamageBonusPercentPerLevel = 10;
 
     public static long DamageBonusPercent(int level) =>
         (level - 1L) * DamageBonusPercentPerLevel;
 
-    public static int AttackDamage(GameObjectProperty stats, float multiplier)
+    public static int AttackDamage(int side, float baseDamage, float multiplier)
     {
-        int weaponLevel = stats.side == 1 && UserGlobalInfo.Instance != null
+        int weaponLevel = side == 1 && UserGlobalInfo.Instance != null
             ? UserGlobalInfo.Instance.EngineerWeaponLevel : 1;
-        return AttackDamage(stats.atk, multiplier, weaponLevel);
+        return AttackDamage(baseDamage, multiplier, weaponLevel);
     }
 
-    public static int AttackDamage(float attack, float multiplier, int weaponLevel)
+    public static int AttackDamage(float baseDamage, float multiplier, int weaponLevel)
     {
-        float damage = attack * multiplier;
+        float damage = baseDamage * multiplier;
         if (weaponLevel != 1) damage *= 1f + DamageBonusPercent(weaponLevel) / 100f;
         return damage >= int.MaxValue ? int.MaxValue : Mathf.Max(1, Mathf.RoundToInt(damage));
     }

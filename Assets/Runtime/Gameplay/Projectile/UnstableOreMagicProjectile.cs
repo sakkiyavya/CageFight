@@ -13,8 +13,10 @@ using UnityEngine;
 /// 实现 IEngineerAimedSpellInstance，由 EngineerSpellCaster 以对象池方式生成并初始化。
 /// </summary>
 [RequireComponent(typeof(Animator))]
-public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSpellInstance
+public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSpellInstance, ISpellWarningArea
 {
+    public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(explosionRadius);
+
     [Header("直伤")]
     [SerializeField, Min(0)]
     private int baseDamage = 30;            // 基础伤害（等级跟随的基准）。
@@ -44,7 +46,6 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
     private string explosionAudioKey = "BOOM.LV.3"; // 爆炸音效资源键。
 
     private UnstableOreSpectacle spectacle;
-    private PaintedSpellVisual artwork;
     private Animator animator;
     private SpriteRenderer body;
     private Sprite flightSprite;            // 抛射飞行贴图（对象池复用后还原，防止爆炸帧残留）。
@@ -70,7 +71,6 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
     private void Awake()
     {
         spectacle = GetComponent<UnstableOreSpectacle>();
-        TryGetComponent(out artwork);
         animator = GetComponent<Animator>();
         body = GetComponent<SpriteRenderer>();
         if (body != null)
@@ -125,8 +125,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
         casterSide = caster.Side;
         casterObject = caster.gameObject;
         initialized = true;
-        if (spectacle) spectacle.Begin(start, target, arcHeight, explosionRadius, body);
-        if (artwork) artwork.Begin(explosionRadius);
+        if (spectacle) spectacle.Begin(target, explosionRadius, body);
     }
 
     private void Update()
@@ -142,7 +141,6 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
             Vector3.up * (4f * arcHeight * t * (1f - t));
         transform.rotation = launchRotation * Quaternion.Euler(0f, 0f, spinSpeed * elapsed);
 
-        if (spectacle) spectacle.Flight(t);
         if (t < 1f)
             return;
 
@@ -150,8 +148,8 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
     }
 
     /// <summary>
-    /// 落地：播放爆炸动画（动画帧会把同一 SpriteRenderer 的贴图切换为爆炸帧，
-    /// 因此不隐藏主体渲染器），无动画时直接结算并回收。
+    /// 落地后由专用网格绘制蓄压和爆炸，Animator 只提供伤害与回收事件。
+    /// 无 Animator 时直接结算并回收。
     /// </summary>
     private void BeginExplosion()
     {
@@ -160,7 +158,6 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
 
         exploding = true;
         if (spectacle) spectacle.Touchdown();
-        if (artwork) artwork.Land();
 
         if (animator != null)
         {
@@ -189,7 +186,6 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
 
         damageDealt = true;
         if (spectacle) spectacle.Detonate();
-        if (artwork) artwork.Strike();
 
         int count = Physics2D.OverlapCircleNonAlloc(
             transform.position, explosionRadius, hitBuffer, targetLayers);
@@ -222,10 +218,7 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
             d.type = damageType;
             d.repel = repel;
             d.collideDir = transform.position.x < hit.transform.position.x ? 1 : -1;
-            Vector3 contact = hit.bounds.center;
-            Damage result = collide.OnCollide(d);
-            if (!result.missed && result.finalDamage > 0 && spectacle)
-                SpellImpactBatch.Show(SpellImpactStyle.Ore, contact, contact - target, prop.GetInstanceID());
+            collide.OnCollide(d);
         }
 
         PlayExplosionAudio();
@@ -244,7 +237,8 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
     /// </summary>
     public void PlayExplosionAudio()
     {
-        if (audioSource == null || AudioManager.Instance == null ||
+        // The shared clip also sends an early audio event. Fire the boom on the damage frame only.
+        if (!damageDealt || audioSource == null || AudioManager.Instance == null ||
             ResourceManager.Instance == null || string.IsNullOrEmpty(explosionAudioKey))
             return;
 

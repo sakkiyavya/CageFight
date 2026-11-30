@@ -5,8 +5,11 @@ using UnityEngine;
 /// </summary>
 public static class StageObjectInstantiator
 {
-    /// <summary>本局最近生成的我方大本营实例（供胜负判定等读取；未生成时为 null）。</summary>
-    public static GameObject LastFriendlyMainBase { get; private set; }
+    private static GameObject friendlyMainBase;
+
+    /// <summary>本局已生成且仍在场的我方大本营。</summary>
+    public static GameObject LastFriendlyMainBase =>
+        friendlyMainBase && friendlyMainBase.activeInHierarchy ? friendlyMainBase : null;
 
     #region 公开接口
     /// <summary>
@@ -18,6 +21,7 @@ public static class StageObjectInstantiator
     /// <returns>全部必要系统有效且实例化过程未发生致命错误时返回 <see langword="true"/>。</returns>
     public static bool InstantiateStage(StageConfig config, string friendlyMainBasePrefabKey = null)
     {
+        friendlyMainBase = null;
         if (config == null)
         {
             Debug.LogError("[StageObjectInstantiator] StageConfig 为空，无法实例化关卡！");
@@ -120,10 +124,10 @@ public static class StageObjectInstantiator
 
         if (string.IsNullOrWhiteSpace(prefabKey))
         {
-            Debug.LogWarning(
+            Debug.LogError(
                 $"[StageObjectInstantiator] 关卡 {config.stageId} 配置了己方大本营位置，" +
-                "但当前种族未配置大本营预制体 Key，已跳过生成。");
-            return true;
+                "但当前种族未配置大本营预制体 Key，无法生成。");
+            return false;
         }
 
         GameObject prefab = ResourceManager.Instance.GetGameObject(prefabKey);
@@ -190,7 +194,7 @@ public static class StageObjectInstantiator
         if (building != null)
             building.RefreshOccupancy();
 
-        LastFriendlyMainBase = instance;   // 记录本局我方大本营（胜负判定读取）。
+        friendlyMainBase = instance;   // 记录本局我方大本营（胜负判定读取）。
 
         spawnedCount++;
         return true;

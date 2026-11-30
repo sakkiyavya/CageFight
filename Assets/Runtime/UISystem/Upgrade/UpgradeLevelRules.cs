@@ -99,11 +99,11 @@ public static class UpgradeLevelRules
             ? StageGoalTracker.LastEnemyMainBase
             : StageObjectInstantiator.LastFriendlyMainBase;
 
-        if (mainBase == null)
+        if (mainBase == null || !mainBase.activeInHierarchy ||
+            !mainBase.TryGetComponent(out GameObjectProperty prop) || prop.side != side || prop.isDead)
             return false;
 
-        BuildingBase buildingBase = mainBase.GetComponent<BuildingBase>();
-        return buildingBase != null && buildingBase.Level >= 2;
+        return mainBase.TryGetComponent(out BuildingBase buildingBase) && buildingBase.Level >= 2;
     }
 
     /// <summary>按建筑阵营解析本方大本营局内等级，判断黑暗兵营是否解锁。</summary>

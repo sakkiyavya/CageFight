@@ -83,15 +83,23 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
     /// <summary>将可选法术写入指定槽位；0、1 分别对应局内第二、第三格。</summary>
     public bool SelectSpell(int slot, SpellDefinition definition)
     {
-        if (!definition || string.IsNullOrWhiteSpace(definition.Id) ||
-            (uint)slot >= 2 || !IsReady)
+        if (!definition || string.IsNullOrWhiteSpace(definition.Id))
             return false;
+
+        return SetSpellSlot(slot, definition.Id);
+    }
+
+    public bool UnequipSpell(int slot) => SetSpellSlot(slot, string.Empty);
+
+    private bool SetSpellSlot(int slot, string spellId)
+    {
+        if ((uint)slot >= 2 || !IsReady) return false;
 
         return userGlobalInfo.SetLoadoutSelection(
             userGlobalInfo.SelectedEngineerId,
             userGlobalInfo.SelectedRaceId,
-            slot == 0 ? definition.Id : userGlobalInfo.SelectedSpellSlot1Id,
-            slot == 1 ? definition.Id : userGlobalInfo.SelectedSpellSlot2Id);
+            slot == 0 ? spellId : userGlobalInfo.SelectedSpellSlot1Id,
+            slot == 1 ? spellId : userGlobalInfo.SelectedSpellSlot2Id);
     }
 
     /// <summary>
@@ -110,11 +118,9 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
 
         // 点击已选法术：取消对应槽位。
         if (id == slot1)
-            return userGlobalInfo.SetLoadoutSelection(
-                userGlobalInfo.SelectedEngineerId, userGlobalInfo.SelectedRaceId, string.Empty, slot2);
+            return UnequipSpell(0);
         if (id == slot2)
-            return userGlobalInfo.SetLoadoutSelection(
-                userGlobalInfo.SelectedEngineerId, userGlobalInfo.SelectedRaceId, slot1, string.Empty);
+            return UnequipSpell(1);
 
         // 未选：填入第一个空槽；都满则替换第三格（保留第二格，符合“加装第二个”的习惯）。
         string newSlot1 = slot1;

@@ -15,7 +15,6 @@ GameObject:
   - component: {fileID: -910000000000000200}
   - component: {fileID: -910000000000000201}
   - component: {fileID: -910000000000000202}
-  - component: {fileID: 11403571}
   m_Layer: 0
   m_Name: Unstable ore Magic
   m_TagString: Untagged
@@ -255,24 +254,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ceff48036cd4f92a7cc7ac85865319a, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
---- !u!114 &11403571
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7873835493936698979}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3c62bc882d24ad3a29647be847af79b, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  motif: 6
-  resting: {fileID: 21300000, guid: 0d778cb7225e4c53ae7e72406ef69214, type: 3}
-  energized: {fileID: 21300000, guid: 32e9fd1623274841b8b3e5e29c0c8658, type: 3}
-  fragment: {fileID: 21300000, guid: 4863d07b51854e7894d9f9d13bd41c03, type: 3}
-  legacyBody: {fileID: 8457138875236879545}
-  inkMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
-  accent: {fileID: 8300000, guid: bb257643e8d6499c9f85121ec8359dcc, type: 3}
-  size: 0.66
+  material: {fileID: 2100000, guid: 69961bacc50042fc83c42d4f1314450a, type: 2}

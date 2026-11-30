@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 /// <summary>
@@ -34,68 +33,36 @@ public static class EngineerSpellCaster
     /// <summary>
     /// Casts a spell at the supplied world-space target.
     /// </summary>
-    public static bool Cast(
+    public static bool Cast(SpellDefinition definition, EngineerController caster, Vector3 target) =>
+        Cast(definition, caster, target, null);
+
+    internal static bool Cast(
         SpellDefinition definition,
         EngineerController caster,
-        Vector3 target)
+        Vector3 target,
+        HeldEngineerSpell held)
     {
-        if (!definition || !caster || string.IsNullOrWhiteSpace(definition.CastPrefabKey))
-            return false;
-
-        GameObjectPool pool = GameObjectPool.Instance;
-        ResourceManager resourceManager = ResourceManager.Instance;
-        if (!pool || !resourceManager)
-        {
-            Debug.LogError("[EngineerSpellCaster] ResourceManager 或 GameObjectPool 未就绪，无法释放法术。", caster);
-            return false;
-        }
-
-        GameObject castPrefab = resourceManager.GetGameObject(definition.CastPrefabKey);
-        if (!castPrefab)
-        {
-            Debug.LogError(
-                $"[EngineerSpellCaster] 法术预制体未预加载：{definition.CastPrefabKey}",
-                caster);
-            return false;
-        }
-
-        Vector2 facing = caster.FacingDirection;
-        bool fromEngineer = definition.ReleaseMode == SpellReleaseMode.FromEngineer;
-        float angle = fromEngineer && definition.FaceEngineerDirection
-            ? Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg
-            : 0f;
-
-        if (definition.DeliveryType == SpellDeliveryType.DirectSpawn)
-        {
-            GameObject castAnimation = resourceManager.GetGameObject("Cast spell");
-            if (!castAnimation)
-            {
-                Debug.LogError("[EngineerSpellCaster] Cast spell 前摇预制体未预加载。", caster);
-                return false;
-            }
-
-            caster.StartCoroutine(CastDirectAfterAnimation(
-                castAnimation, castPrefab, caster, definition, target, angle));
-            return true;
-        }
-
-        return SpawnInstance(pool, castPrefab, caster, definition, target, fromEngineer, angle);
+        if (!definition || !caster || !caster.isActiveAndEnabled ||
+            string.IsNullOrWhiteSpace(definition.CastPrefabKey)) return false;
+        var resources = ResourceManager.Instance;
+        if (!resources || !GameObjectPool.Instance) return false;
+        var prefab = resources.GetGameObject(definition.CastPrefabKey);
+        if (!prefab) return false;
+        if (!caster.TryGetComponent<SpellWarningCasting>(out var warnings))
+            warnings = caster.gameObject.AddComponent<SpellWarningCasting>();
+        return warnings.TryCast(caster, definition, prefab, target, held);
     }
 
-    private static IEnumerator CastDirectAfterAnimation(
-        GameObject animationPrefab,
-        GameObject spellPrefab,
-        EngineerController caster,
-        SpellDefinition definition,
-        Vector3 target,
-        float angle)
-    {
-        GameObjectPool pool = GameObjectPool.Instance;
-        if (!pool) yield break;
+    // Only synchronous executor initialization can consume a previously resolved world-space landing.
+    static EngineerController lockedCaster;
+    internal static bool UsesLockedAim(EngineerController caster) => caster && lockedCaster == caster;
 
-        GameObject animation = pool.Get(animationPrefab);
-        if (!animation) yield break;
-        animation.transform.SetPositionAndRotation(target, Quaternion.Euler(0f, 0f, angle));
+    internal static GameObject PlayCastAnimation(GameObject animationPrefab, GameObject spellPrefab,
+        EngineerController caster, SpellDefinition definition, Vector3 target, Quaternion rotation)
+    {
+        GameObject animation = GameObjectPool.Instance.Get(animationPrefab);
+        if (!animation) return null;
+        animation.transform.SetPositionAndRotation(target, rotation);
         SpriteRenderer castRenderer = animation.GetComponent<SpriteRenderer>();
         SpriteRenderer casterRenderer = caster.GetComponentInChildren<SpriteRenderer>();
         if (castRenderer && casterRenderer)
@@ -110,77 +77,61 @@ public static class EngineerSpellCaster
             animator.Play(0, 0, 0f);
         }
 
-        if (castRenderer && spellPrefab.TryGetComponent<PaintedSpellVisual>(out var artwork))
+        if (castRenderer && spellPrefab.TryGetComponent<ISpellCastWindup>(out var windup))
+            windup.PlayWindup(castRenderer, definition.DirectCastTime);
+        else if (castRenderer && spellPrefab.TryGetComponent<ISpellCastGlyphArt>(out var artwork))
         {
             if (!animation.TryGetComponent<SpellCastGlyph>(out var glyph))
                 glyph = animation.AddComponent<SpellCastGlyph>();
             glyph.Begin(artwork, castRenderer, definition.DirectCastTime);
         }
-        yield return new WaitForSeconds(definition.DirectCastTime);
-        pool.Release(animation);
-
-        if (caster && GameObjectPool.Instance)
-            SpawnInstance(GameObjectPool.Instance, spellPrefab, caster, definition, target, true, angle);
+        return animation;
     }
 
-    private static bool SpawnInstance(
-        GameObjectPool pool,
-        GameObject castPrefab,
-        EngineerController caster,
-        SpellDefinition definition,
-        Vector3 target,
-        bool fromEngineer,
-        float angle)
+    internal static GameObject SpawnLocked(GameObject prefab, EngineerController caster,
+        SpellDefinition definition, Vector3 target, Vector3 position, Quaternion rotation,
+        GameObjectProperty unit, int spawnVersion)
     {
-        GameObject instance = pool.Get(castPrefab);
-        if (!instance) return false;
-
-        Vector3 position = definition.DeliveryType == SpellDeliveryType.DirectSpawn
-            ? target
-            : fromEngineer ? caster.ShootPoint + definition.SpawnOffset : Vector3.zero;
-        instance.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, angle));
-
-        if (definition.DeliveryType == SpellDeliveryType.DirectSpawn)
+        var pool = GameObjectPool.Instance;
+        if (!pool || !prefab) return null;
+        var instance = pool.Get(prefab);
+        if (!instance) return null;
+        instance.transform.SetPositionAndRotation(position, rotation);
+        var previous = lockedCaster;
+        lockedCaster = caster;
+        try
         {
-            IEngineerDirectSpellInstance direct = instance.GetComponent(
-                typeof(IEngineerDirectSpellInstance)) as IEngineerDirectSpellInstance;
-            if (direct != null)
+            if (instance.TryGetComponent<ISpellUnitTarget>(out var selected))
+            {
+                if (selected.BeginOnUnit(caster, unit, spawnVersion)) return instance;
+            }
+            else if (instance.TryGetComponent<IEngineerDirectSpellInstance>(out var direct))
             {
                 direct.Initialize(caster, definition, target);
-                return true;
+                return instance;
             }
-
-            Debug.LogError("[EngineerSpellCaster] 原地法术预制体根节点缺少 EngineerSpellDirectEffect。", instance);
+            else if (instance.TryGetComponent<IEngineerTargetedSpellInstance>(out var targeted))
+            {
+                if (targeted.TryInitialize(caster, definition, target)) return instance;
+            }
+            else if (instance.TryGetComponent<IEngineerAimedSpellInstance>(out var aimed))
+            {
+                aimed.Initialize(caster, definition, target);
+                return instance;
+            }
+            else if (instance.TryGetComponent<IEngineerSpellInstance>(out var spell))
+            {
+                spell.Initialize(caster, definition);
+                return instance;
+            }
+            else Debug.LogError("[EngineerSpellCaster] 法术预制体根节点缺少施法执行器。", prefab);
             pool.Release(instance);
-            return false;
+            return null;
         }
-
-        if (instance.TryGetComponent<IEngineerTargetedSpellInstance>(out var targeted))
+        finally
         {
-            if (targeted.TryInitialize(caster, definition, target)) return true;
-            pool.Release(instance);
-            return false;
+            lockedCaster = previous;
         }
-
-        IEngineerAimedSpellInstance aimed = instance.GetComponent(
-            typeof(IEngineerAimedSpellInstance)) as IEngineerAimedSpellInstance;
-        if (aimed != null)
-        {
-            aimed.Initialize(caster, definition, target);
-            return true;
-        }
-
-        IEngineerSpellInstance spell = instance.GetComponent(
-            typeof(IEngineerSpellInstance)) as IEngineerSpellInstance;
-        if (spell != null)
-        {
-            spell.Initialize(caster, definition);
-            return true;
-        }
-
-        Debug.LogError("[EngineerSpellCaster] 法术预制体根节点缺少施法执行器。", instance);
-        pool.Release(instance);
-        return false;
     }
 }
 

@@ -14,7 +14,6 @@ GameObject:
   - component: {fileID: 7466191283010388899}
   - component: {fileID: 7350000000000000004}
   - component: {fileID: 7350000000000000005}
-  - component: {fileID: 11403571}
   m_Layer: 0
   m_Name: Strange mine
   m_TagString: Untagged
@@ -34,8 +33,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7350000000000000002}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7855966433442511988
@@ -111,90 +109,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!1 &7350000000000000001
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7350000000000000002}
-  - component: {fileID: 7350000000000000003}
-  m_Layer: 0
-  m_Name: WarningCircle
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7350000000000000002
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7350000000000000001}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.7142857, y: 0.7142857, z: 0.7142857}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6917626956920739033}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &7350000000000000003
-SpriteRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7350000000000000001}
-  m_Enabled: 0
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 495858691
-  m_SortingLayer: 3
-  m_SortingOrder: -1
-  m_Sprite: {fileID: -2115857798, guid: 93d9e498acde7284088fdab505a71dad, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.45}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
-  m_SpriteSortPoint: 0
 --- !u!114 &7350000000000000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -208,6 +122,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   duration: 5
+  woundSprite: {fileID: 21300000, guid: c369144e49fb42ce93da2b14a7ba7c81, type: 3}
 --- !u!114 &7350000000000000005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -221,7 +136,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   traumaBuff: {fileID: 7350000000000000004}
-  warningCircle: {fileID: 7350000000000000003}
   radius: 4.5
   duration: 5
   tickInterval: 0.5
@@ -235,29 +149,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 6686671311617844648}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 06dc24b120e341ff9f03cfa26d17f001, type: 3}
+  m_Script: {fileID: 11500000, guid: 32e1aa9fbeb84e3aaf394c0830dfc7ef, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  style: 4
-  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
-  warningCircle: {fileID: 7350000000000000003}
---- !u!114 &11403571
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6686671311617844648}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3c62bc882d24ad3a29647be847af79b, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  motif: 5
-  resting: {fileID: 21300000, guid: 392895bbe9704d398f5a6c946be78a2e, type: 3}
-  energized: {fileID: 21300000, guid: a91457955fd54e3ab34564f93fede9da, type: 3}
-  fragment: {fileID: 21300000, guid: e60f1719939445d596d59e0bffd773cd, type: 3}
-  legacyBody: {fileID: 7855966433442511988}
-  inkMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  atlas: {fileID: 2100000, guid: 99609bf4156b4350b100904fabba55fb, type: 2}
+  castGlyph: {fileID: 21300000, guid: e60f1719939445d596d59e0bffd773cd, type: 3}
+  glyphMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   accent: {fileID: 8300000, guid: 31624947e6ed43e69fe295577134a1bc, type: 3}
-  size: 2.65

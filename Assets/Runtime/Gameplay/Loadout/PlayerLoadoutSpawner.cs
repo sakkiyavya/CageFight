@@ -30,8 +30,9 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
     /// <summary>生成当前选择；资源未预载或配置无效时返回 false。</summary>
     public bool SpawnSelectedEngineer()
     {
-        if (spawnedEngineer) return true;
-        if (doNotSpawnIfEngineerExists && EngineerController.Active) return true;
+        if (spawnedEngineer && spawnedEngineer.activeInHierarchy) return true;
+        var active = EngineerController.Active;
+        if (doNotSpawnIfEngineerExists && active && active.isActiveAndEnabled) return true;
         if (!loadout || !loadout.TryGetSelectedEngineer(out EngineerDefinition engineer))
         {
             Debug.LogError("[PlayerLoadoutSpawner] 未能解析当前工程师。", this);
@@ -47,10 +48,20 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
             return false;
         }
 
-        // 图鉴“获得”标记：玩家出战该工程师即视为已获得，解锁对应图鉴。
-        BookProgress.MarkOwned(engineer.PrefabKey);
-
         spawnedEngineer = pool.Get(prefab);
+        if (!spawnedEngineer)
+        {
+            Debug.LogError("[PlayerLoadoutSpawner] 对象池无法生成工程师。", this);
+            return false;
+        }
+        EngineerController controller = spawnedEngineer.GetComponent<EngineerController>();
+        if (!controller || !controller.isActiveAndEnabled)
+        {
+            Debug.LogError("[PlayerLoadoutSpawner] 工程师预制体缺少已启用的 EngineerController。", spawnedEngineer);
+            pool.Release(spawnedEngineer);
+            spawnedEngineer = null;
+            return false;
+        }
 
         // 出生点规则：大本营前（正面朝向敌方一侧的外沿 + 小间距）。
         // 场景配置的 engineerSpawnPoint 只在大本营缺失时作为兜底。
@@ -59,7 +70,7 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
         Quaternion spawnRot = spawnTransform.rotation;
 
         GameObject mainBase = StageObjectInstantiator.LastFriendlyMainBase;
-        if (mainBase != null)
+        if (mainBase && mainBase.activeInHierarchy)
         {
             GameObjectProperty baseProp = mainBase.GetComponent<GameObjectProperty>();
             float halfWidth = baseProp != null
@@ -69,7 +80,7 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
             spawnRot = Quaternion.identity;
         }
 
-        spawnedEngineer.transform.SetPositionAndRotation(spawnPos, spawnRot);
+        controller.PlaceAtSpawn(spawnPos, spawnRot);
 
         // 等级上下文注入：出战单位按玩家成长等级结算 Buff 等级（队伍固定为 1）。
         GameObjectProperty engineerProp = spawnedEngineer.GetComponent<GameObjectProperty>();
@@ -80,15 +91,8 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
             engineerProp.attackMagicLevel = Mathf.Max(1, UserGlobalInfo.Instance.AttackMagicLevel);
         }
 
-        EngineerController controller = spawnedEngineer.GetComponent<EngineerController>();
-        if (!controller)
-        {
-            Debug.LogError("[PlayerLoadoutSpawner] 工程师预制体缺少 EngineerController。", spawnedEngineer);
-            pool.Release(spawnedEngineer);
-            spawnedEngineer = null;
-            return false;
-        }
-
+        // 图鉴“获得”标记：玩家出战该工程师即视为已获得，解锁对应图鉴。
+        BookProgress.MarkOwned(engineer.PrefabKey);
         EngineerWeaponEquipment.Apply(controller, UserGlobalInfo.Instance ? UserGlobalInfo.Instance.EquippedEngineerWeaponIndex : 0);
         SpawnRaceEffect(controller, resourceManager, pool);
         return true;

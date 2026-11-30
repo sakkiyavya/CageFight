@@ -3,8 +3,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// 训练面板的单个兵种槽位：显示兵种头像，未解锁/未拥有时整体暗淡并禁止点击，
-/// 点击已解锁兵种时转发给所属面板开始训练。
+/// 训练面板的单个兵种槽位：显示兵种头像，训练条件未满足时整体暗淡并禁止点击。
+/// 点击可用兵种时转发给所属面板开始训练。
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class TroopTrainingSlot : MonoBehaviour, IPointerClickHandler

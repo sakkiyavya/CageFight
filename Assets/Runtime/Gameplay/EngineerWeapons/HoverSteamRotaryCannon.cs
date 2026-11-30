@@ -197,7 +197,7 @@ internal sealed class HoverSteamRotaryCannon : MonoBehaviour
         obj.transform.localScale = Vector3.one * 1.72f;
         obj.GetComponent<SpriteRenderer>().sprite = art.Tracer;
         rounds.Add(round);
-        round.LaunchTracer(owner, direction, EngineerWeaponEquipment.AttackDamage(stats, config.damageMultiplier),
+        round.LaunchTracer(owner, direction, EngineerWeaponEquipment.AttackDamage(stats.side, config.baseDamage, config.damageMultiplier),
             config.shotSpeed, config.range, config.knockback, config.targetLayers, recycle, impact);
         burstShots++;
         float interval = UniversalEngineerWeaponSettings.RotaryCannon.ShotInterval(burstShots);

@@ -36,7 +36,7 @@ public sealed class TroopDefinition : ScriptableObject
     [SerializeField, Min(.1f)] private float cooldown = 5f;
     [SerializeField, Min(0), Tooltip("选定本兵种后每秒扣除的资源获取量（维护费）")]
     private int upkeep;
-    [SerializeField, Tooltip("勾选后，该兵种需要玩家拥有后才能训练（未拥有时头像暗淡）")]
+    [SerializeField, Tooltip("勾选后，该兵种仅在玩家拥有时显示于训练面板并可解锁训练")]
     private bool requiresOwnership;
 
     [Header("资源")]

@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4ae0330d3524d8783ec0cdeb30a9448, type: 3}
+  m_Name: ShopGiftPackCatalog
+  m_EditorClassIdentifier: 
+  showAdventure: 1
+  tabTitle: "\u793C\u5305"
+  adventureTitle: "\u5192\u9669\u793C\u5305"
+  offers:
+  - visible: 1
+    title: "\u51FA\u5F81\u8865\u7ED9"
+    description: 
+    artwork: 0
+    image: {fileID: 0}
+    payment: 2
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds: []
+    weaponIndices: 
+    goldBars: 400
+    diamonds: 200
+    unlockCondition: 2
+    requiredVideoCount: 1
+    requiredChapterId: 1
+    requiredStageId: 1
+    requiredStageNumber: 1
+  artworkPresets:
+  - artwork: 4
+    sprite: {fileID: 21300000, guid: eb45395599744cc9b34d92990c348b81, type: 3}
+  - artwork: 5
+    sprite: {fileID: 21300000, guid: 73a3c08d3d7843d9bb596bb052094454, type: 3}
+  - artwork: 6
+    sprite: {fileID: 21300000, guid: 73b08ef1e0b349b79b3c93f7eaf8289c, type: 3}
+  - artwork: 7
+    sprite: {fileID: 21300000, guid: 204765c7427f476e9fd82af1f10f04c3, type: 3}
+  - artwork: 8
+    sprite: {fileID: 21300000, guid: 34d0d01b2a074750b2b228a4a30e38d3, type: 3}

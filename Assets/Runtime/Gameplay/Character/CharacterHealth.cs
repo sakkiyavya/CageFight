@@ -31,15 +31,16 @@ public class CharacterHealth : MonoBehaviour, ICollide
     [SerializeField, Min(1f), Tooltip("果冻强度的放大上限：击退值远超参考值时，果冻最多放大到基准的该倍数（防止缩放反向）")]
     private float jellyMaxFactor = 3f;                                                                  // 果冻强度放大上限。
     
-    [SerializeField, Tooltip("死亡掉落期间的旋转角速度（度/秒）")]
+    [SerializeField, Tooltip("死亡翻滚的基础角速度（度/秒），每个单位会按抛飞节奏变化")]
     private float deathAngularSpeed = 180f;                                                             // 死亡掉落期间的旋转角速度。
     [SerializeField, Tooltip("死亡掉落结束时的透明度（半透明）")]
     private float deathFadeAlpha = 0.5f;                                                                // 死亡掉落结束时的透明度。
     [SerializeField, Tooltip("死亡掉落结束时的变黑系数（0.4 = 亮度降到 40%）")]
     private float deathDarkFactor = 0.4f;                                                               // 死亡掉落结束时的变暗系数。
-    private float deathParabolaAcceleration = -50f;                                                     // 死亡抛物线的纵向加速度。
-    private Vector2 deathInitialVelocity = new Vector2(4f, 20f);                                        // 死亡抛飞的水平和纵向初速度。
-    private float deathEffectDuration = 1f;                                                             // 死亡抛飞效果持续时间。
+    // 表现单独取样，群体阵亡的错落节奏不消耗战斗判定使用的随机数。
+    private static readonly System.Random DropVariation = new System.Random(1543);
+    private Vector3 _deathStartPosition;
+    private Quaternion _deathStartRotation;
     private GameObjectProperty _prop;                                                                   // 提供生命、阵营、击退和状态数据的角色属性。
     private float hideTime = -1f;                                                                       // 血条自动隐藏时间，负数表示未计时。
     private Coroutine _hitEffectCoroutine;                                                              // 当前受击闪色与形变协程。
@@ -107,6 +108,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
         {
             StopCoroutine(_deathEffectCoroutine);
             _deathEffectCoroutine = null;
+            transform.SetPositionAndRotation(_deathStartPosition, _deathStartRotation);
         }
         RestoreOriginalColors();
         RestoreHitTransform();
@@ -289,7 +291,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
             hideTime = -1f;
         }
 
-        if (_prop != null && _prop.maxHp > 0 &&
+        if (_deathEffectCoroutine == null && _prop != null && _prop.maxHp > 0 &&
             _prop.currentHp <= _prop.maxHp * 0.3f)
         {
             // 只查一次：重伤状态随单位生命周期常驻，缓存引用即可。
@@ -471,7 +473,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
             RestoreOriginalColors();
             RestoreHitTransform();
         }
-        _deathEffectCoroutine = StartCoroutine(DeathEffectCoroutine(damage, useRepelPath));
+        StartDeathDrop(damage, useRepelPath);
     }
 
     /// <summary>
@@ -672,8 +674,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
 
         Damage presentation = Damage.DefaultDamage;
         presentation.collideDir = direction;
-        _deathEffectCoroutine = StartCoroutine(DeathEffectCoroutine(presentation, false, true));
-        return deathEffectDuration;
+        return StartDeathDrop(presentation, false, true);
     }
 
     internal static Vector3 DeathDropOffset(float horizontalSpeed, float verticalSpeed, float acceleration, float time)
@@ -681,61 +682,68 @@ public class CharacterHealth : MonoBehaviour, ICollide
         return new Vector3(horizontalSpeed * time, verticalSpeed * time + .5f * acceleration * time * time, 0f);
     }
 
-    private IEnumerator DeathEffectCoroutine(Damage damage, bool useRepelPath, bool victoryPresentation = false)
+    private float StartDeathDrop(Damage damage, bool useRepelPath, bool victoryPresentation = false)
     {
-        Vector3 startPosition = transform.position;
-        Quaternion startRotation = transform.rotation;
-        Vector3 startScale = transform.localScale;
-        int direction = GetDeathDirection(damage);
-        float horizontalSpeed = Mathf.Abs(deathInitialVelocity.x) * direction;
-        useRepelPath &= _prop.isRepel && _prop.repelInitialized;
-        Vector3 repelControl = _prop.repelControl;
-        Vector3 repelEnd = _prop.repelEnd;
-        float repelDuration = _prop.repelDuration;
-        float elapsed = 0f;
+        _deathStartPosition = transform.position;
+        _deathStartRotation = transform.rotation;
+        bool knockedBack = useRepelPath && _prop.isRepel && _prop.repelInitialized && Mathf.Abs(_prop.repelDistance) > .001f;
+        float repelDuration = knockedBack ? _prop.repelDuration : 0f;
+        float flightDuration = victoryPresentation ? 1f : Mathf.Lerp(.86f, 1.22f, (float)DropVariation.NextDouble());
+        int direction = knockedBack ? (int)Mathf.Sign(_prop.repelDistance) : GetDeathDirection(damage);
+        _deathEffectCoroutine = StartCoroutine(DeathEffectCoroutine(direction, repelDuration, flightDuration, victoryPresentation));
+        return repelDuration + flightDuration;
+    }
 
-        while (elapsed < deathEffectDuration)
+    private IEnumerator DeathEffectCoroutine(int direction, float repelDuration, float flightDuration, bool victoryPresentation)
+    {
+        Vector3 startPosition = _deathStartPosition;
+        Vector3 repelControl = _prop.repelControl;
+        Vector3 launchPosition = repelDuration > 0f ? _prop.repelEnd : startPosition;
+        float apexTime = flightDuration * .39f;
+        float height = Mathf.Lerp(3.6f, 6.3f, (float)DropVariation.NextDouble());
+        float acceleration = -2f * height / (apexTime * apexTime);
+        float verticalSpeed = -acceleration * apexTime;
+        float horizontalSpeed = direction * Mathf.Lerp(2.5f, 5.8f, (float)DropVariation.NextDouble());
+        float spin = -direction * deathAngularSpeed * Mathf.Lerp(2.1f, 3.2f, (float)DropVariation.NextDouble());
+        float duration = repelDuration + flightDuration;
+
+        for (float elapsed = 0f; elapsed < duration;)
         {
-            float time = elapsed;
-            if (useRepelPath)
+            float flightTime = elapsed - repelDuration;
+            Vector3 position;
+            if (flightTime < 0f)
             {
-                float progress = Mathf.Clamp01(time / repelDuration);
+                // 保留武器实际击退轨迹，气压拳在这段路径上仍能撞到后排。
+                float progress = elapsed / repelDuration;
                 Vector3 startToControl = Vector3.Lerp(startPosition, repelControl, progress);
-                Vector3 controlToEnd = Vector3.Lerp(repelControl, repelEnd, progress);
-                transform.position = Vector3.Lerp(startToControl, controlToEnd, progress);
+                Vector3 controlToEnd = Vector3.Lerp(repelControl, launchPosition, progress);
+                position = Vector3.Lerp(startToControl, controlToEnd, progress);
             }
             else
             {
-                transform.position = startPosition + DeathDropOffset(
-                    horizontalSpeed, deathInitialVelocity.y, deathParabolaAcceleration, time);
+                if (repelDuration > 0f) _prop.isRepel = false;
+                position = launchPosition + DeathDropOffset(horizontalSpeed, verticalSpeed, acceleration, flightTime);
             }
-
-            float delta = victoryPresentation ? Time.unscaledDeltaTime : Time.deltaTime;
-            if (!useRepelPath || time < repelDuration)
-                transform.Rotate(Vector3.forward, deathAngularSpeed * delta);
-
-            // 死亡掉落过程渐隐：逐渐变半透明、变黑一点。
-            SetDeathColor(Mathf.Clamp01(elapsed / deathEffectDuration));
-            elapsed += delta;
+            transform.SetPositionAndRotation(position, _deathStartRotation * Quaternion.Euler(0f, 0f, spin * elapsed));
+            if (flightTime > apexTime)
+                SetDeathColor(Mathf.InverseLerp(apexTime, flightDuration, flightTime));
             yield return null;
+            elapsed += victoryPresentation ? Time.unscaledDeltaTime : Time.deltaTime;
         }
 
-        RestoreOriginalColors();
-        transform.position = startPosition;
-        transform.rotation = startRotation;
-        transform.localScale = startScale;
-        _deathEffectCoroutine = null;
         ReleaseAfterDeath();
     }
 
     /// <summary>
-    /// 优先根据伤害来源与角色的水平相对位置确定抛飞方向；
-    /// 来源无效或重合时退回使用碰撞方向。
+    /// 击退和工程师武器沿实际命中方向抛飞（包括回程弹和爆心背面）。
+    /// 其他伤害优先使用来源与角色的相对位置。
     /// </summary>
     /// <param name="damage">包含来源对象和碰撞方向的伤害数据。</param>
     /// <returns>-1 表示向左抛飞，1 表示向右抛飞。</returns>
     private int GetDeathDirection(Damage damage)
     {
+        if (damage.collideDir != 0 && (damage.repel != 0f || (damage.source && damage.source.TryGetComponent<EngineerController>(out _))))
+            return damage.collideDir > 0 ? 1 : -1;
         if (damage.source != null)
         {
             float sourceToCharacter = transform.position.x - damage.source.transform.position.x;
@@ -753,10 +761,8 @@ public class CharacterHealth : MonoBehaviour, ICollide
     private void ReleaseAfterDeath()
     {
         GameObjectPool pool = GameObjectPool.Instance;
-        if (pool == null)
-            return;
-
-        pool.Release(gameObject);
+        if (pool != null) pool.Release(gameObject);
+        else Destroy(gameObject);
     }
 
     /// <summary>

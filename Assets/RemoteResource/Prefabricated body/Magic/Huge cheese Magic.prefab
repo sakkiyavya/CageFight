@@ -11,10 +11,8 @@ GameObject:
   - component: {fileID: 814785020123244401}
   - component: {fileID: 2508622484193065374}
   - component: {fileID: 5636462542060309207}
-  - component: {fileID: 1988376224162490548}
   - component: {fileID: 7330000000000000001}
   - component: {fileID: 7330000000000000002}
-  - component: {fileID: 11403571}
   m_Layer: 0
   m_Name: Huge cheese Magic
   m_TagString: Untagged
@@ -89,27 +87,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!95 &1988376224162490548
-Animator:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8679414336173057165}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: bb67748d1659fa6468a66e0bd6f738f4, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!114 &7330000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -122,6 +99,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e069fc0a3e65015458ce9e9daf2b3186, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  growthMaterial: {fileID: 2100000, guid: 5b93879e2e4640aabb71bc61a6496409, type: 2}
   duration: 10
 --- !u!114 &7330000000000000002
 MonoBehaviour:
@@ -147,28 +125,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 8679414336173057165}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 06dc24b120e341ff9f03cfa26d17f001, type: 3}
+  m_Script: {fileID: 11500000, guid: 2d66b59f734c404ab656bc41c0974d17, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  style: 1
-  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
---- !u!114 &11403571
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8679414336173057165}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3c62bc882d24ad3a29647be847af79b, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  motif: 2
-  resting: {fileID: 21300000, guid: 2323f8edbbbd46a9965f07d2c1a252b8, type: 3}
-  energized: {fileID: 21300000, guid: 451fed4d1b074aeda2a2fa81718c6237, type: 3}
-  fragment: {fileID: 21300000, guid: e3064313aad3413e914a297872e35c13, type: 3}
-  legacyBody: {fileID: 5636462542060309207}
-  inkMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  atlas: {fileID: 2100000, guid: ff274b72450043ce8c58354f3616466c, type: 2}
   accent: {fileID: 8300000, guid: b88cb25c10914420b4afd4cbe84528ba, type: 3}
-  size: 2.5

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -10,8 +11,10 @@ using UnityEngine;
 /// 实现 IEngineerDirectSpellInstance，由 EngineerSpellCaster 以对象池方式生成。
 /// </summary>
 [RequireComponent(typeof(Animator))]
-public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstance
+public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea
 {
+    public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(radius);
+
     [Header("直伤")]
     [SerializeField, Min(0)]
     private int baseDamage = 150;           // 基础大量伤害（等级跟随的基准）。
@@ -36,10 +39,6 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
     [SerializeField, ResourceKey(typeof(AudioClip))]
     private string damageAudioKey = "BOOM.LV.3"; // 伤害帧音效资源键。
 
-    [Header("警示圈")]
-    [SerializeField]
-    private SpriteRenderer warningCircle;   // 释放警示圈渲染器（子物体，显示伤害范围）。
-
     private Animator animator;
     private SpriteRenderer body;
 
@@ -49,9 +48,10 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
     private bool damageDealt;
     private bool finished;
 
-    private static readonly Collider2D[] hitBuffer = new Collider2D[32];
+    private readonly List<Collider2D> hitBuffer = new List<Collider2D>(32);
+    private readonly HashSet<GameObjectProperty> struckUnits = new HashSet<GameObjectProperty>();
 
-    private SpellFieldVisual visual;
+    private CrystalPressVisual visual;
 
     private void Awake()
     {
@@ -79,8 +79,8 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
             animator.enabled = false;
         if (body != null)
             body.enabled = true;
-        if (warningCircle != null)
-            warningCircle.enabled = false;
+        hitBuffer.Clear();
+        struckUnits.Clear();
     }
 
     /// <summary>
@@ -95,21 +95,12 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
         }
 
         transform.position = target;
-        if (visual) visual.Begin(target, radius);
+        if (visual) visual.Begin(target, radius, body);
         casterSide = caster.Side;
         casterObject = caster.gameObject;
         startedAt = Time.time;
         damageDealt = false;
         finished = false;
-
-        // 显示警示圈并按其视觉范围缩放：警示圈半径与伤害半径一致。
-        if (warningCircle != null && warningCircle.sprite != null)
-        {
-            float spriteRadius = warningCircle.sprite.bounds.extents.x;
-            float scale = spriteRadius > 0.001f ? radius / spriteRadius : 1f;
-            warningCircle.transform.localScale = new Vector3(scale, scale, 1f);
-            warningCircle.enabled = true;
-        }
 
         // 立即播放释放动画（伤害与结束由动画帧事件驱动）。
         if (animator != null)
@@ -141,48 +132,39 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
     /// </summary>
     public void DealDamage()
     {
-        if (damageDealt)
+        if (finished || damageDealt)
             return;
 
         damageDealt = true;
-        if (visual) visual.Pulse();
-
-        // 伤害帧：隐藏警示圈。
-        if (warningCircle != null)
-            warningCircle.enabled = false;
-
-        int count = Physics2D.OverlapCircleNonAlloc(
-            transform.position, radius, hitBuffer, targetLayers);
-
+        var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
+        filter.SetLayerMask(targetLayers);
+        int count = Physics2D.OverlapCircle(transform.position, radius, filter, hitBuffer);
+        int damage = Mathf.Max(1, baseDamage + GetLevelBonus());
         for (int i = 0; i < count; i++)
         {
-            Collider2D hit = hitBuffer[i];
-            if (hit == null)
-                continue;
-
-            GameObjectProperty prop = hit.GetComponent<GameObjectProperty>();
-            if (prop == null || prop.isDead || prop.isUntargetable || prop.side == casterSide)
-                continue;
-
-            ICollide collide = hit.GetComponent<ICollide>();
-            if (collide == null)
+            var hit = hitBuffer[i];
+            if (!hit) continue;
+            var prop = hit.GetComponentInParent<GameObjectProperty>();
+            if (!prop || prop.isDead || prop.isUntargetable || prop.side == casterSide ||
+                !prop.TryGetComponent<ICollide>(out var collide) || !struckUnits.Add(prop))
                 continue;
 
             Damage d = Damage.DefaultDamage;
             d.side = casterSide;
             d.source = casterObject;
-            d.target = hit.gameObject;
-            d.initialDamage = Mathf.Max(1, baseDamage + GetLevelBonus());
+            d.target = prop.gameObject;
+            d.initialDamage = damage;
             d.finalDamage = 0;
             d.type = damageType;
             d.repel = repel;
-            d.collideDir = transform.position.x < hit.transform.position.x ? 1 : -1;
-            Vector3 contact = hit.bounds.center;
+            d.collideDir = transform.position.x < prop.transform.position.x ? 1 : -1;
+            Vector3 contact = prop.TryGetComponent<SpriteRenderer>(out var sprite) && sprite.sprite
+                ? sprite.bounds.center : hit.bounds.center;
             Damage result = collide.OnCollide(d);
             if (!result.missed && result.finalDamage > 0 && visual)
-                visual.Contact(contact, prop.GetInstanceID());
+                visual.MarkContact(contact);
         }
-
+        if (visual) visual.Fracture();
         PlayDamageAudio();
     }
 

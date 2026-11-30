@@ -5,7 +5,8 @@ using UnityEngine.UI;
 /// <summary>
 /// 兵营训练选择面板：三排槽位分别对应一/二/三阶兵种，按兵营等级逐步解锁。
 /// 面板与槽位均由预制体预先配置（不动态创建 UI）；运行时只填充当前选中建筑提供的兵种，
-/// 未解锁、未拥有或维护费不足的兵种头像暗淡显示且不可点击，点击后交由建筑开始训练并自动关闭面板。
+/// 未拥有的兵种隐藏。已拥有的兵种若等级或维护费未达要求，头像暗淡显示且不可点击。
+/// 点击可用兵种后交由建筑开始训练并自动关闭面板。
 /// 关闭按钮由本组件自身处理（面板级 IPointerClickHandler），不依赖 Button 事件绑定。
 /// </summary>
 [DisallowMultipleComponent]
@@ -214,7 +215,7 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
         gameObject.SetActive(false);
     }
 
-    /// <summary>按三排阶数填充全部槽位；无选中建筑时隐藏所有槽位。</summary>
+    /// <summary>按三排阶数填充已拥有或默认可用的兵种；其余槽位隐藏。</summary>
     public void Refresh()
     {
         if (!activeBuilding)
@@ -230,7 +231,7 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
             {
                 if (!slot || slot.Row != row) continue;
 
-                TroopDefinition troop = activeBuilding.GetTroop(row, filled);
+                TroopDefinition troop = activeBuilding.GetOwnedTroop(row, filled);
                 if (troop != null)
                 {
                     filled++;

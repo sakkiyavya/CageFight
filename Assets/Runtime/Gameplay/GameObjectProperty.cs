@@ -295,22 +295,32 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     internal float GiantHealth;
     internal int AshHp;
 
-    private float giantScale = 1f, concentratedScale = 1f;
+    [SerializeField, Tooltip("Optional grounded sprite used while receiving giant growth.")]
+    internal Sprite giantBracePose;
+    private Vector2 giantSize = Vector2.one;
+    private float concentratedScale = 1f;
     private Vector3 unmodifiedScale;
 
     internal void SetBuffScale(bool giant, float factor)
     {
-        if (giantScale == 1f && concentratedScale == 1f)
+        if (giant) SetGiantSize(factor, factor);
+        else ApplyBuffSize(giantSize, factor);
+    }
+
+    internal void SetGiantSize(float width, float height)
+        => ApplyBuffSize(new Vector2(width, height), concentratedScale);
+
+    private void ApplyBuffSize(Vector2 nextSize, float concentration)
+    {
+        if (giantSize.Equals(Vector2.one) && concentratedScale == 1f)
         {
-            if (factor == 1f)
-                return;
+            if (nextSize.Equals(Vector2.one) && concentration == 1f) return;
             unmodifiedScale = transform.localScale;
         }
-
-        if (giant) giantScale = factor;
-        else concentratedScale = factor;
-        Vector3 scale = unmodifiedScale * (giantScale * concentratedScale);
-        scale.x = Mathf.Abs(scale.x) * (isFacingLeft ? -1f : 1f);
+        giantSize = nextSize;
+        concentratedScale = concentration;
+        Vector3 scale = unmodifiedScale * (giantSize.y * concentration);
+        scale.x = Mathf.Abs(unmodifiedScale.x) * giantSize.x * concentration * (isFacingLeft ? -1f : 1f);
         transform.localScale = scale;
     }
 

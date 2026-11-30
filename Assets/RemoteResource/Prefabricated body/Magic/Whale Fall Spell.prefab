@@ -60,15 +60,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba0c64fcefcf497898f38482f7426467, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  bodySprite: {fileID: 21300000, guid: 6f44572e015a40d996c90956f529972d, type: 3}
-  tailSprite: {fileID: 21300000, guid: 385eacef14614692925273c5bae03c48, type: 3}
-  finSprite: {fileID: 21300000, guid: 8a8b3a6d2ad641009bfdf84dd724f9af, type: 3}
-  whaleShadow: {fileID: 21300000, guid: f11e41a1bcac4dbf85a6b6ecf6239048, type: 3}
   flukeShadow: {fileID: 21300000, guid: 306359e582594fe38bec9ad837dff4e1, type: 3}
   flukeImprint: {fileID: 21300000, guid: 9175e825a13a41268e0891b95765f63a, type: 3}
-  dustSprite: {fileID: 21300000, guid: c24bcb85c8dd45a5b98d5d156f719d99, type: 3}
-  spriteMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  hullArt: {fileID: 2800000, guid: 3d0ca316fda54582a4e37e0838a0272b, type: 3}
+  flukeCels: {fileID: 2800000, guid: 82ac679454124a69b3b99f48d531041a, type: 3}
+  waterCels: {fileID: 2800000, guid: a870e58e4e5b4bf6bdc67dfd81d692b3, type: 3}
+  surfaceMaterial: {fileID: 2100000, guid: 49f9ec45691749b2b18168d635e5a63a, type: 2}
   effectMaterial: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
   call: {fileID: 8300000, guid: 0f862a287672443eb8655edeef3d37bb, type: 3}
   breach: {fileID: 8300000, guid: eae894c5c7d0472c93b99787a91be462, type: 3}
   impact: {fileID: 8300000, guid: c20388f9bbdd4861ac942ce6ca05ea5b, type: 3}
+  hydraulics: {fileID: 8300000, guid: 3fee506cf0b144d2a362d637d7087c51, type: 3}
+  tailSweep: {fileID: 8300000, guid: a4f305ea2a3d43a181b9594cfb804225, type: 3}
+  undertow: {fileID: 8300000, guid: 759ca613821c42919ec6760deba0c580, type: 3}

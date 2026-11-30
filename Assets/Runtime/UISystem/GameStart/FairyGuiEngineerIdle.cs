@@ -14,6 +14,7 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
     readonly Dictionary<Sprite, NTexture> fullFrames = new Dictionary<Sprite, NTexture>();
 
     GComponent weapon;
+    GComponent emptyWeaponEntry;
     GImage weaponBody, weaponPart;
     readonly GImage[] stormShells = new GImage[UniversalEngineerWeaponSettings.StormOrb.ShellCount];
     const float StormCoreDiameter = 68f;
@@ -24,19 +25,25 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
     GComponent swordLight;
     GGraph swordGleam;
     readonly GGraph[] swordSparks = new GGraph[9];
-    int weaponIndex = -1;
+    int weaponIndex = int.MinValue;
     float weaponStartedAt;
     readonly Dictionary<string, NTexture> weaponTextures = new Dictionary<string, NTexture>();
 
     readonly Dictionary<Texture2D, NTexture> configurableIcons = new Dictionary<Texture2D, NTexture>();
 
-    public void UpdateWeapon(GComponent button, int index, bool visible, Action open)
+    public void UpdateWeapon(GComponent button, int index, bool visible, Action open, GObject anchor = null)
     {
+        if (!visible)
+        {
+            if (weapon != null) weapon.visible = false;
+            return;
+        }
         if (button?.parent == null) return;
         if (weapon == null)
         {
             weapon = new GComponent { name = "EngineerWeaponIdle", opaque = true };
             weapon.SetSize(112, 76);
+            if (anchor != null) weapon.SetScale(1.5f, 1.5f);
             weapon.onClick.Add(() => open());
             weaponBody = new GImage { touchable = false };
             weaponPart = new GImage { touchable = false };
@@ -44,10 +51,10 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             weapon.AddChild(weaponPart);
             button.parent.AddChildAt(weapon, button.parent.GetChildIndex(button) + 1);
         }
-        // Engineers without a dedicated companion still need a weapon selection entry.
-        bool entryOnly = index < 0;
-        if (entryOnly) index = EngineerWeaponEquipment.EchoBellIndex;
-        weapon.alpha = entryOnly ? .55f : 1f;
+        // Older packages use a dimmed bell as the entry for engineers without a physical starter.
+        bool legacyEntry = index < 0 && anchor == null;
+        if (legacyEntry) index = EngineerWeaponEquipment.EchoBellIndex;
+        weapon.alpha = legacyEntry ? .55f : 1f;
         if (weaponIndex != index)
         {
             weaponIndex = index;
@@ -56,11 +63,28 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             bool isStorm = index == EngineerWeaponEquipment.StormOrbIndex;
             weapon.SetSize(isStorm ? 112f + StormHitPaddingX * 2f : 112f,
                 isStorm ? 76f + StormHitPaddingY * 2f : isSword ? 76f + SwordHitPadding * 2f : 76f);
+            weaponBody.visible = index >= 0;
             weaponPart.visible = index == 1 || index == 2;
+            if (emptyWeaponEntry != null) emptyWeaponEntry.visible = index < 0;
             foreach (var shell in stormShells) if (shell != null) shell.visible = index == EngineerWeaponEquipment.StormOrbIndex;
             if (swordLight != null) swordLight.visible = index == EngineerWeaponEquipment.JadeSwordIndex;
             switch (index)
             {
+                case -1:
+                    if (emptyWeaponEntry == null)
+                    {
+                        emptyWeaponEntry = UIPackage.CreateObjectFromURL("ui://cgmenu01homeWeapons")?.asCom;
+                        if (emptyWeaponEntry != null)
+                        {
+                            emptyWeaponEntry.touchable = false;
+                            emptyWeaponEntry.SetPivot(0f, 0f);
+                            float scale = weapon.width / emptyWeaponEntry.width;
+                            emptyWeaponEntry.SetScale(scale, scale);
+                            emptyWeaponEntry.y = (weapon.height - emptyWeaponEntry.height * scale) * .5f;
+                            weapon.AddChild(emptyWeaponEntry);
+                        }
+                    }
+                    break;
                 case 0:
                     SetWeaponPart(weaponBody, "MagnetBody", 0, 12, 81, 56, 0);
                     break;
@@ -116,13 +140,14 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                     break;
             }
         }
-        weapon.visible = visible && weaponBody.texture != null;
+        weapon.visible = index < 0 ? emptyWeaponEntry != null : weaponBody.texture != null;
         if (!weapon.visible) return;
         float t = Time.unscaledTime - weaponStartedAt;
-        float hitPaddingX = (weapon.width - 112f) * .5f;
-        float hitPaddingY = (weapon.height - 76f) * .5f;
-        weapon.SetXY(button.x + button.width + 18f - hitPaddingX,
-            button.y + 22f - hitPaddingY + Mathf.Sin(t * 4.8f) * 4f);
+        Vector2 center = anchor != null ? anchor.xy : new Vector2(button.x + button.width + 74f, button.y + 60f);
+        if (anchor != null && button.rootContainer.hitArea is RectHitTest actorHit)
+            center.x = Mathf.Max(center.x, button.x + actorHit.rect.xMax + weapon.actualWidth * .5f + 10f);
+        float bob = index < 0 ? 0f : Mathf.Sin(t * 4.8f) * 4f * weapon.scaleY;
+        weapon.SetXY(center.x - weapon.actualWidth * .5f, center.y - weapon.actualHeight * .5f + bob);
         if (EngineerWeaponEquipment.IsUniversal(index))
             weaponBody.rotation = (index == EngineerWeaponEquipment.JadeSwordIndex ? -22f : 0f) + Mathf.Sin(t * 4.2f) * 5f;
         if (index == EngineerWeaponEquipment.JadeSwordIndex) UpdateSwordLight(t);
@@ -263,9 +288,18 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
         part.rotation = angle;
     }
 
-    public void Update(GComponent button, EngineerDefinition engineer, Func<Sprite, NTexture> texture)
+    public void Update(GComponent button, EngineerDefinition engineer, Func<Sprite, NTexture> texture,
+        bool fitHitArea = false)
     {
         if (button == null || button.numChildren == 0 || ResourceManager.Instance == null) return;
+        if (engineerId != engineer.Id)
+        {
+            engineerId = engineer.Id;
+            reference = null;
+            if (image != null) image.texture = null;
+            if (fitHitArea && button.GetChild("IdlePreview") is GObject placeholder)
+                placeholder.visible = engineer.Id == "mouse_engineer_1";
+        }
         string[] keys = engineer.IdlePortraitFrameKeys;
         Sprite first = null;
         foreach (string key in keys)
@@ -282,9 +316,8 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             image = new GImage { name = "EngineerIdlePortrait", touchable = false };
             button.AddChild(image);
         }
-        if (engineerId != engineer.Id || reference != first)
+        if (reference != first)
         {
-            engineerId = engineer.Id;
             reference = first;
             startedAt = Time.unscaledTime;
             Rect bounds = VisibleBounds(first);
@@ -292,6 +325,13 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             // One reference point for the whole clip, in Sprite pivot coordinates.
             referenceCenterAndFloor = new Vector2(bounds.center.x - first.pivot.x,
                 bounds.yMin - first.pivot.y);
+            if (fitHitArea)
+            {
+                float width = Mathf.Max(slot.width, bounds.width * pixelsToUi);
+                button.rootContainer.hitArea = new RectHitTest {
+                    rect = new Rect(slot.x + (slot.width - width) * .5f, slot.y, width, slot.height)
+                };
+            }
         }
 
         Sprite frame = first;

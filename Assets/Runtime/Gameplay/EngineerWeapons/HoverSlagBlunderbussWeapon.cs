@@ -292,7 +292,7 @@ internal sealed class HoverSlagBlunderbussWeapon : MonoBehaviour
 
         damage.type = DamageType.magic;
         damage.repel = Tuning.knockback;
-        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.damageMultiplier);
+        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, Tuning.baseDamage, Tuning.damageMultiplier);
 
         struck.Clear();
         Physics2D.OverlapCircle(origin, range, Tuning.TargetFilter(), nearby);

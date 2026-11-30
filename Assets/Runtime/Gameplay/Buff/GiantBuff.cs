@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,7 +8,6 @@ using UnityEngine;
 /// （目标单位防御魔法等级，敌方取关卡配置、玩家取玩家成长）影响——每级额外 +0.7% 体型/生命、+0.1 抗击退。
 /// 可无限叠加：每层独立计时、独立快照加成，总效果为各层比例相加（如 2 层 = 7% + 7% = 14%）。
 /// 每获得一层巨化时，目标弹动一下并播放配置的获得音效（默认 Huge buff）。
-/// 仅新增本脚本即可生效，不改动任何既有脚本。
 /// </summary>
 public class GiantBuff : BuffBase
 {
@@ -24,6 +22,8 @@ public class GiantBuff : BuffBase
     private float levelAntiRepel = 0.1f;    // 每级局外防御魔法等级额外抗击退加成。
     [SerializeField, Min(0.1f)]
     private float duration = 10f;           // 每层持续时间秒。
+
+    [SerializeField] internal Material growthMaterial;
 
     [Header("获得表现：弹动")]
     [SerializeField, Min(0.01f)]
@@ -122,7 +122,7 @@ public class GiantBuff : BuffBase
 internal class GiantState : MonoBehaviour
 {
     /// <summary>单层巨化快照，施加瞬间锁定加成与临时生命。</summary>
-    private class Layer
+    private struct Layer
     {
         public GiantBuff source;    // 施加该层的实例，用于取消时匹配。
         public float percent;       // 本层快照的体型/生命加成比例。
@@ -138,9 +138,16 @@ internal class GiantState : MonoBehaviour
     private float baseAntiRepel;              // 首层施加时快照的基础抗击退。
 
     private AudioSource soundAudio;           // 获得音效音频源（首层施加时解析）。
-    private Coroutine bounceRoutine;          // 当前正在播放的弹动协程。
-    private float bounceDuration = 0.3f;
-    private float bounceAmount = 0.2f;
+    private Vector2 shown = Vector2.one, from = Vector2.one;
+    private float destination = 1f, motionStart, motionDuration, overshoot;
+    private bool growing, moving;
+    private SpriteRenderer body, wave;
+    private Sprite plantedPose, currentAnimationPose;
+    private Vector3 plantedAt;
+    private bool holdingPose;
+    private MaterialPropertyBlock properties;
+    private static readonly int MainTex = Shader.PropertyToID("_MainTex");
+    private static readonly int Wave = Shader.PropertyToID("_Wave");
     private string soundKey = "";   // 巨化获得音效键（已按需求关闭；恢复播放时填回 "Huge buff"）。
     private float soundVolume = 1f;
     private int soundPriority = 32;
@@ -150,7 +157,6 @@ internal class GiantState : MonoBehaviour
     {
         prop = GetComponent<GameObjectProperty>();
         health = GetComponent<CharacterHealth>();
-        ResolveSoundAudio();
     }
 
     /// <summary>
@@ -186,34 +192,49 @@ internal class GiantState : MonoBehaviour
         if (isFirstLayer)
         {
             baseAntiRepel = prop.antiRepel;
-            bounceDuration = source.BounceDuration;
-            bounceAmount = source.BounceAmount;
             soundKey = source.BuffSoundKey;
             soundVolume = source.BuffSoundVolume;
             soundPriority = source.BuffSoundPriority;
-            ResolveSoundAudio();
+            if (!string.IsNullOrEmpty(soundKey)) ResolveSoundAudio();
         }
 
         int prevMax = prop.maxHp;
         float percent = source.GetTotalPercent(prop);
 
-        layers.Add(new Layer
+        var layer = new Layer
         {
             source = source,
             percent = percent,
             antiBonus = source.GetTotalAntiRepel(prop),
             tempHp = 0,
             expireTime = Time.time + source.Duration,
-        });
-
-        prop.GiantHealth = TotalPercent();
+        };
+        prop.GiantHealth += percent;
         int gain = Mathf.Max(0, prop.maxHp - prevMax);
-        layers[layers.Count - 1].tempHp = gain;
+        layer.tempHp = gain;
+        layers.Add(layer);
 
         ApplyToProp(gain);
         if (isFirstLayer)
             PlayBuffSound();
-        StartBounce();
+        if (source.growthMaterial && !wave)
+        {
+            body = GetComponent<SpriteRenderer>();
+            if (!body) body = GetComponentInChildren<SpriteRenderer>();
+            if (body)
+            {
+                plantedPose = prop.giantBracePose;
+                if (!plantedPose && body.TryGetComponent<StageTexture>(out var texture) && ResourceManager.Instance && !string.IsNullOrEmpty(texture.spriteKey))
+                    plantedPose = ResourceManager.Instance.GetSprite(texture.spriteKey);
+                var node = new GameObject("Giant growth");
+                node.transform.SetParent(body.transform,false);
+                wave = node.AddComponent<SpriteRenderer>();
+                wave.sharedMaterial = source.growthMaterial;
+                wave.enabled = false;
+                properties = new MaterialPropertyBlock();
+            }
+        }
+        StartMotion(true, Mathf.Max(.18f,source.BounceDuration), Mathf.Min(.055f,source.BounceAmount * .22f));
         return true;
     }
 
@@ -236,8 +257,30 @@ internal class GiantState : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (layers.Count > 0 && bounceRoutine == null)
-            prop.SetBuffScale(true, 1f + TotalPercent());
+        if (moving)
+        {
+            float t = Mathf.Clamp01((Time.time-motionStart)/motionDuration);
+            UpdatePlantedPose(t);
+            if (growing)
+            {
+                // Width loads first at the foot pivot, then height rises above the final pose once.
+                float shoulder = Mathf.SmoothStep(0f,1f,t/.66f);
+                float rise = Mathf.SmoothStep(0f,1f,(t-.14f)/.52f);
+                float settle = Mathf.SmoothStep(0f,1f,(t-.66f)/.34f);
+                shown.x = Mathf.Lerp(from.x,destination+overshoot*.55f,shoulder)-overshoot*.55f*settle;
+                shown.y = Mathf.Lerp(from.y,destination+overshoot,rise)-overshoot*settle;
+                DrawWave(t);
+            }
+            else shown = Vector2.Lerp(from,Vector2.one*destination,Mathf.SmoothStep(0,1,t));
+            if (t >= 1f)
+            {
+                shown = Vector2.one*destination;
+                moving = false;
+                if (wave) wave.enabled = false;
+            }
+        }
+        prop.SetGiantSize(shown.x, shown.y);
+        if (!moving && layers.Count == 0) enabled = false;
     }
 
     private void Update()
@@ -254,19 +297,16 @@ internal class GiantState : MonoBehaviour
     {
         Layer layer = layers[index];
         layers.RemoveAt(index);
-        if (!layers.Exists(remaining => remaining.source == layer.source))
-            GetComponent<CharacterHealth>()?.RemoveBuff(layer.source);
+        bool stillRegistered = false;
+        foreach (var remaining in layers)
+            if (remaining.source == layer.source) { stillRegistered = true; break; }
+        if (!stillRegistered) health.RemoveBuff(layer.source);
 
         prop.GiantHealth = TotalPercent();
         // 本层消失：扣除其补齐的临时生命。
         ApplyToProp(-layer.tempHp);
 
-        if (layers.Count == 0)
-        {
-            prop.antiRepel = baseAntiRepel;
-            prop.SetBuffScale(true, 1f);
-            enabled = false;
-        }
+        StartMotion(false,.20f,0f);
     }
 
     /// <summary>
@@ -275,7 +315,6 @@ internal class GiantState : MonoBehaviour
     private void ApplyToProp(int hpDelta)
     {
         prop.antiRepel = Mathf.Max(0f, baseAntiRepel + TotalAnti());
-        prop.SetBuffScale(true, 1f + TotalPercent());
         health.SetHpKeepDeadState(prop.currentHp + hpDelta);
     }
 
@@ -309,32 +348,63 @@ internal class GiantState : MonoBehaviour
             prop.transform);
     }
 
-    /// <summary>
-    /// 启动一次弹动：以衰减正弦在巨化体型基础上做缩放脉冲，结束后精确回到巨化体型。
-    /// 弹动期间若层数变化，每帧按当前层重算，保证结束值正确。
-    /// </summary>
-    private void StartBounce()
+    private void StartMotion(bool adding, float seconds, float extra)
     {
-        if (bounceRoutine != null)
-            StopCoroutine(bounceRoutine);
-
-        bounceRoutine = StartCoroutine(BounceRoutine());
+        ReleasePose();
+        if (body && plantedPose && !prop.isAttack && !prop.isDead && !prop.isRepel)
+        {
+            plantedAt = transform.position;
+            currentAnimationPose = body.sprite;
+            holdingPose = true;
+        }
+        from = shown;
+        destination = 1f + prop.GiantHealth;
+        growing = adding;
+        moving = true;
+        motionStart = Time.time;
+        motionDuration = seconds;
+        overshoot = extra;
+        if (wave) wave.enabled = false;
     }
 
-    private IEnumerator BounceRoutine()
+    // Hold a grounded cel during the size change while the unit is standing still.
+    // Combat and locomotion keep their animation events and take visual priority.
+    private void UpdatePlantedPose(float t)
     {
-        float elapsed = 0f;
-        while (elapsed < bounceDuration)
+        if (!holdingPose) return;
+        if (!body || t >= 1f || prop.isAttack || prop.isDead || prop.isRepel ||
+            (transform.position-plantedAt).sqrMagnitude > .0001f)
         {
-            elapsed += Time.deltaTime;
-            float t = elapsed / bounceDuration;
-            float wave = Mathf.Sin(t * Mathf.PI * 2.5f) * (1f - t);
-            prop.SetBuffScale(true, (1f + TotalPercent()) * (1f + wave * bounceAmount));
-            yield return null;
+            ReleasePose();
+            return;
         }
+        if (body.sprite != plantedPose) currentAnimationPose = body.sprite;
+        body.sprite = plantedPose;
+    }
 
-        prop.SetBuffScale(true, 1f + TotalPercent());
-        bounceRoutine = null;
+    private void ReleasePose()
+    {
+        if (holdingPose && body && body.sprite == plantedPose && currentAnimationPose)
+            body.sprite = currentAnimationPose;
+        holdingPose = false;
+    }
+
+    private void DrawWave(float t)
+    {
+        if (!wave) return;
+        wave.enabled = body && body.enabled && !body.forceRenderingOff && body.sprite && !prop.isDead;
+        if (!wave.enabled) return;
+        var sprite = body.sprite;
+        Bounds b = sprite.bounds;
+        float bottom = body.flipY ? -b.max.y : b.min.y;
+        properties.SetVector(Wave,new Vector4(bottom,1f/Mathf.Max(.001f,b.size.y),t,body.flipX ? -b.center.x : b.center.x));
+        properties.SetTexture(MainTex,sprite.texture);
+        wave.sprite = sprite;
+        wave.flipX = body.flipX;
+        wave.flipY = body.flipY;
+        wave.sortingLayerID = body.sortingLayerID;
+        wave.sortingOrder = body.sortingOrder+1;
+        wave.SetPropertyBlock(properties);
     }
 
     private float TotalPercent()
@@ -360,12 +430,12 @@ internal class GiantState : MonoBehaviour
             foreach (var layer in layers)
                 ownerHealth.RemoveBuff(layer.source);
 
-        if (bounceRoutine != null)
-        {
-            StopCoroutine(bounceRoutine);
-            bounceRoutine = null;
-        }
-
+        if (wave) wave.enabled = false;
+        ReleasePose();
+        moving = false;
+        shown = from = Vector2.one;
+        destination = 1f;
+        if (prop) prop.SetGiantSize(1f,1f);
         RestoreEverything();
     }
 
@@ -379,7 +449,6 @@ internal class GiantState : MonoBehaviour
             prop.GiantHealth = 0f;
             health.SetHpKeepDeadState(prop.currentHp);
             prop.antiRepel = baseAntiRepel;
-            prop.SetBuffScale(true, 1f);
         }
 
         layers.Clear();

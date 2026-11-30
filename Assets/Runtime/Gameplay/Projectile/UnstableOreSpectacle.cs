@@ -1,135 +1,218 @@
 using UnityEngine;
 using static SpellVfxMesh;
 
-/// <summary>Crystal meteor visuals synchronized with flight, landing and the damage frame.</summary>
+// One pooled mesh draws the painted stone, its moving iron plates and the blast cels.
 public sealed class UnstableOreSpectacle : MonoBehaviour
 {
     [SerializeField] Material material;
-    static readonly Color Ember = new Color(1f, .27f, .08f);
-    static readonly Color Amber = new Color(1f, .65f, .16f);
-    static readonly Color Core = new Color(1f, .93f, .72f);
 
-    SpellVfxMesh fx;
-    Vector3 origin, landing;
-    float height, radius, flight, touchdownAt, burstAt, nextFrame;
+    const float SnapTime = .59f;
+    const float RestWidth = 1.03f;
+    const float BurstLife = .75f;
+    const float AtlasSize = 512f;
+    static readonly Rect Stone = new Rect(2, 2, 180, 188);
+    static readonly Rect Fissures = new Rect(186, 2, 180, 188);
+    static readonly Rect LeftPlate = new Rect(370, 2, 96, 77);
+    static readonly Rect RightPlate = new Rect(370, 86, 102, 56);
+    static readonly Rect Splinter = new Rect(416, 145, 48, 52);
+    static readonly int[] FlameTop = { 124, 92, 77 };
+    // Bounds inside each 122 x 81 smoke cel. Keep the same ground anchor through the drift.
+    static readonly Rect[] SmokeBounds = {
+        new Rect(16, 38, 106, 43), new Rect(0, 7, 119, 74),
+        new Rect(18, 0, 94, 80), new Rect(47, 0, 65, 51)
+    };
+    static readonly float[] SmokeStarts = { .12f, .215f, .36f, .55f };
+    static readonly Color Spark = new Color(1f, .46f, .11f);
+
+    SpellVfxMesh mesh;
+    Vector3 landing, previousPosition, trailTip;
+    float radius, touchdownAt, burstAt, nextDraw;
     bool active, landed, exploded;
 
-    public void Begin(Vector3 from, Vector3 to, float arcHeight, float area, SpriteRenderer body)
+    public void Begin(Vector3 target, float area, SpriteRenderer legacyBody)
     {
-        if (!material || !body) return;
-        SpellImpactBatch.Prepare(material);
-        if (fx == null) fx = new SpellVfxMesh(transform, material, body);
-        origin = from;
-        landing = to;
-        height = arcHeight;
+        if (!material || !legacyBody) return;
+        if (mesh == null)
+            mesh = new SpellVfxMesh(transform, material, legacyBody, 6, new Vector2(500f / AtlasSize, 1f - 10f / AtlasSize), initialCapacity: 160);
+        // The legacy Animator still delivers hit and pool-release events.
+        legacyBody.forceRenderingOff = true;
+        landing = target;
+        previousPosition = trailTip = transform.position;
         radius = area;
-        flight = nextFrame = 0;
-        active = true;
         landed = exploded = false;
+        active = true;
+        nextDraw = 0;
+        Draw();
     }
 
-    public void Flight(float progress) => flight = progress;
-    public void Touchdown() { landed = true; touchdownAt = Time.time; nextFrame = 0; }
-    public void Detonate() { exploded = true; burstAt = Time.time; nextFrame = 0; }
+    public void Touchdown()
+    {
+        landed = true;
+        touchdownAt = Time.time;
+        nextDraw = 0;
+    }
+
+    public void Detonate()
+    {
+        exploded = true;
+        burstAt = Time.time;
+        nextDraw = 0;
+    }
 
     void LateUpdate()
     {
-        if (!active || Time.deltaTime <= 0 || Time.time < nextFrame) return;
-        nextFrame = Time.time + 1f / 30f;
-        fx.Begin();
-        if (exploded && Time.time - burstAt >= .77f) { fx.Hide(); active = false; return; }
-        if (exploded) Burst(Time.time - burstAt);
-        else if (landed) Charge(Time.time - touchdownAt);
-        else Meteor();
-        fx.Submit();
+        if (!active || Time.deltaTime <= 0 || Time.time < nextDraw) return;
+        nextDraw = Time.time + 1f / 30f - .0001f;
+        Draw();
     }
 
-    Vector3 Path(float t) => Vector3.Lerp(origin, landing, t) + Vector3.up * (4 * height * t * (1 - t));
-
-    void Meteor()
+    void Draw()
     {
-        Vector3 head = Path(flight);
-        fx.Glow(head, .63f, .62f, Alpha(Ember, .85f));
-        Vector3 span = landing - origin;
-        Vector3 cross = new Vector3(-span.y, span.x).normalized;
-        if (cross.sqrMagnitude < .01f) cross = Vector3.right;
-        float start = Mathf.Max(0, flight - .40f);
-        for (int strand = 0; strand < 2; strand++)
+        float age = Time.time - burstAt;
+        if (exploded && age >= BurstLife) { active = false; mesh.Hide(); return; }
+        mesh.Begin();
+        if (exploded)
         {
-            Color tint = strand == 0 ? Ember : Amber;
-            Vector3 previous = head;
-            const int steps = 12;
-            for (int i = 1; i <= steps; i++)
-            {
-                float u = i / (float)steps;
-                float t = Mathf.Lerp(flight, start, u);
-                float twist = Mathf.Sin(t * 32) * Mathf.Sin(u * Mathf.PI) * (strand == 0 ? .25f : -.25f);
-                Vector3 point = Path(t) + cross * twist;
-                float alpha = 1 - u;
-                fx.Strip(previous, point, .14f * (alpha + 1f / steps), .14f * alpha,
-                    Alpha(tint, alpha * .82f), Alpha(tint, alpha * .66f));
-                fx.Strip(previous, point, .027f, .016f * alpha,
-                    Alpha(Core, alpha * .9f), Alpha(Core, alpha * .58f));
-                if (i % 4 == 0)
-                    fx.Crystal(point + cross * (strand == 0 ? .15f : -.15f), Dir(t * 20),
-                        .21f * alpha + .05f, .047f, Alpha(tint, alpha));
-                previous = point;
-            }
+            Blast(age);
+            LooseIron(Time.time - touchdownAt - SnapTime, Mathf.Clamp01((BurstLife - age) / .19f));
         }
-        fx.Ring(landing, radius * (.34f + flight * .41f), .1f, .48f,
-            Alpha(Ember, .38f + flight * .32f));
+        else if (landed) Charge(Time.time - touchdownAt);
+        else Flight();
+        mesh.Submit();
+    }
+
+    void Flight()
+    {
+        Vector3 head = transform.position;
+        Vector3 tail = Vector3.ClampMagnitude(trailTip - head, .85f);
+        mesh.FeatheredStrip(head + tail, head, 0f, .15f, new Color(.97f, .38f, .07f, .83f));
+        trailTip = previousPosition;
+        previousPosition = head;
+        DrawStone(head, .79f, .79f, transform.eulerAngles.z, 0f, 0f);
     }
 
     void Charge(float age)
     {
-        float t = Mathf.Clamp01(age / .78f);
-        float pull = 1 - t * t;
-        float spin = age * (2.6f + 2.4f * t);
-        fx.Glow(landing, .74f + t * .62f, .4f + t * .36f, Alpha(Ember, .57f + .30f * t));
-        for (int i = 0; i < 4; i++)
-        {
-            float a = spin + i * 1.5708f;
-            float size = radius * (.30f + pull * .63f);
-            fx.Ring(landing, size, .12f, .48f, Alpha(i % 2 == 0 ? Ember : Amber, .8f), a, 1.15f, 10);
-            Vector3 d = Dir(a);
-            Vector3 rim = landing + new Vector3(d.x, d.y * .48f) * size;
-            fx.Crystal(rim, (landing + Vector3.up * .45f - rim).normalized, .42f, .095f, Alpha(Core, .85f));
-            fx.Lightning(rim, landing + Vector3.up * (.27f + t * .71f), .10f, .031f,
-                Mathf.Floor(age * 20) + i * 5, Alpha(Amber, .28f + t * .60f));
-        }
+        float pressure = Mathf.SmoothStep(0f, 1f, age / .77f);
+        float impact = Mathf.Clamp01(1f - age / .16f);
+        float shake = .026f * pressure * Mathf.Sin(age * 63f);
+        float w = RestWidth * (1f + impact * .20f + pressure * .19f);
+        float h = RestWidth * (1f - impact * .26f + pressure * .23f);
+        Vector3 center = landing + new Vector3(shake, h * .515f);
+        DrawStone(center, w, h, shake * 105f, pressure, age);
+        if (age >= SnapTime) LooseIron(age - SnapTime, 1f);
     }
 
-    void Burst(float age)
+    void DrawStone(Vector3 center, float w, float h, float angle, float heat, float age)
     {
-        float t = Mathf.Clamp01(age / .77f);
-        if (t >= 1) return;
-        float fade = (1 - t) * (1 - t);
-        float reach = 1 - Mathf.Pow(1 - t, 3);
-        fx.Glow(landing, .95f + 1.62f * reach, .7f + .55f * reach, Alpha(Ember, fade));
-        fx.Ring(landing, radius * (.15f + 1.06f * reach), .22f * (1 - .5f * t), .48f, Alpha(Ember, fade));
-        if (age > .075f)
-        {
-            float echo = Mathf.Clamp01((age - .075f) / .62f);
-            fx.Ring(landing, radius * (.18f + .9f * (1 - Mathf.Pow(1 - echo, 2))), .10f, .48f,
-                Alpha(Amber, (1 - echo) * .68f), steps: 24);
-        }
+        Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
+        Vector3 right = rotation * Vector3.right;
+        Vector3 up = rotation * Vector3.up;
+        Quad(Stone, center, right * w, up * (h * 392f / 375f), Color.white);
+        if (heat > 0f)
+            Quad(Fissures, center, right * w, up * (h * 392f / 375f),
+                new Color(1f, .56f + .44f * heat, .24f + .65f * heat, heat));
+        if (landed && age >= SnapTime) return;
+        float strain = Mathf.SmoothStep(0f, 1f, (age - .26f) / (SnapTime - .26f));
+        Plate(true, center, right, up, w, h, strain);
+        Plate(false, center, right, up, w, h, strain);
+    }
 
-        float flare = Mathf.Clamp01(1 - age / .35f);
-        float height = 2.3f + reach * 2.3f;
-        Vector3 tip = landing + Vector3.up * height;
-        fx.Strip(landing, tip, .52f * flare, 0, Alpha(Ember, flare), Alpha(Amber, 0));
-        fx.Crystal(landing, Vector3.up, height, .25f * flare, Alpha(Core, flare));
-        for (int i = 0; i < 16; i++)
+    void Plate(bool left, Vector3 center, Vector3 right, Vector3 up, float w, float h, float strain)
+    {
+        // The offsets are the centers of the cropped plates in the 375 x 392 source illustration.
+        float side = left ? -1f : 1f;
+        Vector3 p = center + right * (w * (left ? -87.5f : 81f) / 375f + side * strain * .075f)
+            + up * (h * (left ? 0f : -46f) / 375f);
+        Quaternion bend = Quaternion.Euler(0f, 0f, -side * strain * 9f);
+        Quad(left ? LeftPlate : RightPlate, p, bend * right * (w * (left ? 200f : 213f) / 375f),
+            bend * up * (h * (left ? 160f : 116f) / 375f), Color.white);
+    }
+
+    void LooseIron(float age, float alpha)
+    {
+        // The two heavy halves break loose before ignition and tumble through the blast.
+        for (int i = 0; i < 2; i++)
         {
-            float a = i * 2.39996f;
-            Vector3 d = Dir(a);
-            Vector3 foot = landing + new Vector3(d.x, d.y * .56f) * (age * (2.7f + .61f * (i % 5)));
-            foot += Vector3.up * (age * (2.3f + .21f * (i % 4)) - age * age * 3.5f);
-            fx.Crystal(foot, Dir(a + age * 3), .32f + .12f * (i % 4), .09f,
-                Alpha(i % 3 == 0 ? Amber : Ember, Mathf.Sqrt(fade)));
+            bool left = i == 0;
+            float side = left ? -1f : 1f;
+            float y = (left ? .64f : .49f) + (left ? 3.2f : 4.45f) * age - 6.8f * age * age;
+            float x = side * (.34f + (left ? 2.35f : 2.95f) * age);
+            Vector3 p = landing + new Vector3(x, Mathf.Max(.08f, y));
+            float spin = side * (age * (left ? 360f : 475f) - 9f);
+            Paint(left ? LeftPlate : RightPlate, p, left ? .65f : .68f, left ? .51f : .37f, spin, alpha);
         }
     }
 
-    void OnDisable() { active = false; fx?.Hide(); }
-    void OnDestroy() => fx?.Dispose();
+    void Blast(float age)
+    {
+        float alpha = Mathf.Clamp01((BurstLife - age) / .24f);
+        if (age >= SmokeStarts[0]) DrawSmoke(age);
+        if (age < .22f)
+        {
+            float reach = 1f - Mathf.Pow(1f - Mathf.Clamp01(age / .23f), 3f);
+            int cel = age < .045f ? 0 : age < .095f ? 1 : 2;
+            float width = radius * (.75f + 1.28f * reach);
+            int top = FlameTop[cel] - 1;
+            Rect cell = new Rect(cel * 128, 200 + top, 128, 155 - top);
+            float height = width * cell.height / 128f;
+            Vector3 foot = landing + Vector3.up * (-.20f + width / 128f);
+            Paint(cell, foot + Vector3.up * (height * .5f), width, height, 0f,
+                1f - Mathf.SmoothStep(0f, 1f, (age - .14f) / .08f));
+        }
+
+        for (int i = 0; i < 7; i++)
+        {
+            float side = i % 2 == 0 ? -1f : 1f;
+            float speed = 1.4f + (i * 7 % 5) * .84f;
+            float lift = 2.2f + (i * 3 % 7) * .76f;
+            float x = side * (.12f + speed * age);
+            float y = .32f + lift * age - 8.2f * age * age;
+            if (y < .03f) continue;
+            Vector3 p = landing + new Vector3(x, y);
+            float scale = .15f + (i % 3) * .07f;
+            Vector3 velocity = new Vector3(side * speed, lift - 16.4f * age);
+            float ember = Mathf.Clamp01(1f - age / .32f);
+            mesh.FeatheredStrip(p - velocity * .065f, p, 0f, scale * .26f, Alpha(Spark, ember));
+            Paint(Splinter, p, scale, scale * 1.1f, i * 71f + side * age * 280f, alpha);
+        }
+    }
+
+    void DrawSmoke(float age)
+    {
+        int cel = 0;
+        while (cel + 1 < SmokeStarts.Length && age >= SmokeStarts[cel + 1]) cel++;
+        float blend = Mathf.Clamp01((age - SmokeStarts[cel]) / .045f);
+        if (cel > 0 && blend < 1f) PaintSmokeCel(cel - 1, 1f - blend);
+        float fade = Mathf.Clamp01((BurstLife - age) / .13f);
+        PaintSmokeCel(cel, blend * fade);
+    }
+
+    void PaintSmokeCel(int cel, float alpha)
+    {
+        Rect bounds = SmokeBounds[cel];
+        float unit = radius * 1.53f / 122f;
+        Vector3 center = landing + new Vector3(bounds.center.x - 61f, 77f - bounds.center.y) * unit;
+        Rect tile = new Rect(3 + cel * 128 + bounds.x, 360 + bounds.y, bounds.width, bounds.height);
+        Quad(tile, center, Vector3.right * (unit * bounds.width), Vector3.up * (unit * bounds.height),
+            Alpha(Color.white, alpha));
+    }
+
+    void Paint(Rect tile, Vector3 p, float width, float height, float degrees, float alpha)
+    {
+        Vector3 right = Dir(degrees * Mathf.Deg2Rad);
+        Vector3 up = new Vector3(-right.y, right.x);
+        Quad(tile, p, right * width, up * height, Alpha(Color.white, alpha));
+    }
+
+    void Quad(Rect tile, Vector3 p, Vector3 width, Vector3 height, Color tint)
+    {
+        Vector3 x = width * .5f, y = height * .5f;
+        mesh.TexturedQuad(p - x - y, p - x + y, p + x + y, p + x - y,
+            (tile.xMin + .5f) / AtlasSize, (tile.xMax - .5f) / AtlasSize,
+            1f - (tile.yMax - .5f) / AtlasSize, 1f - (tile.yMin + .5f) / AtlasSize, tint);
+    }
+
+    void OnDisable() { active = false; mesh?.Hide(); }
+    void OnDestroy() => mesh?.Dispose();
 }

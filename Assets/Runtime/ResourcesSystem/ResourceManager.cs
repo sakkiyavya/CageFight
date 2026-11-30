@@ -1191,6 +1191,13 @@ public class ResourceManager : MonoBehaviour
         CurrentState = ResourceState.Unloading;
         Debug.Log("[ResourceManager] 开始卸载关卡资源...");
 
+        // 空闲实例仍引用关卡 AssetBundle 中的贴图、动画等资源。
+        // 释放句柄前移除这些实例，下一局使用重新加载的预制体。
+        var pool = GameObjectPool.Instance;
+        if (pool)
+            foreach (var prefab in _gameObjectDict.Values)
+                pool.ClearPool(prefab);
+
         // 清理缓存字典
         _gameObjectDict.Clear();
         _audioDict.Clear();

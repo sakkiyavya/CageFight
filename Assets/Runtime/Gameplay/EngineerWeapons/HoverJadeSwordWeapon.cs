@@ -368,7 +368,7 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
         damage.side = owner.Side;
         damage.type = DamageType.magic;
         damage.target = target.gameObject;
-        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, multiplier);
+        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, Tuning.baseDamage, multiplier);
         damage.repel = Tuning.knockback;
         damage.collideDir = direction.x == 0f ? facing : direction.x < 0f ? -1 : 1;
         if (emit) accents.Burst(point, direction, Jade, 5);

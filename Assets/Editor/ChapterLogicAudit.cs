@@ -66,7 +66,7 @@ public static class ChapterLogicAudit
                 foreach (var entry in stageGroup.entries)
                     if (string.IsNullOrEmpty(AssetDatabase.GUIDToAssetPath(entry.guid)))
                         report.AppendLine("WARN stale stage registration: " + entry.address + " GUID=" + entry.guid);
-            foreach (var config in configs.Where(c => c.stageId > 0 && c.stageId < 880).OrderBy(c => c.stageId))
+            foreach (var config in configs.Where(c => c.stageId > 0 && !StageProgression.IsLocalTestStage(c.stageId)).OrderBy(c => c.stageId))
             {
                 var entry = settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(config)));
                 if (entry == null || entry.address != "Stage" + config.stageId) throw new Exception("Stage not registered correctly: " + config.stageId);

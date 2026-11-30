@@ -3,6 +3,9 @@ using UnityEngine;
 
 public class ParalysisDebuff : BuffBase
 {
+    [SerializeField] private Material contactAtlas;
+    [SerializeField] private Material rimMaterial;
+
     public override float buffSustainTime => 0.5f;
     public override bool isDeBuff => true;
 
@@ -20,7 +23,7 @@ public class ParalysisDebuff : BuffBase
                 prop.gameObject.AddComponent<ParalysisState>();
         }
 
-        state.Apply(this, buffSustainTime);
+        state.Apply(this, buffSustainTime, contactAtlas, rimMaterial);
         return true;
     }
 
@@ -35,8 +38,7 @@ public class ParalysisDebuff : BuffBase
         if (state == null)
             return false;
 
-        state.EndParalysis();
-        return true;
+        return state.RemoveSource(this);
     }
 }
 
@@ -47,18 +49,25 @@ class ParalysisState : MonoBehaviour
     private const float SoundVolume = 1f;
     private const int SoundPriority = 32;
 
-    private readonly List<ParalysisDebuff> sources =
-        new List<ParalysisDebuff>();
+    private struct Source
+    {
+        public ParalysisDebuff buff;
+        public double expiry;
+        public bool statue;
+    }
 
+    private readonly List<Source> sources = new List<Source>(2);
     private GameObjectProperty prop;
     private CharacterHealth health;
+    private UnitFreezeLock control;
     private Rigidbody2D body;
-
+    private SpriteRenderer targetSprite;
+    private BoxCollider2D hitBox;
     private SpriteRenderer[] renderers;
     private Color[] originalColors;
-
-    private float endTime;
-    private bool active;
+    private StatueContactVisual contact;
+    private bool active, tinting;
+    internal Vector3 ContactPoint => contact != null ? contact.ContactPoint : transform.position;
     private AudioSource soundAudio;                    // 触发音效音频源（首次麻痹时解析）。
     private bool warnedMissingSound;                   // 是否已输出过音效缺失警告（一次性）。
 
@@ -68,49 +77,67 @@ class ParalysisState : MonoBehaviour
         health = GetComponent<CharacterHealth>();
         body = GetComponent<Rigidbody2D>();
 
-        renderers =
-            GetComponentsInChildren<SpriteRenderer>(true);
-
+        if (!TryGetComponent(out targetSprite)) targetSprite = GetComponentInChildren<SpriteRenderer>();
+        hitBox = GetComponent<BoxCollider2D>();
+        renderers = GetComponentsInChildren<SpriteRenderer>(true);
         originalColors = new Color[renderers.Length];
-
-        for (int i = 0; i < renderers.Length; i++)
-            originalColors[i] = renderers[i].color;
     }
 
-    public void Apply(
-        ParalysisDebuff source,
-        float duration)
+    private int FindSource(ParalysisDebuff source)
     {
-        if (source != null)
-            sources.Add(source);
+        for (int i = 0; i < sources.Count; i++)
+            if (sources[i].buff == source) return i;
+        return -1;
+    }
 
-        endTime = Time.time + duration;
+    public void Apply(ParalysisDebuff source, float duration, Material atlas, Material outline)
+    {
+        enabled = true;
+        bool painted = atlas && outline;
+        var entry = new Source { buff = source, expiry = Time.timeAsDouble + duration, statue = painted };
+        int index = FindSource(source);
+        if (index < 0) sources.Add(entry);
+        else sources[index] = entry;
 
-        if (active)
-            return;
-
-        active = true;
-
-        // 经共享控制锁冻结 AI/动画：与寒冷冻结引用计数协调，避免互相覆盖恢复值。
-        GetFreezeLock().Lock();
-
-        StopBody();
-
-        // 麻痹实际触发（非刷新）时播放获得音效。
-        ResolveSoundAudio();
-        PlayBuffSound();
+        if (!active)
+        {
+            active = true;
+            if (!control && !TryGetComponent(out control)) control = gameObject.AddComponent<UnitFreezeLock>();
+            control.Lock();
+            StopBody();
+            if (!string.IsNullOrEmpty(ParalysisSoundKey))
+            {
+                ResolveSoundAudio();
+                PlayBuffSound();
+            }
+        }
+        if (painted && targetSprite)
+        {
+            RestoreColors();
+            if (contact == null) contact = new StatueContactVisual(targetSprite, hitBox, atlas, outline);
+            contact.Strike();
+        }
     }
 
     private void Update()
     {
-        if (!active)
-            return;
-
+        if (!active) return;
+        if (prop.isDead) { enabled = false; return; }
+        bool statue = false;
+        double now = Time.timeAsDouble;
+        for (int i = sources.Count - 1; i >= 0; i--)
+        {
+            if (sources[i].expiry <= now + .000001) RemoveAt(i);
+            else statue |= sources[i].statue;
+        }
+        if (sources.Count == 0) { enabled = false; return; }
         StopBody();
-        UpdateFlash();
-
-        if (Time.time >= endTime)
-            EndParalysis();
+        if (statue) contact?.Draw();
+        else
+        {
+            contact?.Hide();
+            UpdateFlash();
+        }
     }
 
     private void StopBody()
@@ -124,6 +151,12 @@ class ParalysisState : MonoBehaviour
 
     private void UpdateFlash()
     {
+        if (!tinting)
+        {
+            for (int i = 0; i < renderers.Length; i++)
+                if (renderers[i]) originalColors[i] = renderers[i].color;
+            tinting = true;
+        }
         bool showWhite =
             Mathf.FloorToInt(
                 Time.time / FlashInterval
@@ -200,32 +233,32 @@ class ParalysisState : MonoBehaviour
             prop.transform);
     }
 
-    public void EndParalysis()
+    private void RemoveAt(int i)
     {
-        if (!active)
-            return;
-
-        active = false;
-
-        GetFreezeLock().Unlock();
-
-        RestoreColors();
-        RemoveDebuffReferences();
-
-        Destroy(this);
+        if (health && sources[i].buff) health.RemoveBuff(sources[i].buff);
+        sources.RemoveAt(i);
     }
 
-    /// <summary>取得单位上的共享控制锁；缺失时按 Buff 状态组件模式补挂。</summary>
-    private UnitFreezeLock GetFreezeLock()
+    public bool RemoveSource(ParalysisDebuff source)
     {
-        UnitFreezeLock freezeLock = GetComponent<UnitFreezeLock>();
-        if (freezeLock == null)
-            freezeLock = gameObject.AddComponent<UnitFreezeLock>();
-        return freezeLock;
+        int index = FindSource(source);
+        if (index < 0) return false;
+        RemoveAt(index);
+        if (sources.Count == 0) enabled = false;
+        else if (source && !HasStatue()) contact?.Hide();
+        return true;
+    }
+
+    private bool HasStatue()
+    {
+        foreach (var source in sources) if (source.statue) return true;
+        return false;
     }
 
     private void RestoreColors()
     {
+        if (!tinting) return;
+        tinting = false;
         for (int i = 0; i < renderers.Length; i++)
         {
             if (renderers[i] != null)
@@ -234,32 +267,15 @@ class ParalysisState : MonoBehaviour
         }
     }
 
-    private void RemoveDebuffReferences()
-    {
-        if (prop == null)
-            return;
-
-        foreach (ParalysisDebuff source in sources)
-        {
-            if (source == null)
-                continue;
-
-            // 经生命框架统一入口注销登记（不再直接操作状态列表）。
-            if (health != null)
-                health.RemoveBuff(source);
-        }
-
-        sources.Clear();
-    }
-
     private void OnDisable()
     {
-        if (!active)
-            return;
-
+        if (!active) return;
         active = false;
-        GetFreezeLock().Unlock();
-
+        if (control) control.Unlock();
+        for (int i = sources.Count - 1; i >= 0; i--) RemoveAt(i);
         RestoreColors();
+        contact?.Hide();
     }
+
+    private void OnDestroy() => contact?.Dispose();
 }

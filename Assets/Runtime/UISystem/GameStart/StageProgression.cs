@@ -18,10 +18,14 @@ public static class StageProgression
 
     public static bool IsCatStage(int stageId) => stageId >= FirstCatStage && stageId <= LastCatStage;
 
+    public static bool IsLocalTestStage(int stageId) => stageId >= 880 && !IsCatStage(stageId);
+
     // Boss 装配时在这里移除对应的预留编号，恢复前后关的顺序。
     static bool IsReservedBoss(int stageId) =>
         stageId == FirstCatStage + 6 || stageId == FirstCatStage + 13 ||
         stageId == FirstCatStage + 20 || stageId == FirstCatStage + 27;
+
+    public static bool IsPlayableStage(int stageId) => stageId > 0 && !IsReservedBoss(stageId);
 
     public static int NextPlayableStageId(int stageId)
     {
@@ -31,7 +35,7 @@ public static class StageProgression
 
     public static bool IsNormalUnlocked(UserGlobalInfo info, int stageId)
     {
-        if (stageId < 1 || IsReservedBoss(stageId))
+        if (!IsPlayableStage(stageId))
             return false;
 
         if (stageId == 1)
@@ -48,7 +52,7 @@ public static class StageProgression
 
     public static bool IsMasterUnlocked(UserGlobalInfo info, int stageId)
     {
-        return stageId >= 1 && !IsReservedBoss(stageId) && info != null && info.IsStageCleared(stageId, false);
+        return IsPlayableStage(stageId) && info != null && info.IsStageCleared(stageId, false);
     }
 
     public static bool CanEnter(UserGlobalInfo info, int stageId, bool masterMode)

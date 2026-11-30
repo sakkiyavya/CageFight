@@ -6,6 +6,18 @@ public class ColdDebuff : BuffBase
     [Min(0.1f)]
     public float duration = 5f;
 
+    [SerializeField] private Material frostMaterial;
+    [SerializeField] private Material shellMaterial;
+    private double fieldExpiry;
+
+    internal void ApplyFieldPulse(CharacterHealth target, double expiresAt)
+    {
+        double previous = fieldExpiry;
+        fieldExpiry = expiresAt;
+        try { target.ApplyBuff(this); }
+        finally { fieldExpiry = previous; }
+    }
+
     [Header("获得音效（仅首次施加触发，叠加不触发）")]
     [SerializeField, ResourceKey(typeof(AudioClip))]
     private string buffSoundKey = ""; // 首次获得寒冷音效键（已关闭；恢复填回 "Cold dbuff"）。
@@ -34,7 +46,8 @@ public class ColdDebuff : BuffBase
         if (state == null)
             state = prop.gameObject.AddComponent<ColdState>();
 
-        state.AddLayer(this, duration);
+        double expiresAt = fieldExpiry > 0 ? fieldExpiry : Time.timeAsDouble + duration;
+        state.AddLayer(this, expiresAt, frostMaterial, shellMaterial);
         return true;
     }
 
@@ -56,10 +69,11 @@ public class ColdDebuff : BuffBase
 
 class ColdState : MonoBehaviour
 {
-    private class ColdLayer
+    private struct ColdLayer
     {
         public ColdDebuff source;
-        public float expireTime;
+        public double expireTime;
+        public bool painted;
     }
 
     private const float SlowPerLayer = 0.07f;
@@ -80,7 +94,9 @@ class ColdState : MonoBehaviour
     private SpriteRenderer[] renderers;
     private Color[] originalColors;
 
-    private bool frozen;
+    private IceCoatingVisual coating;
+    private int paintedLayers;
+    private bool dirty, frozen, tintedByCold;
     private AudioSource soundAudio;            // 获得音效音频源（首层施加时解析）。
     private string soundKey = "";   // 寒冷获得音效键（已按需求关闭；恢复播放时填回 "Cold dbuff"）。
     private float soundVolume = 1f;
@@ -121,7 +137,7 @@ class ColdState : MonoBehaviour
 
     public void AddLayer(
         ColdDebuff source,
-        float duration)
+        double expiresAt, Material frostMaterial, Material shellMaterial)
     {
         enabled = true;
 
@@ -131,16 +147,25 @@ class ColdState : MonoBehaviour
             soundKey = source.BuffSoundKey;
             soundVolume = source.BuffSoundVolume;
             soundPriority = source.BuffSoundPriority;
-            ResolveSoundAudio();
+            if (!string.IsNullOrEmpty(soundKey)) ResolveSoundAudio();
         }
 
+        bool painted = frostMaterial && shellMaterial;
+        if (painted && !coating)
+        {
+            if (!TryGetComponent(out coating)) coating = gameObject.AddComponent<IceCoatingVisual>();
+            coating.Prepare(frostMaterial, shellMaterial);
+        }
+        if (painted) paintedLayers++;
         layers.Add(new ColdLayer
         {
             source = source,
-            expireTime = Time.time + duration
+            expireTime = expiresAt,
+            painted = painted
         });
 
-        UpdateState();
+        if (painted) dirty = true;
+        else UpdateState();
 
         if (isFirstLayer)
             PlayBuffSound();
@@ -184,19 +209,22 @@ class ColdState : MonoBehaviour
                 continue;
 
             RemoveAt(i);
+            CommitLayers();
             return true;
         }
 
         return false;
     }
 
-    private void Update()
+    // Apply incoming field pulses and natural expirations as one state transition.
+    private void LateUpdate()
     {
         for (int i = layers.Count - 1; i >= 0; i--)
         {
-            if (Time.time >= layers[i].expireTime)
+            if (Time.timeAsDouble + .00001 >= layers[i].expireTime)
                 RemoveAt(i);
         }
+        if (dirty) CommitLayers();
     }
 
     /// <summary>判断该来源是否仍有剩余层（多层同实例时，仅最后一层结束时注销登记）。</summary>
@@ -212,14 +240,19 @@ class ColdState : MonoBehaviour
     {
         ColdDebuff source = layers[index].source;
 
+        if (layers[index].painted) paintedLayers--;
         layers.RemoveAt(index);
+        dirty = true;
 
         // 仅当该来源不再有剩余层时注销登记（多层同实例不得提前摘除）。
         if (health != null && source != null && !HasRemainingLayer(source))
             health.RemoveBuff(source);
+    }
 
+    private void CommitLayers()
+    {
+        dirty = false;
         UpdateState();
-
         if (layers.Count == 0)
             enabled = false;
     }
@@ -229,6 +262,7 @@ class ColdState : MonoBehaviour
         UpdateSpeed(layers.Count);
         UpdateColor();
         UpdateFreeze();
+        if (coating && (paintedLayers > 0 || coating.enabled)) coating.SetState(paintedLayers, frozen);
     }
 
     private void UpdateSpeed(int newCount)
@@ -246,10 +280,9 @@ class ColdState : MonoBehaviour
 
     private void UpdateColor()
     {
-        float strength =
-            Mathf.Clamp01(
-                layers.Count * ColorPerLayer
-            );
+        float strength = Mathf.Clamp01((layers.Count - paintedLayers) * ColorPerLayer);
+        if (strength <= 0f && !tintedByCold) return;
+        tintedByCold = strength > 0f;
 
         for (int i = 0; i < renderers.Length; i++)
         {
@@ -328,9 +361,16 @@ class ColdState : MonoBehaviour
         }
 
         layers.Clear();
+        paintedLayers = 0;
+        dirty = false;
+        if (coating && coating.enabled)
+        {
+            if (gameObject.activeInHierarchy) coating.SetState(0, false);
+            else coating.enabled = false;
+        }
 
-        if (renderers == null)
-            return;
+        if (renderers == null || !tintedByCold) return;
+        tintedByCold = false;
 
         for (int i = 0; i < renderers.Length; i++)
         {

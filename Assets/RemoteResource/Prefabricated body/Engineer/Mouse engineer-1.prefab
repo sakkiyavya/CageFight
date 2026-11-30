@@ -5356,12 +5356,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 2
   side: 0
-  maxHp: 200
+  baseMaxHp: 200
   defense: 0
   magicDefense: 0
   isRemoteAtk: 0
-  atk: 0
-  atkRate: 1
+  baseAtk: 0
+  baseAtkRate: 1
   magicAtk: 5
   repel: 1
   antiRepel: 1
@@ -5379,8 +5379,8 @@ MonoBehaviour:
   baseMissChance: 0
   barSustainTime: 2
   buildTime: 3
-  moveSpeed: 3
-  suckBlood: 0
+  baseMoveSpeed: 3
+  baseSuckBlood: 0
   currentHp: 0
   isDead: 0
   isUntargetable: 0
@@ -5404,6 +5404,7 @@ MonoBehaviour:
   attackMagicLevel: 1
   troopTag: 0
   threatScore: 1
+  giantBracePose: {fileID: 0}
 --- !u!114 &6154028193335572299
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5433,12 +5434,13 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  range: 7
+  range: 10
   scanInterval: 0.2
   burstCount: 1
   shotInterval: 0.1
   burstCooldown: 0.6
-  damageMultiplier: 1
+  baseDamage: 60
+  damageMultiplier: 0.8
   projectileSpeed: 9
   knockback: 0.15
 --- !u!114 &3244017590978678342
@@ -5494,6 +5496,17 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 076f7ebcb19b41e3b42beb9b45684ad1, type: 3}
     - {fileID: 8300000, guid: 1200f889e0e14592b1108f3b011596e6, type: 3}
     - {fileID: 8300000, guid: daa06f867dc44fe8b384a59c3e4d091f, type: 3}
+  rivetSounds:
+    feed: []
+    lead: []
+    repeat: []
+    last: []
+    impact: []
+  broomSounds:
+    draw: []
+    sweep: []
+    blade: []
+    contact: []
   volume: 1
   motion: 1
 --- !u!1 &6071582113968942456

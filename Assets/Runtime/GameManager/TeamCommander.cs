@@ -221,7 +221,7 @@ public sealed class TeamCommander : MonoBehaviour
         if (isDefense)
         {
             int newNet = Mathf.Max(0, CurrentCoinPerSec - newTotal);
-            if (_defenseUpkeep + amount > newNet * Mathf.Clamp01(_config.defenseSpendRatio) + 1f)
+            if (_defenseUpkeep + amount > newNet * Mathf.Clamp01(_config.defenseSpendRatio))
                 return false;
         }
 
@@ -399,9 +399,16 @@ public sealed class TeamCommander : MonoBehaviour
         {
             if (building == null || !building.gameObject.activeInHierarchy || !building.IsCompleted) continue;
             var prop = building.GetComponent<GameObjectProperty>();
-            if (prop != null && prop.isDead) continue;
+            if (prop == null || prop.side != TeamId || prop.isDead) continue;
             var upgrade = building.GetComponent<BuildUP>();
             if (upgrade == null || !upgrade.CanUpgrade) continue;
+            if (building.TryGetComponent(out BuildingUpkeep upkeep))
+            {
+                int extraUpkeep = upkeep.GetUpkeepForLevel(upgrade.CurrentLevel + 1) -
+                    upkeep.GetUpkeepForLevel(upgrade.CurrentLevel);
+                if (extraUpkeep > 0 && !CanOpenUpkeep(extraUpkeep, isDefense: true))
+                    continue;
+            }
             var training = building.GetComponent<BuildingTraining>();
             int priority = training != null ? 200 - building.Level * 20 : (_defending ? 220 : 0);
             if (training != null)
@@ -426,8 +433,11 @@ public sealed class TeamCommander : MonoBehaviour
         if (selected == null) return;
         _upgradeReserve = Mathf.Max(0, selected.Cost);
         if (Time.time < _nextUpgradeTime || _gold < _upgradeReserve) return;
+        int nextLevel = selected.CurrentLevel + 1;
         if (selected.TryUpgradeByTeam())
         {
+            if (selected.TryGetComponent(out BuildingUpkeep upkeep))
+                upkeep.CommitUpgrade(nextLevel);
             _upgradeReserve = 0;
             _nextUpgradeTime = Time.time + UnityEngine.Random.Range(3f, 6f);
             _nextRotationTime = Mathf.Min(_nextRotationTime, Time.time + 1.5f);
@@ -603,7 +613,8 @@ public sealed class TeamCommander : MonoBehaviour
                                     UpgradeLevelRules.CanBuildDarkBarracksForSide(TeamId);
 
         int sentrySlot = FindSlot(BuildingType.Sentry);
-        bool canExpandSentries = CountSentries() < _config.maxSentries && CanBuildSentry();
+        bool canExpandSentries = CountSentries() < _config.maxSentries &&
+            CanBuildSentry(BuildingButton.TryResolveBuilding(_config.raceId, BuildingType.Sentry, warnIfMissing: false));
 
         // 开局先建立生产线，防守人格也不能先把预算耗在塔上。
         if (CountBarracks(false) + CountBarracks(true) == 0 &&
@@ -651,6 +662,8 @@ public sealed class TeamCommander : MonoBehaviour
 
             EnemyBuildSlot slot = _config.buildSlots[slotIndex];
             if (slot != null && IsSlotTypeAtCap(slot.buildingType))
+                continue;
+            if (slot != null && slot.buildingType == BuildingType.Sentry && !canExpandSentries)
                 continue;
             if (slot != null && HasIdleBarracks() &&
                 (slot.buildingType == BuildingType.Barracks || slot.buildingType == BuildingType.DarkBarracks)) continue;
@@ -757,6 +770,8 @@ public sealed class TeamCommander : MonoBehaviour
 
         GameObject prefab = BuildingButton.TryResolveBuilding(_config.raceId, type);
         if (prefab == null)
+            return false;
+        if (type == BuildingType.Sentry && !CanBuildSentry(prefab))
             return false;
 
         int buildCost = GetBuildCost(prefab);
@@ -895,14 +910,14 @@ public sealed class TeamCommander : MonoBehaviour
         return false;
     }
 
-    /// <summary>防守花费上限：当前防守维护费占净收入比例未到 defenseSpendRatio 才允许继续补哨塔。</summary>
-    private bool CanBuildSentry()
+    /// <summary>新增哨塔的维护费遵守净收入保留额和防守预算。</summary>
+    private bool CanBuildSentry(GameObject prefab)
     {
-        if (_config == null)
+        if (prefab == null || _config.defenseSpendRatio <= 0f)
             return false;
 
-        int net = Mathf.Max(1, NetCoinPerSec);
-        return (float)_defenseUpkeep / net < Mathf.Clamp01(_config.defenseSpendRatio);
+        var upkeep = prefab.GetComponent<BuildingUpkeep>();
+        return CanOpenUpkeep(upkeep != null ? upkeep.GetUpkeepForLevel(0) : 0, isDefense: true);
     }
 
     private int FindSlot(BuildingType type)
@@ -932,6 +947,10 @@ public sealed class TeamCommander : MonoBehaviour
             return false;
         }
 
+        // 重试也要重新检查上限，期间其它施工可能已占用名额。
+        if (IsSlotTypeAtCap(slot.buildingType))
+            return false;
+
         // 黑暗兵营解锁限制（局内规则）：本方大本营局内等级 ≥2 才可建；未达标时本槽位暂缓（升级后自动续建）。
         if (slot.buildingType == BuildingType.DarkBarracks &&
             !UpgradeLevelRules.CanBuildDarkBarracksForSide(TeamId))
@@ -951,6 +970,8 @@ public sealed class TeamCommander : MonoBehaviour
         }
 
         if (GameObjectPool.Instance == null)
+            return false;
+        if (slot.buildingType == BuildingType.Sentry && !CanBuildSentry(prefab))
             return false;
 
         // 建造费用（预制体 BuildUP 一级 Cost）从队伍账本扣除；余额不足先攒钱，下个 tick 再评估。
@@ -1028,10 +1049,9 @@ public sealed class TeamCommander : MonoBehaviour
             !UpgradeLevelRules.CanBuildDarkBarracksForSide(TeamId))
             return false;
 
-        // 敌方建筑间距规则：与已有建筑至少隔 1 格（只统计建筑，游走的兵种不计），
-        // 避免敌方阵地过于密集（贴建交错、互相卡路、阵型难看）。
+        // 先校验配置网格，再实例化。负坐标在转回整数网格时可能被截到地图内。
         GameObjectProperty prefabProp = prefab != null ? prefab.GetComponent<GameObjectProperty>() : null;
-        if (HasBuildingNeighbor(prefabProp, gridPos, 1))
+        if (!IsCellPlaceable(prefabProp, gridPos))
             return false;
 
         GameObject instance = GameObjectPool.Instance.Get(prefab);
@@ -1070,6 +1090,8 @@ public sealed class TeamCommander : MonoBehaviour
         }
 
         building.StartBuild();
+        if (instance.TryGetComponent(out BuildingUpkeep upkeep))
+            upkeep.SyncUpkeep();
         _gold -= GetBuildCost(instance);   // 扣除建造费用（0 费用建筑跳过）。
         if (slotIndex >= 0)
             _builtOrSkippedSlots.Add(slotIndex);
@@ -1499,9 +1521,14 @@ public static class TeamEconomy
 
     public static void UnregisterUpkeep(GameObjectProperty prop, object source)
     {
-        if (prop != null && TeamRules.IsEnemySide(prop.side))
+        UnregisterUpkeep(prop != null ? prop.side : 1, source);
+    }
+
+    internal static void UnregisterUpkeep(int side, object source)
+    {
+        if (TeamRules.IsEnemySide(side))
         {
-            TeamCommander commander = TeamCommander.GetForSide(prop.side);
+            TeamCommander commander = TeamCommander.GetForSide(side);
             if (commander != null)
                 commander.UnregisterUpkeep(source);
             return;

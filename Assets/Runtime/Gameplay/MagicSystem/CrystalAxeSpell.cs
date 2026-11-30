@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(CrystalAxeVisual))]
-public sealed class CrystalAxeSpell : HeldEngineerSpell
+public sealed class CrystalAxeSpell : HeldEngineerSpell, ISpellWarningAnchor
 {
-    enum State { Idle, Held, Windup, Attack }
+    enum State { Idle, Held, Locked, Windup, Attack }
 
     internal const float SweepStart = .29f, SweepEnd = .82f;
     internal const float LiftStart = .96f, LiftEnd = 1.44f;
@@ -24,6 +24,8 @@ public sealed class CrystalAxeSpell : HeldEngineerSpell
     Vector3 pointer, near, far, impact;
     float age, hitStop, depth, viewWidth, riseCeiling, sweepProgress, liftProgress, shockProgress;
     bool left, suspended, interrupted, sweepCaught, liftCaught, impactPlayed;
+
+    public Vector3 GetWarningCenter(Vector3 aim) => caster && definition ? impact : aim;
 
     public override bool DrawsOwnAim => true;
     public override Vector3 AimOrigin(EngineerController engineer) => engineer.transform.position;
@@ -48,6 +50,7 @@ public sealed class CrystalAxeSpell : HeldEngineerSpell
 
     public override void AimAt(Vector3 point)
     {
+        if (state != State.Held && state != State.Windup) return;
         pointer = point;
         Vector3 origin = caster.transform.position;
         float halfHeight = battleCamera && battleCamera.orthographic ? battleCamera.orthographicSize : 4.5f;
@@ -70,14 +73,24 @@ public sealed class CrystalAxeSpell : HeldEngineerSpell
 
     public override void Suspend(bool value)
     {
+        if (state != State.Held) return;
         suspended = value;
         if (value) visual.Hide();
     }
 
+    public override bool TryLockAim(EngineerController engineer, SpellDefinition spell, Vector3 point)
+    {
+        if (state != State.Held || suspended || interrupted || caster != engineer || definition != spell || !IsCasterReady(caster)) return false;
+        AimAt(point);
+        state = State.Locked;
+        visual.Hide();
+        return true;
+    }
+
     public override bool Discharge(EngineerController engineer, SpellDefinition spell, Vector3 point)
     {
-        if (state != State.Held || suspended || interrupted || caster != engineer || definition != spell) return false;
-        AimAt(point);
+        if (state == State.Held && !TryLockAim(engineer, spell, point)) return false;
+        if (state != State.Locked || interrupted || caster != engineer || definition != spell || !IsCasterReady(caster)) return false;
         Release();
         return true;
     }
@@ -91,7 +104,7 @@ public sealed class CrystalAxeSpell : HeldEngineerSpell
 
     public override void CancelHold()
     {
-        if (state == State.Held) Recycle();
+        if (state == State.Held || state == State.Locked) Recycle();
     }
 
     void Update()
@@ -99,14 +112,15 @@ public sealed class CrystalAxeSpell : HeldEngineerSpell
         if (state == State.Idle || Time.deltaTime <= 0f) return;
         if (state != State.Attack)
         {
-            age += Time.deltaTime;
-            if (!caster || !caster.isActiveAndEnabled || caster.IsStunned) interrupted = true;
+            if (!IsCasterReady(caster)) interrupted = true;
             if (interrupted)
             {
                 visual.Hide();
                 if (state == State.Windup) Recycle();
                 return;
             }
+            if (state == State.Locked) return;
+            age += Time.deltaTime;
             if (!suspended) AimAt(pointer);
             if (state == State.Windup && age >= .23f) Release();
             return;

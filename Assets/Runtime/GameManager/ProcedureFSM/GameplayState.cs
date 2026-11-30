@@ -48,6 +48,17 @@ public class GameplayState : SceneStateBase
         if (GameOverManager.Instance != null)
             GameOverManager.Instance.ResetGameOverState();
 
+        if (playerLoadoutSpawner)
+        {
+            yield return playerLoadoutSpawner.SpawnSelectedEngineerRoutine();
+            if (!EngineerController.Active)
+            {
+                Debug.LogError("[GameplayState] 工程师未能进入战场，返回选关。", this);
+                SceneFSM.Instance.LoadState(GameState.StageSelect);
+                yield break;
+            }
+        }
+
         // 局内经济开始打点：经济增长曲线按局内时间推进（Coins 读取当前关卡曲线配置）。
         if (Coins.Instance != null)
             Coins.Instance.OnLevelStart();
@@ -66,9 +77,6 @@ public class GameplayState : SceneStateBase
         // 进入局内：切换关卡背景音乐（经音频框架统一入口，淡入淡出循环）。
         if (AudioManager.Instance != null)
             AudioManager.Instance.PlayMusic(bgmKey, bgmVolume);
-
-        if (playerLoadoutSpawner)
-            yield return playerLoadoutSpawner.SpawnSelectedEngineerRoutine();
 
         // TODO: 启动局内计时器
         // TODO: 通知 StageSystem 实例化地图网格与单位
@@ -93,6 +101,8 @@ public class GameplayState : SceneStateBase
     protected override IEnumerator OnExit()
     {
         FairyGuiBattleBridge.CancelActiveInput();
+        var engineer = EngineerController.Active;
+        if (engineer && engineer.TryGetComponent<SpellWarningCasting>(out var warnings)) warnings.CancelAll();
         // 先停用全部敌方指挥官：防止进入结算后 AI 继续决策、在地图上盖出新建筑。
         if (enemyCommanders != null)
         {

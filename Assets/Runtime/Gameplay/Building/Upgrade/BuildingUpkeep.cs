@@ -17,6 +17,8 @@ public class BuildingUpkeep : MonoBehaviour
     private BuildUP _buildUp;
     private GameObjectProperty _prop;
     private int _registeredUpkeep = -1;   // 当前已登记进账本的维护费；-1 表示尚未同步。
+    private int _registeredSide;
+    private int _committedUpgradeLevel;
 
     private void Awake()
     {
@@ -31,6 +33,7 @@ public class BuildingUpkeep : MonoBehaviour
 
     private void OnDisable()
     {
+        _committedUpgradeLevel = 0;
         Unregister();
     }
 
@@ -44,34 +47,46 @@ public class BuildingUpkeep : MonoBehaviour
         SyncUpkeep();
     }
 
-    /// <summary>当前等级对应的每秒维护费（0 起等级直接索引配置数组）。</summary>
-    private int CurrentLevelUpkeep()
+    /// <summary>指定等级对应的每秒维护费（0 起等级直接索引配置数组）。</summary>
+    internal int GetUpkeepForLevel(int level)
     {
-        if (_buildUp == null || upkeepPerLevel == null || upkeepPerLevel.Length == 0)
+        if (upkeepPerLevel == null || upkeepPerLevel.Length == 0)
             return 0;
 
-        int level = Mathf.Clamp(_buildUp.CurrentLevel, 0,
-            Mathf.Max(0, upkeepPerLevel.Length - 1));
-        return Mathf.Max(0, upkeepPerLevel[level]);
+        return Mathf.Max(0, upkeepPerLevel[Mathf.Clamp(level, 0, upkeepPerLevel.Length - 1)]);
+    }
+
+    /// <summary>敌方升级确认后立即占用维护预算，防止特效播放期间重复花费。</summary>
+    internal void CommitUpgrade(int level)
+    {
+        _committedUpgradeLevel = level;
+        SyncUpkeep();
     }
 
     /// <summary>账本是否就绪：敌方需要对应队伍指挥官，玩家需要 Coins。</summary>
-    private bool IsLedgerReady()
+    private static bool IsLedgerReady(int side)
     {
-        if (_prop != null && TeamRules.IsEnemySide(_prop.side))
-            return TeamCommander.GetForSide(_prop.side) != null;
+        if (TeamRules.IsEnemySide(side))
+            return TeamCommander.GetForSide(side) != null;
 
         return Coins.Instance != null;
     }
 
     /// <summary>把当前等级维护费同步进账本（等级变化时自动按新值覆盖）；账本未就绪时下一帧重试。</summary>
-    private void SyncUpkeep()
+    internal void SyncUpkeep()
     {
-        int desired = CurrentLevelUpkeep();
-        if (desired == _registeredUpkeep)
-            return;
+        int side = _prop != null ? _prop.side : 1;
+        if (side != _registeredSide)
+        {
+            Unregister();
+            _registeredSide = side;
+        }
 
-        if (!IsLedgerReady())
+        int currentLevel = _buildUp ? _buildUp.CurrentLevel : 0;
+        if (currentLevel >= _committedUpgradeLevel)
+            _committedUpgradeLevel = 0;
+        int desired = _buildUp ? GetUpkeepForLevel(Mathf.Max(currentLevel, _committedUpgradeLevel)) : 0;
+        if (desired == _registeredUpkeep || !IsLedgerReady(side))
             return;
 
         if (desired > 0)
@@ -85,7 +100,8 @@ public class BuildingUpkeep : MonoBehaviour
     /// <summary>注销维护费登记（建筑被摧毁/禁用/回收时调用），收入恢复全额。</summary>
     private void Unregister()
     {
-        TeamEconomy.UnregisterUpkeep(_prop, this);
+        if (_registeredUpkeep > 0)
+            TeamEconomy.UnregisterUpkeep(_registeredSide, this);
         _registeredUpkeep = 0;
     }
 }

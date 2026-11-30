@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class ThunderLanceSpell : HeldEngineerSpell
+public sealed class ThunderLanceSpell : HeldEngineerSpell, ISpellLandingPoint
 {
-    enum Phase { Idle, Held, Windup, Strike }
+    enum Phase { Idle, Held, Locked, Windup, Strike }
     const float Windup = .28f;
     const float Lifetime = .52f;
     const float Width = .66f;
@@ -26,6 +26,8 @@ public sealed class ThunderLanceSpell : HeldEngineerSpell
 
     public bool IsHeld => phase == Phase.Held;
     public override Vector3 AimOrigin(EngineerController engineer) => engineer.LightningOrigin;
+    public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim) =>
+        SpellWarningFootprint.LimitAim(AimOrigin(engineer), aim, engineer.FacingDirection, spell.MaxDistance, .7f);
 
     void Awake() => visual = new ThunderLanceVisual(transform, lightningMaterial);
 
@@ -61,17 +63,26 @@ public sealed class ThunderLanceSpell : HeldEngineerSpell
         if (value) visual.Hide();
     }
 
+    public override bool TryLockAim(EngineerController engineer, SpellDefinition spell, Vector3 point)
+    {
+        if (!IsHeld || suspended || interrupted || caster != engineer || definition != spell || !IsCasterReady(caster)) return false;
+        SetRoute(point);
+        phase = Phase.Locked;
+        visual.Hide();
+        return true;
+    }
+
     public override bool Discharge(EngineerController engineer, SpellDefinition spell, Vector3 point)
     {
-        if (!IsHeld || suspended || interrupted || caster != engineer || definition != spell) return false;
-        target = point;
+        if (IsHeld && !TryLockAim(engineer, spell, point)) return false;
+        if (phase != Phase.Locked || interrupted || caster != engineer || definition != spell || !IsCasterReady(caster)) return false;
         Fire();
         return true;
     }
 
     public override void CancelHold()
     {
-        if (IsHeld) GameObjectPool.Instance.Release(gameObject);
+        if (IsHeld || phase == Phase.Locked) GameObjectPool.Instance.Release(gameObject);
     }
 
     void Update()
@@ -85,24 +96,32 @@ public sealed class ThunderLanceSpell : HeldEngineerSpell
             return;
         }
         if (interrupted) return;
-        if (!caster || !caster.isActiveAndEnabled || caster.IsStunned)
+        if (!IsCasterReady(caster))
         {
-            // The HUD owns a held instance until pointer-up or cancellation.
-            if (IsHeld) { interrupted = true; visual.Hide(); }
+            if (IsHeld || phase == Phase.Locked) { interrupted = true; visual.Hide(); }
             else GameObjectPool.Instance.Release(gameObject);
             return;
         }
-        if (phase == Phase.Windup && age >= Windup) Fire();
+        if (phase == Phase.Locked) return;
+        if (phase == Phase.Windup && age >= Windup)
+        {
+            SetRoute(target);
+            Fire();
+        }
         else if (!suspended) visual.Charge(caster.LightningOrigin, age);
+    }
+
+    void SetRoute(Vector3 point)
+    {
+        origin = AimOrigin(caster);
+        end = GetLandingPoint(caster, definition, point);
     }
 
     void Fire()
     {
-        origin = caster.LightningOrigin;
-        Vector2 route = target - origin;
-        Vector2 axis = route.sqrMagnitude > .0001f ? route.normalized : caster.FacingDirection;
-        float distance = Mathf.Clamp(route.magnitude, .7f, definition.MaxDistance);
-        end = origin + (Vector3)(axis * distance);
+        Vector2 route = end - origin;
+        Vector2 axis = route.normalized;
+        float distance = route.magnitude;
         phase = Phase.Strike;
         started = Time.time;
         Physics2D.OverlapBox((origin + end) * .5f, new Vector2(distance, Width),

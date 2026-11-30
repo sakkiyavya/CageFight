@@ -20,6 +20,7 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
     [Serializable]
     public class Common
     {
+        [InspectorName("武器基础伤害"), Min(1)] public float baseDamage = EngineerWeaponEquipment.DefaultBaseDamage;
         public Texture2D bodyTexture, projectileTexture;
         public AudioClip shotSound, hitSound;
         public Vector2 followOffset = new Vector2(-.82f, 2.25f);

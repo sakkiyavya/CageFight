@@ -1,8 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class FireballSpell : MonoBehaviour, IEngineerAimedSpellInstance
+public sealed class FireballSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint
 {
+    public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
+    {
+        Vector3 origin = engineer.SpellPosition;
+        if (((Vector2)(aim - origin)).sqrMagnitude <= .0025f) aim = origin;
+        return SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.MaxDistance, .65f);
+    }
+
     enum Phase { Idle, Flight, Impact, Fade }
     const float CollisionRadius = .30f;
     const float FadeDuration = .12f;
@@ -28,9 +35,10 @@ public sealed class FireballSpell : MonoBehaviour, IEngineerAimedSpellInstance
     {
         caster = engineer;
         Vector3 origin = engineer.SpellPosition;
-        Vector2 route = target - origin;
-        heading = route.sqrMagnitude > .0025f ? route.normalized : engineer.FacingDirection;
-        range = Mathf.Clamp(route.magnitude, Mathf.Min(.65f, definition.MaxDistance), definition.MaxDistance);
+        Vector3 end = EngineerSpellCaster.UsesLockedAim(engineer) ? target : GetLandingPoint(engineer, definition, target);
+        Vector2 route = end - origin;
+        range = route.magnitude;
+        heading = range > .0001f ? route / range : engineer.FacingDirection;
         transform.SetPositionAndRotation(origin, Quaternion.identity);
         phase = Phase.Flight;
         visual.Flight(origin, heading, distance, 0f, 1f);

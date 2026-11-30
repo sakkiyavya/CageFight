@@ -197,7 +197,7 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
         damage.side = owner.Side;
         damage.type = DamageType.magic;
         damage.repel = Tuning.knockback;
-        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.DamageMultiplier);
+        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, Tuning.baseDamage, Tuning.DamageMultiplier);
         return damage;
     }
 

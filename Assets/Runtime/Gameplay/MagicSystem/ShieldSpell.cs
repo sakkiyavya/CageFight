@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class ShieldSpell : MonoBehaviour, IEngineerTargetedSpellInstance
+public sealed class ShieldSpell : MonoBehaviour, IEngineerTargetedSpellInstance, ISpellUnitTarget
 {
     const float Duration = 10f;
     const float AimTolerance = .45f;
@@ -19,39 +19,61 @@ public sealed class ShieldSpell : MonoBehaviour, IEngineerTargetedSpellInstance
 
     public bool TryInitialize(EngineerController caster, SpellDefinition definition, Vector3 point)
     {
+        var target = FindAimTarget(caster, definition, point);
+        return target && BeginOnUnit(caster, target, target.SpawnVersion);
+    }
+
+    static bool CanShield(EngineerController caster, GameObjectProperty candidate)
+    {
+        if (!candidate || !candidate.isActiveAndEnabled || candidate.isDead || candidate.isUntargetable ||
+            !TeamRules.IsSameAlliance(caster.Side, candidate.side)) return false;
+        if (candidate.TryGetComponent<EngineerController>(out var engineer)) return engineer.CurrentHp > 0;
+        return (candidate.objectType & GameObjectType.Building) == 0 &&
+               candidate.TryGetComponent<CharacterHealth>(out _) && candidate.currentHp > 0;
+    }
+
+    public GameObjectProperty FindAimTarget(EngineerController caster, SpellDefinition definition, Vector3 point)
+    {
         Physics2D.OverlapCircle(point, AimTolerance, filter, contacts);
         float bestDistance = float.PositiveInfinity, bestCenter = float.PositiveInfinity;
+        GameObjectProperty target = null;
         foreach (var contact in contacts)
         {
             // Only body colliders can be aimed at. Child attack and detection zones may extend well beyond a unit.
             if (!contact || !contact.TryGetComponent<GameObjectProperty>(out var candidate) ||
-                !candidate.isActiveAndEnabled || candidate.isDead || candidate.isUntargetable ||
-                !TeamRules.IsSameAlliance(caster.Side, candidate.side) ||
+                !CanShield(caster, candidate) ||
                 Vector2.Distance(candidate.transform.position, caster.transform.position) > definition.MaxDistance)
                 continue;
-            if (candidate.TryGetComponent<EngineerController>(out var engineer))
-            {
-                if (engineer.CurrentHp <= 0) continue;
-            }
-            else if ((candidate.objectType & GameObjectType.Building) != 0 ||
-                !candidate.TryGetComponent<CharacterHealth>(out _) || candidate.currentHp <= 0) continue;
 
             float distance = (contact.ClosestPoint(point) - (Vector2)point).sqrMagnitude;
             float center = (contact.bounds.center - point).sqrMagnitude;
             if (distance > bestDistance || (distance == bestDistance && center >= bestCenter)) continue;
             bestDistance = distance;
             bestCenter = center;
-            unit = candidate;
-            body = contact;
+            target = candidate;
         }
         contacts.Clear();
-        if (!unit) return false;
+        return target;
+    }
+
+    public bool BeginOnUnit(EngineerController caster, GameObjectProperty target, int spawnVersion)
+    {
+        if (!CanShield(caster, target) || target.SpawnVersion != spawnVersion) return false;
         // Feet may have a second collider for movement. Size the shell from the combat body for either pick.
-        if (unit.TryGetComponent<BoxCollider2D>(out var hitbox) && hitbox.enabled) body = hitbox;
+        if (target.TryGetComponent<BoxCollider2D>(out var hitbox) && hitbox.enabled) body = hitbox;
+        else
+        {
+            target.GetComponents(contacts);
+            foreach (var contact in contacts)
+                if (contact.enabled) { body = contact; break; }
+            contacts.Clear();
+        }
+        if (!body) return false;
+        unit = target;
 
         if (unit.ActiveShield) GameObjectPool.Instance.Release(unit.ActiveShield.gameObject);
         unit.ActiveShield = this;
-        spawnVersion = unit.SpawnVersion;
+        this.spawnVersion = spawnVersion;
         expires = Time.time + Duration;
         Draw();
         return true;

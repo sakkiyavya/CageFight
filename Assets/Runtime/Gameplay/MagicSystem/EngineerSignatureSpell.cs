@@ -4,8 +4,10 @@ using UnityEngine;
 // Each signature has its own radius, strike sequence and per-hit force. All hits
 // follow the same damage pipeline as the existing aimed spells.
 [RequireComponent(typeof(PaintedSpellVisual))]
-public sealed class EngineerSignatureSpell : MonoBehaviour, IEngineerDirectSpellInstance
+public sealed class EngineerSignatureSpell : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea
 {
+    public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(radius);
+
     [SerializeField, Min(.1f)] float radius;
     [SerializeField, Min(1)] int damagePerStrike;
     [SerializeField, Min(0f)] float knockback;

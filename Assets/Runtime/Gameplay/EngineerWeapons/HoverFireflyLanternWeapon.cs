@@ -176,7 +176,7 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
         damage.side = owner.Side;
         damage.type = DamageType.magic;
         damage.repel = Tuning.knockback;
-        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, (Tuning.DamageMultiplier - Tuning.DamageFalloff * hitCount));
+        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, Tuning.baseDamage, (Tuning.DamageMultiplier - Tuning.DamageFalloff * hitCount));
         return damage;
     }
 

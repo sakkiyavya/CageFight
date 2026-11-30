@@ -192,7 +192,7 @@ internal sealed class HoverCollapseWinchWeapon : MonoBehaviour
         shot.source = gameObject;
         shot.side = owner.Side;
         shot.type = DamageType.magic;
-        shot.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.damageMultiplier);
+        shot.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, Tuning.baseDamage, Tuning.damageMultiplier);
         shot.swingAim = new AttackAim();
         target = null;
         targetCollider = null;

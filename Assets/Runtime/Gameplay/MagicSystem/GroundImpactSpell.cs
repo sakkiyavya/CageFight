@@ -5,8 +5,17 @@ internal struct GroundLaunch
     public float height, duration, tilt;
 }
 
-public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance
+public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellWarningArea
 {
+    public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(radius);
+
+    public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
+    {
+        Vector3 origin = engineer.transform.position;
+        Vector3 point = SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.MaxDistance);
+        return SpellWarningFootprint.MapPoint(point);
+    }
+
     [SerializeField, Min(.1f)] float radius = 2.2f;
     [SerializeField, Min(.1f)] float centerRadius = .95f;
     [SerializeField, Min(1)] int centerDamage = 65;
@@ -33,13 +42,31 @@ public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance
         caster = engineer;
         side = engineer.Side;
         Vector3 origin = engineer.transform.position;
-        target.z = origin.z;
-        Vector3 landing = ClampToMap(origin + Vector3.ClampMagnitude(target - origin, definition.MaxDistance));
+        Vector3 landing = EngineerSpellCaster.UsesLockedAim(engineer) ? target : GetLandingPoint(engineer, definition, target);
         float dx = landing.x - origin.x;
         direction = (Mathf.Abs(dx) > .05f ? dx : engineer.FacingDirection.x) < 0f ? -1 : 1;
         flightTime = definition.FlightTime;
         transform.SetPositionAndRotation(landing, Quaternion.identity);
         visual.Flight(0f, direction, radius);
+    }
+
+    internal bool WarningDriven { get; private set; }
+    internal void BeginWarningFlight() => WarningDriven = true;
+    internal void DrawWarningFlight(float progress) => visual.Flight(progress, direction, radius);
+
+    internal void FinishWarningFlight()
+    {
+        WarningDriven = false;
+        elapsed = flightTime;
+        LandImpact();
+        visual.Land(0f, direction, radius);
+    }
+
+    void LandImpact()
+    {
+        impacted = true;
+        Impact();
+        visual.PlayImpact();
     }
 
     protected void Update()
@@ -50,6 +77,7 @@ public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance
             return;
         }
 
+        if (WarningDriven) return;
         elapsed += Time.deltaTime;
         if (elapsed < flightTime)
         {
@@ -59,11 +87,9 @@ public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance
 
         if (!impacted)
         {
-            impacted = true;
             // Display at least one contact frame even if an update crosses the landing time.
             elapsed = flightTime;
-            Impact();
-            visual.PlayImpact();
+            LandImpact();
         }
 
         float aftermath = elapsed - flightTime;
@@ -123,6 +149,7 @@ public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance
 
     protected void OnDisable()
     {
+        WarningDriven = false;
         caster = null;
         impacted = false;
         elapsed = 0f;

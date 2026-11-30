@@ -34,6 +34,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private GTextField _goldText;
     private GTextField _diamondText;
     private UserGlobalInfo _subscribedUserInfo;
+    private UserGlobalInfoPersistence _shopUserPersistence;
     private float _nextSceneScanTime;
     private bool _shopVisible;
     private bool _packageLoadFailed;
@@ -80,6 +81,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
         UnsubscribeFromUserInfo();
+        if (_giftPage != null) ShopSecondaryDialogs.CloseOwnedBy(_giftPage);
 
         if (_shopView != null)
         {
@@ -91,6 +93,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         DisposeCounterProps();
         foreach (var icon in _extraWeaponIcons.Values) icon.Dispose();
         _extraWeaponIcons.Clear();
+        foreach (var texture in _giftTextures.Values) texture.Dispose();
+        _giftTextures.Clear();
         _instance = null;
     }
 
@@ -161,6 +165,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private void HideShop()
     {
         CloseRecruitDialog();
+        if (_giftPage != null) ShopSecondaryDialogs.CloseOwnedBy(_giftPage);
         ResetCounterProps();
         _shopVisible = false;
         if (_shopView != null&&_shopView.parent!=null)
@@ -217,6 +222,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             BindSpellPage();
             BindRecruitment();
             BindCounterProps();
+            BindGiftPacks();
             FairyGuiMotion.Install(_shopView);
             return true;
         }
@@ -375,7 +381,11 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         UnsubscribeFromUserInfo();
         _subscribedUserInfo = current;
         if (_subscribedUserInfo != null)
+        {
             _subscribedUserInfo.Changed += RefreshCurrencyText;
+            _shopUserPersistence = current.GetComponent<UserGlobalInfoPersistence>();
+            if (_shopUserPersistence != null) _shopUserPersistence.Loaded += RefreshCurrencyText;
+        }
 
         RefreshCurrencyText();
     }
@@ -384,6 +394,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     {
         if (_subscribedUserInfo != null)
             _subscribedUserInfo.Changed -= RefreshCurrencyText;
+        if (_shopUserPersistence != null) _shopUserPersistence.Loaded -= RefreshCurrencyText;
+        _shopUserPersistence = null;
         _subscribedUserInfo = null;
     }
 
@@ -402,6 +414,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         if (addSecondary != null) addSecondary.visible = !chestPage;
         RefreshEngineerShop();
         RefreshEngineerWeaponShop();
+        RefreshGiftPacks();
     }
 
     // Matches the authored Engineers controller order in EngineerShopPage.
@@ -533,7 +546,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         bool canEquip = user != null && EngineerWeaponEquipment.IsUniversal(equipmentIndex);
         bool equipped = canEquip && user.EquippedEngineerWeaponIndex == equipmentIndex;
         if (_weaponShopStatus != null)
-            _weaponShopStatus.text = equipped ? "当前使用中" : canEquip ? "可装备" : "暂不可装备";
+            _weaponShopStatus.text = equipped ? "当前使用中" : canEquip && user.OwnsGiftWeapon(equipmentIndex) ? "礼包已领取 · 可装备" : canEquip ? "可装备" : "暂不可装备";
         _equipWeaponButton.title = equipped ? "已装备" : "装备武器";
         _equipWeaponButton.touchable = canEquip && !equipped;
         _equipWeaponButton.grayed = !_equipWeaponButton.touchable;

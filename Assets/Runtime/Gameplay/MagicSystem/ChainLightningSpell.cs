@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellInstance
+public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellInstance, ISpellUnitTarget
 {
     const int MaxHits = 4;
     const float JumpDelay = .16f;
@@ -64,12 +64,21 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
 
     public bool TryInitialize(EngineerController engineer, SpellDefinition definition, Vector3 target)
     {
-        Vector3 origin = definition.AimFromGround ? engineer.transform.position : engineer.SpellPosition;
-        side = engineer.Side;
-        var first = FindTarget(target, AimTolerance, true, origin, definition.MaxDistance);
-        if (!first) return false;
+        var first = FindAimTarget(engineer, definition, target);
+        return first && BeginOnUnit(engineer, first, first.SpawnVersion);
+    }
 
+    public GameObjectProperty FindAimTarget(EngineerController engineer, SpellDefinition definition, Vector3 point)
+    {
+        Vector3 origin = definition.AimFromGround ? engineer.transform.position : engineer.SpellPosition;
+        return FindTarget(point, AimTolerance, engineer.Side, true, origin, definition.MaxDistance);
+    }
+
+    public bool BeginOnUnit(EngineerController engineer, GameObjectProperty first, int spawnVersion)
+    {
+        if (!CanStrike(engineer.Side, first) || first.SpawnVersion != spawnVersion) return false;
         caster = engineer;
+        side = engineer.Side;
         canJump = true;
         Strike(first);
         Draw();
@@ -88,7 +97,7 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
         float age = Time.time - links[count - 1].Started;
         if (canJump && age >= JumpDelay)
         {
-            var next = FindTarget(links[count - 1].To.Feet, jumpRange);
+            var next = FindTarget(links[count - 1].To.Feet, jumpRange, side);
             if (next) Strike(next);
             else canJump = false;
         }
@@ -101,7 +110,15 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
         Draw();
     }
 
-    GameObjectProperty FindTarget(Vector2 point, float radius, bool aimed = false,
+    static bool CanStrike(int attackerSide, GameObjectProperty unit)
+    {
+        return unit && unit.isActiveAndEnabled && !unit.isDead && !unit.isUntargetable &&
+               (unit.objectType & GameObjectType.Character) != 0 &&
+               (unit.objectType & GameObjectType.Building) == 0 &&
+               !TeamRules.IsSameAlliance(attackerSide, unit.side) && unit.TryGetComponent<ICollide>(out _);
+    }
+
+    GameObjectProperty FindTarget(Vector2 point, float radius, int attackerSide, bool aimed = false,
         Vector2 castOrigin = default, float castRange = 0f)
     {
         Physics2D.OverlapCircle(point, radius, filter, contacts);
@@ -112,11 +129,7 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
         {
             if (!collider) continue;
             var unit = collider.GetComponentInParent<GameObjectProperty>();
-            if (!unit || !unit.isActiveAndEnabled || unit.isDead || unit.isUntargetable ||
-                (unit.objectType & GameObjectType.Character) == 0 ||
-                (unit.objectType & GameObjectType.Building) != 0 ||
-                TeamRules.IsSameAlliance(side, unit.side) || hit.Contains(unit) ||
-                !unit.TryGetComponent<ICollide>(out _)) continue;
+            if (!CanStrike(attackerSide, unit) || (!aimed && hit.Contains(unit))) continue;
 
             Vector2 feet = unit.transform.position;
             if (aimed && (feet - castOrigin).sqrMagnitude > castRange * castRange) continue;
@@ -127,6 +140,7 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
             best = distance;
             bestCenter = center;
         }
+        contacts.Clear();
         return closest;
     }
 

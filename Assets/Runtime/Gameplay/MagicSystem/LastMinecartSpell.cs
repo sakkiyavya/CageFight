@@ -3,8 +3,15 @@ using UnityEngine;
 
 /// <summary>A pooled ground spell with a swept plow hit and a separate crystal dump.</summary>
 [RequireComponent(typeof(LastMinecartVisual))]
-public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstance
+public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint
 {
+    public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
+    {
+        Vector3 origin = SpellWarningFootprint.MapPoint(engineer.transform.position);
+        Vector3 point = SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.MaxDistance);
+        return SpellWarningFootprint.MapPoint(point);
+    }
+
     const int Capacity = 4;
     const float WarningTime = .28f;
     internal const float DumpTime = .18f;
@@ -41,8 +48,7 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
         caster = engineer.gameObject;
         side = engineer.Side;
         start = ClampToMap(engineer.transform.position);
-        target.z = start.z;
-        destination = ClampToMap(start + Vector3.ClampMagnitude(target - start, definition.MaxDistance));
+        destination = EngineerSpellCaster.UsesLockedAim(engineer) ? target : GetLandingPoint(engineer, definition, target);
         Vector2 route = destination - start;
         direction = route.sqrMagnitude > .01f ? route.normalized : engineer.FacingDirection;
         facing = direction.x < 0f ? -1 : 1;

@@ -66,14 +66,14 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     /// <summary>本建筑是否按黑暗兵营结算等级（供等级注入方读取）。</summary>
     public bool IsDarkBarracks => isDarkBarracks;
 
-    /// <summary>取解锁等级为 row 的兵种中第 index 个；不存在时返回 null（面板按解锁等级 1/2/3 分排）。</summary>
-    public TroopDefinition GetTroop(int row, int index)
+    /// <summary>取指定阶数中第 index 个已拥有或默认可用的兵种，供面板分排显示。</summary>
+    public TroopDefinition GetOwnedTroop(int row, int index)
     {
         int seen = 0;
         for (int i = 0; i < troops.Length; i++)
         {
             TroopDefinition troop = troops[i];
-            if (!troop || troop.UnlockLevel != row) continue;
+            if (!troop || troop.UnlockLevel != row || !HasTroopAccess(troop)) continue;
             if (seen == index) return troop;
             seen++;
         }
@@ -191,12 +191,16 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
 
     #region 训练与召唤
     /// <summary>
-    /// 是否满足训练条件：当前建筑显示等级已解锁该兵种，且按当前收入足以承担其维护费
+    /// 是否满足训练条件：有权训练该兵种，当前建筑等级已解锁，且按当前收入足以承担其维护费
     /// （维护费不足的兵种不可点击训练，避免把每秒净收入压到 0）。
     /// </summary>
     public bool CanTrain(TroopDefinition troop)
     {
-        if (!troop || troop.UnlockLevel > Level || !CanAffordUpkeep(troop)) return false;
+        return troop && troop.UnlockLevel <= Level && CanAffordUpkeep(troop) && HasTroopAccess(troop);
+    }
+
+    private bool HasTroopAccess(TroopDefinition troop)
+    {
         int side = prop != null ? prop.side : 1;
         return TeamRules.IsEnemySide(side) || !(troop.RequiresOwnership || ShopProductCatalog.RequiresRecruitment(troop.Id)) ||
             (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsTroopOwned(troop.Id));

@@ -238,7 +238,7 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
         damage.source = gameObject;
         damage.side = owner.Side;
         damage.type = DamageType.magic;
-        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, Tuning.DamageMultiplier);
+        damage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, Tuning.baseDamage, Tuning.DamageMultiplier);
         damage.repel = Tuning.knockback;
         return damage;
     }

@@ -29,6 +29,7 @@ public sealed class UserGlobalInfoData
     [Min(0)] public int diamondCount;
     [Min(0)] public int brassKeyCount;
     [Min(0)] public int crystalKeyCount;
+    [Min(0)] public int rewardedVideoCompletedCount;
     [FormerlySerializedAs("coinCount")]
     [Min(0)] public int goldBarCount;
 
@@ -66,6 +67,7 @@ public sealed class UserGlobalInfoData
     [Header("仓库拥有（定义稳定 ID）")]
     public List<string> ownedTroopIds = new List<string>();
     public List<string> ownedEngineerIds = new List<string>();
+    public List<int> ownedEngineerWeaponIndices = new List<int>();
     public List<string> ownedSpellIds = new List<string>();
 
     [Header("通关奖励进度")]

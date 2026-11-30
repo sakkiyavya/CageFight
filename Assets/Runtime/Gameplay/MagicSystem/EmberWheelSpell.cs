@@ -2,8 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(EmberWheelVisual))]
-public sealed class EmberWheelSpell : MonoBehaviour, IEngineerAimedSpellInstance
+public sealed class EmberWheelSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint
 {
+    public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
+    {
+        Vector3 origin = SpellWarningFootprint.MapPoint(engineer.transform.position);
+        if (((Vector2)(aim - origin)).sqrMagnitude < .01f) aim = origin;
+        Vector3 point = SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.MaxDistance, 1.6f);
+        return SpellWarningFootprint.MapPoint(point);
+    }
+
     internal const float Radius = 2.20f;
     internal const float DebrisTime = .66f;
     const float FirstHitHold = .085f;
@@ -26,13 +34,10 @@ public sealed class EmberWheelSpell : MonoBehaviour, IEngineerAimedSpellInstance
     {
         caster = engineer;
         origin = Clamp(engineer.transform.position);
-        Vector2 route = (Vector2)target - (Vector2)origin;
-        var aim = route.sqrMagnitude < .01f ? engineer.FacingDirection : route.normalized;
-        float reach = Mathf.Clamp(route.magnitude, Mathf.Min(1.6f, definition.MaxDistance), definition.MaxDistance);
-        Vector3 finish = Clamp(origin + (Vector3)(aim * reach));
-        route = finish - origin;
+        Vector3 finish = EngineerSpellCaster.UsesLockedAim(engineer) ? target : GetLandingPoint(engineer, definition, target);
+        Vector2 route = finish - origin;
         length = route.magnitude;
-        direction = length > .01f ? route / length : aim;
+        direction = length > .0001f ? route / length : engineer.FacingDirection;
         duration = Mathf.Max(.35f, definition.FlightTime * length / Mathf.Max(.01f, definition.MaxDistance));
         position = origin;
         transform.SetPositionAndRotation(origin, Quaternion.identity);

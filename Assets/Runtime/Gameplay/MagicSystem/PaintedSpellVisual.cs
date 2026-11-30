@@ -2,7 +2,7 @@ using UnityEngine;
 
 // The animator on older spells still supplies gameplay events. Its sprite track
 // is hidden independently, so switching the illustration never retimes a hit.
-public sealed class PaintedSpellVisual : MonoBehaviour
+public sealed class PaintedSpellVisual : MonoBehaviour, ISpellCastGlyphArt
 {
     public enum Motif { Crowbar, Statue, Cheese, Ice, Resonator, Maw, Meteor, Ram, Broom, Furnace, Astrolabe }
 

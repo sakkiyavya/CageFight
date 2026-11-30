@@ -1,5 +1,16 @@
 using UnityEngine;
 
+public interface ISpellCastWindup
+{
+    void PlayWindup(SpriteRenderer host, float seconds);
+}
+
+public interface ISpellCastGlyphArt
+{
+    Sprite CastGlyph { get; }
+    Material InkMaterial { get; }
+}
+
 // Reuses the pooled windup object's timing, with glyphs borrowed from the spell being cast.
 public sealed class SpellCastGlyph : MonoBehaviour
 {
@@ -8,7 +19,7 @@ public sealed class SpellCastGlyph : MonoBehaviour
     float started, duration;
     bool showing;
 
-    public void Begin(PaintedSpellVisual spell, SpriteRenderer castRenderer, float seconds)
+    public void Begin(ISpellCastGlyphArt spell, SpriteRenderer castRenderer, float seconds)
     {
         original = castRenderer;
         original.forceRenderingOff = true;

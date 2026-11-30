@@ -1,8 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class HealingCircleSpell : MonoBehaviour, IEngineerAimedSpellInstance
+public sealed class HealingCircleSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellWarningArea
 {
+    public Vector2 WarningRadii => new Vector2(radius, radius * Flatten);
+
+    public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
+    {
+        Vector3 origin = spell.AimFromGround ? engineer.transform.position : engineer.SpellPosition;
+        Vector3 point = SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.MaxDistance);
+        return SpellWarningFootprint.MapPoint(point);
+    }
+
     const int Duration = 3;
     const float Flatten = .18f;
 
@@ -22,10 +31,7 @@ public sealed class HealingCircleSpell : MonoBehaviour, IEngineerAimedSpellInsta
 
     public void Initialize(EngineerController caster, SpellDefinition definition, Vector3 target)
     {
-        Vector3 origin = definition.AimFromGround ? caster.transform.position : caster.SpellPosition;
-        target.z = origin.z;
-        Vector3 landing = origin + Vector3.ClampMagnitude(target - origin, definition.MaxDistance);
-        if (MapCells.Instance) landing = MapCells.Instance.ClampToMap(landing);
+        Vector3 landing = EngineerSpellCaster.UsesLockedAim(caster) ? target : GetLandingPoint(caster, definition, target);
         transform.SetPositionAndRotation(landing, Quaternion.identity);
         side = caster.Side;
         nextPulse = 1;

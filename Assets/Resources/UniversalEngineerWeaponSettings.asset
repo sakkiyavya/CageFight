@@ -11,12 +11,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1bdbf724be054a27ac6a29d8156db1fa, type: 3}
   m_Name: UniversalEngineerWeaponSettings
-  m_EditorClassIdentifier:
-  sword:
-    bodyTexture: {fileID: 2800000, guid: f308b5267258419c977dd38044a58c7a, type: 3}
+  m_EditorClassIdentifier: 
+  ratchetAxe:
+    baseDamage: 100
+    bodyTexture: {fileID: 2800000, guid: 173882ac921b4aa5abae43984e33233e, type: 3}
     projectileTexture: {fileID: 0}
-    shotSound: {fileID: 8300000, guid: ba94e3f7150a4a4bb97e2c0850984cc9, type: 3}
-    hitSound: {fileID: 8300000, guid: d54ea61d39d4434e8c0b8fd6f194cf74, type: 3}
+    shotSound: {fileID: 8300000, guid: 9fb69600cbcd495c98d65fb5029c6107, type: 3}
+    hitSound: {fileID: 8300000, guid: 7d813d80913f4637accdf0990de971c5, type: 3}
     followOffset: {x: -0.82, y: 2.25}
     followSmoothTime: 0.09
     bobHeight: 0.07
@@ -25,312 +26,322 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     scanInterval: 0.16
-    knockback: 1
-    volume: 0.60
-    motion: 1
-    ascendSounds:
-    - {fileID: 8300000, guid: ba94e3f7150a4a4bb97e2c0850984cc9, type: 3}
-    - {fileID: 8300000, guid: 9b01bef6e8a041edb211f93073670144, type: 3}
-    - {fileID: 8300000, guid: 458d1eaf7fa049f4b83e5545b32135f7, type: 3}
-    - {fileID: 8300000, guid: 45890d97662d4ea89104233d707cd4af, type: 3}
-    crossSounds:
-    - {fileID: 8300000, guid: 6467426db7e84849b5864f5c06e152e9, type: 3}
-    - {fileID: 8300000, guid: 771fa02526b2472e80e8c1d1bd77330d, type: 3}
-    - {fileID: 8300000, guid: 5798e0ca1c49402882379d63201fb41c, type: 3}
-    - {fileID: 8300000, guid: 712da01f014e47dfb0f8e913cce1a3b7, type: 3}
-    contactSounds:
-    - {fileID: 8300000, guid: d54ea61d39d4434e8c0b8fd6f194cf74, type: 3}
-    - {fileID: 8300000, guid: e041d3c9f37143e4926452afd85b8bba, type: 3}
-    - {fileID: 8300000, guid: 459c9ec5999d4c76a7918a87493893cb, type: 3}
-    - {fileID: 8300000, guid: 18683108db5945018a2434748ed84e3f, type: 3}
-    gatherSounds:
-    - {fileID: 8300000, guid: 46d5b4a84bcc4946a0f0476d9a01cf2c, type: 3}
-    - {fileID: 8300000, guid: f8d9029ab800400db60cff1e3bd7377c, type: 3}
-    - {fileID: 8300000, guid: fd4cb0320c9b4d43a2f4d7391a92121e, type: 3}
-    - {fileID: 8300000, guid: 91c1d394773c4da2b39cef899326a338, type: 3}
-    plungeSounds:
-    - {fileID: 8300000, guid: 21832457646a479da55257537d75dd14, type: 3}
-    - {fileID: 8300000, guid: c1ed67efa1ef4f6d96302f76487fbcbf, type: 3}
-    - {fileID: 8300000, guid: a5d11dfbd50f4a69a1ca7a55d3832c5d, type: 3}
-    - {fileID: 8300000, guid: 94a5d39a06584239bd3d96a216edc96d, type: 3}
-    strikeSounds:
-    - {fileID: 8300000, guid: 5eb5f809b18f4649b5d56864ea4cd710, type: 3}
-    - {fileID: 8300000, guid: fc9a47e5027a4ce492e48406d691c181, type: 3}
-    - {fileID: 8300000, guid: 8d7938f6153648fd863083a7a4dc0110, type: 3}
-    - {fileID: 8300000, guid: 7cc6fc7e8ff943cab203fcd6fafb41e5, type: 3}
-    returnSounds:
-    - {fileID: 8300000, guid: 18d0729afba14293b28fb36116248887, type: 3}
-    - {fileID: 8300000, guid: bcb15886a5c54914a65db770bf084d41, type: 3}
-    - {fileID: 8300000, guid: 1ea1ead7a7f44d0db6ae8e0b49704380, type: 3}
-    - {fileID: 8300000, guid: 2b72101ab866424b9d2aaf404eb210ec, type: 3}
-    Range: 5.8
-    Cooldown: 1.6
-    DamageMultiplier: 0.55
-    finisherMultiplier: 1.05
-    slashTime: 0.21
-    chargeTime: 0.24
-    collisionRadius: 0.45
-    impactRadius: 1.35
-  bell:
-    bodyTexture: {fileID: 2800000, guid: 50e219fa8c8742d497d7f6a25b7422ff, type: 3}
-    projectileTexture: {fileID: 2800000, guid: 15e9009146264c578c2fc57f32390894, type: 3}
-    shotSound: {fileID: 8300000, guid: 25032f3bbe454384826fe45a7eeda699, type: 3}
-    hitSound: {fileID: 8300000, guid: 439ac5a3b2df4583a90db42ff46afc92, type: 3}
-    followOffset: {x: -0.82, y: 2.25}
-    followSmoothTime: 0.09
-    bobHeight: 0.065
-    bobFrequency: 0.7957747
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    scanInterval: 0.16
-    knockback: 0
-    volume: 0.86
-    motion: 1
-    danceSound: {fileID: 8300000, guid: 97d452dfee1040d9bc4a34ae5260195a, type: 3}
-    tossSounds:
-    - {fileID: 8300000, guid: 25032f3bbe454384826fe45a7eeda699, type: 3}
-    - {fileID: 8300000, guid: 800e231c48af4838b7a02239d75dcc6f, type: 3}
-    - {fileID: 8300000, guid: b3b26d360da546f3afeeca66cdade92c, type: 3}
-    - {fileID: 8300000, guid: 101b1f27fdea4899a76bea45efe2e31d, type: 3}
-    orbitSounds:
-    - {fileID: 8300000, guid: 97d452dfee1040d9bc4a34ae5260195a, type: 3}
-    - {fileID: 8300000, guid: 11531ff6c7c84d5493b96205d52a4b89, type: 3}
-    - {fileID: 8300000, guid: 36189086344c4c97b01a3381f2da80f1, type: 3}
-    - {fileID: 8300000, guid: af70d1792bfc46cdad2a6621bd61a52e, type: 3}
-    pulseSounds:
-    - {fileID: 8300000, guid: 439ac5a3b2df4583a90db42ff46afc92, type: 3}
-    - {fileID: 8300000, guid: 25d074124c0a45b399cb3248edcbb02a, type: 3}
-    - {fileID: 8300000, guid: 0f5f9745797644629ffdbe8114d4453b, type: 3}
-    - {fileID: 8300000, guid: a3e9b13db6454247b1ae185c7bebc6da, type: 3}
-    scatterSounds:
-    - {fileID: 8300000, guid: 1777ca0a6af043ddba1ae095bb79ef62, type: 3}
-    - {fileID: 8300000, guid: 4ce6e50f5a2447ab9a7f93170ef266c1, type: 3}
-    - {fileID: 8300000, guid: 39316e9abb8a450881b848c8f4f5ad6c, type: 3}
-    - {fileID: 8300000, guid: bedc425ccd3e436e861708fa50fa97c8, type: 3}
-    Radius: 1.65
-    ThrowRange: 5.5
-    TossSpeed: 11
-    Duration: 1.2
-    Tick: 0.3
-    Cooldown: 2.2
-    DamageMultiplier: 0.32
-  lantern:
-    bodyTexture: {fileID: 2800000, guid: bb027adfd688479fbed7f0b02ee78637, type: 3}
-    projectileTexture: {fileID: 2800000, guid: e7e6086b6b3b466794f7bdaf895c6854, type: 3}
-    shotSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
-    hitSound: {fileID: 8300000, guid: 8c757bb5bd8a48aa987cece76564cba3, type: 3}
-    followOffset: {x: -0.82, y: 2.25}
-    followSmoothTime: 0.09
-    bobHeight: 0.07
-    bobFrequency: 0.7957747
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    scanInterval: 0.16
-    knockback: 0
-    volume: 1
-    motion: 1
-    openTexture: {fileID: 2800000, guid: 6c4c1b78d9734b338d1052a3364471fe, type: 3}
-    returnSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
-    maxTargets: 3
-    StartRange: 5.5
-    JumpRange: 3
-    Cooldown: 1.8
-    FlightSpeed: 12
-    DamageMultiplier: 0.65
-    DamageFalloff: 0.1
-  fan:
-    bodyTexture: {fileID: 2800000, guid: 565300b18e034f5bb367820958396701, type: 3}
-    projectileTexture: {fileID: 2800000, guid: 503b2ed93ba44634aa55d5665e744a87, type: 3}
-    shotSound: {fileID: 8300000, guid: 93fb2cece52849bda3d3d79dbdbfd274, type: 3}
-    hitSound: {fileID: 8300000, guid: 72996d5fa9984d188d56b0e71f9a0c44, type: 3}
-    followOffset: {x: -0.82, y: 2.25}
-    followSmoothTime: 0.09
-    bobHeight: 0.07
-    bobFrequency: 0.7957747
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    scanInterval: 0.16
-    knockback: 0
-    volume: 1
-    motion: 1
-    openTexture: {fileID: 2800000, guid: c69ccc85c0d241ab9c99d2952d5ba394, type: 3}
-    burstCount: 5
-    collisionRadius: 0.1
-    Range: 6.5
-    Speed: 12
-    Cooldown: 1.45
-    AngleStep: 11
-    TurnSpeed: 720
-    DamageMultiplier: 0.34
-  stormOrb:
-    bodyTexture: {fileID: 2800000, guid: 8979fce360624c4983f8207e6bc17547, type: 3}
-    shellTexture: {fileID: 2800000, guid: 417bf8ebd2b2495c9f9e7619d03e2d44, type: 3}
-    projectileTexture: {fileID: 2800000, guid: 914ed9b02f0e4a3aa2e48584fec1d667, type: 3}
-    chargeSound: {fileID: 8300000, guid: c03fc655ba5a44898f4b7055dd8fbdae, type: 3}
-    shotSound: {fileID: 8300000, guid: 887a901018f94cc4affc4324ab00aaf1, type: 3}
-    hitSound: {fileID: 8300000, guid: 6d1f6a6e133e465ab656e2f792608657, type: 3}
-    followOffset: {x: -0.82, y: 2.25}
-    followSmoothTime: 0.09
-    bobHeight: 0.07
-    bobFrequency: 0.7957747
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    scanInterval: 0.16
-    knockback: 0
-    volume: 0.295
-    motion: 1
-    chargeSounds:
-    - {fileID: 8300000, guid: c03fc655ba5a44898f4b7055dd8fbdae, type: 3}
-    - {fileID: 8300000, guid: 98c018843d6d430faa62930a33f5541d, type: 3}
-    - {fileID: 8300000, guid: e113e04f514643c59f9616725b64c611, type: 3}
-    - {fileID: 8300000, guid: 4b9c70b87b01445fbfc222cfb75cecdc, type: 3}
-    releaseSounds:
-    - {fileID: 8300000, guid: 887a901018f94cc4affc4324ab00aaf1, type: 3}
-    - {fileID: 8300000, guid: e3670577443343658080c1b898c2a6f4, type: 3}
-    - {fileID: 8300000, guid: 135c5e680b0843fc825c34681454a5b1, type: 3}
-    - {fileID: 8300000, guid: ac281e39ce66485f808c79f06248e29e, type: 3}
-    flightSounds:
-    - {fileID: 8300000, guid: 7cb96f7bdabd4ad69caa2cfdc0927d7e, type: 3}
-    - {fileID: 8300000, guid: 79078f0e255d4d8c9f8c975baa17916a, type: 3}
-    - {fileID: 8300000, guid: 3254789517594d05aeff16380e1db476, type: 3}
-    - {fileID: 8300000, guid: cea0ec7b93184d5a87be956a3145691c, type: 3}
-    strikeSounds:
-    - {fileID: 8300000, guid: 6d1f6a6e133e465ab656e2f792608657, type: 3}
-    - {fileID: 8300000, guid: 8207385b36014c9287a50e027390d315, type: 3}
-    - {fileID: 8300000, guid: 33e80d2f2aaa47169c55d224e098ec27, type: 3}
-    - {fileID: 8300000, guid: 10d2318bbbdf4642badad0aea79fba65, type: 3}
-    forkSounds:
-    - {fileID: 8300000, guid: fa2f284efdd744b2bd11bf8bbe1a0196, type: 3}
-    - {fileID: 8300000, guid: 2a922a4cc2c74368bac8974d2d8efb3c, type: 3}
-    - {fileID: 8300000, guid: 338c285205194772908615b20d30d62a, type: 3}
-    - {fileID: 8300000, guid: fbf79760fe2d4fe1b317f4866ba89f66, type: 3}
-    Range: 6.5
-    Speed: 10
-    chargeTime: 0.42
-    Cooldown: 1.8
-    DamageMultiplier: 1.15
-    collisionRadius: 0.16
-    impactRadius: 1.55
-  slagBlunderbuss:
-    bodyTexture: {fileID: 2800000, guid: f0f88b57266f457a9c3d80381e7068d3, type: 3}
-    projectileTexture: {fileID: 0}
-    shotSound: {fileID: 8300000, guid: 2ea43cc4506849bfa7c42d5c88d2c0aa, type: 3}
-    hitSound: {fileID: 0}
-    followOffset: {x: -0.82, y: 2.25}
-    followSmoothTime: 0.09
-    bobHeight: 0.07
-    bobFrequency: 0.7957747
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    scanInterval: 0.16
-    knockback: 0
-    volume: 0.436516
-    motion: 1
-    barragePrefab: {fileID: 4784197269031162586, guid: c99e0b6175a2465e95afcc56665147d3, type: 3}
-    openValveTexture: {fileID: 2800000, guid: e174794631e142d8921eb80a352f7ac2, type: 3}
-    chargeSound: {fileID: 8300000, guid: beefcaeb5fdd49ed86c93d75329bd90c, type: 3}
-    ventSound: {fileID: 8300000, guid: 2e35bd9681574e0b9f5a0d69498fa27c, type: 3}
-    heatSounds:
-    - {fileID: 8300000, guid: beefcaeb5fdd49ed86c93d75329bd90c, type: 3}
-    - {fileID: 8300000, guid: 3b3777611e904c8e9fa55314bb9580bc, type: 3}
-    - {fileID: 8300000, guid: a2d1a0bc47434094b3d380f571a95d47, type: 3}
-    - {fileID: 8300000, guid: 486534756e724c69bf8fbe55468312af, type: 3}
-    blastSounds:
-    - {fileID: 8300000, guid: 2ea43cc4506849bfa7c42d5c88d2c0aa, type: 3}
-    - {fileID: 8300000, guid: 358b6a86e3dc47f1a8a053921ff4bdf8, type: 3}
-    - {fileID: 8300000, guid: 7785549b20ed408ea2bc24d84b8ba5d3, type: 3}
-    - {fileID: 8300000, guid: fac6b6660d2f4d76b823cf49a7494002, type: 3}
-    spraySounds:
-    - {fileID: 8300000, guid: 02d271fb46e54e739f9c217820e736c5, type: 3}
-    - {fileID: 8300000, guid: fa07713ba36b494e807460823231481e, type: 3}
-    - {fileID: 8300000, guid: 38d952fe510244edab3538b449b7bec7, type: 3}
-    - {fileID: 8300000, guid: f899633ad3324a0297720fc7b5f9ff0b, type: 3}
-    sizzleSounds:
-    - {fileID: 8300000, guid: 21aaf0c379704979956a893f3f0f2ae6, type: 3}
-    - {fileID: 8300000, guid: 4aa137c11f864aa89d251ee1c0051811, type: 3}
-    - {fileID: 8300000, guid: 5dec9b69234a4a0cb903dd37b031eb58, type: 3}
-    - {fileID: 8300000, guid: 348887d39dcd46cb9cd9fd5eb9b73500, type: 3}
-    ventSounds:
-    - {fileID: 8300000, guid: 2e35bd9681574e0b9f5a0d69498fa27c, type: 3}
-    - {fileID: 8300000, guid: 307097d5508e404785e5fa1399152d15, type: 3}
-    - {fileID: 8300000, guid: cb8bc90edcfe47088bf0e1475d42b3e7, type: 3}
-    - {fileID: 8300000, guid: 62ce3ef3943443a4869c42eb3403d017, type: 3}
-    shutSounds:
-    - {fileID: 8300000, guid: 699d684039bc4d9badf8d44a5508fef1, type: 3}
-    - {fileID: 8300000, guid: de554ed4f45140baa45770869f4dbc5a, type: 3}
-    - {fileID: 8300000, guid: db65323f60784d7d9215bd1c338e16c6, type: 3}
-    - {fileID: 8300000, guid: 7e0751d022f042499d6a427ec9075b92, type: 3}
-    range: 3.4
-    halfAngle: 32
-    aimTurnSpeed: 420
-    aimHoldTime: 0.085
-    chargeTime: 0.36
-    cooldown: 1.9
-    damageMultiplier: 0.95
-  pneumaticFist:
-    bodyTexture: {fileID: 2800000, guid: 2e08e28a68ae44d999145133590c79ac, type: 3}
-    projectileTexture: {fileID: 0}
-    shotSound: {fileID: 8300000, guid: d3dacbf3da6446749c3c58f521d2b612, type: 3}
-    hitSound: {fileID: 8300000, guid: 3751077159dd4f14a880bdcf7cf918c6, type: 3}
-    followOffset: {x: -0.82, y: 2.25}
-    followSmoothTime: 0.09
-    bobHeight: 0.07
-    bobFrequency: 0.7957747
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    scanInterval: 0.16
-    knockback: 2.8
-    volume: 0.489779
-    motion: 1
-    closedTexture: {fileID: 2800000, guid: b9ff1f5810f14287982f2114d36ce364, type: 3}
-    ventSound: {fileID: 8300000, guid: 935556598def49e28dc4e3acbaba43ad, type: 3}
-    pumpSounds:
-    - {fileID: 8300000, guid: 447810b5c53b4e03a33537dbd4c86494, type: 3}
-    - {fileID: 8300000, guid: 56ec5519b51e4914819435ab2f991306, type: 3}
-    - {fileID: 8300000, guid: 1934a1dcda8d491e843f876025ca0c12, type: 3}
-    - {fileID: 8300000, guid: b0bd7b7178134fafa087358058e77b4c, type: 3}
-    releaseSounds:
-    - {fileID: 8300000, guid: d3dacbf3da6446749c3c58f521d2b612, type: 3}
-    - {fileID: 8300000, guid: 1b4ca68e1008448fbd91572130819e63, type: 3}
-    - {fileID: 8300000, guid: 9a5b06e93ff34a2db949ccdf1541f12f, type: 3}
-    - {fileID: 8300000, guid: 14d6ce28d5d34755b604bdd271bf88c5, type: 3}
-    impactSounds:
-    - {fileID: 8300000, guid: 3751077159dd4f14a880bdcf7cf918c6, type: 3}
-    - {fileID: 8300000, guid: b5a0139ab999450ab6a2de7b411f4173, type: 3}
-    - {fileID: 8300000, guid: 23aa19ad68934522b32a5dbf1baa0576, type: 3}
-    - {fileID: 8300000, guid: 964d3d9e05034dddae223c468c97ecc8, type: 3}
-    bumpSounds:
-    - {fileID: 8300000, guid: 2cd860435f9e4991a0b50e1787633606, type: 3}
-    - {fileID: 8300000, guid: 5c2141bbe7164e5faac8eb40213b5dcd, type: 3}
-    - {fileID: 8300000, guid: 28e21ebb77574e55a7d0f0015a0c0ecf, type: 3}
-    - {fileID: 8300000, guid: 3bb41d3248e449798a6f58e6f01193b0, type: 3}
-    retractSounds:
-    - {fileID: 8300000, guid: 935556598def49e28dc4e3acbaba43ad, type: 3}
-    - {fileID: 8300000, guid: 6ac53a52966941f5a407f80b0d445a59, type: 3}
-    - {fileID: 8300000, guid: e891d21576bd41cc8ba3fe4dcca3b6d3, type: 3}
-    - {fileID: 8300000, guid: 31a941a8a57b47b2b411ac21f0a9d1d8, type: 3}
+    knockback: 2.5
+    volume: 0.595662
+    motion: 1.5
+    range: 5
+    chargeTime: 0.3
+    cooldown: 1.5
+    damageMultiplier: 1
+    drawbackSounds:
+    - {fileID: 8300000, guid: 492ea10a872b4abfb4d463c01e85eeec, type: 3}
+    - {fileID: 8300000, guid: 159d3a3b825d4083b55b0295065b2b99, type: 3}
+    - {fileID: 8300000, guid: c26712f4f87c4f4c8d889be15505f72c, type: 3}
+    - {fileID: 8300000, guid: 979a4ec023bf4ccb937367c39c28d3b0, type: 3}
+    clutchSounds:
+    - {fileID: 8300000, guid: 4784ef1b2a314e06af199157383e8574, type: 3}
+    - {fileID: 8300000, guid: 0657fb095e574089ae1fafbd66a98974, type: 3}
+    - {fileID: 8300000, guid: 5786c13267714ebd923e02f13e1ce6b3, type: 3}
+    - {fileID: 8300000, guid: 2f512785f7d241268b6a94c6920a7982, type: 3}
+    swingSounds:
+    - {fileID: 8300000, guid: 9fb69600cbcd495c98d65fb5029c6107, type: 3}
+    - {fileID: 8300000, guid: 8c0493c8184d437786e9ebafb9dab109, type: 3}
+    - {fileID: 8300000, guid: 9336eea424b1449a877916aa7bb7ebaa, type: 3}
+    - {fileID: 8300000, guid: ba729a6746e24965829dc5c96dcad7b7, type: 3}
+    hitSounds:
+    - {fileID: 8300000, guid: 7d813d80913f4637accdf0990de971c5, type: 3}
+    - {fileID: 8300000, guid: c398af079a9b4ce7bc81f13fca7c001b, type: 3}
+    - {fileID: 8300000, guid: 4efcc35c58ce4c35971ca3e96fedce72, type: 3}
+    - {fileID: 8300000, guid: c39e38d6a1074136974ef6860503e500, type: 3}
+    followHitSounds:
+    - {fileID: 8300000, guid: 7912810eeabe4202b29d08889a93268f, type: 3}
+    - {fileID: 8300000, guid: d1695cbfdac74d01af6637fa4b3c0051, type: 3}
+    - {fileID: 8300000, guid: dc5fe2ae877b4a5c9b16194150f78914, type: 3}
+    - {fileID: 8300000, guid: 9b65e82846d24335bfdd1723b9b053f7, type: 3}
+    scrapeSounds:
+    - {fileID: 8300000, guid: a074d6e7a7674899a8171ba358f8735a, type: 3}
+    - {fileID: 8300000, guid: 3a058759ac30471e9ebbbc57fbcf043a, type: 3}
+    - {fileID: 8300000, guid: 2c1ac79cbd3447b2b3d7d1d8f39d0558, type: 3}
+    - {fileID: 8300000, guid: acac0d7d08ba45bda52149467f35f6e3, type: 3}
+    recoverSounds:
+    - {fileID: 8300000, guid: 3eb2b3b356fc4a6d8a98c1d1220e5c33, type: 3}
+    - {fileID: 8300000, guid: 0243e1b63365480489ebbf795909a952, type: 3}
+    - {fileID: 8300000, guid: 4a46f91a63fa483fa432cb641331eacb, type: 3}
+    - {fileID: 8300000, guid: e0cddc75b3ca4d44ac1834f32b870699, type: 3}
     seatSounds:
-    - {fileID: 8300000, guid: eb18ca7a523c45d38bb10a3b2f17013a, type: 3}
-    - {fileID: 8300000, guid: 53235568d65b4faaa1b715504e5dfe17, type: 3}
-    - {fileID: 8300000, guid: cb6c770fb9c24e56a58dab86b733b769, type: 3}
-    - {fileID: 8300000, guid: 92d31cf411034fec9ee075cca055d856, type: 3}
-    range: 3.6
-    hitRadius: 0.36
-    chargeTime: 0.28
-    turnSpeed: 720
-    dashSpeed: 17
-    returnTime: 0.32
+    - {fileID: 8300000, guid: 95e05e1868e94b2b80d658eaaefb7331, type: 3}
+    - {fileID: 8300000, guid: dd68f08cd83842ee8e67382eed21d156, type: 3}
+    - {fileID: 8300000, guid: 71261f7b48e942ce86c7238f8ffd9963, type: 3}
+    - {fileID: 8300000, guid: 81d63fd086be4d6baa86501240d24313, type: 3}
+  railKnife:
+    baseDamage: 80
+    bodyTexture: {fileID: 2800000, guid: 2415dc80bf024d2a83be6a9099028ead, type: 3}
+    projectileTexture: {fileID: 0}
+    shotSound: {fileID: 8300000, guid: f03417bb85f54d7a85fa89868fefc642, type: 3}
+    hitSound: {fileID: 8300000, guid: 88c32121f76140a9809a759dcb8c8bc3, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0.35
+    volume: 0.623735
+    motion: 1
+    range: 12
+    chargeTime: 0.23
+    cooldown: 1.45
+    damageMultiplier: 1.5
+    railSounds:
+    - {fileID: 8300000, guid: 65740d562ca14a04b14b7001cbc96b71, type: 3}
+    - {fileID: 8300000, guid: fcc4c2ea5e294d64979d9e85861771aa, type: 3}
+    - {fileID: 8300000, guid: a20aa318e5fe4b51b62a8b4faa3e11fb, type: 3}
+    - {fileID: 8300000, guid: 422026aeb32840dc976e8791bb71446b, type: 3}
+    releaseSounds:
+    - {fileID: 8300000, guid: f03417bb85f54d7a85fa89868fefc642, type: 3}
+    - {fileID: 8300000, guid: 3b926d3f68ae43ad9ff397fb63b61cde, type: 3}
+    - {fileID: 8300000, guid: c1cc4fad9a534cc3ad62cf242709a552, type: 3}
+    - {fileID: 8300000, guid: 810f8d6078d248669c1f36e0c3389aa8, type: 3}
+    outboundSounds:
+    - {fileID: 8300000, guid: 657a0a4543e24943893412f326db84ac, type: 3}
+    - {fileID: 8300000, guid: 7a2ca9dbb23d4ab4bd5ca4e3e3ef8425, type: 3}
+    - {fileID: 8300000, guid: 06fb926763384945967238faed01fd9c, type: 3}
+    - {fileID: 8300000, guid: b131cda35c604129be9e28be448857e2, type: 3}
+    cutSounds:
+    - {fileID: 8300000, guid: 88c32121f76140a9809a759dcb8c8bc3, type: 3}
+    - {fileID: 8300000, guid: 5e8fa21e248a4003a2dea2184ec48aeb, type: 3}
+    - {fileID: 8300000, guid: 7165c795d8a44aaf8485a407f6a651fb, type: 3}
+    - {fileID: 8300000, guid: 991d300fbb424befb11d1293316e8aaf, type: 3}
+    pierceSounds:
+    - {fileID: 8300000, guid: ffc067a1ba38483a8c3036231717d375, type: 3}
+    - {fileID: 8300000, guid: 55776f3aa9054558ba89edcfcf231011, type: 3}
+    - {fileID: 8300000, guid: 5f22f61d99ff4ffd99e49b16f824e8ff, type: 3}
+    - {fileID: 8300000, guid: a5ef5a1afbb547618402c2803e7ade97, type: 3}
+    turnSounds:
+    - {fileID: 8300000, guid: 6fe86fed9e3e40fcaf7a18adeab16a61, type: 3}
+    - {fileID: 8300000, guid: f26a608619194a25a4a9d10112678530, type: 3}
+    - {fileID: 8300000, guid: 0dd9cc1e7fe44e1686f6dee6b31cc10a, type: 3}
+    - {fileID: 8300000, guid: c56f49824a9540348fcc37d203e81a91, type: 3}
+    inboundSounds:
+    - {fileID: 8300000, guid: e1835ff861114d309a351685cea684c9, type: 3}
+    - {fileID: 8300000, guid: e40aaed86ff84d6c84d4dc88dedfba26, type: 3}
+    - {fileID: 8300000, guid: 90d5d3218c2e4f6bbf2babd2a083967f, type: 3}
+    - {fileID: 8300000, guid: 1d86de5086c84618b725f2c43004863c, type: 3}
+    catchSounds:
+    - {fileID: 8300000, guid: da9ad66e26054d03915bf2634cd23827, type: 3}
+    - {fileID: 8300000, guid: 3265a451a81a48519d019628bc7c254f, type: 3}
+    - {fileID: 8300000, guid: b0c717395ca44b68bb75bc2231d898b8, type: 3}
+    - {fileID: 8300000, guid: 3648e58d96604ca0857c01b23395c830, type: 3}
+  pressureHammer:
+    baseDamage: 150
+    bodyTexture: {fileID: 2800000, guid: 263bd2cff69a4c4c814be2c245ef5d18, type: 3}
+    projectileTexture: {fileID: 0}
+    shotSound: {fileID: 8300000, guid: 16d84a130636455da5c2b64fc1271fff, type: 3}
+    hitSound: {fileID: 8300000, guid: 9d2fe8b143504e2da1e0c02b92995a2e, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 1.5
+    volume: 0.49545
+    motion: 1
+    range: 8
+    chargeTime: 0.38
+    cooldown: 2.35
+    damageMultiplier: 2
+    liftSounds:
+    - {fileID: 8300000, guid: 7b86e94cee0343f8b3ecc1d747bd1b78, type: 3}
+    - {fileID: 8300000, guid: 7246e5ca71c74c86a39baaeafba02a3c, type: 3}
+    - {fileID: 8300000, guid: 4b4b3bc5fe6e4357931c15804ef8515a, type: 3}
+    - {fileID: 8300000, guid: 35819f17f51a4fbfafbb8c5a18a192cc, type: 3}
+    valveSounds:
+    - {fileID: 8300000, guid: e72e952f213043afbfcb7695bd4235d0, type: 3}
+    - {fileID: 8300000, guid: 7137e0341ad644d7baebf8edb571abf4, type: 3}
+    - {fileID: 8300000, guid: 4358e769d9154af2888d60963ef2ce06, type: 3}
+    - {fileID: 8300000, guid: dd652d9dc45a443880b215d841bad2e6, type: 3}
+    dropSounds:
+    - {fileID: 8300000, guid: 16d84a130636455da5c2b64fc1271fff, type: 3}
+    - {fileID: 8300000, guid: 9731b4e7193941a0a8b3c92c52b805dd, type: 3}
+    - {fileID: 8300000, guid: 6ff333734e414e53a41c50c690643a1d, type: 3}
+    - {fileID: 8300000, guid: 947d657aa702457186dd8f7e1337a402, type: 3}
+    impactSounds:
+    - {fileID: 8300000, guid: 9d2fe8b143504e2da1e0c02b92995a2e, type: 3}
+    - {fileID: 8300000, guid: dca3832431184f01be6ae8337ca9e799, type: 3}
+    - {fileID: 8300000, guid: 72d0066c3abe4dbab636e32a091dbed6, type: 3}
+    - {fileID: 8300000, guid: c0baad61b2f9470a87dbe790b2703e89, type: 3}
+    outerSounds:
+    - {fileID: 8300000, guid: 62441cff85324343ac612db4cc97dbde, type: 3}
+    - {fileID: 8300000, guid: c4c63be149364026affc791e1339b0df, type: 3}
+    - {fileID: 8300000, guid: aaf2ee608ba340cd896c753eea101ab7, type: 3}
+    - {fileID: 8300000, guid: 27d7d14fce384a9fab330818265624f2, type: 3}
+    aftershockSounds:
+    - {fileID: 8300000, guid: 39b6856dfed44f5eab0ea4a67b5955d1, type: 3}
+    - {fileID: 8300000, guid: 68a14f67733246079ca0ea6e8b85af22, type: 3}
+    - {fileID: 8300000, guid: fc1fb0f3398a4b92ba0c68ee2c4b8b8b, type: 3}
+    - {fileID: 8300000, guid: 009eea359155433a953f1c65975e1f93, type: 3}
+    retrieveSounds:
+    - {fileID: 8300000, guid: e745aaf77be54ab490e18669b1a4b1e6, type: 3}
+    - {fileID: 8300000, guid: b42b5267a9614da29a3bf5fe130a1cc0, type: 3}
+    - {fileID: 8300000, guid: 3877901324bd4efa9c0df2b27f2aeab9, type: 3}
+    - {fileID: 8300000, guid: fc8ef0b233154cb481b2516c9c83804f, type: 3}
+    seatSounds:
+    - {fileID: 8300000, guid: 498378988a1c4871aa2c59e6bd43be73, type: 3}
+    - {fileID: 8300000, guid: 5ba56816259d4f00bf05bfcad2306f31, type: 3}
+    - {fileID: 8300000, guid: f589536560e741ed906d04270f4f2027, type: 3}
+    - {fileID: 8300000, guid: b3b6dcaa4c664029ac7ba9e7f20d04d9, type: 3}
+  furnaceMask:
+    baseDamage: 250
+    bodyTexture: {fileID: 2800000, guid: a45c8e4f308b4b868fcdf566b4a1c539, type: 3}
+    projectileTexture: {fileID: 0}
+    shotSound: {fileID: 8300000, guid: 3916a6042fae44059de88918b5470537, type: 3}
+    hitSound: {fileID: 8300000, guid: f2fcd6a0184b4f55a0bb36e9be5f6fe2, type: 3}
+    followOffset: {x: 1.65, y: 0.88}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0.65
+    volume: 0.431519
+    motion: 1
+    range: 2.75
+    chargeTime: 0.3
+    cooldown: 2.25
+    damageMultiplier: 1.7
+    braceSounds:
+    - {fileID: 8300000, guid: 3916a6042fae44059de88918b5470537, type: 3}
+    - {fileID: 8300000, guid: 8d00463aeea942ff99a0de8d49ab5edd, type: 3}
+    - {fileID: 8300000, guid: d2247802f9ad4936b9938dc8f7e771b6, type: 3}
+    - {fileID: 8300000, guid: 82efa89ebc2a489fa8c79c0997fd6f23, type: 3}
+    repelSounds:
+    - {fileID: 8300000, guid: dd92f9b39c8943928dc57933a72fd92b, type: 3}
+    - {fileID: 8300000, guid: 9dae21361e054cdfa2a6dbc9453eb6cf, type: 3}
+    - {fileID: 8300000, guid: 755b1acefbb84ebaa208ae66f370d492, type: 3}
+    - {fileID: 8300000, guid: 54f22a5a793c477fb9ad9bc4f8e71db9, type: 3}
+    swallowSounds:
+    - {fileID: 8300000, guid: a8f6617374be4d1f9fb33ab169df6ed9, type: 3}
+    - {fileID: 8300000, guid: 75591cdd98494ea3932c34faf10b9a38, type: 3}
+    - {fileID: 8300000, guid: 7bf5772546fd4f33b93b1c9262603dd4, type: 3}
+    - {fileID: 8300000, guid: a7c726c32c0f468ca458b6448214cebb, type: 3}
+    igniteSounds:
+    - {fileID: 8300000, guid: f2fcd6a0184b4f55a0bb36e9be5f6fe2, type: 3}
+    - {fileID: 8300000, guid: 7f9896f84e624607bb9bfb5e7f3970c3, type: 3}
+    - {fileID: 8300000, guid: 11db69d18b104aa9a3dfcf72c98ffef3, type: 3}
+    - {fileID: 8300000, guid: 2831dc087b674bd18150cfa5e29f5eb9, type: 3}
+    breathSounds:
+    - {fileID: 8300000, guid: 1f6d9f267ad146df91b87203711a74f7, type: 3}
+    - {fileID: 8300000, guid: b6872129f947450ca219aa165ee33a0b, type: 3}
+    - {fileID: 8300000, guid: d3abd418092249ea9433152733545967, type: 3}
+    - {fileID: 8300000, guid: 5e38f656637d44bcabec8f46b2ed01d1, type: 3}
+    scorchSounds:
+    - {fileID: 8300000, guid: 82ba7ed16f7346eeb01ce067da9fa693, type: 3}
+    - {fileID: 8300000, guid: dfb4ee4af000410eb35a27def586e422, type: 3}
+    - {fileID: 8300000, guid: fd1ad05b45b34710ab4cf46ce9b94e8c, type: 3}
+    - {fileID: 8300000, guid: 2c7b26ca4b2347be8ecd73d884f4f618, type: 3}
+    embersSounds:
+    - {fileID: 8300000, guid: 05db8ac7eca2463d86ab9a7ec7490172, type: 3}
+    - {fileID: 8300000, guid: 7585cb43f1d04277bc4bd311125b5dcf, type: 3}
+    - {fileID: 8300000, guid: de51231ae32e4946bc3b76bd50057d22, type: 3}
+    - {fileID: 8300000, guid: 1aa775f06e03465eac9d52ca115f00bb, type: 3}
+    settleSounds:
+    - {fileID: 8300000, guid: 50b2e80008e54cf6a33399359c7842ed, type: 3}
+    - {fileID: 8300000, guid: 18386db4d9b24b59987c5bc028c92bc3, type: 3}
+    - {fileID: 8300000, guid: 35aaba66c0c541229361069aeae89441, type: 3}
+    - {fileID: 8300000, guid: 3b4f3b4f662c4a3a81df26ea497b54f8, type: 3}
+  windFan:
+    baseDamage: 80
+    bodyTexture: {fileID: 2800000, guid: bafd70540ac74f3e82d073f0802c5b22, type: 3}
+    projectileTexture: {fileID: 0}
+    shotSound: {fileID: 8300000, guid: 9260dcc067bd4acca223939167dd205a, type: 3}
+    hitSound: {fileID: 8300000, guid: 61b915503687469db355e996a5420cec, type: 3}
+    followOffset: {x: 1.85, y: 0.88}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0
+    volume: 0.699842
+    motion: 1
+    range: 4
+    chargeTime: 0.3
+    cooldown: 2.1
+    damageMultiplier: 1
+    openSounds:
+    - {fileID: 8300000, guid: 9260dcc067bd4acca223939167dd205a, type: 3}
+    - {fileID: 8300000, guid: a9ea0002a5e74805951a78326a5e8598, type: 3}
+    - {fileID: 8300000, guid: b072b57e73994d8599a1f429916f2af7, type: 3}
+    - {fileID: 8300000, guid: e3a74e4fae744218bd2b193a73e55eec, type: 3}
+    wallSounds:
+    - {fileID: 8300000, guid: a7cb59da373040f8ad1157725e0acdca, type: 3}
+    - {fileID: 8300000, guid: cd0a6b21a01a44988485c55b42db633a, type: 3}
+    - {fileID: 8300000, guid: 175528db5f2346dd8296173b30f91a49, type: 3}
+    - {fileID: 8300000, guid: 382e7f5a72ee4036a4d9b4557f59aff1, type: 3}
+    pushSounds:
+    - {fileID: 8300000, guid: 683e068601854237854ba823997adf22, type: 3}
+    - {fileID: 8300000, guid: 182bf1844f2b4a29866765ca15bc2546, type: 3}
+    - {fileID: 8300000, guid: a71971df9b584fa888a3af7da027eee8, type: 3}
+    - {fileID: 8300000, guid: 7ba5e2050a9a4d64afc349586e039037, type: 3}
+    flickSounds:
+    - {fileID: 8300000, guid: 61b915503687469db355e996a5420cec, type: 3}
+    - {fileID: 8300000, guid: fed13bc2ebf54f34b5a2bda2e30eb248, type: 3}
+    - {fileID: 8300000, guid: 1f6f016630d649b69129e07da4bfb53d, type: 3}
+    - {fileID: 8300000, guid: b851cc186b234fdc8c3420d782518180, type: 3}
+    slipSounds:
+    - {fileID: 8300000, guid: f452a004707c4cd0ba0ffb6479930521, type: 3}
+    - {fileID: 8300000, guid: 0c29b3481de049ab88fbc6c607c53f2f, type: 3}
+    - {fileID: 8300000, guid: f9b20d55963f410e8e80c084b54c7d98, type: 3}
+    - {fileID: 8300000, guid: 82b3c87643774d64b0bd5c99e58bd953, type: 3}
+    foldSounds:
+    - {fileID: 8300000, guid: a4fdec6616014ee6838b785d248718f2, type: 3}
+    - {fileID: 8300000, guid: e03bcb261ce04ca1b45958ddad032816, type: 3}
+    - {fileID: 8300000, guid: 1d03e4530600485eb565efbe0f827e63, type: 3}
+    - {fileID: 8300000, guid: 29c4237c9d1740e2a3eaa310a05ea6a8, type: 3}
+    seatSounds:
+    - {fileID: 8300000, guid: 206f9e1885d04b0aa594a13a2acb2921, type: 3}
+    - {fileID: 8300000, guid: 09e21dedb5604b17aabf34d7b2924b3c, type: 3}
+    - {fileID: 8300000, guid: 83fffa4c98b34ff3828a285604d2c740, type: 3}
+    - {fileID: 8300000, guid: 7164022f256842008d8730112b35c298, type: 3}
+  steamRotaryCannon:
+    baseDamage: 50
+    bodyTexture: {fileID: 2800000, guid: dcdea2bc4f504235a34dd904b6eea29e, type: 3}
+    projectileTexture: {fileID: 0}
+    shotSound: {fileID: 8300000, guid: cb20fb439c7277205cfe6e26072774ec, type: 3}
+    hitSound: {fileID: 8300000, guid: 442cdb40a6289596e2ca85e03a838acf, type: 3}
+    followOffset: {x: -0.95, y: 2.5}
+    followSmoothTime: 0.09
+    bobHeight: 0.045
+    bobFrequency: 0.8
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.085
+    knockback: 0.08
+    volume: 1
+    motion: 1
+    effectsAtlas: {fileID: 2800000, guid: 35f2e59eb5214dbaa2eccbf737be22d7, type: 3}
+    tracerPrefab: {fileID: 6021823528249990681, guid: 346033bad676440ab029e618022d2141, type: 3}
+    spinSound: {fileID: 8300000, guid: 12988fe07b0f4f35829590ceca484a72, type: 3}
+    ventSound: {fileID: 8300000, guid: 306bebfaaea74ca98f7f3e085d1553c4, type: 3}
+    range: 8.2
+    shotSpeed: 13
+    spinUp: 0.5
+    burst: 1.2
+    vent: 0.72
     cooldown: 1.65
-    damageMultiplier: 1.15
-    collisionDamageMultiplier: 0.5
-    minimumLaunchDistance: 1.1
+    damageMultiplier: 1
   collapseWinch:
+    baseDamage: 150
     bodyTexture: {fileID: 2800000, guid: 6634c2529c42465d9d0f6f9cb53f9952, type: 3}
     projectileTexture: {fileID: 2800000, guid: 797463f41c5e450f8a8103cc5b31acbf, type: 3}
     shotSound: {fileID: 8300000, guid: 1531e318f58f4d058fec64db63343560, type: 3}
@@ -394,13 +405,14 @@ MonoBehaviour:
     flightSpeed: 11
     pullTime: 0.62
     holdTime: 0.28
-    cooldown: 2.6
-    damageMultiplier: 1.05
-  ratchetAxe:
-    bodyTexture: {fileID: 2800000, guid: 173882ac921b4aa5abae43984e33233e, type: 3}
+    cooldown: 2.4
+    damageMultiplier: 2
+  pneumaticFist:
+    baseDamage: 100
+    bodyTexture: {fileID: 2800000, guid: 2e08e28a68ae44d999145133590c79ac, type: 3}
     projectileTexture: {fileID: 0}
-    shotSound: {fileID: 8300000, guid: 9fb69600cbcd495c98d65fb5029c6107, type: 3}
-    hitSound: {fileID: 8300000, guid: 7d813d80913f4637accdf0990de971c5, type: 3}
+    shotSound: {fileID: 8300000, guid: d3dacbf3da6446749c3c58f521d2b612, type: 3}
+    hitSound: {fileID: 8300000, guid: 3751077159dd4f14a880bdcf7cf918c6, type: 3}
     followOffset: {x: -0.82, y: 2.25}
     followSmoothTime: 0.09
     bobHeight: 0.07
@@ -409,239 +421,58 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 4294967295
     scanInterval: 0.16
-    knockback: 1.5
-    volume: 0.595662
+    knockback: 3
+    volume: 0.489779
     motion: 1
-    range: 3.25
-    chargeTime: 0.42
-    cooldown: 2.25
-    damageMultiplier: 1.08
-    drawbackSounds:
-    - {fileID: 8300000, guid: 492ea10a872b4abfb4d463c01e85eeec, type: 3}
-    - {fileID: 8300000, guid: 159d3a3b825d4083b55b0295065b2b99, type: 3}
-    - {fileID: 8300000, guid: c26712f4f87c4f4c8d889be15505f72c, type: 3}
-    - {fileID: 8300000, guid: 979a4ec023bf4ccb937367c39c28d3b0, type: 3}
-    clutchSounds:
-    - {fileID: 8300000, guid: 4784ef1b2a314e06af199157383e8574, type: 3}
-    - {fileID: 8300000, guid: 0657fb095e574089ae1fafbd66a98974, type: 3}
-    - {fileID: 8300000, guid: 5786c13267714ebd923e02f13e1ce6b3, type: 3}
-    - {fileID: 8300000, guid: 2f512785f7d241268b6a94c6920a7982, type: 3}
-    swingSounds:
-    - {fileID: 8300000, guid: 9fb69600cbcd495c98d65fb5029c6107, type: 3}
-    - {fileID: 8300000, guid: 8c0493c8184d437786e9ebafb9dab109, type: 3}
-    - {fileID: 8300000, guid: 9336eea424b1449a877916aa7bb7ebaa, type: 3}
-    - {fileID: 8300000, guid: ba729a6746e24965829dc5c96dcad7b7, type: 3}
-    hitSounds:
-    - {fileID: 8300000, guid: 7d813d80913f4637accdf0990de971c5, type: 3}
-    - {fileID: 8300000, guid: c398af079a9b4ce7bc81f13fca7c001b, type: 3}
-    - {fileID: 8300000, guid: 4efcc35c58ce4c35971ca3e96fedce72, type: 3}
-    - {fileID: 8300000, guid: c39e38d6a1074136974ef6860503e500, type: 3}
-    followHitSounds:
-    - {fileID: 8300000, guid: 7912810eeabe4202b29d08889a93268f, type: 3}
-    - {fileID: 8300000, guid: d1695cbfdac74d01af6637fa4b3c0051, type: 3}
-    - {fileID: 8300000, guid: dc5fe2ae877b4a5c9b16194150f78914, type: 3}
-    - {fileID: 8300000, guid: 9b65e82846d24335bfdd1723b9b053f7, type: 3}
-    scrapeSounds:
-    - {fileID: 8300000, guid: a074d6e7a7674899a8171ba358f8735a, type: 3}
-    - {fileID: 8300000, guid: 3a058759ac30471e9ebbbc57fbcf043a, type: 3}
-    - {fileID: 8300000, guid: 2c1ac79cbd3447b2b3d7d1d8f39d0558, type: 3}
-    - {fileID: 8300000, guid: acac0d7d08ba45bda52149467f35f6e3, type: 3}
-    recoverSounds:
-    - {fileID: 8300000, guid: 3eb2b3b356fc4a6d8a98c1d1220e5c33, type: 3}
-    - {fileID: 8300000, guid: 0243e1b63365480489ebbf795909a952, type: 3}
-    - {fileID: 8300000, guid: 4a46f91a63fa483fa432cb641331eacb, type: 3}
-    - {fileID: 8300000, guid: e0cddc75b3ca4d44ac1834f32b870699, type: 3}
-    seatSounds:
-    - {fileID: 8300000, guid: 95e05e1868e94b2b80d658eaaefb7331, type: 3}
-    - {fileID: 8300000, guid: dd68f08cd83842ee8e67382eed21d156, type: 3}
-    - {fileID: 8300000, guid: 71261f7b48e942ce86c7238f8ffd9963, type: 3}
-    - {fileID: 8300000, guid: 81d63fd086be4d6baa86501240d24313, type: 3}
-  railKnife:
-    bodyTexture: {fileID: 2800000, guid: 2415dc80bf024d2a83be6a9099028ead, type: 3}
-    projectileTexture: {fileID: 0}
-    shotSound: {fileID: 8300000, guid: f03417bb85f54d7a85fa89868fefc642, type: 3}
-    hitSound: {fileID: 8300000, guid: 88c32121f76140a9809a759dcb8c8bc3, type: 3}
-    followOffset: {x: -0.82, y: 2.25}
-    followSmoothTime: 0.09
-    bobHeight: 0.07
-    bobFrequency: 0.7957747
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    scanInterval: 0.16
-    knockback: 0.35
-    volume: 0.623735
-    motion: 1
-    range: 6.3
-    chargeTime: 0.23
-    cooldown: 1.7
-    damageMultiplier: 0.86
-    railSounds:
-    - {fileID: 8300000, guid: 65740d562ca14a04b14b7001cbc96b71, type: 3}
-    - {fileID: 8300000, guid: fcc4c2ea5e294d64979d9e85861771aa, type: 3}
-    - {fileID: 8300000, guid: a20aa318e5fe4b51b62a8b4faa3e11fb, type: 3}
-    - {fileID: 8300000, guid: 422026aeb32840dc976e8791bb71446b, type: 3}
+    closedTexture: {fileID: 2800000, guid: b9ff1f5810f14287982f2114d36ce364, type: 3}
+    ventSound: {fileID: 8300000, guid: 935556598def49e28dc4e3acbaba43ad, type: 3}
+    pumpSounds:
+    - {fileID: 8300000, guid: 447810b5c53b4e03a33537dbd4c86494, type: 3}
+    - {fileID: 8300000, guid: 56ec5519b51e4914819435ab2f991306, type: 3}
+    - {fileID: 8300000, guid: 1934a1dcda8d491e843f876025ca0c12, type: 3}
+    - {fileID: 8300000, guid: b0bd7b7178134fafa087358058e77b4c, type: 3}
     releaseSounds:
-    - {fileID: 8300000, guid: f03417bb85f54d7a85fa89868fefc642, type: 3}
-    - {fileID: 8300000, guid: 3b926d3f68ae43ad9ff397fb63b61cde, type: 3}
-    - {fileID: 8300000, guid: c1cc4fad9a534cc3ad62cf242709a552, type: 3}
-    - {fileID: 8300000, guid: 810f8d6078d248669c1f36e0c3389aa8, type: 3}
-    outboundSounds:
-    - {fileID: 8300000, guid: 657a0a4543e24943893412f326db84ac, type: 3}
-    - {fileID: 8300000, guid: 7a2ca9dbb23d4ab4bd5ca4e3e3ef8425, type: 3}
-    - {fileID: 8300000, guid: 06fb926763384945967238faed01fd9c, type: 3}
-    - {fileID: 8300000, guid: b131cda35c604129be9e28be448857e2, type: 3}
-    cutSounds:
-    - {fileID: 8300000, guid: 88c32121f76140a9809a759dcb8c8bc3, type: 3}
-    - {fileID: 8300000, guid: 5e8fa21e248a4003a2dea2184ec48aeb, type: 3}
-    - {fileID: 8300000, guid: 7165c795d8a44aaf8485a407f6a651fb, type: 3}
-    - {fileID: 8300000, guid: 991d300fbb424befb11d1293316e8aaf, type: 3}
-    pierceSounds:
-    - {fileID: 8300000, guid: ffc067a1ba38483a8c3036231717d375, type: 3}
-    - {fileID: 8300000, guid: 55776f3aa9054558ba89edcfcf231011, type: 3}
-    - {fileID: 8300000, guid: 5f22f61d99ff4ffd99e49b16f824e8ff, type: 3}
-    - {fileID: 8300000, guid: a5ef5a1afbb547618402c2803e7ade97, type: 3}
-    turnSounds:
-    - {fileID: 8300000, guid: 6fe86fed9e3e40fcaf7a18adeab16a61, type: 3}
-    - {fileID: 8300000, guid: f26a608619194a25a4a9d10112678530, type: 3}
-    - {fileID: 8300000, guid: 0dd9cc1e7fe44e1686f6dee6b31cc10a, type: 3}
-    - {fileID: 8300000, guid: c56f49824a9540348fcc37d203e81a91, type: 3}
-    inboundSounds:
-    - {fileID: 8300000, guid: e1835ff861114d309a351685cea684c9, type: 3}
-    - {fileID: 8300000, guid: e40aaed86ff84d6c84d4dc88dedfba26, type: 3}
-    - {fileID: 8300000, guid: 90d5d3218c2e4f6bbf2babd2a083967f, type: 3}
-    - {fileID: 8300000, guid: 1d86de5086c84618b725f2c43004863c, type: 3}
-    catchSounds:
-    - {fileID: 8300000, guid: da9ad66e26054d03915bf2634cd23827, type: 3}
-    - {fileID: 8300000, guid: 3265a451a81a48519d019628bc7c254f, type: 3}
-    - {fileID: 8300000, guid: b0c717395ca44b68bb75bc2231d898b8, type: 3}
-    - {fileID: 8300000, guid: 3648e58d96604ca0857c01b23395c830, type: 3}
-  pressureHammer:
-    bodyTexture: {fileID: 2800000, guid: 263bd2cff69a4c4c814be2c245ef5d18, type: 3}
-    projectileTexture: {fileID: 0}
-    shotSound: {fileID: 8300000, guid: 16d84a130636455da5c2b64fc1271fff, type: 3}
-    hitSound: {fileID: 8300000, guid: 9d2fe8b143504e2da1e0c02b92995a2e, type: 3}
-    followOffset: {x: -0.82, y: 2.25}
-    followSmoothTime: 0.09
-    bobHeight: 0.07
-    bobFrequency: 0.7957747
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    scanInterval: 0.16
-    knockback: 0.85
-    volume: 0.495450
-    motion: 1
-    range: 5.6
-    chargeTime: 0.38
-    cooldown: 2.7
-    damageMultiplier: 0.78
-    liftSounds:
-    - {fileID: 8300000, guid: 7b86e94cee0343f8b3ecc1d747bd1b78, type: 3}
-    - {fileID: 8300000, guid: 7246e5ca71c74c86a39baaeafba02a3c, type: 3}
-    - {fileID: 8300000, guid: 4b4b3bc5fe6e4357931c15804ef8515a, type: 3}
-    - {fileID: 8300000, guid: 35819f17f51a4fbfafbb8c5a18a192cc, type: 3}
-    valveSounds:
-    - {fileID: 8300000, guid: e72e952f213043afbfcb7695bd4235d0, type: 3}
-    - {fileID: 8300000, guid: 7137e0341ad644d7baebf8edb571abf4, type: 3}
-    - {fileID: 8300000, guid: 4358e769d9154af2888d60963ef2ce06, type: 3}
-    - {fileID: 8300000, guid: dd652d9dc45a443880b215d841bad2e6, type: 3}
-    dropSounds:
-    - {fileID: 8300000, guid: 16d84a130636455da5c2b64fc1271fff, type: 3}
-    - {fileID: 8300000, guid: 9731b4e7193941a0a8b3c92c52b805dd, type: 3}
-    - {fileID: 8300000, guid: 6ff333734e414e53a41c50c690643a1d, type: 3}
-    - {fileID: 8300000, guid: 947d657aa702457186dd8f7e1337a402, type: 3}
+    - {fileID: 8300000, guid: d3dacbf3da6446749c3c58f521d2b612, type: 3}
+    - {fileID: 8300000, guid: 1b4ca68e1008448fbd91572130819e63, type: 3}
+    - {fileID: 8300000, guid: 9a5b06e93ff34a2db949ccdf1541f12f, type: 3}
+    - {fileID: 8300000, guid: 14d6ce28d5d34755b604bdd271bf88c5, type: 3}
     impactSounds:
-    - {fileID: 8300000, guid: 9d2fe8b143504e2da1e0c02b92995a2e, type: 3}
-    - {fileID: 8300000, guid: dca3832431184f01be6ae8337ca9e799, type: 3}
-    - {fileID: 8300000, guid: 72d0066c3abe4dbab636e32a091dbed6, type: 3}
-    - {fileID: 8300000, guid: c0baad61b2f9470a87dbe790b2703e89, type: 3}
-    outerSounds:
-    - {fileID: 8300000, guid: 62441cff85324343ac612db4cc97dbde, type: 3}
-    - {fileID: 8300000, guid: c4c63be149364026affc791e1339b0df, type: 3}
-    - {fileID: 8300000, guid: aaf2ee608ba340cd896c753eea101ab7, type: 3}
-    - {fileID: 8300000, guid: 27d7d14fce384a9fab330818265624f2, type: 3}
-    retrieveSounds:
-    - {fileID: 8300000, guid: e745aaf77be54ab490e18669b1a4b1e6, type: 3}
-    - {fileID: 8300000, guid: b42b5267a9614da29a3bf5fe130a1cc0, type: 3}
-    - {fileID: 8300000, guid: 3877901324bd4efa9c0df2b27f2aeab9, type: 3}
-    - {fileID: 8300000, guid: fc8ef0b233154cb481b2516c9c83804f, type: 3}
-    aftershockSounds:
-    - {fileID: 8300000, guid: 39b6856dfed44f5eab0ea4a67b5955d1, type: 3}
-    - {fileID: 8300000, guid: 68a14f67733246079ca0ea6e8b85af22, type: 3}
-    - {fileID: 8300000, guid: fc1fb0f3398a4b92ba0c68ee2c4b8b8b, type: 3}
-    - {fileID: 8300000, guid: 009eea359155433a953f1c65975e1f93, type: 3}
+    - {fileID: 8300000, guid: 3751077159dd4f14a880bdcf7cf918c6, type: 3}
+    - {fileID: 8300000, guid: b5a0139ab999450ab6a2de7b411f4173, type: 3}
+    - {fileID: 8300000, guid: 23aa19ad68934522b32a5dbf1baa0576, type: 3}
+    - {fileID: 8300000, guid: 964d3d9e05034dddae223c468c97ecc8, type: 3}
+    bumpSounds:
+    - {fileID: 8300000, guid: 2cd860435f9e4991a0b50e1787633606, type: 3}
+    - {fileID: 8300000, guid: 5c2141bbe7164e5faac8eb40213b5dcd, type: 3}
+    - {fileID: 8300000, guid: 28e21ebb77574e55a7d0f0015a0c0ecf, type: 3}
+    - {fileID: 8300000, guid: 3bb41d3248e449798a6f58e6f01193b0, type: 3}
+    retractSounds:
+    - {fileID: 8300000, guid: 935556598def49e28dc4e3acbaba43ad, type: 3}
+    - {fileID: 8300000, guid: 6ac53a52966941f5a407f80b0d445a59, type: 3}
+    - {fileID: 8300000, guid: e891d21576bd41cc8ba3fe4dcca3b6d3, type: 3}
+    - {fileID: 8300000, guid: 31a941a8a57b47b2b411ac21f0a9d1d8, type: 3}
     seatSounds:
-    - {fileID: 8300000, guid: 498378988a1c4871aa2c59e6bd43be73, type: 3}
-    - {fileID: 8300000, guid: 5ba56816259d4f00bf05bfcad2306f31, type: 3}
-    - {fileID: 8300000, guid: f589536560e741ed906d04270f4f2027, type: 3}
-    - {fileID: 8300000, guid: b3b6dcaa4c664029ac7ba9e7f20d04d9, type: 3}
-  furnaceMask:
-    bodyTexture: {fileID: 2800000, guid: a45c8e4f308b4b868fcdf566b4a1c539, type: 3}
+    - {fileID: 8300000, guid: eb18ca7a523c45d38bb10a3b2f17013a, type: 3}
+    - {fileID: 8300000, guid: 53235568d65b4faaa1b715504e5dfe17, type: 3}
+    - {fileID: 8300000, guid: cb6c770fb9c24e56a58dab86b733b769, type: 3}
+    - {fileID: 8300000, guid: 92d31cf411034fec9ee075cca055d856, type: 3}
+    range: 3.6
+    hitRadius: 0.36
+    chargeTime: 0.28
+    turnSpeed: 720
+    dashSpeed: 17
+    returnTime: 0.32
+    cooldown: 1.45
+    damageMultiplier: 2.4
+    collisionDamageMultiplier: 1.1
+    minimumLaunchDistance: 1.1
+  slagBlunderbuss:
+    baseDamage: 80
+    bodyTexture: {fileID: 2800000, guid: f0f88b57266f457a9c3d80381e7068d3, type: 3}
     projectileTexture: {fileID: 0}
-    shotSound: {fileID: 8300000, guid: 3916a6042fae44059de88918b5470537, type: 3}
-    hitSound: {fileID: 8300000, guid: f2fcd6a0184b4f55a0bb36e9be5f6fe2, type: 3}
-    followOffset: {x: 1.65, y: 0.88}
-    followSmoothTime: 0.09
-    bobHeight: 0.07
-    bobFrequency: 0.7957747
-    targetLayers:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    scanInterval: 0.16
-    knockback: 0.65
-    volume: 0.431519
-    motion: 1
-    range: 2.75
-    chargeTime: 0.3
-    cooldown: 2.3
-    damageMultiplier: 0.7
-    braceSounds:
-    - {fileID: 8300000, guid: 3916a6042fae44059de88918b5470537, type: 3}
-    - {fileID: 8300000, guid: 8d00463aeea942ff99a0de8d49ab5edd, type: 3}
-    - {fileID: 8300000, guid: d2247802f9ad4936b9938dc8f7e771b6, type: 3}
-    - {fileID: 8300000, guid: 82efa89ebc2a489fa8c79c0997fd6f23, type: 3}
-    repelSounds:
-    - {fileID: 8300000, guid: dd92f9b39c8943928dc57933a72fd92b, type: 3}
-    - {fileID: 8300000, guid: 9dae21361e054cdfa2a6dbc9453eb6cf, type: 3}
-    - {fileID: 8300000, guid: 755b1acefbb84ebaa208ae66f370d492, type: 3}
-    - {fileID: 8300000, guid: 54f22a5a793c477fb9ad9bc4f8e71db9, type: 3}
-    swallowSounds:
-    - {fileID: 8300000, guid: a8f6617374be4d1f9fb33ab169df6ed9, type: 3}
-    - {fileID: 8300000, guid: 75591cdd98494ea3932c34faf10b9a38, type: 3}
-    - {fileID: 8300000, guid: 7bf5772546fd4f33b93b1c9262603dd4, type: 3}
-    - {fileID: 8300000, guid: a7c726c32c0f468ca458b6448214cebb, type: 3}
-    igniteSounds:
-    - {fileID: 8300000, guid: f2fcd6a0184b4f55a0bb36e9be5f6fe2, type: 3}
-    - {fileID: 8300000, guid: 7f9896f84e624607bb9bfb5e7f3970c3, type: 3}
-    - {fileID: 8300000, guid: 11db69d18b104aa9a3dfcf72c98ffef3, type: 3}
-    - {fileID: 8300000, guid: 2831dc087b674bd18150cfa5e29f5eb9, type: 3}
-    breathSounds:
-    - {fileID: 8300000, guid: 1f6d9f267ad146df91b87203711a74f7, type: 3}
-    - {fileID: 8300000, guid: b6872129f947450ca219aa165ee33a0b, type: 3}
-    - {fileID: 8300000, guid: d3abd418092249ea9433152733545967, type: 3}
-    - {fileID: 8300000, guid: 5e38f656637d44bcabec8f46b2ed01d1, type: 3}
-    scorchSounds:
-    - {fileID: 8300000, guid: 82ba7ed16f7346eeb01ce067da9fa693, type: 3}
-    - {fileID: 8300000, guid: dfb4ee4af000410eb35a27def586e422, type: 3}
-    - {fileID: 8300000, guid: fd1ad05b45b34710ab4cf46ce9b94e8c, type: 3}
-    - {fileID: 8300000, guid: 2c7b26ca4b2347be8ecd73d884f4f618, type: 3}
-    embersSounds:
-    - {fileID: 8300000, guid: 05db8ac7eca2463d86ab9a7ec7490172, type: 3}
-    - {fileID: 8300000, guid: 7585cb43f1d04277bc4bd311125b5dcf, type: 3}
-    - {fileID: 8300000, guid: de51231ae32e4946bc3b76bd50057d22, type: 3}
-    - {fileID: 8300000, guid: 1aa775f06e03465eac9d52ca115f00bb, type: 3}
-    settleSounds:
-    - {fileID: 8300000, guid: 50b2e80008e54cf6a33399359c7842ed, type: 3}
-    - {fileID: 8300000, guid: 18386db4d9b24b59987c5bc028c92bc3, type: 3}
-    - {fileID: 8300000, guid: 35aaba66c0c541229361069aeae89441, type: 3}
-    - {fileID: 8300000, guid: 3b4f3b4f662c4a3a81df26ea497b54f8, type: 3}
-  windFan:
-    bodyTexture: {fileID: 2800000, guid: bafd70540ac74f3e82d073f0802c5b22, type: 3}
-    projectileTexture: {fileID: 0}
-    shotSound: {fileID: 8300000, guid: 9260dcc067bd4acca223939167dd205a, type: 3}
-    hitSound: {fileID: 8300000, guid: 61b915503687469db355e996a5420cec, type: 3}
-    followOffset: {x: 1.85, y: 0.88}
+    shotSound: {fileID: 8300000, guid: 2ea43cc4506849bfa7c42d5c88d2c0aa, type: 3}
+    hitSound: {fileID: 0}
+    followOffset: {x: -0.82, y: 2.25}
     followSmoothTime: 0.09
     bobHeight: 0.07
     bobFrequency: 0.7957747
@@ -650,70 +481,254 @@ MonoBehaviour:
       m_Bits: 4294967295
     scanInterval: 0.16
     knockback: 0
-    volume: 0.699842
+    volume: 0.436516
     motion: 1
+    barragePrefab: {fileID: 4784197269031162586, guid: c99e0b6175a2465e95afcc56665147d3, type: 3}
+    openValveTexture: {fileID: 2800000, guid: e174794631e142d8921eb80a352f7ac2, type: 3}
+    chargeSound: {fileID: 8300000, guid: beefcaeb5fdd49ed86c93d75329bd90c, type: 3}
+    ventSound: {fileID: 8300000, guid: 2e35bd9681574e0b9f5a0d69498fa27c, type: 3}
+    heatSounds:
+    - {fileID: 8300000, guid: beefcaeb5fdd49ed86c93d75329bd90c, type: 3}
+    - {fileID: 8300000, guid: 3b3777611e904c8e9fa55314bb9580bc, type: 3}
+    - {fileID: 8300000, guid: a2d1a0bc47434094b3d380f571a95d47, type: 3}
+    - {fileID: 8300000, guid: 486534756e724c69bf8fbe55468312af, type: 3}
+    blastSounds:
+    - {fileID: 8300000, guid: 2ea43cc4506849bfa7c42d5c88d2c0aa, type: 3}
+    - {fileID: 8300000, guid: 358b6a86e3dc47f1a8a053921ff4bdf8, type: 3}
+    - {fileID: 8300000, guid: 7785549b20ed408ea2bc24d84b8ba5d3, type: 3}
+    - {fileID: 8300000, guid: fac6b6660d2f4d76b823cf49a7494002, type: 3}
+    spraySounds:
+    - {fileID: 8300000, guid: 02d271fb46e54e739f9c217820e736c5, type: 3}
+    - {fileID: 8300000, guid: fa07713ba36b494e807460823231481e, type: 3}
+    - {fileID: 8300000, guid: 38d952fe510244edab3538b449b7bec7, type: 3}
+    - {fileID: 8300000, guid: f899633ad3324a0297720fc7b5f9ff0b, type: 3}
+    sizzleSounds:
+    - {fileID: 8300000, guid: 21aaf0c379704979956a893f3f0f2ae6, type: 3}
+    - {fileID: 8300000, guid: 4aa137c11f864aa89d251ee1c0051811, type: 3}
+    - {fileID: 8300000, guid: 5dec9b69234a4a0cb903dd37b031eb58, type: 3}
+    - {fileID: 8300000, guid: 348887d39dcd46cb9cd9fd5eb9b73500, type: 3}
+    ventSounds:
+    - {fileID: 8300000, guid: 2e35bd9681574e0b9f5a0d69498fa27c, type: 3}
+    - {fileID: 8300000, guid: 307097d5508e404785e5fa1399152d15, type: 3}
+    - {fileID: 8300000, guid: cb8bc90edcfe47088bf0e1475d42b3e7, type: 3}
+    - {fileID: 8300000, guid: 62ce3ef3943443a4869c42eb3403d017, type: 3}
+    shutSounds:
+    - {fileID: 8300000, guid: 699d684039bc4d9badf8d44a5508fef1, type: 3}
+    - {fileID: 8300000, guid: de554ed4f45140baa45770869f4dbc5a, type: 3}
+    - {fileID: 8300000, guid: db65323f60784d7d9215bd1c338e16c6, type: 3}
+    - {fileID: 8300000, guid: 7e0751d022f042499d6a427ec9075b92, type: 3}
     range: 3
-    chargeTime: 0.3
-    cooldown: 2.1
+    halfAngle: 32
+    aimTurnSpeed: 420
+    aimHoldTime: 0.085
+    chargeTime: 0.36
+    cooldown: 1.65
     damageMultiplier: 1
-    openSounds:
-    - {fileID: 8300000, guid: 9260dcc067bd4acca223939167dd205a, type: 3}
-    - {fileID: 8300000, guid: a9ea0002a5e74805951a78326a5e8598, type: 3}
-    - {fileID: 8300000, guid: b072b57e73994d8599a1f429916f2af7, type: 3}
-    - {fileID: 8300000, guid: e3a74e4fae744218bd2b193a73e55eec, type: 3}
-    wallSounds:
-    - {fileID: 8300000, guid: a7cb59da373040f8ad1157725e0acdca, type: 3}
-    - {fileID: 8300000, guid: cd0a6b21a01a44988485c55b42db633a, type: 3}
-    - {fileID: 8300000, guid: 175528db5f2346dd8296173b30f91a49, type: 3}
-    - {fileID: 8300000, guid: 382e7f5a72ee4036a4d9b4557f59aff1, type: 3}
-    pushSounds:
-    - {fileID: 8300000, guid: 683e068601854237854ba823997adf22, type: 3}
-    - {fileID: 8300000, guid: 182bf1844f2b4a29866765ca15bc2546, type: 3}
-    - {fileID: 8300000, guid: a71971df9b584fa888a3af7da027eee8, type: 3}
-    - {fileID: 8300000, guid: 7ba5e2050a9a4d64afc349586e039037, type: 3}
-    flickSounds:
-    - {fileID: 8300000, guid: 61b915503687469db355e996a5420cec, type: 3}
-    - {fileID: 8300000, guid: fed13bc2ebf54f34b5a2bda2e30eb248, type: 3}
-    - {fileID: 8300000, guid: 1f6f016630d649b69129e07da4bfb53d, type: 3}
-    - {fileID: 8300000, guid: b851cc186b234fdc8c3420d782518180, type: 3}
-    slipSounds:
-    - {fileID: 8300000, guid: f452a004707c4cd0ba0ffb6479930521, type: 3}
-    - {fileID: 8300000, guid: 0c29b3481de049ab88fbc6c607c53f2f, type: 3}
-    - {fileID: 8300000, guid: f9b20d55963f410e8e80c084b54c7d98, type: 3}
-    - {fileID: 8300000, guid: 82b3c87643774d64b0bd5c99e58bd953, type: 3}
-    foldSounds:
-    - {fileID: 8300000, guid: a4fdec6616014ee6838b785d248718f2, type: 3}
-    - {fileID: 8300000, guid: e03bcb261ce04ca1b45958ddad032816, type: 3}
-    - {fileID: 8300000, guid: 1d03e4530600485eb565efbe0f827e63, type: 3}
-    - {fileID: 8300000, guid: 29c4237c9d1740e2a3eaa310a05ea6a8, type: 3}
-    seatSounds:
-    - {fileID: 8300000, guid: 206f9e1885d04b0aa594a13a2acb2921, type: 3}
-    - {fileID: 8300000, guid: 09e21dedb5604b17aabf34d7b2924b3c, type: 3}
-    - {fileID: 8300000, guid: 83fffa4c98b34ff3828a285604d2c740, type: 3}
-    - {fileID: 8300000, guid: 7164022f256842008d8730112b35c298, type: 3}
-  steamRotaryCannon:
-    bodyTexture: {fileID: 2800000, guid: dcdea2bc4f504235a34dd904b6eea29e, type: 3}
-    effectsAtlas: {fileID: 2800000, guid: 35f2e59eb5214dbaa2eccbf737be22d7, type: 3}
-    tracerPrefab: {fileID: 6021823528249990681, guid: 346033bad676440ab029e618022d2141, type: 3}
-    shotSound: {fileID: 8300000, guid: cb20fb439c7277205cfe6e26072774ec, type: 3}
-    hitSound: {fileID: 8300000, guid: 442cdb40a6289596e2ca85e03a838acf, type: 3}
-    spinSound: {fileID: 8300000, guid: 12988fe07b0f4f35829590ceca484a72, type: 3}
-    ventSound: {fileID: 8300000, guid: 306bebfaaea74ca98f7f3e085d1553c4, type: 3}
-    followOffset: {x: -0.95, y: 2.5}
+  stormOrb:
+    baseDamage: 60
+    bodyTexture: {fileID: 2800000, guid: 8979fce360624c4983f8207e6bc17547, type: 3}
+    projectileTexture: {fileID: 2800000, guid: 914ed9b02f0e4a3aa2e48584fec1d667, type: 3}
+    shotSound: {fileID: 8300000, guid: 887a901018f94cc4affc4324ab00aaf1, type: 3}
+    hitSound: {fileID: 8300000, guid: 6d1f6a6e133e465ab656e2f792608657, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
     followSmoothTime: 0.09
-    bobHeight: 0.045
-    bobFrequency: 0.8
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
     targetLayers:
       serializedVersion: 2
       m_Bits: 4294967295
-    scanInterval: 0.085
-    knockback: 0.08
+    scanInterval: 0.16
+    knockback: 0
+    volume: 0.295
+    motion: 1
+    shellTexture: {fileID: 2800000, guid: 417bf8ebd2b2495c9f9e7619d03e2d44, type: 3}
+    chargeSound: {fileID: 8300000, guid: c03fc655ba5a44898f4b7055dd8fbdae, type: 3}
+    chargeSounds:
+    - {fileID: 8300000, guid: c03fc655ba5a44898f4b7055dd8fbdae, type: 3}
+    - {fileID: 8300000, guid: 98c018843d6d430faa62930a33f5541d, type: 3}
+    - {fileID: 8300000, guid: e113e04f514643c59f9616725b64c611, type: 3}
+    - {fileID: 8300000, guid: 4b9c70b87b01445fbfc222cfb75cecdc, type: 3}
+    releaseSounds:
+    - {fileID: 8300000, guid: 887a901018f94cc4affc4324ab00aaf1, type: 3}
+    - {fileID: 8300000, guid: e3670577443343658080c1b898c2a6f4, type: 3}
+    - {fileID: 8300000, guid: 135c5e680b0843fc825c34681454a5b1, type: 3}
+    - {fileID: 8300000, guid: ac281e39ce66485f808c79f06248e29e, type: 3}
+    flightSounds:
+    - {fileID: 8300000, guid: 7cb96f7bdabd4ad69caa2cfdc0927d7e, type: 3}
+    - {fileID: 8300000, guid: 79078f0e255d4d8c9f8c975baa17916a, type: 3}
+    - {fileID: 8300000, guid: 3254789517594d05aeff16380e1db476, type: 3}
+    - {fileID: 8300000, guid: cea0ec7b93184d5a87be956a3145691c, type: 3}
+    strikeSounds:
+    - {fileID: 8300000, guid: 6d1f6a6e133e465ab656e2f792608657, type: 3}
+    - {fileID: 8300000, guid: 8207385b36014c9287a50e027390d315, type: 3}
+    - {fileID: 8300000, guid: 33e80d2f2aaa47169c55d224e098ec27, type: 3}
+    - {fileID: 8300000, guid: 10d2318bbbdf4642badad0aea79fba65, type: 3}
+    forkSounds:
+    - {fileID: 8300000, guid: fa2f284efdd744b2bd11bf8bbe1a0196, type: 3}
+    - {fileID: 8300000, guid: 2a922a4cc2c74368bac8974d2d8efb3c, type: 3}
+    - {fileID: 8300000, guid: 338c285205194772908615b20d30d62a, type: 3}
+    - {fileID: 8300000, guid: fbf79760fe2d4fe1b317f4866ba89f66, type: 3}
+    Range: 8
+    Speed: 10
+    chargeTime: 0.42
+    Cooldown: 1.55
+    DamageMultiplier: 1.2
+    collisionRadius: 0.16
+    impactRadius: 1.55
+  sword:
+    baseDamage: 80
+    bodyTexture: {fileID: 2800000, guid: f308b5267258419c977dd38044a58c7a, type: 3}
+    projectileTexture: {fileID: 0}
+    shotSound: {fileID: 8300000, guid: ba94e3f7150a4a4bb97e2c0850984cc9, type: 3}
+    hitSound: {fileID: 8300000, guid: d54ea61d39d4434e8c0b8fd6f194cf74, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 1
+    volume: 0.6
+    motion: 1
+    ascendSounds:
+    - {fileID: 8300000, guid: ba94e3f7150a4a4bb97e2c0850984cc9, type: 3}
+    - {fileID: 8300000, guid: 9b01bef6e8a041edb211f93073670144, type: 3}
+    - {fileID: 8300000, guid: 458d1eaf7fa049f4b83e5545b32135f7, type: 3}
+    - {fileID: 8300000, guid: 45890d97662d4ea89104233d707cd4af, type: 3}
+    crossSounds:
+    - {fileID: 8300000, guid: 6467426db7e84849b5864f5c06e152e9, type: 3}
+    - {fileID: 8300000, guid: 771fa02526b2472e80e8c1d1bd77330d, type: 3}
+    - {fileID: 8300000, guid: 5798e0ca1c49402882379d63201fb41c, type: 3}
+    - {fileID: 8300000, guid: 712da01f014e47dfb0f8e913cce1a3b7, type: 3}
+    contactSounds:
+    - {fileID: 8300000, guid: d54ea61d39d4434e8c0b8fd6f194cf74, type: 3}
+    - {fileID: 8300000, guid: e041d3c9f37143e4926452afd85b8bba, type: 3}
+    - {fileID: 8300000, guid: 459c9ec5999d4c76a7918a87493893cb, type: 3}
+    - {fileID: 8300000, guid: 18683108db5945018a2434748ed84e3f, type: 3}
+    gatherSounds:
+    - {fileID: 8300000, guid: 46d5b4a84bcc4946a0f0476d9a01cf2c, type: 3}
+    - {fileID: 8300000, guid: f8d9029ab800400db60cff1e3bd7377c, type: 3}
+    - {fileID: 8300000, guid: fd4cb0320c9b4d43a2f4d7391a92121e, type: 3}
+    - {fileID: 8300000, guid: 91c1d394773c4da2b39cef899326a338, type: 3}
+    plungeSounds:
+    - {fileID: 8300000, guid: 21832457646a479da55257537d75dd14, type: 3}
+    - {fileID: 8300000, guid: c1ed67efa1ef4f6d96302f76487fbcbf, type: 3}
+    - {fileID: 8300000, guid: a5d11dfbd50f4a69a1ca7a55d3832c5d, type: 3}
+    - {fileID: 8300000, guid: 94a5d39a06584239bd3d96a216edc96d, type: 3}
+    strikeSounds:
+    - {fileID: 8300000, guid: 5eb5f809b18f4649b5d56864ea4cd710, type: 3}
+    - {fileID: 8300000, guid: fc9a47e5027a4ce492e48406d691c181, type: 3}
+    - {fileID: 8300000, guid: 8d7938f6153648fd863083a7a4dc0110, type: 3}
+    - {fileID: 8300000, guid: 7cc6fc7e8ff943cab203fcd6fafb41e5, type: 3}
+    returnSounds:
+    - {fileID: 8300000, guid: 18d0729afba14293b28fb36116248887, type: 3}
+    - {fileID: 8300000, guid: bcb15886a5c54914a65db770bf084d41, type: 3}
+    - {fileID: 8300000, guid: 1ea1ead7a7f44d0db6ae8e0b49704380, type: 3}
+    - {fileID: 8300000, guid: 2b72101ab866424b9d2aaf404eb210ec, type: 3}
+    Range: 5.8
+    Cooldown: 1.5
+    DamageMultiplier: 1
+    finisherMultiplier: 2.5
+    slashTime: 0.21
+    chargeTime: 0.24
+    collisionRadius: 0.45
+    impactRadius: 1.35
+  bell:
+    baseDamage: 80
+    bodyTexture: {fileID: 2800000, guid: 50e219fa8c8742d497d7f6a25b7422ff, type: 3}
+    projectileTexture: {fileID: 2800000, guid: 15e9009146264c578c2fc57f32390894, type: 3}
+    shotSound: {fileID: 8300000, guid: 25032f3bbe454384826fe45a7eeda699, type: 3}
+    hitSound: {fileID: 8300000, guid: 439ac5a3b2df4583a90db42ff46afc92, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.065
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0
+    volume: 0.86
+    motion: 1
+    danceSound: {fileID: 8300000, guid: 97d452dfee1040d9bc4a34ae5260195a, type: 3}
+    tossSounds:
+    - {fileID: 8300000, guid: 25032f3bbe454384826fe45a7eeda699, type: 3}
+    - {fileID: 8300000, guid: 800e231c48af4838b7a02239d75dcc6f, type: 3}
+    - {fileID: 8300000, guid: b3b26d360da546f3afeeca66cdade92c, type: 3}
+    - {fileID: 8300000, guid: 101b1f27fdea4899a76bea45efe2e31d, type: 3}
+    orbitSounds:
+    - {fileID: 8300000, guid: 97d452dfee1040d9bc4a34ae5260195a, type: 3}
+    - {fileID: 8300000, guid: 11531ff6c7c84d5493b96205d52a4b89, type: 3}
+    - {fileID: 8300000, guid: 36189086344c4c97b01a3381f2da80f1, type: 3}
+    - {fileID: 8300000, guid: af70d1792bfc46cdad2a6621bd61a52e, type: 3}
+    pulseSounds:
+    - {fileID: 8300000, guid: 439ac5a3b2df4583a90db42ff46afc92, type: 3}
+    - {fileID: 8300000, guid: 25d074124c0a45b399cb3248edcbb02a, type: 3}
+    - {fileID: 8300000, guid: 0f5f9745797644629ffdbe8114d4453b, type: 3}
+    - {fileID: 8300000, guid: a3e9b13db6454247b1ae185c7bebc6da, type: 3}
+    scatterSounds:
+    - {fileID: 8300000, guid: 1777ca0a6af043ddba1ae095bb79ef62, type: 3}
+    - {fileID: 8300000, guid: 4ce6e50f5a2447ab9a7f93170ef266c1, type: 3}
+    - {fileID: 8300000, guid: 39316e9abb8a450881b848c8f4f5ad6c, type: 3}
+    - {fileID: 8300000, guid: bedc425ccd3e436e861708fa50fa97c8, type: 3}
+    Radius: 1.65
+    ThrowRange: 6.5
+    TossSpeed: 11
+    Duration: 1.2
+    Tick: 0.3
+    Cooldown: 2.2
+    DamageMultiplier: 1.2
+  lantern:
+    baseDamage: 60
+    bodyTexture: {fileID: 2800000, guid: bb027adfd688479fbed7f0b02ee78637, type: 3}
+    projectileTexture: {fileID: 2800000, guid: e7e6086b6b3b466794f7bdaf895c6854, type: 3}
+    shotSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
+    hitSound: {fileID: 8300000, guid: 8c757bb5bd8a48aa987cece76564cba3, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0
     volume: 1
     motion: 1
-    range: 8.2
-    shotSpeed: 13
-    spinUp: 0.50
-    burst: 1.20
-    vent: 0.72
-    cooldown: 1.55
-    damageMultiplier: 0.30
+    openTexture: {fileID: 2800000, guid: 6c4c1b78d9734b338d1052a3364471fe, type: 3}
+    returnSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
+    maxTargets: 4
+    StartRange: 6.5
+    JumpRange: 3
+    Cooldown: 1.35
+    FlightSpeed: 12
+    DamageMultiplier: 1.2
+    DamageFalloff: 0.2
+  fan:
+    baseDamage: 25
+    bodyTexture: {fileID: 2800000, guid: 565300b18e034f5bb367820958396701, type: 3}
+    projectileTexture: {fileID: 2800000, guid: 503b2ed93ba44634aa55d5665e744a87, type: 3}
+    shotSound: {fileID: 8300000, guid: 93fb2cece52849bda3d3d79dbdbfd274, type: 3}
+    hitSound: {fileID: 8300000, guid: 72996d5fa9984d188d56b0e71f9a0c44, type: 3}
+    followOffset: {x: -0.82, y: 2.25}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0
+    volume: 1
+    motion: 1
+    openTexture: {fileID: 2800000, guid: c69ccc85c0d241ab9c99d2952d5ba394, type: 3}
+    burstCount: 7
+    collisionRadius: 0.1
+    Range: 6.5
+    Speed: 12
+    Cooldown: 1.35
+    AngleStep: 9
+    TurnSpeed: 720
+    DamageMultiplier: 1.2

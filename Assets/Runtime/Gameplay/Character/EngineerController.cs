@@ -111,6 +111,7 @@ public class EngineerController : MonoBehaviour, ICollide
     const string HealParticlesPrefabKey = "EngineerHealParticles"; // 治疗粒子宿主预制体资源键。
     Vector3 baseScale;
     Color baseColor;
+    bool baseFlipX;
     float nextHealTime, stunnedUntil;
     bool moving, defeated;
     int moveParameterHash;
@@ -124,9 +125,9 @@ public class EngineerController : MonoBehaviour, ICollide
         moveParameterHash = Animator.StringToHash(moveParameter);
         baseScale = transform.localScale;
         baseColor = sprite.color;
+        baseFlipX = sprite.flipX;
         if (!spellAnchor) spellAnchor = transform;
         CurrentHp = maxHp;
-        CreateHealParticles();
     }
 
     void OnEnable()
@@ -134,20 +135,48 @@ public class EngineerController : MonoBehaviour, ICollide
         Active = this;
         SpawnPoint = transform.position;
         CurrentHp = maxHp;
+        stunnedUntil = 0f;
+        nextHealTime = 0f;
         defeated = false;
+        FacingDirection = Vector2.right;
+        sprite.flipX = baseFlipX;
+        UpdateAnimation(Vector2.zero);
+        if (buildingHealParticles) CreateHealParticles();
         OnHealthChanged?.Invoke(CurrentHp, maxHp);
     }
 
     void OnDisable()
     {
         if (Active == this) Active = null;
+        if (forcedMoveRoutine != null)
+        {
+            StopCoroutine(forcedMoveRoutine);
+            forcedMoveRoutine = null;
+        }
+        if (hitRoutine != null)
+        {
+            StopCoroutine(hitRoutine);
+            hitRoutine = null;
+            sprite.color = baseColor;
+            transform.localScale = baseScale;
+        }
         StopAllBuildingGlow();
+        glowingThisTick.Clear();
+        healedThisTick.Clear();
+        stoppedGlowing.Clear();
 
         // 归还治疗粒子宿主到对象池，避免每次启用重复创建。
+        if (healParticles) healParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         if (healParticlesHost != null && GameObjectPool.Instance != null)
             GameObjectPool.Instance.Release(healParticlesHost);
         healParticlesHost = null;
         healParticles = null;
+    }
+
+    internal void PlaceAtSpawn(Vector3 position, Quaternion rotation)
+    {
+        transform.SetPositionAndRotation(position, rotation);
+        SpawnPoint = position;
     }
 
     void Update()

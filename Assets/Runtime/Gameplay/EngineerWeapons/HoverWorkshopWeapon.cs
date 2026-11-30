@@ -535,7 +535,7 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
         shot.source = gameObject;
         shot.side = owner.Side;
         shot.type = magic ? DamageType.magic : DamageType.normal;
-        shot.initialDamage = EngineerWeaponEquipment.AttackDamage(stats, tuning.damageMultiplier);
+        shot.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, tuning.baseDamage, tuning.damageMultiplier);
         shot.repel = tuning.knockback;
         shot.swingAim = new AttackAim();
     }

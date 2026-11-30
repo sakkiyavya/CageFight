@@ -28,6 +28,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private float _retryAt;
     private Vector2 _lastSize;
     private Rect _lastSafe;
+    private float _backRightInset;
     private bool _plateLoading;
     private float _plateRetryAt;
     private NTexture _numberPlate;
@@ -112,8 +113,10 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             var modeNotice = modeButton.asCom?.GetChild("MasterNotice");
             if (modeNotice != null) modeNotice.visible = false;
             modeButton.onClick.Add(ToggleMode);
-            _view.GetChild("Back").onClick.Add(Back);
-            _view.GetChild("Back").touchable = true;
+            var backButton = _view.GetChild("Back");
+            _backRightInset = _view.sourceWidth - backButton.x - backButton.width;
+            backButton.onClick.Add(Back);
+            backButton.touchable = true;
             _view.GetChild("Previous")?.Dispose();
             _view.GetChild("Next")?.Dispose();
             _track = _view.GetChild("StageTrack")?.asCom;
@@ -455,14 +458,17 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         float rx = root.width / Mathf.Max(1, Screen.width), ry = root.height / Mathf.Max(1, Screen.height);
         Rect safe = new Rect(pixels.x * rx, (Screen.height - pixels.yMax) * ry, pixels.width * rx, pixels.height * ry);
         if (safe.width <= 0 || safe.height <= 0) safe = new Rect(0, 0, root.width, root.height);
-        // The package is the layout authority. Fit its complete design canvas;
-        // never stretch or reposition individual children for a device aspect ratio.
+        // Fit the authored canvas in the safe area and keep the close button inset from the viewport edge.
         float designWidth = _view.sourceWidth > 0 ? _view.sourceWidth : 1920f;
         float designHeight = _view.sourceHeight > 0 ? _view.sourceHeight : 824f;
         float scale = Mathf.Min(safe.width / designWidth, safe.height / designHeight);
         _view.SetScale(scale, scale);
         _view.SetXY(safe.x + (safe.width - designWidth * scale) / 2,
             safe.y + (safe.height - designHeight * scale) / 2);
+
+        var backButton = _view.GetChild("Back");
+        float rightEdge = _view.GlobalToLocal(root.LocalToGlobal(new Vector2(root.width, 0))).x;
+        backButton.x = rightEdge - _backRightInset - backButton.width;
         FitViewportBackground(_view);
     }
 
