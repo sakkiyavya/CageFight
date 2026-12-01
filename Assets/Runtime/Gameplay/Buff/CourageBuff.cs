@@ -122,20 +122,11 @@ internal class CourageState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
-    private SpriteRenderer[] renderers;
-    private Color[] originalColors;
-    private float breathSpeed = 2f;
-    private float breathStrength = 0.3f;
-    private Color breathColor = new Color(1f, 0.92f, 0.55f, 1f);
     private int maxLayers = 0;
 
     private void Awake()
     {
         prop = GetComponent<GameObjectProperty>();
-        renderers = GetComponentsInChildren<SpriteRenderer>(true);
-        originalColors = new Color[renderers.Length];
-        for (int i = 0; i < renderers.Length; i++)
-            originalColors[i] = renderers[i].color;
     }
 
     /// <summary>
@@ -151,9 +142,6 @@ internal class CourageState : MonoBehaviour
 
         if (layers.Count == 0)
         {
-            breathSpeed = source.BreathSpeed;
-            breathStrength = source.BreathStrength;
-            breathColor = source.BreathColor;
             maxLayers = source.MaxLayers;
         }
 
@@ -196,8 +184,6 @@ internal class CourageState : MonoBehaviour
             if (Time.time >= layers[i].expireTime)
                 RemoveAt(i);
         }
-
-        UpdateBreathing();
     }
 
     /// <summary>
@@ -213,28 +199,6 @@ internal class CourageState : MonoBehaviour
             total += layers[i].reduction;
 
         prop.damageReduction = Mathf.Clamp01(total);
-    }
-
-    /// <summary>
-    /// 驱动淡黄色渐变呼吸：以正弦波在原始颜色与淡黄色之间往复混合，层数多少不影响表现。
-    /// </summary>
-    private void UpdateBreathing()
-    {
-        if (layers.Count == 0 || renderers == null || renderers.Length == 0)
-            return;
-
-        float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * breathSpeed * Mathf.PI * 2f);
-        float strength = breathStrength * wave;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] == null)
-                continue;
-
-            Color color = Color.Lerp(originalColors[i], breathColor, strength);
-            color.a = originalColors[i].a;
-            renderers[i].color = color;
-        }
     }
 
     private void RemoveAt(int index)
@@ -271,14 +235,5 @@ internal class CourageState : MonoBehaviour
             prop.damageReduction = 0f;
 
         layers.Clear();
-
-        if (renderers == null)
-            return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] != null)
-                renderers[i].color = originalColors[i];
-        }
     }
 }

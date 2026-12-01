@@ -48,8 +48,17 @@ MonoBehaviour:
   enemyAttackMagicLevel: 6
   enemyBaseDistance: 60
   enemyTeams:
-  - teamId: 0
+  - teamId: 2
     raceId: Cat
+    engineer:
+      character: {fileID: 11400000, guid: c745029733633a44e87fab2ab0c8d4c9, type: 2}
+      spawnDelay: 6
+      engineerLevel: 3
+      weaponIndex: 4
+      weaponLevel: 5
+      useInnateSpell: 0
+      spell1: {fileID: 0}
+      spell2: {fileID: 0}
     startGold: 0
     baseGoldPerSecond: 0
     incomeGrowth: []
@@ -59,7 +68,7 @@ MonoBehaviour:
     strategy: 0
     threatThreshold: 0
     defendRadius: 0
-    homeGridPosition: {x: 0, y: 0}
+    homeGridPosition: {x: 70, y: 3}
     buildSlots: []
     randomizeBuildOrder: 0
     buildGapRange: {x: 0, y: 0}

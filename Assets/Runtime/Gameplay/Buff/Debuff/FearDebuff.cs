@@ -114,8 +114,6 @@ internal class FearState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
-    private const string IconVisualPrefabKey = "UnitVisualFollower"; // 呼吸灯视觉预制体资源键（池化生成）。
-    private UnitVisualFollower fearFollower;    // 呼吸灯视觉（池化跟随对象）。
     private float yOffset = 2f;
     private float breathSpeed = 2f;
     private float breathMinAlpha = 0.35f;
@@ -126,7 +124,6 @@ internal class FearState : MonoBehaviour
 
     private Vector2 fearDir = Vector2.right; // 当前随机乱跑方向。
     private float nextDirTime = -1f;         // 下一次随机换向的时间。
-    private bool warnedMissingSprite;        // 是否已输出过图像缺失警告（一次性）。
 
     /// <summary>畏惧状态是否生效（存在任意层）。</summary>
     public bool IsActive => layers.Count > 0;
@@ -161,7 +158,6 @@ internal class FearState : MonoBehaviour
             prop.isAttack = false;
             // 畏惧期间移速 +50%（快照激活瞬间的基础移速，解除时还原）。
             prop.FearSpeed = moveSpeedBonus;
-            CreateIcon(source.FearSpriteKey);
         }
 
         layers.Add(new Layer
@@ -235,61 +231,6 @@ internal class FearState : MonoBehaviour
         self.transform.localScale = new Vector3(ownerProp.isFacingLeft ? -1f : 1f, 1f, 1f);
     }
 
-    /// <summary>
-    /// 创建呼吸灯图像（子级 SpriteRenderer），位于单位重心 y 轴上方 yOffset 处。
-    /// </summary>
-    private void CreateIcon(string spriteKey)
-    {
-        DestroyIcon();
-
-        SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(true);
-
-        Sprite sprite = null;
-        if (!string.IsNullOrEmpty(spriteKey) && ResourceManager.Instance != null)
-            sprite = ResourceManager.Instance.GetSprite(spriteKey);
-        if (sprite == null)
-        {
-            if (!warnedMissingSprite)
-            {
-                warnedMissingSprite = true;
-                Debug.LogWarning($"[FearDebuff] 精灵资源 {spriteKey} 未加载，畏惧呼吸灯图像无法显示。", this);
-            }
-            return;
-        }
-
-        GameObject prefab = ResourceManager.Instance.GetGameObject(IconVisualPrefabKey);
-        if (prefab == null)
-            return;
-
-        GameObject go = GameObjectPool.Instance.Get(prefab);
-        if (go == null)
-            return;
-
-        UnitVisualFollower follower = go.GetComponent<UnitVisualFollower>();
-        if (follower == null)
-        {
-            // 预制体已预配置 UnitVisualFollower（正式池化表现模块）；缺失时归还并安全失败。
-            GameObjectPool.Instance.Release(go);
-            return;
-        }
-
-        SpriteRenderer iconRenderer = go.GetComponent<SpriteRenderer>();
-        if (iconRenderer != null)
-        {
-            iconRenderer.sprite = sprite;
-            iconRenderer.color = new Color(1f, 1f, 1f, breathMaxAlpha);
-            if (renderers != null && renderers.Length > 0)
-            {
-                iconRenderer.sortingLayerID = renderers[0].sortingLayerID;
-                iconRenderer.sortingOrder = renderers[0].sortingOrder + 1;
-            }
-        }
-
-        follower.Init(gameObject, new Vector3(0f, yOffset, 0f),
-            breathSpeed, breathMinAlpha, breathMaxAlpha);
-        fearFollower = follower;
-    }
-
     private void RemoveAt(int index)
     {
         var layer = layers[index];
@@ -302,7 +243,6 @@ internal class FearState : MonoBehaviour
             // 畏惧结束：还原移速。
             if (prop != null)
                 prop.FearSpeed = 0f;
-            DestroyIcon();
             enabled = false;
         }
     }
@@ -317,16 +257,7 @@ internal class FearState : MonoBehaviour
         // 停用/回收时还原移速。
         if (prop != null && layers.Count > 0)
             prop.FearSpeed = 0f;
-        DestroyIcon();
         layers.Clear();
     }
 
-    private void DestroyIcon()
-    {
-        if (fearFollower != null)
-        {
-            fearFollower.Finish();
-            fearFollower = null;
-        }
-    }
 }

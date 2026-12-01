@@ -13,7 +13,8 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     private static ShopSecondaryDialogs instance;
     private readonly Queue<Action> rewards = new Queue<Action>();
     private Action confirmation;
-    private GComponent modal;
+    private GComponent modal, dialog;
+    private Rect dialogSafe;
     private object owner;
     private float pendingUntil;
     private SceneFSM flow;
@@ -125,6 +126,7 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         SyncFlow();
         if (modal != null)
         {
+            FitDialog();
             if (Input.GetKeyDown(KeyCode.Escape)) Close();
             return;
         }
@@ -249,19 +251,26 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         shade.DrawRect(root.width, root.height, 0, Color.clear, new Color(0, 0, 0, .68f));
         modal.AddChild(shade);
         shade.AddRelation(modal, RelationType.Size);
-        float scale = Mathf.Min(root.width / 1920f, root.height / 824f) * 2f;
-        panel.SetScale(scale, scale);
-        panel.SetXY((root.width - panel.width * scale) * .5f, (root.height - panel.height * scale) * .5f);
+        dialog = panel;
         modal.AddChild(panel);
-        panel.AddRelation(modal, RelationType.Center_Center);
-        panel.AddRelation(modal, RelationType.Middle_Middle);
+        dialogSafe = default;
+        FitDialog();
         root.AddChild(modal);
+    }
+
+    private void FitDialog()
+    {
+        Rect safe = FairyGuiViewport.RootSafe;
+        if (safe == dialogSafe) return;
+        dialogSafe = safe;
+        float desired = 2f * Mathf.Min(safe.width / 1920f, safe.height / 824f);
+        FairyGuiViewport.FitCentered(dialog, safe, desired);
     }
 
     private void Close()
     {
         modal?.Dispose();
-        modal = null;
+        modal = dialog = null;
         confirmation = null;
         owner = null;
     }

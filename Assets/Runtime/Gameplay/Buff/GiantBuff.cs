@@ -23,7 +23,6 @@ public class GiantBuff : BuffBase
     [SerializeField, Min(0.1f)]
     private float duration = 10f;           // 每层持续时间秒。
 
-    [SerializeField] internal Material growthMaterial;
 
     [Header("获得表现：弹动")]
     [SerializeField, Min(0.01f)]
@@ -217,7 +216,7 @@ internal class GiantState : MonoBehaviour
         ApplyToProp(gain);
         if (isFirstLayer)
             PlayBuffSound();
-        if (source.growthMaterial && !wave)
+        if (!wave)
         {
             body = GetComponent<SpriteRenderer>();
             if (!body) body = GetComponentInChildren<SpriteRenderer>();
@@ -229,7 +228,7 @@ internal class GiantState : MonoBehaviour
                 var node = new GameObject("Giant growth");
                 node.transform.SetParent(body.transform,false);
                 wave = node.AddComponent<SpriteRenderer>();
-                wave.sharedMaterial = source.growthMaterial;
+                wave.sharedMaterial = StatusArt.Growth;
                 wave.enabled = false;
                 properties = new MaterialPropertyBlock();
             }

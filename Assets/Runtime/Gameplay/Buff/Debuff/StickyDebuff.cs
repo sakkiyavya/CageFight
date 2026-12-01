@@ -61,22 +61,11 @@ class StickyState : MonoBehaviour
 
     private GameObjectProperty prop;
     private CharacterHealth health;
-    private SpriteRenderer[] renderers;
-    private Color[] originalColors;
 
     private void Awake()
     {
         prop = GetComponent<GameObjectProperty>();
         health = GetComponent<CharacterHealth>();
-
-        renderers =
-            GetComponentsInChildren<SpriteRenderer>(true);
-
-        originalColors =
-            new Color[renderers.Length];
-
-        for (int i = 0; i < renderers.Length; i++)
-            originalColors[i] = renderers[i].color;
     }
 
     public void AddLayer(
@@ -145,8 +134,6 @@ class StickyState : MonoBehaviour
     private void UpdateState()
     {
         prop.StickySpeed = GetSpeedMultiplier(layers.Count);
-
-        UpdateColor();
     }
 
     private float GetSpeedMultiplier(int count)
@@ -167,27 +154,6 @@ class StickyState : MonoBehaviour
         return 1f - totalSlow;
     }
 
-    private void UpdateColor()
-    {
-        float strength =
-            Mathf.Clamp01(layers.Count * 0.1f);
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] == null)
-                continue;
-
-            Color color = Color.Lerp(
-                originalColors[i],
-                AmberColor,
-                strength
-            );
-
-            color.a = originalColors[i].a;
-            renderers[i].color = color;
-        }
-    }
-
     private void OnDisable()
     {
         var ownerHealth = GetComponent<CharacterHealth>();
@@ -206,15 +172,5 @@ class StickyState : MonoBehaviour
         }
 
         layers.Clear();
-
-        if (renderers == null)
-            return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] != null)
-                renderers[i].color =
-                    originalColors[i];
-        }
     }
 }

@@ -79,9 +79,7 @@ public sealed class FairyGuiSettingsPanel : MonoBehaviour
     private void Fit()
     {
         if (page == null) return;
-        float scale = Mathf.Min(modal.width / page.width, modal.height / page.height);
-        page.SetScale(scale, scale);
-        page.SetXY((modal.width - page.width * scale) * .5f, (modal.height - page.height * scale) * .5f);
+        FairyGuiViewport.FitCentered(page, FairyGuiViewport.RootSafe);
     }
 
     private void ReturnToMenu()

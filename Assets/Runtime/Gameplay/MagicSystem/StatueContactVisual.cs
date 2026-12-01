@@ -11,8 +11,9 @@ internal sealed class StatueContactVisual
     readonly MaterialPropertyBlock properties = new MaterialPropertyBlock();
     readonly SpellVfxMesh arcs;
     float hit, nextDraw;
+    readonly CelBrush ink;
 
-    internal StatueContactVisual(SpriteRenderer sprite, BoxCollider2D collider, Material atlas, Material outline)
+    internal StatueContactVisual(SpriteRenderer sprite, BoxCollider2D collider, Material outline)
     {
         body = sprite;
         hitBox = collider;
@@ -21,7 +22,8 @@ internal sealed class StatueContactVisual
         rim = node.AddComponent<SpriteRenderer>();
         rim.sharedMaterial = outline;
         rim.enabled = false;
-        arcs = new SpellVfxMesh(body.transform,atlas,body,2,ClockworkDancerVisual.WhiteUV,100);
+        arcs = new SpellVfxMesh(body.transform, StatusArt.Ink, body, 2, initialCapacity: 600, indexBudget: 6000);
+        ink=new CelBrush(arcs);
     }
 
     Bounds Bounds => hitBox && hitBox.enabled ? hitBox.bounds : body.bounds;
@@ -57,30 +59,21 @@ internal sealed class StatueContactVisual
             rim.color = Alpha(Color.white,1f-age/.145f);
             rim.SetPropertyBlock(properties);
         }
-        Bounds b = Bounds;
-        float h = Mathf.Max(.1f,b.size.y);
-        float w = Mathf.Min(h*.42f, b.size.x*.54f);
-        Vector3 p = b.center;
-        float flick = Mathf.Sin(Mathf.Floor(age*20f)*1.7f);
+        Bounds b=Bounds;
+        float h=Mathf.Max(.1f,b.size.y);
+        ink.Place(new Vector3(b.center.x,b.min.y,body.transform.position.z),h,body.flipX?-1:1);
+        Color blue=CelBrush.ColorOf(0x6693ec),white=CelBrush.ColorOf(0xe2fff6);
+        float frame=Mathf.Floor(age*22f), ripple=Mathf.Sin(frame*1.79f);
         arcs.SetSorting(body.sortingLayerID,body.sortingOrder+2);
         arcs.Begin();
-        Spark(p + new Vector3(-.63f*w,.28f*h), p + new Vector3((-.13f+.13f*flick)*w,.13f*h),
-              p + new Vector3(-.52f*w,.12f*h),p + new Vector3(-.05f*w,-.03f*h),h);
-        Spark(p + new Vector3(.64f*w,.03f*h),p + new Vector3((.21f-.12f*flick)*w,-.09f*h),
-              p + new Vector3(.57f*w,-.08f*h),p + new Vector3(.15f*w,-.25f*h),h);
+        float burst=Mathf.Clamp01(1-age/.16f);
+        ink.Cel(4,new Vector2(-.13f,.64f),.48f*burst,.37f*burst,.37f,.27f,age*18,blue,white,Color.white,burst);
+        ink.Light(new Vector2(-.13f,.66f),.19f*burst,blue,.42f*burst);
+        ink.Flash(new Vector2(-.13f,.67f),.34f*burst,.24f,blue,white,burst);
+        ink.Fork(new Vector2(-.22f,.79f),.27f+.065f*ripple,-.38f,frame,.95f,blue,white);
+        ink.Fork(new Vector2(.22f,.52f),-.19f-.06f*ripple,-.28f,frame+3,.88f,blue,white);
+        if(age<.27f)ink.Stroke(new Vector2(-.28f,.64f),new Vector2(-.43f,.58f),new Vector2(-.28f,.40f),new Vector2(-.37f,.32f),.012f,blue,1-age/.27f);
         arcs.Submit();
-    }
-
-    void Spark(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float h)
-    {
-        Color blue = new Color(.24f,.71f,1f,.85f), core = new Color(.9f,.99f,1f);
-        float w = Mathf.Clamp(h*.014f,.012f,.043f);
-        arcs.Strip(a,b,0,w*1.55f,blue,blue);
-        arcs.Strip(b,c,w*1.55f,w*1.45f,blue,blue);
-        arcs.Strip(c,d,w*1.45f,0,blue,blue);
-        arcs.Strip(a,b,0,w*.60f,core,core);
-        arcs.Strip(b,c,w*.60f,w*.60f,core,core);
-        arcs.Strip(c,d,w*.60f,0,core,core);
     }
 
     internal void Hide() { if (rim) rim.enabled = false; arcs.Hide(); }

@@ -167,8 +167,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
 
     private void LayoutOverlay()
     {
-        Rect safe = Screen.safeArea;
-        if (safe.width <= 0 || safe.height <= 0) safe = new Rect(0, 0, Screen.width, Screen.height);
+        Rect safe = FairyGuiViewport.ScreenSafe;
         _overlayContent.anchoredPosition = safe.position;
         float scale = Mathf.Min(safe.width / 1920f, safe.height / 824f);
         _overlayContent.localScale = new Vector3(scale, scale, 1);

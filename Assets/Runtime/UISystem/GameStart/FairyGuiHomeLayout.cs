@@ -31,13 +31,11 @@ internal sealed class FairyGuiHomeLayout
     }
 
     readonly List<Entry> header = new List<Entry>(), rail = new List<Entry>(), utilities = new List<Entry>();
-    readonly List<Entry> details = new List<Entry>();
-    readonly List<GObject> scrims = new List<GObject>();
+    readonly List<PanelLayout> panels = new List<PanelLayout>();
     readonly Entry currency, start;
     readonly float currencyRight, railDesignRight;
     readonly GComponent showcase, actor;
     readonly float showcaseX;
-    Rect detailBounds;
     float railRight;
     Rect lastSafe, lastCapsule;
 
@@ -59,32 +57,92 @@ internal sealed class FairyGuiHomeLayout
         currencyRight = currency.Position.x + currency.Control.width * currency.Scale.x;
         showcase = view.GetChild("HomeShowcase")?.asCom;
         actor = showcase?.GetChild("Actor")?.asCom;
-        if (showcase == null) return;
-        showcaseX = showcase.x;
-        Capture(details, "EngineerPage", "OpenEngineerWeapons", "ReturnEngineerAction9", "WeaponPage");
-        foreach (var item in details)
+        showcaseX = showcase?.x ?? 0;
+
+        void Panel(params string[] names) => panels.Add(new PanelLayout(view, names));
+        Panel("SettingsPage", "CloseSettings", "ReturnSettings", "OpenHelpButton");
+        Panel("BookPage", "CloseBook");
+        Panel("MinePage", "CloseMine");
+        Panel("UpgradePage", "MagicUpgradePage", "ReturnMagicUpgradeAction0", "ReturnMagicUpgradeAction4");
+        Panel("DailyLoginPage", "CloseDailyLogin");
+        Panel("SidebarPage", "CloseSidebar");
+        Panel("RacePage");
+        Panel("SpellPage");
+        Panel("EngineerPage", "OpenEngineerWeapons", "ReturnEngineerAction9", "WeaponPage");
+        Panel("HelpPage", "ReturnHelpAction0");
+
+        // Home controls stay visible behind the panels. Catch taps outside the active board.
+        var firstPanel = view.GetChild("SettingsPage");
+        if (firstPanel != null)
         {
-            var control = item.Control;
-            var panel = control.asCom;
-            var scrim = panel?.GetChild("Shade") ?? panel?.GetChild("Scrim");
-            if (scrim == null)
-            {
-                IncludeDetail(control.xMin, control.yMin, control.actualWidth, control.actualHeight);
-                continue;
-            }
-            scrims.Add(scrim);
-            scrim.touchable = true;
-            foreach (var child in panel.GetChildren())
-                if (child != scrim)
-                    IncludeDetail(panel.xMin + child.xMin, panel.yMin + child.yMin, child.actualWidth, child.actualHeight);
+            var blocker = new GComponent { name = "MenuModalInput", opaque = true };
+            blocker.SetSize(DesignWidth, DesignHeight);
+            view.AddChildAt(blocker, view.GetChildIndex(firstPanel));
+            var pages = view.GetController("MenuPage");
+            void SyncInput() => blocker.visible = pages.selectedIndex != 0;
+            pages.onChanged.Add(SyncInput);
+            SyncInput();
         }
     }
 
-    void IncludeDetail(float x, float y, float width, float height)
+    // Some authored close and navigation buttons are siblings of the board they control.
+    // Fit them with the board, including pages sharing the same workshop illustration.
+    sealed class PanelLayout
     {
-        if (detailBounds.width == 0) detailBounds = new Rect(x, y, width, height);
-        else detailBounds = Rect.MinMaxRect(Mathf.Min(detailBounds.xMin, x), Mathf.Min(detailBounds.yMin, y),
-            Mathf.Max(detailBounds.xMax, x + width), Mathf.Max(detailBounds.yMax, y + height));
+        readonly List<Entry> entries = new List<Entry>();
+        readonly List<(GObject node, Vector2 origin)> shades = new List<(GObject, Vector2)>();
+        Rect bounds;
+
+        internal PanelLayout(GComponent menu, string[] names)
+        {
+            foreach (string name in names)
+            {
+                var node = menu.GetChild(name);
+                if (node == null) continue;
+                entries.Add(new Entry(node));
+                Measure(node, Vector2.zero);
+            }
+        }
+
+        void Measure(GObject node, Vector2 origin)
+        {
+            var topLeft = origin + new Vector2(node.xMin, node.yMin);
+            if (node is GGraph && node.width >= DesignWidth && node.height >= DesignHeight)
+            {
+                shades.Add((node, origin));
+                node.touchable = true;
+                return;
+            }
+            if (node is GComponent panel && panel.width == DesignWidth && panel.height == DesignHeight)
+            {
+                foreach (var child in panel.GetChildren()) Measure(child, topLeft);
+                return;
+            }
+            Rect item = new Rect(topLeft, new Vector2(node.actualWidth, node.actualHeight));
+            if (item.width <= 0 || item.height <= 0) return;
+            bounds = bounds.width == 0 ? item : Rect.MinMaxRect(
+                Mathf.Min(bounds.xMin, item.xMin), Mathf.Min(bounds.yMin, item.yMin),
+                Mathf.Max(bounds.xMax, item.xMax), Mathf.Max(bounds.yMax, item.yMax));
+        }
+
+        internal void Fit(Rect safe)
+        {
+            if (bounds.width <= 0 || bounds.height <= 0) return;
+            const float padding = 16f;
+            float scale = Mathf.Min(1f, Mathf.Min((safe.width - 2 * padding) / bounds.width,
+                (safe.height - 2 * padding) / bounds.height));
+            if (scale <= 0) return;
+            float left = Mathf.Clamp(bounds.center.x * (1 - scale),
+                safe.xMin + padding - bounds.xMin * scale, safe.xMax - padding - bounds.xMax * scale);
+            float top = Mathf.Clamp(bounds.center.y * (1 - scale),
+                safe.yMin + padding - bounds.yMin * scale, safe.yMax - padding - bounds.yMax * scale);
+            foreach (var item in entries) item.Place(left, top, scale);
+            foreach (var shade in shades)
+            {
+                shade.node.SetXY(-left / scale - shade.origin.x, -top / scale - shade.origin.y);
+                shade.node.SetSize(DesignWidth / scale, DesignHeight / scale);
+            }
+        }
     }
 
     public void FitActorBesideRail()
@@ -96,28 +154,8 @@ internal sealed class FairyGuiHomeLayout
 
     public void Fit(Rect viewport)
     {
-        Rect pixels = Screen.safeArea;
-        float width = Screen.width, height = Screen.height;
-        if (width <= 0 || height <= 0) return;
-        Rect safe = pixels.width > 0 && pixels.height > 0
-            ? Rect.MinMaxRect(pixels.xMin / width, 1f - pixels.yMax / height,
-                pixels.xMax / width, 1f - pixels.yMin / height)
-            : new Rect(0, 0, 1, 1);
-        Rect capsule = default;
-#if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
-        ReadHostGeometry();
-        if (hostSafe.width > 0)
-        {
-            var common = Rect.MinMaxRect(Mathf.Max(safe.xMin, hostSafe.xMin), Mathf.Max(safe.yMin, hostSafe.yMin),
-                Mathf.Min(safe.xMax, hostSafe.xMax), Mathf.Min(safe.yMax, hostSafe.yMax));
-            if (common.width > 0 && common.height > 0) safe = common;
-        }
-        capsule = hostCapsule;
-#endif
-        Rect InViewport(Rect normalized) => new Rect(
-            viewport.x + normalized.x * viewport.width, viewport.y + normalized.y * viewport.height,
-            normalized.width * viewport.width, normalized.height * viewport.height);
-        Apply(InViewport(safe), InViewport(capsule));
+        Rect safe = FairyGuiViewport.Safe(viewport, out var capsule);
+        if (safe.width > 0 && safe.height > 0) Apply(safe, capsule);
     }
 
     // Both bounds are in the authored menu's local space, with a top-left origin.
@@ -140,71 +178,7 @@ internal sealed class FairyGuiHomeLayout
         railRight = safe.x + railDesignRight * scale;
         foreach (var item in utilities) item.Place(safe.x, safe.y + extraY, scale);
         start.Place(safe.x + extraX, safe.y + extraY, scale);
-        FitDetails(safe);
+        Rect panelSafe = FairyGuiViewport.AvoidCapsule(safe, capsule);
+        foreach (var panel in panels) panel.Fit(panelSafe);
     }
-
-    void FitDetails(Rect safe)
-    {
-        if (detailBounds.width <= 0 || detailBounds.height <= 0) return;
-        // Fit the actual boards and targets, excluding the full-screen modal shade.
-        const float padding = 16f;
-        float scale = Mathf.Min(1f, (safe.width - padding * 2f) / detailBounds.width,
-            (safe.height - padding * 2f) / detailBounds.height);
-        if (scale <= 0f) return;
-        float left = Mathf.Clamp(detailBounds.center.x * (1f - scale),
-            safe.xMin + padding - detailBounds.xMin * scale, safe.xMax - padding - detailBounds.xMax * scale);
-        float top = Mathf.Clamp(detailBounds.center.y * (1f - scale),
-            safe.yMin + padding - detailBounds.yMin * scale, safe.yMax - padding - detailBounds.yMax * scale);
-        foreach (var item in details) item.Place(left, top, scale);
-        foreach (var scrim in scrims)
-        {
-            scrim.SetXY(-scrim.parent.x / scale, -scrim.parent.y / scale);
-            scrim.SetSize(DesignWidth / scale, DesignHeight / scale);
-        }
-    }
-
-#if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
-    Vector2Int queriedScreen;
-    Rect queriedSafeArea, hostCapsule, hostSafe;
-    float nextQuery;
-
-    public void InvalidateHostGeometry() => queriedScreen = default;
-
-    void ReadHostGeometry()
-    {
-        if (DouyinSidebarRevisit.Instance?.IsSdkInitialized != true) return;
-        var size = new Vector2Int(Screen.width, Screen.height);
-        if (queriedScreen == size && queriedSafeArea == Screen.safeArea && Time.unscaledTime < nextQuery) return;
-        queriedScreen = size;
-        queriedSafeArea = Screen.safeArea;
-        nextQuery = Time.unscaledTime + 3f;
-        hostSafe = hostCapsule = default;
-        try
-        {
-            var system = TTSDK.TT.GetSystemInfo();
-            if (system == null || system.screenWidth <= 0 || system.screenHeight <= 0) return;
-            // During rotation, the host can briefly return the previous orientation.
-            if ((system.screenWidth > system.screenHeight) != (size.x > size.y)) return;
-            float width = system.screenWidth, height = system.screenHeight;
-            Rect Normalized(float left, float top, float right, float bottom)
-            {
-                if (left < 0 || top < 0 || right <= left || bottom <= top || right > width || bottom > height)
-                    return default;
-                return Rect.MinMaxRect(left / width, top / height, right / width, bottom / height);
-            }
-            var area = system.safeArea;
-            hostSafe = Normalized(area.left, area.top, area.right, area.bottom);
-            var layout = TTSDK.TT.GetMenuButtonLayout();
-            if (layout == null || !layout.IsObject) return;
-            float Number(string key) => (float)layout.OptGetDouble(key, layout.OptGetInt(key, -1));
-            hostCapsule = Normalized(Number("left"), Number("top"), Number("right"), Number("bottom"));
-            if (hostCapsule.xMin >= .5f) nextQuery = float.PositiveInfinity;
-            else hostCapsule = default;
-        }
-        catch (System.Exception)
-        {
-            // Older hosts can omit this API. The authored header still reserves its gutter.
-        }
-    }
-#endif
 }

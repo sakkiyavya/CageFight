@@ -3,8 +3,6 @@ using UnityEngine;
 
 public class ParalysisDebuff : BuffBase
 {
-    [SerializeField] private Material contactAtlas;
-    [SerializeField] private Material rimMaterial;
 
     public override float buffSustainTime => 0.5f;
     public override bool isDeBuff => true;
@@ -23,7 +21,7 @@ public class ParalysisDebuff : BuffBase
                 prop.gameObject.AddComponent<ParalysisState>();
         }
 
-        state.Apply(this, buffSustainTime, contactAtlas, rimMaterial);
+        state.Apply(this, buffSustainTime);
         return true;
     }
 
@@ -44,7 +42,6 @@ public class ParalysisDebuff : BuffBase
 
 class ParalysisState : MonoBehaviour
 {
-    private const float FlashInterval = 0.06f;
     private const string ParalysisSoundKey = ""; // 麻痹触发音效键（已按需求关闭；恢复播放时填回 "paralysed dbuff"）。
     private const float SoundVolume = 1f;
     private const int SoundPriority = 32;
@@ -53,7 +50,6 @@ class ParalysisState : MonoBehaviour
     {
         public ParalysisDebuff buff;
         public double expiry;
-        public bool statue;
     }
 
     private readonly List<Source> sources = new List<Source>(2);
@@ -63,10 +59,8 @@ class ParalysisState : MonoBehaviour
     private Rigidbody2D body;
     private SpriteRenderer targetSprite;
     private BoxCollider2D hitBox;
-    private SpriteRenderer[] renderers;
-    private Color[] originalColors;
     private StatueContactVisual contact;
-    private bool active, tinting;
+    private bool active;
     internal Vector3 ContactPoint => contact != null ? contact.ContactPoint : transform.position;
     private AudioSource soundAudio;                    // 触发音效音频源（首次麻痹时解析）。
     private bool warnedMissingSound;                   // 是否已输出过音效缺失警告（一次性）。
@@ -79,8 +73,6 @@ class ParalysisState : MonoBehaviour
 
         if (!TryGetComponent(out targetSprite)) targetSprite = GetComponentInChildren<SpriteRenderer>();
         hitBox = GetComponent<BoxCollider2D>();
-        renderers = GetComponentsInChildren<SpriteRenderer>(true);
-        originalColors = new Color[renderers.Length];
     }
 
     private int FindSource(ParalysisDebuff source)
@@ -90,11 +82,10 @@ class ParalysisState : MonoBehaviour
         return -1;
     }
 
-    public void Apply(ParalysisDebuff source, float duration, Material atlas, Material outline)
+    public void Apply(ParalysisDebuff source, float duration)
     {
         enabled = true;
-        bool painted = atlas && outline;
-        var entry = new Source { buff = source, expiry = Time.timeAsDouble + duration, statue = painted };
+        var entry = new Source { buff = source, expiry = Time.timeAsDouble + duration };
         int index = FindSource(source);
         if (index < 0) sources.Add(entry);
         else sources[index] = entry;
@@ -111,10 +102,9 @@ class ParalysisState : MonoBehaviour
                 PlayBuffSound();
             }
         }
-        if (painted && targetSprite)
+        if (targetSprite)
         {
-            RestoreColors();
-            if (contact == null) contact = new StatueContactVisual(targetSprite, hitBox, atlas, outline);
+            if (contact == null) contact = new StatueContactVisual(targetSprite, hitBox, StatusArt.Rim);
             contact.Strike();
         }
     }
@@ -123,21 +113,14 @@ class ParalysisState : MonoBehaviour
     {
         if (!active) return;
         if (prop.isDead) { enabled = false; return; }
-        bool statue = false;
         double now = Time.timeAsDouble;
         for (int i = sources.Count - 1; i >= 0; i--)
         {
             if (sources[i].expiry <= now + .000001) RemoveAt(i);
-            else statue |= sources[i].statue;
         }
         if (sources.Count == 0) { enabled = false; return; }
         StopBody();
-        if (statue) contact?.Draw();
-        else
-        {
-            contact?.Hide();
-            UpdateFlash();
-        }
+        contact?.Draw();
     }
 
     private void StopBody()
@@ -147,32 +130,6 @@ class ParalysisState : MonoBehaviour
 
         body.velocity = Vector2.zero;
         body.angularVelocity = 0f;
-    }
-
-    private void UpdateFlash()
-    {
-        if (!tinting)
-        {
-            for (int i = 0; i < renderers.Length; i++)
-                if (renderers[i]) originalColors[i] = renderers[i].color;
-            tinting = true;
-        }
-        bool showWhite =
-            Mathf.FloorToInt(
-                Time.time / FlashInterval
-            ) % 2 == 0;
-
-        Color flashColor =
-            showWhite ? Color.white : Color.black;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] == null)
-                continue;
-
-            flashColor.a = originalColors[i].a;
-            renderers[i].color = flashColor;
-        }
     }
 
     /// <summary>
@@ -245,26 +202,7 @@ class ParalysisState : MonoBehaviour
         if (index < 0) return false;
         RemoveAt(index);
         if (sources.Count == 0) enabled = false;
-        else if (source && !HasStatue()) contact?.Hide();
         return true;
-    }
-
-    private bool HasStatue()
-    {
-        foreach (var source in sources) if (source.statue) return true;
-        return false;
-    }
-
-    private void RestoreColors()
-    {
-        if (!tinting) return;
-        tinting = false;
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] != null)
-                renderers[i].color =
-                    originalColors[i];
-        }
     }
 
     private void OnDisable()
@@ -273,7 +211,6 @@ class ParalysisState : MonoBehaviour
         active = false;
         if (control) control.Unlock();
         for (int i = sources.Count - 1; i >= 0; i--) RemoveAt(i);
-        RestoreColors();
         contact?.Hide();
     }
 

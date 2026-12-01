@@ -43,8 +43,8 @@ MonoBehaviour:
   useIncomeCurve: 1
   guideDialogues:
   - avatarSpriteKey: Guide_8
-    text: "月半猫会推开前排，连结法师在目标脚下布阵。赛冠能斩杀残血轻兵，趁它赶到前补上援军。"
-    audioKey:
+    text: "\u6708\u534A\u732B\u4F1A\u63A8\u5F00\u524D\u6392\uFF0C\u8FDE\u7ED3\u6CD5\u5E08\u5728\u76EE\u6807\u811A\u4E0B\u5E03\u9635\u3002\u8D5B\u51A0\u80FD\u65A9\u6740\u6B8B\u8840\u8F7B\u5175\uFF0C\u8D81\u5B83\u8D76\u5230\u524D\u8865\u4E0A\u63F4\u519B\u3002"
+    audioKey: 
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0
@@ -62,6 +62,15 @@ MonoBehaviour:
   enemyTeams:
   - teamId: 2
     raceId: Cat
+    engineer:
+      character: {fileID: 11400000, guid: 51c72177127846e4db1c4fe50cb152aa, type: 2}
+      spawnDelay: 18
+      engineerLevel: 24
+      weaponIndex: 14
+      weaponLevel: 19
+      useInnateSpell: 0
+      spell1: {fileID: 0}
+      spell2: {fileID: 0}
     startGold: 9700
     baseGoldPerSecond: 202
     incomeGrowth:
@@ -73,6 +82,7 @@ MonoBehaviour:
     defenseSpendRatio: 0.4
     surplusSeconds: 10
     strategy: 2
+    darkTechAdvanceSeconds: 0
     threatThreshold: 500
     defendRadius: 12
     homeGridPosition: {x: 60, y: 3}
@@ -82,21 +92,37 @@ MonoBehaviour:
     - buildingType: 1
       gridPosition: {x: 57, y: 3}
     - buildingType: 1
-      gridPosition: {x: 44, y: 6}
-    - buildingType: 2
+      gridPosition: {x: 55, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 54, y: 3}
+    - buildingType: 1
       gridPosition: {x: 52, y: 6}
     - buildingType: 2
-      gridPosition: {x: 52, y: 3}
+      gridPosition: {x: 51, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 49, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 48, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 46, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 45, y: 3}
     - buildingType: 3
-      gridPosition: {x: 49, y: 4}
+      gridPosition: {x: 43, y: 4}
     - buildingType: 3
-      gridPosition: {x: 49, y: 2}
+      gridPosition: {x: 43, y: 2}
+    - buildingType: 3
+      gridPosition: {x: 43, y: 6}
+    - buildingType: 3
+      gridPosition: {x: 41, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 41, y: 2}
     randomizeBuildOrder: 0
     buildGapRange: {x: 1.5, y: 5}
     positionJitter: 1
-    maxBarracks: 3
-    maxDarkBarracks: 2
-    maxSentries: 2
+    maxBarracks: 5
+    maxDarkBarracks: 5
+    maxSentries: 5
     troopUnlocks:
     - troop: {fileID: 11400000, guid: b04f301f7bbf438cb2ae8ead33256617, type: 2}
       unlockTime: 0

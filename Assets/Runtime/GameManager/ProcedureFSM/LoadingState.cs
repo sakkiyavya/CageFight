@@ -66,7 +66,11 @@ public class LoadingState : SceneStateBase
             {
                 EnemyTeamConfig team = CurrentStageConfig.enemyTeams[i];
                 if (team != null && !string.IsNullOrEmpty(team.raceId))
+                {
                     TroopPreloader.PreloadTeamTroops(team);
+                    if (team.engineer?.character)
+                        yield return EnemyEngineerAI.Preload(team.engineer, ResourceManager.Instance);
+                }
             }
         }
 

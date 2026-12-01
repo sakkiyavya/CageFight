@@ -9,6 +9,9 @@ public class CharacterAI : MonoBehaviour
     private GameObjectProperty _prop;                                                   // 角色运行时属性和 AI 状态。
     private CharacterHealth _health;                                                    // 角色生命组件。
     private Animator _animator;                                                         // 同步攻击状态的动画组件。
+    private EnemyTroopMarker _enemyMarker;
+    private bool _wasAttacking;
+    private float _ringUntil;
     private float _attackLatchStamp = -1f;                                              // isAttack 进入 true 的时间戳（安全钳用）。
     private const float AttackLatchLimit = 3f;                                          // isAttack 允许连续锁定的最长时间（秒）。
     #region 生命周期与回调
@@ -43,6 +46,50 @@ public class CharacterAI : MonoBehaviour
     {
         _attackLatchStamp = -1f;
         CollapseWinch = null;
+        _wasAttacking = false;
+        _ringUntil = Time.time + .85f;
+    }
+
+    private void OnDisable() => _enemyMarker?.Hide();
+
+    private void LateUpdate()
+    {
+        if (_prop.isDead || _prop.isUntargetable || _prop.MinecartCarrier)
+        {
+            _enemyMarker?.Hide();
+            _wasAttacking = false;
+            return;
+        }
+
+        bool enemy = TeamRules.IsEnemySide(_prop.side);
+        if (_prop.isAttack && !_wasAttacking && !_prop.isRemoteAtk && _prop.target &&
+            _prop.target.TryGetComponent(out GameObjectProperty target) &&
+            !TeamRules.IsSameAlliance(_prop.side, target.side) && IsInContact(target))
+        {
+            if (enemy)
+                _ringUntil = Time.time + .45f;
+            else if (_prop.target.TryGetComponent(out CharacterAI defender) &&
+                     TeamRules.IsEnemySide(defender._prop.side))
+                defender._ringUntil = Time.time + .45f;
+        }
+        _wasAttacking = _prop.isAttack;
+
+        if (!enemy)
+        {
+            _enemyMarker?.Hide();
+            return;
+        }
+
+        if (_enemyMarker == null)
+            _enemyMarker = new EnemyTroopMarker(this, _health);
+        _enemyMarker.Refresh(_ringUntil - Time.time);
+    }
+
+    private bool IsInContact(GameObjectProperty target)
+    {
+        Vector3 delta = transform.position - target.transform.position;
+        Vector2 reach = ((Vector2)_prop.occupySpace + target.occupySpace) * .5f + Vector2.one;
+        return Mathf.Abs(delta.x) <= reach.x && Mathf.Abs(delta.y) <= reach.y;
     }
     #endregion
 

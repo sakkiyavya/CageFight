@@ -14,6 +14,7 @@ public sealed class FairyGuiChapterSelect : IDisposable
     readonly string[] numbers={"第一章","第二章","第三章"};
     StageConfigLoader loader;
     int selected, page;
+    float nextProgressRefresh;
     readonly GObject[] routeControls=new GObject[2];
     readonly bool[] routeVisibility=new bool[2];
     bool routeSuppressed;
@@ -47,7 +48,11 @@ public sealed class FairyGuiChapterSelect : IDisposable
     }
     public void Update(StageConfigLoader value)
     {
-        loader=value;if(!IsOpen)return;
+        bool changed = loader != value;
+        loader = value;
+        if (!IsOpen) return;
+        if (!changed && UnityEngine.Time.unscaledTime < nextProgressRefresh) return;
+        nextProgressRefresh = UnityEngine.Time.unscaledTime + .25f;
         FairyGuiStageSelectBridge.FitViewportBackground(panel);
         int chapters=loader!=null?loader.ChapterCount:2;
         for(int i=0;i<3;i++)
@@ -102,7 +107,7 @@ public sealed class FairyGuiChapterSelect : IDisposable
                 {routeVisibility[i]=routeControls[i].visible;routeControls[i].visible=false;}
             routeSuppressed=true;
         }
-        panel.visible=true;host.SetChildIndex(panel,host.numChildren-1);page=(loader!=null?loader.CurrentChapter-1:0)/3;Select(loader!=null?loader.CurrentChapter-1:0);Update(loader);
+        panel.visible=true;host.SetChildIndex(panel,host.numChildren-1);page=(loader!=null?loader.CurrentChapter-1:0)/3;Select(loader!=null?loader.CurrentChapter-1:0);
     }
     public void Close()
     {
@@ -117,7 +122,7 @@ public sealed class FairyGuiChapterSelect : IDisposable
         selected=index;heading.text=Title(index);
         if (panel.GetChild("SelectedArtwork") is GLoader artwork)
             artwork.url = index switch { 0 => "ui://cgstage1chminedetail", 1 => "ui://cgstage1chgrassdetail", _ => null };
-        for(int i=0;i<3;i++)cards[i].GetController("Selected").selectedIndex=i==index?1:0;
+        nextProgressRefresh = 0f;
         Update(loader);
     }
     void Enter()

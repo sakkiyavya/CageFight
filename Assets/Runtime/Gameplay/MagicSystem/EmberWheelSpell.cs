@@ -2,8 +2,17 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(EmberWheelVisual))]
-public sealed class EmberWheelSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint
+public sealed class EmberWheelSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellRangePreview
 {
+    public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
+    {
+        Vector3 start = SpellWarningFootprint.MapPoint(caster.transform.position);
+        Vector2 delta = landing - start;
+        Vector3 axis = delta.sqrMagnitude > .0001f ? (Vector3)delta.normalized : (Vector3)caster.FacingDirection;
+        area = SpellRangeGeometry.Lane(start + axis * (Radius * WheelScale(0f) * .74f - .21f),
+            landing + axis * (Radius * WheelScale(delta.magnitude) * .74f + .21f), 1.45f);
+    }
+
     public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
     {
         Vector3 origin = SpellWarningFootprint.MapPoint(engineer.transform.position);
@@ -93,7 +102,7 @@ public sealed class EmberWheelSpell : MonoBehaviour, IEngineerAimedSpellInstance
         Vector2 center = (Vector2)origin + direction * ((start + end) * .5f);
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         Physics2D.OverlapBox(center, new Vector2(end - start + .42f, 1.45f), angle, filter, contacts);
-        int power = EngineerSpellCaster.ScaleDirectSpellDamage(baseDamage);
+        int power = EngineerSpellCaster.ScaleDirectSpellDamage(caster.Side, baseDamage);
         foreach (var collider in contacts)
         {
             if (!collider) continue;

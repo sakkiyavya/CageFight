@@ -4,16 +4,6 @@ public class CrystallizationDebuff : BuffBase
 {
     [SerializeField] private float duration = 5f;
 
-    [Header("水晶图片")]
-    [SerializeField, ResourceKey(typeof(Sprite))]
-    private string crystalTextureKey = "Buff1 AP_0";
-
-    [SerializeField, Min(0.01f)]
-    private float crystalScale = 1f;
-
-    [SerializeField]
-    private Vector2 crystalOffset = Vector2.zero;
-
     public override float buffSustainTime => duration;
     public override bool isDeBuff => true;
 
@@ -32,28 +22,9 @@ public class CrystallizationDebuff : BuffBase
                     CrystallizationState>();
         }
 
-        state.Apply(
-            this,
-            duration,
-            ResolveCrystalSprite(),
-            crystalScale,
-            crystalOffset
-        );
-
+        state.Apply(this, duration);
         return true;
     }
-
-    /// <summary>按资源键解析水晶贴图（延迟补齐，成功一次后不再查找）。</summary>
-    private Sprite ResolveCrystalSprite()
-    {
-        if (_crystalSprite == null && ResourceManager.Instance != null &&
-            !string.IsNullOrEmpty(crystalTextureKey))
-            _crystalSprite = ResourceManager.Instance.GetSprite(crystalTextureKey);
-
-        return _crystalSprite;
-    }
-
-    private Sprite _crystalSprite;  // 经 ResourceManager 解析的水晶贴图缓存。
 
     public override bool CancelBuff(GameObjectProperty prop)
     {
@@ -75,13 +46,9 @@ class CrystallizationState : MonoBehaviour
 {
     private GameObjectProperty prop;
     private CharacterHealth health;
-    private SpriteRenderer body;
-    private const string CrystalVisualPrefabKey = "UnitVisualFollower"; // 水晶视觉预制体资源键（池化生成）。
-    private UnitVisualFollower crystalFollower;
     private CrystallizationDebuff source;
 
     private GameObjectType originalType;
-    private Color originalColor;
 
     private float expireTime;
     private bool active;
@@ -91,20 +58,11 @@ class CrystallizationState : MonoBehaviour
         prop = GetComponent<GameObjectProperty>();
         health = GetComponent<CharacterHealth>();
 
-        body =
-            GetComponentInChildren<SpriteRenderer>(true);
-
-        if (body != null)
-            originalColor = body.color;
     }
 
-    public void Apply(
-        CrystallizationDebuff buff,
-        float duration,
-        Sprite texture,
-        float scale,
-        Vector2 offset)
+    public void Apply(CrystallizationDebuff buff, float duration)
     {
+        if (active && source != buff && health) health.RemoveBuff(source);
         source = buff;
         expireTime = Time.time + duration;
 
@@ -122,55 +80,6 @@ class CrystallizationState : MonoBehaviour
         if (health != null)
             health.RegisterDamageModifier(ReduceDamage);
 
-        if (body == null)
-            return;
-
-        
-
-        if (texture != null)
-        {
-            CreateCrystal(
-                texture,
-                scale,
-                offset
-            );
-        }
-    }
-
-    private void CreateCrystal(
-        Sprite texture,
-        float scale,
-        Vector2 offset)
-    {
-        GameObject prefab = ResourceManager.Instance.GetGameObject(CrystalVisualPrefabKey);
-        if (prefab == null)
-            return;
-
-        GameObject go = GameObjectPool.Instance.Get(prefab);
-        if (go == null)
-            return;
-
-        UnitVisualFollower follower = go.GetComponent<UnitVisualFollower>();
-        if (follower == null)
-        {
-            // 预制体已预配置 UnitVisualFollower（正式池化表现模块）；缺失时归还并安全失败。
-            GameObjectPool.Instance.Release(go);
-            return;
-        }
-
-        SpriteRenderer renderer = go.GetComponent<SpriteRenderer>();
-        if (renderer != null)
-        {
-            renderer.sprite = texture;
-            renderer.sortingLayerID = body.sortingLayerID;
-            renderer.sortingOrder = body.sortingOrder + 1;
-            renderer.color = new Color(0.6f, 0.4f, 1f, 1f);
-        }
-
-        go.transform.localScale = Vector3.one * scale;
-        follower.Init(gameObject, new Vector3(offset.x, offset.y, 0f),
-            0.48f, 0.25f, 0.55f);
-        crystalFollower = follower;
     }
 
     private void Update()
@@ -214,14 +123,6 @@ class CrystallizationState : MonoBehaviour
         prop.objectType = originalType;
         prop.CrystalSpeed = 1f;
 
-        if (body != null)
-            body.color = originalColor;
-
-        if (crystalFollower != null)
-        {
-            crystalFollower.Finish();
-            crystalFollower = null;
-        }
     }
 
     private void OnDisable()

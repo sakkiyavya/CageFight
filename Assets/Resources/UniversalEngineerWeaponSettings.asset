@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: UniversalEngineerWeaponSettings
   m_EditorClassIdentifier: 
   ratchetAxe:
-    baseDamage: 100
+    baseDamage: 60
     bodyTexture: {fileID: 2800000, guid: 173882ac921b4aa5abae43984e33233e, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: 9fb69600cbcd495c98d65fb5029c6107, type: 3}
@@ -32,7 +32,7 @@ MonoBehaviour:
     range: 5
     chargeTime: 0.3
     cooldown: 1.5
-    damageMultiplier: 1
+    damageMultiplier: 1.2
     drawbackSounds:
     - {fileID: 8300000, guid: 492ea10a872b4abfb4d463c01e85eeec, type: 3}
     - {fileID: 8300000, guid: 159d3a3b825d4083b55b0295065b2b99, type: 3}
@@ -74,7 +74,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 71261f7b48e942ce86c7238f8ffd9963, type: 3}
     - {fileID: 8300000, guid: 81d63fd086be4d6baa86501240d24313, type: 3}
   railKnife:
-    baseDamage: 80
+    baseDamage: 60
     bodyTexture: {fileID: 2800000, guid: 2415dc80bf024d2a83be6a9099028ead, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: f03417bb85f54d7a85fa89868fefc642, type: 3}
@@ -135,7 +135,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: b0c717395ca44b68bb75bc2231d898b8, type: 3}
     - {fileID: 8300000, guid: 3648e58d96604ca0857c01b23395c830, type: 3}
   pressureHammer:
-    baseDamage: 150
+    baseDamage: 70
     bodyTexture: {fileID: 2800000, guid: 263bd2cff69a4c4c814be2c245ef5d18, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: 16d84a130636455da5c2b64fc1271fff, type: 3}
@@ -257,7 +257,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 35aaba66c0c541229361069aeae89441, type: 3}
     - {fileID: 8300000, guid: 3b4f3b4f662c4a3a81df26ea497b54f8, type: 3}
   windFan:
-    baseDamage: 80
+    baseDamage: 70
     bodyTexture: {fileID: 2800000, guid: bafd70540ac74f3e82d073f0802c5b22, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: 9260dcc067bd4acca223939167dd205a, type: 3}
@@ -408,7 +408,7 @@ MonoBehaviour:
     cooldown: 2.4
     damageMultiplier: 2
   pneumaticFist:
-    baseDamage: 100
+    baseDamage: 80
     bodyTexture: {fileID: 2800000, guid: 2e08e28a68ae44d999145133590c79ac, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: d3dacbf3da6446749c3c58f521d2b612, type: 3}
@@ -467,7 +467,7 @@ MonoBehaviour:
     collisionDamageMultiplier: 1.1
     minimumLaunchDistance: 1.1
   slagBlunderbuss:
-    baseDamage: 80
+    baseDamage: 50
     bodyTexture: {fileID: 2800000, guid: f0f88b57266f457a9c3d80381e7068d3, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: 2ea43cc4506849bfa7c42d5c88d2c0aa, type: 3}
@@ -525,7 +525,7 @@ MonoBehaviour:
     cooldown: 1.65
     damageMultiplier: 1
   stormOrb:
-    baseDamage: 60
+    baseDamage: 50
     bodyTexture: {fileID: 2800000, guid: 8979fce360624c4983f8207e6bc17547, type: 3}
     projectileTexture: {fileID: 2800000, guid: 914ed9b02f0e4a3aa2e48584fec1d667, type: 3}
     shotSound: {fileID: 8300000, guid: 887a901018f94cc4affc4324ab00aaf1, type: 3}
@@ -636,7 +636,7 @@ MonoBehaviour:
     collisionRadius: 0.45
     impactRadius: 1.35
   bell:
-    baseDamage: 80
+    baseDamage: 50
     bodyTexture: {fileID: 2800000, guid: 50e219fa8c8742d497d7f6a25b7422ff, type: 3}
     projectileTexture: {fileID: 2800000, guid: 15e9009146264c578c2fc57f32390894, type: 3}
     shotSound: {fileID: 8300000, guid: 25032f3bbe454384826fe45a7eeda699, type: 3}

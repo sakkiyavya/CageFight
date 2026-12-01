@@ -5,7 +5,8 @@ using UnityEngine.Rendering;
 // One transparent mesh per pooled spell instance. All positions supplied in world space.
 internal sealed class SpellVfxMesh
 {
-    const int IndexBudget = 1800;
+    const int DefaultIndexBudget = 1800;
+    readonly int indexBudget;
     readonly List<Vector3> vertices;
     readonly List<Color32> colors;
     readonly List<Vector2> uv;
@@ -16,8 +17,9 @@ internal sealed class SpellVfxMesh
     readonly Vector2 solidUV;
     Matrix4x4 toLocal;
 
-    public SpellVfxMesh(Transform parent, Material material, SpriteRenderer reference, int orderOffset = 1, Vector2? solidTexel = null, int initialCapacity = IndexBudget)
+    public SpellVfxMesh(Transform parent, Material material, SpriteRenderer reference, int orderOffset = 1, Vector2? solidTexel = null, int initialCapacity = DefaultIndexBudget, int indexBudget = DefaultIndexBudget)
     {
+        this.indexBudget = indexBudget;
         vertices = new List<Vector3>(initialCapacity);
         colors = new List<Color32>(initialCapacity);
         uv = new List<Vector2>(initialCapacity);
@@ -91,7 +93,7 @@ internal sealed class SpellVfxMesh
     public void TexturedQuad(Vector3 lowerLeft, Vector3 upperLeft, Vector3 upperRight, Vector3 lowerRight,
         float u0, float u1, float v0, float v1, Color tint, float? lowerRightV = null)
     {
-        if (indices.Count + 6 > IndexBudget || tint.a <= 0f) return;
+        if (indices.Count + 6 > indexBudget || tint.a <= 0f) return;
         int first = vertices.Count;
         Vertex(lowerLeft, tint); Vertex(upperLeft, tint);
         Vertex(upperRight, tint); Vertex(lowerRight, tint);
@@ -101,9 +103,22 @@ internal sealed class SpellVfxMesh
         Face(first, first + 2, first + 3);
     }
 
+    internal void DrawCel(DrawnContour part,Vector3 origin,Vector3 width,Vector3 height,float warp,float phase,Color tint)
+    {
+        if(indices.Count+part.indices.Length>indexBudget||tint.a<=0)return;
+        int first=vertices.Count;
+        // Only the tall parts are carried by the wind; the base stays attached.
+        for(int i=0;i<part.points.Length;i++){
+            Vector2 p=part.points[i];
+            float shear=warp*p.y*p.y*(.66f*Mathf.Sin(p.y*6f+phase)+.34f*Mathf.Sin(p.x*9f-phase));
+            Vertex(origin+width*(p.x+shear)+height*p.y,tint);
+        }
+        for(int i=0;i<part.indices.Length;i++)indices.Add(first+part.indices[i]);
+    }
+
     public void Strip(Vector3 a, Vector3 b, float widthA, float widthB, Color ca, Color cb)
     {
-        if (indices.Count + 6 > IndexBudget || (ca.a <= 0 && cb.a <= 0)) return;
+        if (indices.Count + 6 > indexBudget || (ca.a <= 0 && cb.a <= 0)) return;
         Vector3 d = b - a;
         Vector3 normal = new Vector3(-d.y, d.x).normalized;
         Vector3 x = normal * widthA, y = normal * widthB;
@@ -116,7 +131,7 @@ internal sealed class SpellVfxMesh
 
     public void FeatheredStrip(Vector3 a, Vector3 b, float widthA, float widthB, Color tint)
     {
-        if (tint.a <= 0f || indices.Count + 12 > IndexBudget) return;
+        if (tint.a <= 0f || indices.Count + 12 > indexBudget) return;
         Vector3 d = b - a;
         Vector3 normal = new Vector3(-d.y, d.x).normalized;
         Vector3 x = normal * widthA, y = normal * widthB;
@@ -133,7 +148,7 @@ internal sealed class SpellVfxMesh
     public void Ring(Vector3 p, float radius, float width, float flatten, Color tint,
         float rotation = 0, float sweep = 6.2831853f, int steps = 24)
     {
-        if (tint.a <= 0 || indices.Count + steps * 12 > IndexBudget) return;
+        if (tint.a <= 0 || indices.Count + steps * 12 > indexBudget) return;
         Color clear = Alpha(tint, 0);
         float inner = Mathf.Max(0, radius - width);
         for (int i = 0; i <= steps; i++)
@@ -154,7 +169,7 @@ internal sealed class SpellVfxMesh
     public void Glow(Vector3 p, float x, float y, Color tint)
     {
         const int steps = 16;
-        if (tint.a <= 0 || indices.Count + steps * 3 > IndexBudget) return;
+        if (tint.a <= 0 || indices.Count + steps * 3 > indexBudget) return;
         Color edge = Alpha(tint, 0);
         int center = vertices.Count;
         Vertex(p, tint);
@@ -168,7 +183,7 @@ internal sealed class SpellVfxMesh
 
     public void Crystal(Vector3 foot, Vector3 axis, float length, float width, Color tint)
     {
-        if (tint.a <= 0 || indices.Count + 12 > IndexBudget) return;
+        if (tint.a <= 0 || indices.Count + 12 > indexBudget) return;
         Vector3 side = new Vector3(-axis.y, axis.x) * width;
         Vector3 shoulder = foot + axis * (length * .32f);
         Vector3 tip = foot + axis * length;

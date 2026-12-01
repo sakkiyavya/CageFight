@@ -10,13 +10,11 @@ public sealed class EngineerSpellDirectEffect : MonoBehaviour, IEngineerDirectSp
     [SerializeField] private float repel;
     [SerializeField] private DamageType damageType = DamageType.magic;
 
-    Vector3 warningScale;
     bool initialized;
 
     void Awake()
     {
         if (!source) source = GetComponent<DamageSource>();
-        if (warningCircle) warningScale = warningCircle.transform.localScale;
     }
 
     void OnEnable()
@@ -37,21 +35,12 @@ public sealed class EngineerSpellDirectEffect : MonoBehaviour, IEngineerDirectSp
         transform.position = target;
         source.damage.side = caster.Side;
         source.damage.source = caster.gameObject;
-        source.damage.initialDamage = EngineerSpellCaster.ScaleDirectSpellDamage(damage);   // 总等级跟随：1.1^(总等级-1)。
+        source.damage.initialDamage = EngineerSpellCaster.ScaleDirectSpellDamage(caster.Side, damage);   // 总等级跟随：1.1^(总等级-1)。
         source.damage.finalDamage = 0;
         source.damage.target = null;
         source.damage.type = damageType;
         source.damage.repel = repel;
         source.target = null;
-
-        if (warningCircle)
-        {
-            Sprite sprite = definition.ShowWarningCircle && ResourceManager.Instance
-                ? ResourceManager.Instance.GetSprite(definition.WarningCircleKey) : null;
-            warningCircle.sprite = sprite;
-            warningCircle.transform.localScale = warningScale * definition.WarningCircleScale;
-            warningCircle.enabled = sprite;
-        }
 
         if (spawnAnimator)
         {

@@ -166,7 +166,7 @@ public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstan
             Collider2D hit = hitBuffer[i];
             if (!hit) continue;
             var target = hit.GetComponentInParent<GameObjectProperty>();
-            if (!target || target.isDead || target.side == side || !affected.Add(target))
+            if (!target || target.isDead || TeamRules.IsSameAlliance(target.side, side) || !affected.Add(target))
                 continue;
             if (target.TryGetComponent<CharacterHealth>(out var health) && health.ApplyBuff(traumaBuff) && visual)
                 visual.AddTarget(target.transform.position);

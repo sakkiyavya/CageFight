@@ -78,6 +78,7 @@ internal sealed class AttackHealState : MonoBehaviour
         int amount = 0;
         foreach (var layer in layers)
             if (Time.time < layer.expires) amount += layer.amount;
-        if (amount > 0 && !prop.isDead) health.Heal(amount);
+        if (amount > 0 && !prop.isDead && health.Heal(amount, true) > 0 && TryGetComponent<StatusEngravings>(out var marks))
+            marks.Hit(StatusEngravings.Mark.Heal);
     }
 }

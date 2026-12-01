@@ -18,8 +18,6 @@ public class TraumaDebuff : BuffBase
     [SerializeField, Min(0)] private int baseDamage = 10;             // 每层每 tick 的基础伤害。
     [SerializeField] private DamageType damageType = DamageType.normal; // 创伤按物理伤害结算。
 
-    [SerializeField] private Sprite woundSprite;
-    internal Sprite WoundSprite => woundSprite;
 
     public override float buffSustainTime => duration;
     public override bool isDeBuff => true;
@@ -42,7 +40,7 @@ public class TraumaDebuff : BuffBase
     /// </summary>
     protected override bool ApplyBuffInternal(GameObjectProperty prop)
     {
-        return ApplyBuff(prop, Damage.DefaultDamage);
+        return ApplyTrauma(prop, Damage.DefaultDamage);
     }
 
     /// <summary>
@@ -52,6 +50,13 @@ public class TraumaDebuff : BuffBase
     /// <param name="damage">包含施法者与阵营的伤害数据，用于等级加成与阵营归属。</param>
     /// <returns>目标存活且成功叠加一层时返回 <see langword="true"/>。</returns>
     public override bool ApplyBuff(GameObjectProperty prop, Damage damage)
+    {
+        if (!ApplyTrauma(prop, damage)) return false;
+        StatusEngravings.Applied(prop, this);
+        return true;
+    }
+
+    private bool ApplyTrauma(GameObjectProperty prop, Damage damage)
     {
         // 建筑免疫所有 Buff（与基类统一拦截一致）。
         if (prop == null || prop.isDead || prop.GetComponent<BuildingBase>() != null)
@@ -118,14 +123,13 @@ public class TraumaDebuff : BuffBase
 /// 目标身上的创伤层管理器：无限叠加，每层独立到期，
 /// 但所有层共享同一次统一伤害结算（每 tickInterval 秒把当前全部层伤害求和后只构造一次伤害事件），
 /// 因此伤害事件频率与叠层数无关，始终为每 tickInterval 秒一次。
-/// 仅带裂痕素材的创伤会显示标记，并随有效层数和实际伤害更新。
+/// 创伤裂痕跟随状态显示，实际造成伤害时脉冲。
 /// </summary>
 internal class TraumaState : MonoBehaviour
 {
     /// <summary>单层创伤快照，施加瞬间锁定伤害数值。</summary>
     private struct Layer
     {
-        public bool marked;
         public TraumaDebuff source;    // 施加该层的减益实例，用于从 currentDebuff 移除。
         public int tickDamage;         // 施加时快照的每 tick 伤害（基础 + 等级加成）。
         public float expireTime;       // 该层到期时间。
@@ -136,10 +140,6 @@ internal class TraumaState : MonoBehaviour
     /// <summary>当前创伤层数（供外部机制读取）。</summary>
     public int LayerCount => layers.Count;
 
-    private SpriteRenderer wound;
-    private SpriteRenderer body;
-    private int markedLayers;
-    private float lastMarkedExpiry, lastFlash, woundOpacity;
     private GameObjectProperty prop;
     private CharacterHealth health;
     private ICollide collide;
@@ -155,7 +155,6 @@ internal class TraumaState : MonoBehaviour
     {
         prop = GetComponent<GameObjectProperty>();
         health = GetComponent<CharacterHealth>();
-        body = GetComponent<SpriteRenderer>();
         collide = GetComponent<ICollide>();
     }
 
@@ -185,30 +184,11 @@ internal class TraumaState : MonoBehaviour
 
         layers.Add(new Layer
         {
-            marked = source.WoundSprite != null,
             source = source,
             tickDamage = tickDamage,
             expireTime = Time.time + duration,
         });
 
-        if (source.WoundSprite && body)
-        {
-            if (!wound)
-            {
-                var host = new GameObject("Maw fissure");
-                host.transform.SetParent(body.transform, false);
-                wound = host.AddComponent<SpriteRenderer>();
-            }
-            if (markedLayers++ == 0)
-            {
-                lastFlash = float.NegativeInfinity;
-                lastMarkedExpiry = Time.time + duration;
-                woundOpacity = .28f;
-            }
-            lastMarkedExpiry = Mathf.Max(lastMarkedExpiry, Time.time + duration);
-            wound.sprite = source.WoundSprite;
-            DrawWound();
-        }
         return true;
     }
 
@@ -243,7 +223,6 @@ internal class TraumaState : MonoBehaviour
 
         if (prop != null && prop.isDead)
         {
-            if (wound) wound.enabled = false;
             return;
         }
         if (Time.time >= nextTickTime)
@@ -251,7 +230,6 @@ internal class TraumaState : MonoBehaviour
             TickAll();
             nextTickTime = Time.time + tickInterval;
         }
-        if (markedLayers > 0 && wound) DrawWound();
     }
 
     /// <summary>
@@ -278,38 +256,8 @@ internal class TraumaState : MonoBehaviour
 
         int previousHp = health ? health.HP : 0;
         collide.OnCollide(tickDamage);
-        if (markedLayers > 0 && health && health.HP < previousHp)
-            lastFlash = Time.time;
-    }
-
-    private void DrawWound()
-    {
-        if (!body.sprite || !body.enabled || body.forceRenderingOff || prop.isDead)
-        {
-            wound.enabled = false;
-            return;
-        }
-
-        Bounds bounds = body.sprite.bounds;
-        float flash = Mathf.Clamp01(1f - (Time.time - lastFlash) / .19f);
-        float remaining = Mathf.Clamp01((lastMarkedExpiry - Time.time) / .42f);
-        float strength = markedLayers / (markedLayers + 3f);
-        float targetAlpha = (.47f + .53f * strength) * remaining;
-        woundOpacity = Mathf.MoveTowards(woundOpacity, targetAlpha, Time.deltaTime * 3.2f);
-        var tint = Color.Lerp(new Color(.38f, .86f, .56f), Color.white, flash);
-        tint.a = Mathf.Max(flash, woundOpacity);
-        wound.color = tint;
-        wound.sortingLayerID = body.sortingLayerID;
-        wound.sortingOrder = body.sortingOrder + 1;
-        Vector3 center = bounds.center + Vector3.up * (bounds.size.y * -.025f);
-        if (body.flipX) center.x = -center.x;
-        if (body.flipY) center.y = -center.y;
-        wound.transform.localPosition = center;
-        float span = Mathf.Min(bounds.size.y * .36f, bounds.size.x * .63f);
-        float scale = span / wound.sprite.bounds.size.y;
-        wound.transform.localScale = new Vector3(.76f, 1f, 1f) * (scale * (1f + .12f * flash));
-        wound.transform.localRotation = Quaternion.Euler(0f, 0f, body.flipX ? -14f : 14f);
-        wound.enabled = true;
+        if (health && health.HP < previousHp && TryGetComponent<StatusEngravings>(out var marks))
+            marks.Pulse(StatusEngravings.Mark.Trauma);
     }
 
     /// <summary>判断该来源是否仍有剩余层（多层同实例时，仅最后一层结束时注销登记）。</summary>
@@ -325,18 +273,6 @@ internal class TraumaState : MonoBehaviour
     {
         Layer layer = layers[index];
         layers.RemoveAt(index);
-        if (layer.marked && markedLayers > 0)
-        {
-            markedLayers--;
-            if (markedLayers == 0 && wound) wound.enabled = false;
-            else if (layer.expireTime >= lastMarkedExpiry)
-            {
-                lastMarkedExpiry = 0f;
-                for (int i = 0; i < layers.Count; i++)
-                    if (layers[i].marked) lastMarkedExpiry = Mathf.Max(lastMarkedExpiry, layers[i].expireTime);
-            }
-        }
-
         // 仅当该来源不再有剩余层时注销登记（多层同实例不得提前摘除）。
         if (health != null && layer.source != null && !HasRemainingLayer(layer.source))
             health.RemoveBuff(layer.source);
@@ -365,7 +301,5 @@ internal class TraumaState : MonoBehaviour
         }
 
         layers.Clear();
-        markedLayers = 0;
-        if (wound) wound.enabled = false;
     }
 }

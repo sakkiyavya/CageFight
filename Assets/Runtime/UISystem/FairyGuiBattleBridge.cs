@@ -36,6 +36,7 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         public Transform source;
         public bool result;
         public RectTransform layout;
+        public Canvas canvas;
         public GComponent view;
         public readonly List<Binding> bindings = new List<Binding>();
     }
@@ -161,6 +162,10 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         foreach (var definition in catalog.pages)
         {
             if (definition.component == "BattleHUD" || definition.component == "BattleJoystick") continue;
+            // Current settlement owns its own presentation. Some catalogs still name its retired package item.
+            if (definition.source == "GameOverCanvas" &&
+                (BattleResultPresentation.IsOpen || SceneFSM.Instance.CurrentStateEnum != GameState.GameOver ||
+                 UIPackage.GetByName("Battle")?.GetItemByName(definition.component) == null)) continue;
             Transform source = null;
             if (definition.source == "TrainingPanel") source = TroopTrainingPanel.Instance != null ? TroopTrainingPanel.Instance.transform : null;
             else
@@ -200,6 +205,7 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
                 var children = new List<RectTransform>();
                 foreach (Transform child in source) if (child is RectTransform rect) children.Add(rect);
                 page.layout = new GameObject("BattleResultLayout", typeof(RectTransform)).GetComponent<RectTransform>();
+                page.canvas = source.GetComponentInParent<Canvas>();
                 page.layout.SetParent(source,false);
                 page.layout.anchorMin = page.layout.anchorMax = page.layout.pivot = new Vector2(.5f,.5f);
                 page.layout.sizeDelta = new Vector2(2400,1350);
@@ -227,12 +233,8 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
     {
         bool result = SceneFSM.Instance != null && SceneFSM.Instance.CurrentStateEnum == GameState.GameOver;
         page.view.visible = page.source.gameObject.activeInHierarchy && page.result == result;
-        if (page.layout != null)
-        {
-            float scale = Mathf.Min(Screen.width / 2400f,Screen.height / 1350f);
-            float parentScale = Mathf.Max(.0001f,Mathf.Abs(page.source.lossyScale.x));
-            page.layout.localScale = Vector3.one * (scale/parentScale);
-        }
+        if (page.view.visible && page.layout != null)
+            FairyGuiViewport.FitCanvasPanel(page.layout, page.canvas, true);
         page.view.SetSize(GRoot.inst.width, GRoot.inst.height);
         foreach (var binding in page.bindings)
         {
@@ -399,5 +401,9 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         textures.Clear();
         nextScan = 0;
     }
-    void OnDestroy() { if (instance == this) instance = null; }
+    void OnDestroy()
+    {
+        if (active) Clear();
+        if (instance == this) instance = null;
+    }
 }

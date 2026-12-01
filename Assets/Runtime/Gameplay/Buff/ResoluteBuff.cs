@@ -111,14 +111,6 @@ internal class ResoluteState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
-    private UnitVisualFollower shieldFollower;      // 棱形护盾视觉（池化跟随对象）。
-    private float shieldHeight = 1f;
-    private float baseScale = 1f;
-    private float growPerLayer = 0.2f;
-    private float breathSpeed = 2f;
-    private float breathMinAlpha = 0.35f;
-    private float breathMaxAlpha = 0.65f;
-
     private void Awake()
     {
         prop = GetComponent<GameObjectProperty>();
@@ -135,17 +127,6 @@ internal class ResoluteState : MonoBehaviour
 
         enabled = true;
 
-        bool isFirstLayer = layers.Count == 0;
-        if (isFirstLayer)
-        {
-            shieldHeight = source.ShieldHeight;
-            baseScale = source.BaseScale;
-            growPerLayer = source.GrowPerLayer;
-            breathSpeed = source.BreathSpeed;
-            breathMinAlpha = source.BreathMinAlpha;
-            breathMaxAlpha = source.BreathMaxAlpha;
-        }
-
         layers.Add(new Layer
         {
             source = source,
@@ -153,8 +134,6 @@ internal class ResoluteState : MonoBehaviour
         });
 
         prop.blockHits++;
-        EnsureShield(source);
-        UpdateShieldScale();
         return true;
     }
 
@@ -190,77 +169,10 @@ internal class ResoluteState : MonoBehaviour
         // 与 CharacterHealth 的消耗同步：受伤后 blockHits 已减少，移除最旧的一层对应
         // （blockHits 由伤害流程扣减，这里只移除层，不再重复扣减）。
         while (layers.Count > prop.blockHits)
+        {
+            if (TryGetComponent<StatusEngravings>(out var marks)) marks.Pulse(StatusEngravings.Mark.Guard);
             RemoveAt(0, false);
-    }
-
-    /// <summary>
-    /// 核对护盾视觉：不存在则按资源键经对象池生成（UnitVisualFollower），
-    /// 贴图变化（首次解析成功/换图）时更新；跟随、呼吸与回收由该组件统一管理。
-    /// </summary>
-    private void EnsureShield(ResoluteBuff source)
-    {
-        // 贴图直接使用 UnitVisualFollower 预制体自带图片（负责人 2026-08-22 指示），
-        // 不再按资源键解析、不覆盖渲染器贴图。
-        if (shieldFollower != null)
-        {
-            if (!shieldFollower.IsActive)
-            {
-                shieldFollower = null;
-            }
-            else
-            {
-                return;
-            }
         }
-
-        if (ResourceManager.Instance == null)
-            return;
-
-        // 延迟补齐：资源未就绪时本次跳过，下次施加坚毅时重试。
-        GameObject prefab = ResourceManager.Instance.GetGameObject(source.ShieldVisualPrefabKey);
-        if (prefab == null)
-            return;
-
-        GameObject go = GameObjectPool.Instance.Get(prefab);
-        if (go == null)
-            return;
-
-        UnitVisualFollower follower = go.GetComponent<UnitVisualFollower>();
-        if (follower == null)
-        {
-            // 预制体已预配置 UnitVisualFollower（正式池化表现模块）；缺失时归还并安全失败。
-            GameObjectPool.Instance.Release(go);
-            return;
-        }
-
-        SpriteRenderer renderer = go.GetComponent<SpriteRenderer>();
-        if (renderer != null)
-        {
-            SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(true);
-            if (renderers != null && renderers.Length > 0)
-            {
-                renderer.sortingLayerID = renderers[0].sortingLayerID;
-                renderer.sortingOrder = renderers[0].sortingOrder + 1;
-            }
-            renderer.color = new Color(1f, 1f, 1f, breathMaxAlpha);
-        }
-
-        follower.Init(gameObject, new Vector3(0f, shieldHeight, 0f),
-            breathSpeed, breathMinAlpha, breathMaxAlpha);
-        shieldFollower = follower;
-    }
-
-    /// <summary>
-    /// 护盾缩放随层数累加：scale = 单层基础缩放 × (1 + (层数 - 1) × 每层增幅)。
-    /// </summary>
-    private void UpdateShieldScale()
-    {
-        if (shieldFollower == null || !shieldFollower.IsActive)
-            return;
-
-        int count = layers.Count;
-        float scale = baseScale * (1f + Mathf.Max(0, count - 1) * growPerLayer);
-        shieldFollower.transform.localScale = new Vector3(scale, scale, 1f);
     }
 
     private void RemoveAt(int index, bool decrementBlock)
@@ -273,15 +185,7 @@ internal class ResoluteState : MonoBehaviour
         if (prop != null && decrementBlock)
             prop.blockHits = Mathf.Max(0, prop.blockHits - 1);
 
-        if (layers.Count == 0)
-        {
-            RemoveShield();
-            enabled = false;
-        }
-        else
-        {
-            UpdateShieldScale();
-        }
+        if (layers.Count == 0) enabled = false;
     }
 
     private void OnDisable()
@@ -291,18 +195,8 @@ internal class ResoluteState : MonoBehaviour
             foreach (var layer in layers)
                 ownerHealth.RemoveBuff(layer.source);
 
-        RemoveShield();
         if (prop != null)
             prop.blockHits = Mathf.Max(0, prop.blockHits - layers.Count);
         layers.Clear();
-    }
-
-    private void RemoveShield()
-    {
-        if (shieldFollower != null)
-        {
-            shieldFollower.Finish();
-            shieldFollower = null;
-        }
     }
 }

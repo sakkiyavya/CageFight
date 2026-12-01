@@ -3,8 +3,17 @@ using UnityEngine;
 
 /// <summary>A pooled ground spell with a swept plow hit and a separate crystal dump.</summary>
 [RequireComponent(typeof(LastMinecartVisual))]
-public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint
+public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellRangePreview
 {
+    public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
+    {
+        Vector2 delta = landing - SpellWarningFootprint.MapPoint(caster.transform.position);
+        Vector2 axis = delta.sqrMagnitude > .01f ? delta.normalized : caster.FacingDirection;
+        area.shape = SpellRangeShape.Fan;
+        area.radii = Vector2.one * DumpRadius;
+        area.angle = Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg;
+    }
+
     public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
     {
         Vector3 origin = SpellWarningFootprint.MapPoint(engineer.transform.position);
@@ -93,7 +102,7 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
         Vector2 size = new Vector2(Vector2.Distance(from, to) + PlowReach * 2f, 1.35f);
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         Physics2D.OverlapBox(center, size, angle, filter, colliders);
-        int power = EngineerSpellCaster.ScaleDirectSpellDamage(impactDamage);
+        int power = EngineerSpellCaster.ScaleDirectSpellDamage(side, impactDamage);
         foreach (var collider in colliders)
         {
             if (!collider) continue;
@@ -132,7 +141,7 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
     {
         dumped = true;
         hit.Clear();
-        int power = EngineerSpellCaster.ScaleDirectSpellDamage(dumpDamage);
+        int power = EngineerSpellCaster.ScaleDirectSpellDamage(side, dumpDamage);
         foreach (var unit in passengers)
         {
             if (!unit || unit.MinecartCarrier != this) continue;

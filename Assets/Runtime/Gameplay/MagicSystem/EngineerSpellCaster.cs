@@ -10,8 +10,15 @@ public static class EngineerSpellCaster
     /// 直接伤害型法术按玩家总等级缩放伤害：1.1^(总等级-1)，
     /// 总等级 = 兵营/黑暗兵营/哨塔三级中的最低值。无全局信息时原值返回。
     /// </summary>
-    public static int ScaleDirectSpellDamage(int baseDamage)
+    public static int ScaleDirectSpellDamage(int baseDamage) => ScaleDirectSpellDamage(1, baseDamage);
+
+    public static int ScaleDirectSpellDamage(int side, int baseDamage)
     {
+        if (TeamRules.IsEnemySide(side))
+        {
+            int level = TeamCommander.GetForSide(side)?.EngineerSpellLevel ?? 1;
+            return Mathf.Max(1, Mathf.RoundToInt(baseDamage * LevelScale.Pow(level)));
+        }
         UserGlobalInfo info = UserGlobalInfo.Instance;
         return info != null
             ? info.ScaleDamageByTotalLevel(baseDamage)
@@ -42,7 +49,7 @@ public static class EngineerSpellCaster
         Vector3 target,
         HeldEngineerSpell held)
     {
-        if (!definition || !caster || !caster.isActiveAndEnabled ||
+        if (!definition || !caster || !caster.isActiveAndEnabled || caster.IsStunned ||
             string.IsNullOrWhiteSpace(definition.CastPrefabKey)) return false;
         var resources = ResourceManager.Instance;
         if (!resources || !GameObjectPool.Instance) return false;

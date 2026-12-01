@@ -142,7 +142,7 @@ internal sealed class HoverSlagBlunderbussWeapon : MonoBehaviour
         visuals.rotation = Quaternion.identity;
         bool ready = UpdateAim(now, out var damage);
         DrawWeapon(now);
-        if (ready) Fire(now, damage);
+        if (ready && !owner.IsStunned) Fire(now, damage);
         if (!isActiveAndEnabled || !positioned) return;
         UpdateBarrageAudio(now);
         accents.Draw(now);

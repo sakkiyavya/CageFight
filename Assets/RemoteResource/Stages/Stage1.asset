@@ -58,6 +58,15 @@ MonoBehaviour:
   enemyTeams:
   - teamId: 2
     raceId: mouse_race_1
+    engineer:
+      character: {fileID: 11400000, guid: 21fa41c755eeaed4c96aeec22f423f85, type: 2}
+      spawnDelay: 35
+      engineerLevel: 1
+      weaponIndex: 0
+      weaponLevel: 1
+      useInnateSpell: 0
+      spell1: {fileID: 0}
+      spell2: {fileID: 0}
     startGold: 2000
     baseGoldPerSecond: 100
     incomeGrowth:
@@ -69,20 +78,23 @@ MonoBehaviour:
     defenseSpendRatio: 0.4
     surplusSeconds: 10
     strategy: 2
+    darkTechAdvanceSeconds: 0
     threatThreshold: 500
     defendRadius: 12
     homeGridPosition: {x: 60, y: 3}
     buildSlots:
     - buildingType: 1
       gridPosition: {x: 58, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 57, y: 3}
     - buildingType: 3
-      gridPosition: {x: 55, y: 4}
+      gridPosition: {x: 54, y: 4}
     - buildingType: 3
-      gridPosition: {x: 55, y: 2}
+      gridPosition: {x: 54, y: 2}
     randomizeBuildOrder: 1
     buildGapRange: {x: 1.5, y: 5}
     positionJitter: 1
-    maxBarracks: 1
+    maxBarracks: 2
     maxDarkBarracks: 0
     maxSentries: 2
     troopUnlocks:

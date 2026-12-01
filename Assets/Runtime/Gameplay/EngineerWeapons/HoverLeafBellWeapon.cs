@@ -111,7 +111,7 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
         }
 
         Vector2 aimOrigin = follow - new Vector3(0, 1.65f);
-        if (now >= nextAttack)
+        if (!owner.IsStunned && now >= nextAttack)
         {
             if (TryFindLanding(aimOrigin, out Vector2 target))
             {

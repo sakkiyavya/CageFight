@@ -7,7 +7,7 @@ using UnityEngine;
 /// - 伤害由动画帧事件触发（DealDamage，动画中段）——对范围内敌方结算大量直伤与击退；
 /// - 动画帧事件 Finish（动画末尾）触发回收，动画播放完成后才结束；
 /// - 兜底超时（动画事件丢失/动画卡死时安全回收）。
-/// 等级跟随预留：伤害 = baseDamage + GetLevelBonus()（接缝当前返回 0）。
+/// 伤害随施法工程师所属队伍的等级缩放。
 /// 实现 IEngineerDirectSpellInstance，由 EngineerSpellCaster 以对象池方式生成。
 /// </summary>
 [RequireComponent(typeof(Animator))]
@@ -139,13 +139,13 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
         var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
         filter.SetLayerMask(targetLayers);
         int count = Physics2D.OverlapCircle(transform.position, radius, filter, hitBuffer);
-        int damage = Mathf.Max(1, baseDamage + GetLevelBonus());
+        int damage = EngineerSpellCaster.ScaleDirectSpellDamage(casterSide, baseDamage);
         for (int i = 0; i < count; i++)
         {
             var hit = hitBuffer[i];
             if (!hit) continue;
             var prop = hit.GetComponentInParent<GameObjectProperty>();
-            if (!prop || prop.isDead || prop.isUntargetable || prop.side == casterSide ||
+            if (!prop || prop.isDead || prop.isUntargetable || TeamRules.IsSameAlliance(prop.side, casterSide) ||
                 !prop.TryGetComponent<ICollide>(out var collide) || !struckUnits.Add(prop))
                 continue;
 
@@ -193,19 +193,6 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
     public void Finish()
     {
         Release();
-    }
-
-    /// <summary>
-    /// 等级跟随接缝：按玩家总等级（三个建筑等级中的最低值）换算加成伤害，
-    /// 总伤害 = baseDamage × 1.1^(总等级-1)。
-    /// </summary>
-    private int GetLevelBonus()
-    {
-        UserGlobalInfo info = UserGlobalInfo.Instance;
-        if (info == null)
-            return 0;
-
-        return Mathf.Max(0, Mathf.RoundToInt(baseDamage * (LevelScale.Pow(info.TotalLevel) - 1f)));
     }
 
     private bool IsPooled()

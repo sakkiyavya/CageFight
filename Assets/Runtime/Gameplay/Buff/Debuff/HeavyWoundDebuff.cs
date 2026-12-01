@@ -91,8 +91,6 @@ public class HeavyWoundDebuff : BuffBase
 internal class HeavyWoundState : MonoBehaviour
 {
     private GameObjectProperty prop;
-    private SpriteRenderer[] renderers;
-    private Color[] originalColors;
 
     private bool active;                    // 效果当前是否生效。
     private float passiveExpireTime = -1f;  // 被动施加的到期时间；-1 表示无被动来源。
@@ -104,17 +102,11 @@ internal class HeavyWoundState : MonoBehaviour
     private float tintStrength = 0.3f;
     private Color paleRed = new Color(1f, 0.55f, 0.55f, 1f);
 
-
     private HeavyWoundDebuff passiveSource;
 
     private void Awake()
     {
         prop = GetComponent<GameObjectProperty>();
-
-        renderers = GetComponentsInChildren<SpriteRenderer>(true);
-        originalColors = new Color[renderers.Length];
-        for (int i = 0; i < renderers.Length; i++)
-            originalColors[i] = renderers[i].color;
     }
 
     /// <summary>
@@ -215,7 +207,7 @@ internal class HeavyWoundState : MonoBehaviour
             prop.WoundMove = movePenalty;
             prop.repelTakenMultiplier = 1f + repelIncrease;
             prop.healTakenMultiplier = 1f - healPenalty;
-            TintPaleRed();
+            StatusEngravings.HeavyWound(prop, true);
         }
         else
         {
@@ -223,38 +215,7 @@ internal class HeavyWoundState : MonoBehaviour
             prop.WoundMove = 0f;
             prop.repelTakenMultiplier = 1f;
             prop.healTakenMultiplier = 1f;
-            RestoreColors();
-        }
-    }
-
-    /// <summary>
-    /// 生效期间图像呈淡红色（在原始颜色与淡红色之间按强度混合，保持透明度）。
-    /// </summary>
-    private void TintPaleRed()
-    {
-        if (renderers == null)
-            return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] == null)
-                continue;
-
-            Color color = Color.Lerp(originalColors[i], paleRed, tintStrength);
-            color.a = originalColors[i].a;
-            renderers[i].color = color;
-        }
-    }
-
-    private void RestoreColors()
-    {
-        if (renderers == null)
-            return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] != null)
-                renderers[i].color = originalColors[i];
+            StatusEngravings.HeavyWound(prop, false);
         }
     }
 

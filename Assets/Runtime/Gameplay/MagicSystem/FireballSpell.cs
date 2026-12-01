@@ -1,8 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class FireballSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint
+public sealed class FireballSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellRangePreview
 {
+    public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
+    {
+        area = SpellRangeGeometry.Lane(caster.SpellPosition, landing, CollisionRadius * 2f);
+    }
+
     public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
     {
         Vector3 origin = engineer.SpellPosition;
@@ -108,7 +113,7 @@ public sealed class FireballSpell : MonoBehaviour, IEngineerAimedSpellInstance, 
             damage.target = target.gameObject;
             damage.side = caster.Side;
             damage.type = DamageType.magic;
-            damage.initialDamage = EngineerSpellCaster.ScaleDirectSpellDamage(baseDamage);
+            damage.initialDamage = EngineerSpellCaster.ScaleDirectSpellDamage(caster.Side, baseDamage);
             damage.collideDir = heading.x < 0f ? -1 : 1;
             damage.hasCustomHitVisual = true;
             receiver.OnCollide(damage);

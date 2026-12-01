@@ -61,23 +61,10 @@ class DecadentState : MonoBehaviour
     private GameObjectProperty prop;
     private CharacterHealth health;
 
-    private SpriteRenderer[] renderers;
-    private Color[] originalColors;
-
-
     private void Awake()
     {
         prop = GetComponent<GameObjectProperty>();
         health = GetComponent<CharacterHealth>();
-
-        renderers =
-            GetComponentsInChildren<SpriteRenderer>(true);
-
-        originalColors =
-            new Color[renderers.Length];
-
-        for (int i = 0; i < renderers.Length; i++)
-            originalColors[i] = renderers[i].color;
     }
 
     public void AddLayer(
@@ -147,7 +134,6 @@ class DecadentState : MonoBehaviour
     private void UpdateState()
     {
         UpdateAttack();
-        UpdateColor();
     }
 
     private void UpdateAttack()
@@ -174,33 +160,6 @@ class DecadentState : MonoBehaviour
             * (effectiveLayers - 1);
     }
 
-    private void UpdateColor()
-    {
-        int effectiveLayers =
-            Mathf.Min(
-                layers.Count,
-                MaximumEffectiveLayers
-            );
-
-        float darkness =
-            effectiveLayers * 0.1f;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] == null)
-                continue;
-
-            Color color = Color.Lerp(
-                originalColors[i],
-                Color.black,
-                darkness
-            );
-
-            color.a = originalColors[i].a;
-            renderers[i].color = color;
-        }
-    }
-
     private void OnDisable()
     {
         var ownerHealth = GetComponent<CharacterHealth>();
@@ -219,15 +178,5 @@ class DecadentState : MonoBehaviour
         }
 
         layers.Clear();
-
-        if (renderers == null)
-            return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] != null)
-                renderers[i].color =
-                    originalColors[i];
-        }
     }
 }

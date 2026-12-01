@@ -68,8 +68,9 @@ internal sealed class BattleResultPresentation
         titleHeight = TitleWidth * titleArt.height / titleArt.width;
         title = AddImage(layout, titleArt, (Width - TitleWidth) * .5f, -titleHeight, TitleWidth, titleHeight);
         title.SetPivot(.5f, 1f, false);
-        viewport.onSizeChanged.Add(Fit);
-        Fit();
+        layout.SetSize(Width, Height);
+        Fit(null);
+        Timers.inst.AddUpdate(Fit);
         root.AddChild(viewport);
         FairyGuiCameraVisibility.Refresh();
 
@@ -438,12 +439,17 @@ internal sealed class BattleResultPresentation
         return graph;
     }
 
-    private void Fit()
+    Rect lastSafe;
+    private void Fit(object unused)
     {
-        float scale = Mathf.Min(viewport.width / Width, viewport.height / Height);
-        layout.SetScale(scale, scale);
-        layout.SetXY((viewport.width - Width * scale) * .5f, (viewport.height - Height * scale) * .5f);
-        shade.DrawRect(viewport.width, viewport.height, 0, Color.clear, new Color(.055f, .045f, .035f, .24f));
+        Rect safe = FairyGuiViewport.RootSafe;
+        if (safe != lastSafe)
+        {
+            lastSafe = safe;
+            FairyGuiViewport.FitCentered(layout, safe);
+        }
+        if (shade.size != viewport.size)
+            shade.DrawRect(viewport.width, viewport.height, 0, Color.clear, new Color(.055f, .045f, .035f, .24f));
     }
 
     public static void Close()
@@ -457,6 +463,7 @@ internal sealed class BattleResultPresentation
             view.collapsedBase.RestoreDeathPose();
         view.releaseBattle?.Invoke();
         if (view.controls != null) GTween.Kill(view.controls);
+        Timers.inst.Remove(view.Fit);
         view.viewport.Dispose();
         foreach (var texture in view.textures)
             texture.Dispose();

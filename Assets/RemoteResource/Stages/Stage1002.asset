@@ -59,6 +59,15 @@ MonoBehaviour:
   enemyTeams:
   - teamId: 2
     raceId: Cat
+    engineer:
+      character: {fileID: 11400000, guid: 21fa41c755eeaed4c96aeec22f423f85, type: 2}
+      spawnDelay: 18
+      engineerLevel: 9
+      weaponIndex: 3
+      weaponLevel: 7
+      useInnateSpell: 0
+      spell1: {fileID: 0}
+      spell2: {fileID: 0}
     startGold: 3200
     baseGoldPerSecond: 145
     incomeGrowth:
@@ -79,16 +88,38 @@ MonoBehaviour:
       gridPosition: {x: 58, y: 6}
     - buildingType: 1
       gridPosition: {x: 57, y: 3}
+    - buildingType: 1
+      gridPosition: {x: 55, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 54, y: 3}
+    - buildingType: 1
+      gridPosition: {x: 52, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 51, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 49, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 48, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 46, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 45, y: 3}
     - buildingType: 3
-      gridPosition: {x: 49, y: 4}
+      gridPosition: {x: 43, y: 4}
     - buildingType: 3
-      gridPosition: {x: 49, y: 2}
+      gridPosition: {x: 43, y: 2}
+    - buildingType: 3
+      gridPosition: {x: 43, y: 6}
+    - buildingType: 3
+      gridPosition: {x: 41, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 41, y: 2}
     randomizeBuildOrder: 1
     buildGapRange: {x: 1.5, y: 5}
     positionJitter: 1
-    maxBarracks: 2
-    maxDarkBarracks: 0
-    maxSentries: 2
+    maxBarracks: 5
+    maxDarkBarracks: 5
+    maxSentries: 5
     troopUnlocks:
     - troop: {fileID: 11400000, guid: b04f301f7bbf438cb2ae8ead33256617, type: 2}
       unlockTime: 0

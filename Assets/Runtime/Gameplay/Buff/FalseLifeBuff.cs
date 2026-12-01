@@ -91,7 +91,6 @@ internal class FalseLifeState : MonoBehaviour
         public float expireTime;        // 该层到期时间。
     }
 
-    private const float DarkenFactor = 0.8f;            // 持有期间变黑 20%（颜色 RGB 乘 0.8，保持透明度）。
     private const float TriggerDarkFactor = 0.6f;       // 触发结算（假死）期间变黑 40%（颜色 RGB 乘 0.6）。
     private const float TriggerAlpha = 0.5f;            // 触发结算（假死）期间的透明度（半透明）。
     private const string FalseLifeSoundKey = ""; // 触发结算音效键（已按需求关闭；恢复播放时填回 "False life"）。
@@ -109,8 +108,9 @@ internal class FalseLifeState : MonoBehaviour
 
     private GameObjectProperty prop;
     private CharacterHealth health;
-    private SpriteRenderer[] renderers;
-    private Color[] originalColors;
+    private SpriteRenderer body;
+    private Color bodyBeforeDrain;
+    private bool showingDrain;
     private bool draining;                              // 是否正在扣血结算（假死期间）。
     private Coroutine drainRoutine;
     private bool warnedMissingSound;                    // 是否已输出过音效缺失警告（一次性）。
@@ -119,10 +119,7 @@ internal class FalseLifeState : MonoBehaviour
     {
         prop = GetComponent<GameObjectProperty>();
         health = GetComponent<CharacterHealth>();
-        renderers = GetComponentsInChildren<SpriteRenderer>(true);
-        originalColors = new Color[renderers.Length];
-        for (int i = 0; i < renderers.Length; i++)
-            originalColors[i] = renderers[i].color;
+        if (!TryGetComponent(out body)) body = GetComponentInChildren<SpriteRenderer>();
     }
 
     /// <summary>
@@ -226,9 +223,6 @@ internal class FalseLifeState : MonoBehaviour
             if (Time.time >= layers[i].expireTime)
                 RemoveAt(i);
         }
-
-        if (layers.Count > 0)
-            ApplyDarken();
     }
 
     /// <summary>
@@ -269,6 +263,8 @@ internal class FalseLifeState : MonoBehaviour
             health.SetHpbar();
 
         draining = true;
+        if (TryGetComponent<StatusEngravings>(out var marks)) marks.Drain(totalSeconds);
+        ApplyDarken();
         if (drainRoutine != null)
             StopCoroutine(drainRoutine);
         drainRoutine = StartCoroutine(DrainRoutine(restoreHp, totalSeconds));
@@ -346,8 +342,6 @@ internal class FalseLifeState : MonoBehaviour
 
         if (layers.Count == 0 && !draining)
             ApplyDarken();
-
-
     }
 
     private void OnDisable()
@@ -381,45 +375,18 @@ internal class FalseLifeState : MonoBehaviour
     /// </summary>
     private void ApplyDarken()
     {
-        if (renderers == null)
-            return;
-
-        bool holding = layers.Count > 0;
-        bool triggered = draining;
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] == null)
-                continue;
-
-            Color color = originalColors[i];
-            if (triggered)
-            {
-                // 假死结算期间：半透明 + 更黑一点。
-                color.r *= TriggerDarkFactor;
-                color.g *= TriggerDarkFactor;
-                color.b *= TriggerDarkFactor;
-                color.a *= TriggerAlpha;
-            }
-            else if (holding)
-            {
-                color.r *= DarkenFactor;
-                color.g *= DarkenFactor;
-                color.b *= DarkenFactor;
-            }
-
-            renderers[i].color = color;
-        }
+        if (!draining) { RestoreColors(); return; }
+        if (!body || showingDrain) return;
+        bodyBeforeDrain = body.color;
+        Color tint = bodyBeforeDrain * TriggerDarkFactor;
+        tint.a = bodyBeforeDrain.a * TriggerAlpha;
+        body.color = tint;
+        showingDrain = true;
     }
 
     private void RestoreColors()
     {
-        if (renderers == null)
-            return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] != null)
-                renderers[i].color = originalColors[i];
-        }
+        if (showingDrain && body) body.color = bodyBeforeDrain;
+        showingDrain = false;
     }
 }

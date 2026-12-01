@@ -31,6 +31,14 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
     /// <summary>面板刚关闭的短时间窗口内禁止该建筑重开（防止关闭点击被误判为建筑点击）。</summary>
     private static bool RecentlyClosed => Time.unscaledTime < nextOpenAt;
 
+    private RectTransform plate;
+    private Canvas panelCanvas;
+
+    private void LateUpdate()
+    {
+        FairyGuiViewport.FitCanvasPanel(plate, panelCanvas, false);
+    }
+
     protected override void Awake()
     {
         base.Awake();
@@ -42,6 +50,8 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
             return;
         }
         instance = this;
+        plate = transform.Find("Plate") as RectTransform;
+        panelCanvas = GetComponent<Canvas>();
         foreach (TroopTrainingSlot slot in slots)
             if (slot) slot.SetPanel(this);
     }

@@ -157,22 +157,35 @@ public static class FairyGuiMotion
         }
         public void Exit(GComponent page,Action completed)
         {
-            if(exit!=null&&!exit.completed)return; // repeated clicks cannot queue exits
+            if (exit != null && exit.userData == this && exit.target == exiting && GTween.IsTweening(exiting, TweenPropType.Alpha))
+                return;
+            RestoreExit();
             StopEntrance(page);
             exiting=page;exitTouchable=page.touchable;page.touchable=false;
             page.GetTransition("UiEnter")?.Stop(false,false);
             page.GetTransition("UiExit")?.Play();
-            exit=page.TweenFade(0,.12f).SetEase(EaseType.QuadIn).SetIgnoreEngineTimeScale(true).OnComplete(()=>
+            exit=page.TweenFade(0,.12f).SetUserData(this).SetEase(EaseType.QuadIn).SetIgnoreEngineTimeScale(true).OnComplete(()=>
             {
-                exit=null;exiting=null;
+                RestoreExit();
                 completed?.Invoke();
-                if(!page.isDisposed){page.alpha=1;page.touchable=exitTouchable;}
             });
         }
+        void RestoreExit()
+        {
+            if (exiting != null && !exiting.isDisposed)
+            {
+                exiting.GetTransition("UiExit")?.Stop(false, false);
+                exiting.alpha = 1;
+                exiting.touchable = exitTouchable;
+            }
+            exit = null;
+            exiting = null;
+        }
+
         public void Reset()
         {
-            exit?.Kill(false);exit=null;
-            if(exiting!=null&&!exiting.isDisposed){exiting.GetTransition("UiExit")?.Stop(false,false);exiting.alpha=1;exiting.touchable=exitTouchable;}exiting=null;
+            if (exit != null && exit.userData == this && exit.target == exiting) exit.Kill(false);
+            RestoreExit();
             foreach (var item in enters)
             {
                 if (item.Value.userData == this && item.Value.target == item.Key) item.Value.Kill(false);

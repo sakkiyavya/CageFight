@@ -47,8 +47,6 @@ public class BuildingTowerAI : BuildingAI
 
     private readonly HashSet<GameObject> _boundsCache =
         new HashSet<GameObject>();                                    // 复用的边界占用查询缓冲，避免每帧分配。
-    private readonly List<GameObjectProperty> _enemyCache =
-        new List<GameObjectProperty>();                               // 复用的敌方候选缓冲。
 
     private float _attackTimer;                                       // 距上次射击的剩余冷却秒。
     private Quaternion _baseRotation;                                 // 震动前缓存的基准旋转。
@@ -146,10 +144,12 @@ public class BuildingTowerAI : BuildingAI
 
         UpdateShake();
 
-        if (_prop.target == null || !IsTargetValid(_prop.target))
+        _attackTimer -= Time.deltaTime;
+        bool preferTroops = TeamRules.IsEnemySide(_prop.side);
+        if (!IsTargetValid(_prop.target) ||
+            (_attackTimer <= 0f && preferTroops && !_prop.target.TryGetComponent<CharacterHealth>(out _)))
             AcquireTarget();
 
-        _attackTimer -= Time.deltaTime;
         if (_attackTimer > 0f || _prop.target == null)
             return;
 
@@ -159,13 +159,16 @@ public class BuildingTowerAI : BuildingAI
 
     /// <summary>
     /// 按攻击范围计算塔身为中心的矩形，从 MapCells 收集该边界内的占用对象，
-    /// 筛选出敌方可战斗对象后锁定最近的一个作为目标。
+    /// 敌塔先选射程内的兵种，再按距离比较其他目标（包括不占格的玩家工程师）。
     /// </summary>
     private void AcquireTarget()
     {
         MapCells map = MapCells.Instance;
         if (map == null)
+        {
+            _prop.target = null;
             return;
+        }
 
         int halfX = Mathf.Max(1, _prop.atkRange.x / 2);
         int halfY = Mathf.Max(1, _prop.atkRange.y / 2);
@@ -179,40 +182,34 @@ public class BuildingTowerAI : BuildingAI
             center + new Vector2Int(halfX, halfY),
             _boundsCache);
 
-        _enemyCache.Clear();
+        var player = EngineerController.HostilePlayerFor(_prop.side);
+        GameObject best = player && IsTargetInRange(player.gameObject) ? player.gameObject : null;
+        float bestSqr = best ? (best.transform.position - transform.position).sqrMagnitude : float.PositiveInfinity;
+        bool bestIsTroop = false;
+        bool preferTroops = TeamRules.IsEnemySide(_prop.side);
         foreach (GameObject obj in _boundsCache)
         {
-            if (obj == null)
+            if (!obj || !obj.activeInHierarchy)
                 continue;
 
             GameObjectProperty p = obj.GetComponent<GameObjectProperty>();
             if (p == null || p == _prop || p.isDead || p.isUntargetable ||
-                p.side == _prop.side ||
+                TeamRules.IsSameAlliance(p.side, _prop.side) ||
                 p.GetComponent<ICollide>() == null)
                 continue;
 
-            _enemyCache.Add(p);
-        }
-
-        if (_enemyCache.Count == 0)
-        {
-            _prop.target = null;
-            return;
-        }
-
-        GameObjectProperty best = _enemyCache[0];
-        float bestSqr = float.MaxValue;
-        for (int i = 0; i < _enemyCache.Count; i++)
-        {
-            float sqr = (_enemyCache[i].transform.position - transform.position).sqrMagnitude;
-            if (sqr < bestSqr)
+            bool troop = preferTroops && obj.TryGetComponent<CharacterHealth>(out _);
+            if (bestIsTroop && !troop) continue;
+            float sqr = (obj.transform.position - transform.position).sqrMagnitude;
+            if ((troop && !bestIsTroop) || sqr < bestSqr)
             {
+                bestIsTroop = troop;
                 bestSqr = sqr;
-                best = _enemyCache[i];
+                best = obj;
             }
         }
 
-        _prop.target = best.gameObject;
+        _prop.target = best;
     }
 
     /// <summary>
@@ -220,11 +217,13 @@ public class BuildingTowerAI : BuildingAI
     /// </summary>
     private bool IsTargetValid(GameObject target)
     {
-        if (target == null)
+        if (!target || !target.activeInHierarchy)
             return false;
 
         GameObjectProperty p = target.GetComponent<GameObjectProperty>();
-        if (p == null || p.isDead || p.isUntargetable)
+        if (p == null || p.isDead || p.isUntargetable || TeamRules.IsSameAlliance(p.side, _prop.side))
+            return false;
+        if (target.TryGetComponent<EngineerController>(out var engineer) && !engineer.isActiveAndEnabled)
             return false;
 
         return IsTargetInRange(target);

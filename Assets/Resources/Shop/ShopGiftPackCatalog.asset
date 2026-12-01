@@ -15,12 +15,14 @@ MonoBehaviour:
   showAdventure: 1
   tabTitle: "\u793C\u5305"
   adventureTitle: "\u5192\u9669\u793C\u5305"
+  sections: []
   offers:
   - visible: 1
     title: "\u51FA\u5F81\u8865\u7ED9"
     description: 
     artwork: 0
     image: {fileID: 0}
+    rowId: 
     payment: 2
     diamondPrice: 0
     goldPrice: 0
@@ -34,6 +36,46 @@ MonoBehaviour:
     requiredChapterId: 1
     requiredStageId: 1
     requiredStageNumber: 1
+  - visible: 1
+    title: "\u8E0F\u4E0A\u65C5\u9014"
+    description: 
+    artwork: 6
+    image: {fileID: 0}
+    rowId: 
+    payment: 2
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds:
+    - troop/cat_son
+    - troop/cat_knight
+    weaponIndices: 
+    goldBars: 200
+    diamonds: 0
+    unlockCondition: 1
+    requiredVideoCount: 1
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
+  - visible: 0
+    title: "\u65B0\u793C\u5305"
+    description: 
+    artwork: 0
+    image: {fileID: 0}
+    rowId: 
+    payment: 0
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds: []
+    weaponIndices: 
+    goldBars: 100
+    diamonds: 0
+    unlockCondition: 2
+    requiredVideoCount: 1
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
   artworkPresets:
   - artwork: 4
     sprite: {fileID: 21300000, guid: eb45395599744cc9b34d92990c348b81, type: 3}

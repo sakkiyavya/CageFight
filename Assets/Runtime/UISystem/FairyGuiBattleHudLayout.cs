@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using FairyGUI;
 using UnityEngine;
 
@@ -13,7 +14,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     private sealed class Hit
     {
-        public GObject node;
+        public GComponent node;
         public Rect design;
     }
 
@@ -37,9 +38,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private readonly FairyGuiSettingsPanel settings;
     private readonly Func<Sprite, NTexture> texture;
     private readonly GComponent view, joystick;
+    private readonly EngineerHealthBar engineerHealth;
+    private readonly List<EngineerHealthBar> enemyHealthBars = new List<EngineerHealthBar>();
+    private readonly NTexture engineerFrame, stunStar;
     private readonly GImage joystickBase, joystickHandle;
     private readonly GImage upgrade, remove;
     private readonly GTextField timer, balance, income;
+    private readonly bool hasResourceDivider;
     private readonly GObject fanPlate, buildToggle, cancel;
     private readonly GComponent resourcePlate;
     private readonly GObject resourceArtwork;
@@ -98,6 +103,10 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         }
         Remember(joystickBase);
         Remember(joystickHandle);
+        engineerFrame = texture(Resources.Load<Sprite>("FairyGUI/EngineerHealthFrame"));
+        stunStar = texture(Resources.Load<Sprite>("FairyGUI/EngineerStunStar"));
+        engineerHealth = new EngineerHealthBar(engineerFrame, stunStar);
+        view.AddChildAt(engineerHealth, 0);
         fanPlate = view.GetChild("FanPlate");
         if (fanPlate is GImage plate)
         {
@@ -110,6 +119,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         remove = view.GetChild("RemoveBuild_11").asImage;
         balance = view.GetChild("CoinCount_26").asTextField;
         income = view.GetChild("CoinPerSecond_27").asTextField;
+        hasResourceDivider = view.GetChild("ResourceDivider") != null;
         timer = view.GetChild("BattleTimer").asTextField;
         resourcePlate = view.GetChild("BG_25")?.asCom;
         resourceArtwork = resourcePlate?.GetChild("Artwork");
@@ -145,7 +155,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         string[] buildingNames = { "CampButton_4", "DarkCampButton_1", "Tower_7" };
         var sectors = new[]
         {
-            new Rect(1165, 590, 195, 200), new Rect(1260, 525, 190, 185), new Rect(1430, 535, 180, 195)
+            new Rect(30, 105, 195, 200), new Rect(125, 40, 190, 185), new Rect(295, 50, 180, 195)
         };
         var polygons = new[]
         {
@@ -157,7 +167,9 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         {
             int index = i;
             buildingArt[i] = view.GetChild(buildingNames[i]);
-            var hit = CreateHit(view, "BuildingInput" + i, sectors[i], polygons[i]);
+            var sector = sectors[i];
+            sector.position += authored[fanPlate].position;
+            var hit = CreateHit(view, "BuildingInput" + i, sector, polygons[i]);
             buildingHits[i] = hit;
             hit.onTouchBegin.Add(context => StartBuilding(index, context));
             hit.onTouchMove.Add(MoveBuilding);
@@ -186,6 +198,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             cooldown.sortingOrder = 1;
             label.sortingOrder = 2;
             var hit = CreateHit(view, "SpellInput" + i, authored[frame]);
+            hit.rootContainer.hitArea = new EllipseMesh();
             hit.sortingOrder = 3;
             hit.onTouchBegin.Add(context => StartSpell(index, context));
             hit.onTouchMove.Add(MoveSpell);
@@ -274,16 +287,6 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     }
 
     private static Vector2 ScreenPoint(InputEvent input) => new Vector2(input.x, Screen.height - input.y);
-    private static bool WasCanceled(int id)
-    {
-        for (int i = 0; i < Input.touchCount; i++)
-        {
-            var touch = Input.GetTouch(i);
-            if (touch.fingerId == id) return touch.phase == TouchPhase.Canceled;
-        }
-        return false;
-    }
-
     private void StartBuilding(int index, EventContext context)
     {
         if (ModalOpen || !Expanded || buildingTouch != NoTouch || spellTouch != NoTouch) return;
@@ -310,7 +313,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         heldBuilding = -1;
         var place = BuildingPlace.Instance;
         if (!place) return;
-        if (WasCanceled(input.touchId)) place.CancelPlacement();
+        if (FairyGuiPointer.WasCanceled(input.touchId)) place.CancelPlacement();
         else
         {
             place.UpdatePlacement(ScreenPoint(input));
@@ -342,13 +345,19 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         var input = context.inputEvent;
         if (input.touchId != spellTouch) return;
         spellTouch = NoTouch;
-        if (WasCanceled(input.touchId)) controls.Spells.CancelAim();
+        if (FairyGuiPointer.WasCanceled(input.touchId)) controls.Spells.CancelAim();
         else if (draggingSpell)
         {
             controls.Spells.UpdateAim(aimedSlot, ScreenPoint(input));
             controls.Spells.ReleaseAim(aimedSlot);
         }
-        else controls.Spells.Cast(aimedSlot);
+        else
+        {
+            var hit = spellSlots[aimedSlot].hit;
+            Vector2 local = hit.GlobalToLocal(input.position) - hit.size * .5f;
+            float radius = Mathf.Min(hit.width, hit.height) * .5f;
+            if (local.sqrMagnitude <= radius * radius) controls.Spells.Cast(aimedSlot);
+        }
 
         draggingSpell = false;
         aimedSlot = -1;
@@ -369,7 +378,9 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         Vector2 offset = point - RectOf(joystickBase).center;
         float radius = Mathf.Max(1, joystickBase.width * .35f);
         stickOffset = Vector2.ClampMagnitude(offset, radius);
-        controls.Joystick.SetHudDirection(new Vector2(stickOffset.x, -stickOffset.y));
+        float deadZone = radius * .10f;
+        controls.Joystick.SetHudDirection(stickOffset.sqrMagnitude <= deadZone * deadZone
+            ? Vector2.zero : new Vector2(stickOffset.x, -stickOffset.y));
     }
 
     private void EndJoystick(EventContext context)
@@ -406,7 +417,12 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         if (ModalOpen || ruleCatcher.visible) return true;
         Vector2 point = GRoot.inst.GlobalToLocal(new Vector2(screenPoint.x, Screen.height - screenPoint.y));
         foreach (var hit in hits)
-            if (hit.node.visible && RectOf(hit.node).Contains(point)) return true;
+        {
+            if (!hit.node.visible) continue;
+            Rect rect = RectOf(hit.node);
+            if (hit.node.rootContainer.hitArea?.HitTest(rect, point) ?? rect.Contains(point))
+                return true;
+        }
         return false;
     }
 
@@ -423,40 +439,12 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private Rect viewport;
     private float viewportScale;
 
-    private void UpdateViewport()
+    private void LayoutViewport()
     {
-        var root = GRoot.inst;
-        Rect safe = Screen.safeArea;
-        float sx = root.width / Mathf.Max(1, Screen.width);
-        float sy = root.height / Mathf.Max(1, Screen.height);
-        viewport = safe.width > 0 && safe.height > 0
-            ? new Rect(safe.x * sx, (Screen.height - safe.yMax) * sy, safe.width * sx, safe.height * sy)
-            : new Rect(0, 0, root.width, root.height);
+        Rect safe = FairyGuiViewport.RootSafe;
+        if (safe == viewport || safe.width <= 0 || safe.height <= 0) return;
+        viewport = safe;
         viewportScale = Mathf.Min(viewport.width / 1920f, viewport.height / 824f);
-    }
-
-    private Rect Fit(Rect design)
-    {
-        Rect area = viewport;
-        float scale = viewportScale;
-        float x = design.x > 960 ? area.xMax - (1920 - design.x) * scale : area.x + design.x * scale;
-        float y = design.y > 412 ? area.yMax - (824 - design.y) * scale : area.y + design.y * scale;
-        if (design.x == 840) x = area.center.x - design.width * scale * .5f;
-        return new Rect(x, y, design.width * scale, design.height * scale);
-    }
-
-    private static void ApplyRect(GObject node, Rect rect)
-    {
-        node.SetXY(rect.x, rect.y);
-        node.SetSize(rect.width, rect.height);
-    }
-
-    internal void Update()
-    {
-        var root = GRoot.inst;
-        view.SetSize(root.width, root.height);
-        joystick.SetSize(root.width, root.height);
-        UpdateViewport();
         float scale = viewportScale;
         foreach (var pair in authored) ApplyRect(pair.Key, Fit(pair.Value));
         foreach (var hit in hits) ApplyRect(hit.node, Fit(hit.design));
@@ -478,7 +466,53 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             ApplyRect(resourceArtwork, new Rect(resourceArtworkDesign.x * sx, resourceArtworkDesign.y * sy,
                 resourceArtworkDesign.width * sx, resourceArtworkDesign.height * sy));
         }
-        joystickHandle.SetXY(joystickHandle.x + stickOffset.x, joystickHandle.y + stickOffset.y);
+    }
+
+    private Rect Fit(Rect design)
+    {
+        Rect area = viewport;
+        float scale = viewportScale;
+        float x = design.x > 960 ? area.xMax - (1920 - design.x) * scale : area.x + design.x * scale;
+        float y = design.y > 412 ? area.yMax - (824 - design.y) * scale : area.y + design.y * scale;
+        if (design.x == 840) x = area.center.x - design.width * scale * .5f;
+        return new Rect(x, y, design.width * scale, design.height * scale);
+    }
+
+    private static void ApplyRect(GObject node, Rect rect)
+    {
+        node.SetXY(rect.x, rect.y);
+        node.SetSize(rect.width, rect.height);
+    }
+
+    private void UpdateEngineerHealthBars()
+    {
+        var camera = Camera.main;
+        engineerHealth.Refresh(EngineerController.Active, camera);
+        int count = 0;
+        foreach (var team in TeamCommander.ActiveTeams)
+        {
+            var enemy = team.Engineer;
+            if (!enemy || !enemy.isActiveAndEnabled || !enemy.EnemyAI) continue;
+            if (count == enemyHealthBars.Count)
+            {
+                var bar = new EngineerHealthBar(engineerFrame, stunStar) { name = "EnemyEngineerHealthBar" };
+                view.AddChildAt(bar, 0);
+                enemyHealthBars.Add(bar);
+            }
+            enemyHealthBars[count++].Refresh(enemy, camera);
+        }
+        for (int i = count; i < enemyHealthBars.Count; i++)
+            enemyHealthBars[i].Refresh(null, camera);
+    }
+
+    internal void Update()
+    {
+        var root = GRoot.inst;
+        view.SetSize(root.width, root.height);
+        joystick.SetSize(root.width, root.height);
+        UpdateEngineerHealthBars();
+        LayoutViewport();
+        joystickHandle.xy = Fit(authored[joystickHandle]).position + stickOffset;
         cancel.visible = controls.Spells.IsAiming || (BuildingPlace.Instance && BuildingPlace.Instance.IsPlacing);
         upgrade.color = BuildingUpgradeButton.Active ? new Color(.65f,.92f,1f) : Color.white;
         remove.color = BuildingRemoveButton.Active ? new Color(1f,.58f,.48f) : Color.white;
@@ -487,7 +521,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         float progress = Mathf.Clamp01(elapsed / (Expanded ? .3f : .18f));
         fanProgress = Mathf.Lerp(fanFrom, Expanded ? 1 : 0, 1 - Mathf.Pow(1 - progress, 3));
         fan.selectedIndex = Expanded || fanProgress > .001f ? 1 : 0;
-        Vector2 origin = RectOf(buildToggle).center;
+        Vector2 origin = Fit(authored[buildToggle]).center;
         AnimateFan(fanPlate, origin, fanProgress, 1f);
         AnimateFan(buildToggle, origin, 1f, PressScale(toggleHeld, toggleReleased));
         for (int i = 0; i < buildingArt.Length; i++)
@@ -519,9 +553,9 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         return 1f + Mathf.Sin(t * Mathf.PI * 2) * .045f * (1f - t);
     }
 
-    private static void AnimateFan(GObject node, Vector2 origin, float amount, float pressScale)
+    private void AnimateFan(GObject node, Vector2 origin, float amount, float pressScale)
     {
-        Rect rect = RectOf(node);
+        Rect rect = Fit(authored[node]);
         float spread = .15f + .85f * amount;
         Vector2 size = rect.size * (spread * pressScale);
         Vector2 center = Vector2.LerpUnclamped(origin, rect.center, spread);
@@ -532,8 +566,17 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private void UpdateCounters()
     {
         var coins = Coins.Instance;
-        if (coins && displayedBalance != coins.CurrentCoins) balance.text = (displayedBalance = coins.CurrentCoins).ToString();
-        if (coins && displayedIncome != coins.NetCoinPerSec) income.text = (displayedIncome = coins.NetCoinPerSec).ToString();
+        if (coins && displayedBalance != coins.CurrentCoins)
+        {
+            displayedBalance = coins.CurrentCoins;
+            balance.text = displayedBalance.ToString(hasResourceDivider ? "N0" : "0", CultureInfo.InvariantCulture);
+        }
+        if (coins && displayedIncome != coins.NetCoinPerSec)
+        {
+            displayedIncome = coins.NetCoinPerSec;
+            string rate = displayedIncome.ToString(hasResourceDivider ? "N0" : "0", CultureInfo.InvariantCulture);
+            income.text = hasResourceDivider ? $"+{rate}/秒" : rate;
+        }
         var goal = controls.Goal;
         int seconds = Mathf.Max(0, Mathf.CeilToInt(goal && goal.HasCountdown ? goal.RemainingSeconds : Time.time - started));
         if (seconds != displayedTimer)
@@ -548,8 +591,6 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         SpellSlot slot = spellSlots[index];
         bool available = controls.Spells.TryGetSpell(index, out var definition);
         slot.hit.visible = available;
-        slot.icon.visible = available;
-        slot.cooldown.visible = available;
         string key = available ? definition.IconKey : null;
         if (slot.key != key)
         {
@@ -557,7 +598,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             slot.framedTexture = FramedSpell(key);
             slot.sprite = null;
         }
-        var sprite = available && ResourceManager.Instance ? ResourceManager.Instance.GetSprite(key) : null;
+        var sprite = available && slot.framedTexture == null && ResourceManager.Instance ? ResourceManager.Instance.GetSprite(key) : null;
         if (sprite != slot.sprite || !available)
             slot.sprite = sprite;
         var art = slot.framedTexture ?? texture(slot.sprite);
@@ -568,9 +609,9 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             if (slot.icon.texture != art) slot.icon.texture = slot.cooldown.texture = art;
             Rect frame = RectOf(slot.frame);
             float diameter = Mathf.Min(frame.width, frame.height);
-            Vector2 size = Vector2.one * (diameter * .88f);
+            Vector2 size = Vector2.one * diameter;
             if (slot.framedTexture == null && slot.sprite != null)
-                size = slot.sprite.rect.size.normalized * (diameter * .78f);
+                size = slot.sprite.rect.size.normalized * (diameter * .91f);
             Rect rect = new Rect(frame.center - size * .5f, size);
             ApplyRect(slot.icon, rect);
             ApplyRect(slot.cooldown, rect);
@@ -676,9 +717,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     private void FitBook()
     {
-        float scale = Mathf.Min(bookModal.width / book.width, bookModal.height / book.height);
-        book.SetScale(scale, scale);
-        book.SetXY((bookModal.width - book.width * scale) * .5f, (bookModal.height - book.height * scale) * .5f);
+        FairyGuiViewport.FitCentered(book, viewport);
         if (Input.GetKeyDown(KeyCode.Escape)) FairyGuiMotion.Close(book, CloseBook);
     }
 

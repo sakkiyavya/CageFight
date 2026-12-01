@@ -128,7 +128,7 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
 
         if (volleyActive) UpdateShards(now);
         UpdateAim(now);
-        if (lockedCollider && now >= nextVolley && !volleyActive &&
+        if (!owner.IsStunned && lockedCollider && now >= nextVolley && !volleyActive &&
             Vector2.Angle(heading, DesiredHeading()) <= 3f)
             Fire(heading, now);
         float age = now - burstAt;

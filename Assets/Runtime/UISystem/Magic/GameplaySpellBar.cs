@@ -248,7 +248,8 @@ public sealed class GameplaySpellBar : MonoBehaviour
         else DrawArc(start, landing,
             spell.DeliveryType == SpellDeliveryType.Projectile ? spell.ArcHeight : 0f);
         SpellWarningFootprint.Resolve(executor, engineer, spell, raw, out var center, out var radii);
-        dragRing.Draw(center, radii, 0f);
+        var area = SpellRangeGeometry.ForAim(executor, engineer, landing, center, radii);
+        dragRing.Draw(area, 0f);
     }
 
     /// <summary>

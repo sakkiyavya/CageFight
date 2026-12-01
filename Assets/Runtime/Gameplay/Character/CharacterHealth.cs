@@ -219,6 +219,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
         if (buff == null || _prop == null)
             return;
 
+        if (TryGetComponent<StatusEngravings>(out var marks)) marks.Removed(buff);
         if (buff.isDeBuff)
             _prop.currentDebuff.Remove(buff);
         else

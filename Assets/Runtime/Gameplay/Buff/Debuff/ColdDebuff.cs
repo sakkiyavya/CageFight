@@ -6,9 +6,9 @@ public class ColdDebuff : BuffBase
     [Min(0.1f)]
     public float duration = 5f;
 
-    [SerializeField] private Material frostMaterial;
-    [SerializeField] private Material shellMaterial;
     private double fieldExpiry;
+
+    internal bool IsFieldPulse => fieldExpiry > 0;
 
     internal void ApplyFieldPulse(CharacterHealth target, double expiresAt)
     {
@@ -47,7 +47,7 @@ public class ColdDebuff : BuffBase
             state = prop.gameObject.AddComponent<ColdState>();
 
         double expiresAt = fieldExpiry > 0 ? fieldExpiry : Time.timeAsDouble + duration;
-        state.AddLayer(this, expiresAt, frostMaterial, shellMaterial);
+        state.AddLayer(this, expiresAt);
         return true;
     }
 
@@ -73,16 +73,11 @@ class ColdState : MonoBehaviour
     {
         public ColdDebuff source;
         public double expireTime;
-        public bool painted;
     }
 
     private const float SlowPerLayer = 0.07f;
-    private const float ColorPerLayer = 0.1f;
     private const float MinimumSpeed = 0.1f;
     private const int FreezeLayers = 10;    // 冻结所需寒冷层数（10 层触发）。
-
-    private static readonly Color ColdColor =
-        new Color(0.1f, 0.85f, 1f, 1f);
 
     private readonly List<ColdLayer> layers =
         new List<ColdLayer>();
@@ -91,12 +86,8 @@ class ColdState : MonoBehaviour
     private CharacterHealth health;
     private Animator animator;
 
-    private SpriteRenderer[] renderers;
-    private Color[] originalColors;
-
     private IceCoatingVisual coating;
-    private int paintedLayers;
-    private bool dirty, frozen, tintedByCold;
+    private bool dirty, frozen;
     private AudioSource soundAudio;            // 获得音效音频源（首层施加时解析）。
     private string soundKey = "";   // 寒冷获得音效键（已按需求关闭；恢复播放时填回 "Cold dbuff"）。
     private float soundVolume = 1f;
@@ -108,14 +99,6 @@ class ColdState : MonoBehaviour
         prop = GetComponent<GameObjectProperty>();
         health = GetComponent<CharacterHealth>();
         animator = GetComponent<Animator>();
-
-        renderers =
-            GetComponentsInChildren<SpriteRenderer>(true);
-
-        originalColors = new Color[renderers.Length];
-
-        for (int i = 0; i < renderers.Length; i++)
-            originalColors[i] = renderers[i].color;
     }
 
     /// <summary>
@@ -137,7 +120,7 @@ class ColdState : MonoBehaviour
 
     public void AddLayer(
         ColdDebuff source,
-        double expiresAt, Material frostMaterial, Material shellMaterial)
+        double expiresAt)
     {
         enabled = true;
 
@@ -150,22 +133,20 @@ class ColdState : MonoBehaviour
             if (!string.IsNullOrEmpty(soundKey)) ResolveSoundAudio();
         }
 
-        bool painted = frostMaterial && shellMaterial;
-        if (painted && !coating)
+        if (!coating)
         {
             if (!TryGetComponent(out coating)) coating = gameObject.AddComponent<IceCoatingVisual>();
-            coating.Prepare(frostMaterial, shellMaterial);
+            coating.Prepare(StatusArt.Frost);
         }
-        if (painted) paintedLayers++;
         layers.Add(new ColdLayer
         {
             source = source,
             expireTime = expiresAt,
-            painted = painted
         });
 
-        if (painted) dirty = true;
-        else UpdateState();
+        dirty = true;
+        // Non-field hits take effect synchronously; field pulses coalesce with expiration in LateUpdate.
+        if (!source.IsFieldPulse) CommitLayers();
 
         if (isFirstLayer)
             PlayBuffSound();
@@ -240,7 +221,6 @@ class ColdState : MonoBehaviour
     {
         ColdDebuff source = layers[index].source;
 
-        if (layers[index].painted) paintedLayers--;
         layers.RemoveAt(index);
         dirty = true;
 
@@ -260,9 +240,8 @@ class ColdState : MonoBehaviour
     private void UpdateState()
     {
         UpdateSpeed(layers.Count);
-        UpdateColor();
         UpdateFreeze();
-        if (coating && (paintedLayers > 0 || coating.enabled)) coating.SetState(paintedLayers, frozen);
+        if (coating) coating.SetState(layers.Count, frozen);
     }
 
     private void UpdateSpeed(int newCount)
@@ -276,28 +255,6 @@ class ColdState : MonoBehaviour
             MinimumSpeed,
             1f - SlowPerLayer * count
         );
-    }
-
-    private void UpdateColor()
-    {
-        float strength = Mathf.Clamp01((layers.Count - paintedLayers) * ColorPerLayer);
-        if (strength <= 0f && !tintedByCold) return;
-        tintedByCold = strength > 0f;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] == null)
-                continue;
-
-            Color color = Color.Lerp(
-                originalColors[i],
-                ColdColor,
-                strength
-            );
-
-            color.a = originalColors[i].a;
-            renderers[i].color = color;
-        }
     }
 
     private void UpdateFreeze()
@@ -361,21 +318,11 @@ class ColdState : MonoBehaviour
         }
 
         layers.Clear();
-        paintedLayers = 0;
         dirty = false;
         if (coating && coating.enabled)
         {
             if (gameObject.activeInHierarchy) coating.SetState(0, false);
             else coating.enabled = false;
-        }
-
-        if (renderers == null || !tintedByCold) return;
-        tintedByCold = false;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] != null)
-                renderers[i].color = originalColors[i];
         }
     }
 }

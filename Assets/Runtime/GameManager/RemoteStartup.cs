@@ -133,6 +133,9 @@ public sealed class RemoteStartup : MonoBehaviour
         yield return LoadMenu();
     }
 
+    private Canvas loadingCanvas;
+    private RectTransform loadingContent;
+
     private void CreateOverlay()
     {
         if (overlay) return;
@@ -142,6 +145,7 @@ public sealed class RemoteStartup : MonoBehaviour
         var canvas = canvasObject.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = short.MaxValue;
+        loadingCanvas = canvas;
         var scaler = canvasObject.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720);
@@ -167,13 +171,16 @@ public sealed class RemoteStartup : MonoBehaviour
                 coverImage.material = coverMaterial;
             }
         }
+        loadingContent = new GameObject("Loading controls", typeof(RectTransform)).GetComponent<RectTransform>();
+        loadingContent.SetParent(canvasObject.transform, false);
+        loadingContent.sizeDelta = scaler.referenceResolution;
         animationImage = new GameObject("Loading animation", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-        animationImage.transform.SetParent(canvasObject.transform, false);
+        animationImage.transform.SetParent(loadingContent, false);
         animationImage.rectTransform.sizeDelta = new Vector2(300, 300);
         animationImage.preserveAspect = true;
-        statusText = CreateText("Status", canvasObject.transform, new Vector2(0, -210), new Vector2(1100, 60));
+        statusText = CreateText("Status", loadingContent, new Vector2(0, -210), new Vector2(1100, 60));
         retryButton = new GameObject("Retry", typeof(RectTransform), typeof(Image), typeof(Button)).GetComponent<Button>();
-        retryButton.transform.SetParent(canvasObject.transform, false);
+        retryButton.transform.SetParent(loadingContent, false);
         var retryRect = (RectTransform)retryButton.transform;
         retryRect.sizeDelta = new Vector2(180, 55);
         retryRect.anchoredPosition = new Vector2(0, -285);
@@ -200,6 +207,8 @@ public sealed class RemoteStartup : MonoBehaviour
         if (complete && overlay && !overlay.activeSelf && loadingOwners.Count > 0 &&
             Time.realtimeSinceStartupAsDouble - loadingStartedAt >= LoadingOverlayDelay)
             overlay.SetActive(true);
+        if (overlay && overlay.activeInHierarchy)
+            FairyGuiViewport.FitCanvasPanel(loadingContent, loadingCanvas, false);
         if (statusText) statusText.text = message ?? "Loading...";
         if (!complete && coverMaterial)
         {

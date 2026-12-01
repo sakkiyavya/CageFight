@@ -53,7 +53,7 @@ public class ArmorBuff : BuffBase
     /// </summary>
     protected override bool ApplyBuffInternal(GameObjectProperty prop)
     {
-        return ApplyBuff(prop, Damage.DefaultDamage);
+        return ApplyArmor(prop, Damage.DefaultDamage);
     }
 
     /// <summary>
@@ -63,6 +63,13 @@ public class ArmorBuff : BuffBase
     /// <param name="damage">包含创造者（施法者）与阵营的伤害数据。</param>
     /// <returns>目标存活且成功叠加一层时返回 <see langword="true"/>。</returns>
     public override bool ApplyBuff(GameObjectProperty prop, Damage damage)
+    {
+        if (!ApplyArmor(prop, damage)) return false;
+        StatusEngravings.Applied(prop, this);
+        return true;
+    }
+
+    private bool ApplyArmor(GameObjectProperty prop, Damage damage)
     {
         // 建筑免疫所有 Buff（与基类统一拦截一致）。
         if (prop == null || prop.isDead || prop.GetComponent<BuildingBase>() != null)
@@ -130,19 +137,10 @@ internal class ArmorState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
-    private SpriteRenderer[] renderers;
-    private Color[] originalColors;
-    private float breathSpeed = 2f;
-    private float breathStrength = 0.3f;
-    private Color breathColor = new Color(0.25f, 0.6f, 1f, 1f);
 
     private void Awake()
     {
         prop = GetComponent<GameObjectProperty>();
-        renderers = GetComponentsInChildren<SpriteRenderer>(true);
-        originalColors = new Color[renderers.Length];
-        for (int i = 0; i < renderers.Length; i++)
-            originalColors[i] = renderers[i].color;
     }
 
     /// <summary>
@@ -154,13 +152,6 @@ internal class ArmorState : MonoBehaviour
             return false;
 
         enabled = true;
-
-        if (layers.Count == 0)
-        {
-            breathSpeed = source.BreathSpeed;
-            breathStrength = source.BreathStrength;
-            breathColor = source.BreathColor;
-        }
 
         layers.Add(new Layer
         {
@@ -198,8 +189,6 @@ internal class ArmorState : MonoBehaviour
             if (Time.time >= layers[i].expireTime)
                 RemoveAt(i);
         }
-
-        UpdateBreathing();
     }
 
     /// <summary>
@@ -215,28 +204,6 @@ internal class ArmorState : MonoBehaviour
             total += layers[i].armor;
 
         prop.armor = total;
-    }
-
-    /// <summary>
-    /// 驱动蓝色渐变呼吸：以正弦波在原始颜色与蓝色之间往复混合，层数多少不影响表现。
-    /// </summary>
-    private void UpdateBreathing()
-    {
-        if (layers.Count == 0 || renderers == null || renderers.Length == 0)
-            return;
-
-        float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * breathSpeed * Mathf.PI * 2f);
-        float strength = breathStrength * wave;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] == null)
-                continue;
-
-            Color color = Color.Lerp(originalColors[i], breathColor, strength);
-            color.a = originalColors[i].a;
-            renderers[i].color = color;
-        }
     }
 
     private void RemoveAt(int index)
@@ -270,14 +237,5 @@ internal class ArmorState : MonoBehaviour
             prop.armor = 0;
 
         layers.Clear();
-
-        if (renderers == null)
-            return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] != null)
-                renderers[i].color = originalColors[i];
-        }
     }
 }

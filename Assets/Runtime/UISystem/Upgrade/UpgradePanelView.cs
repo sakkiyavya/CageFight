@@ -85,8 +85,8 @@ public class UpgradePanelView : MonoBehaviour
             return;
 
         int level = UpgradeLevelRules.GetLevel(kind);
-        int cost = UpgradeLevelRules.GetUpgradeCost(level);
-        text.text = cost.ToString();
+        long cost = UpgradeLevelRules.GetUpgradeCost(kind, level);
+        text.text = level == int.MaxValue || cost > int.MaxValue ? "满级" : cost.ToString();
         text.color = gold >= cost ? Color.white : new Color(0.6f, 0.6f, 0.6f, 1f);
     }
 
@@ -97,8 +97,8 @@ public class UpgradePanelView : MonoBehaviour
             return;
 
         int level = UpgradeLevelRules.GetMagicLevel(kind);
-        int cost = UpgradeLevelRules.GetMagicUpgradeCost(level);
-        text.text = cost.ToString();
+        long cost = UpgradeLevelRules.GetMagicUpgradeCost(kind, level);
+        text.text = level == int.MaxValue || cost > int.MaxValue ? "满级" : cost.ToString();
         text.color = diamonds >= cost ? DiamondBlue : DiamondBlueDim;
     }
 }

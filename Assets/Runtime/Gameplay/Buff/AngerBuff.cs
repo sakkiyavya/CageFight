@@ -129,12 +129,6 @@ internal class AngerState : MonoBehaviour
     private GameObjectProperty prop;
     private float baseDamageTakenMultiplier = 1f; // 首层施加时快照的基础受伤倍率。
     private float baseCritChance = 0f;            // 首层施加时快照的基础暴击概率。
-    private SpriteRenderer[] renderers;
-    private Color[] originalColors;
-    private float breathSpeed = 1.2f;
-    private float breathMinAlpha = 0.15f;
-    private float breathMaxAlpha = 0.4f;
-    private Color breathColor = new Color(1f, 0.18f, 0.1f, 1f);
     private AudioSource soundAudio;            // 获得音效音频源（首层施加时解析）。
     private string soundKey = "";   // 愤怒获得音效键（已按需求关闭；恢复播放时填回 "Violent"）。
     private float soundVolume = 1f;
@@ -145,10 +139,6 @@ internal class AngerState : MonoBehaviour
     {
         prop = GetComponent<GameObjectProperty>();
         ResolveSoundAudio();
-        renderers = GetComponentsInChildren<SpriteRenderer>(true);
-        originalColors = new Color[renderers.Length];
-        for (int i = 0; i < renderers.Length; i++)
-            originalColors[i] = renderers[i].color;
     }
 
     /// <summary>
@@ -185,10 +175,6 @@ internal class AngerState : MonoBehaviour
         {
             baseDamageTakenMultiplier = prop.damageTakenMultiplier;
             baseCritChance = prop.critChance;
-            breathSpeed = source.BreathSpeed;
-            breathMinAlpha = source.BreathMinAlpha;
-            breathMaxAlpha = source.BreathMaxAlpha;
-            breathColor = source.BreathColor;
             soundKey = source.BuffSoundKey;
             soundVolume = source.BuffSoundVolume;
             soundPriority = source.BuffSoundPriority;
@@ -233,8 +219,6 @@ internal class AngerState : MonoBehaviour
             if (Time.time >= layers[i].expireTime)
                 RemoveAt(i);
         }
-
-        UpdateBreathing();
     }
 
     private void RemoveAt(int index)
@@ -267,29 +251,6 @@ internal class AngerState : MonoBehaviour
         prop.damageTakenMultiplier = baseDamageTakenMultiplier * (1f + total);
         prop.critChance = Mathf.Clamp01(baseCritChance + total);
     }
-
-    /// <summary>
-    /// 驱动红色渐变呼吸：以正弦波在原始颜色与红色之间往复混合，层数多少不影响表现。
-    /// </summary>
-    private void UpdateBreathing()
-    {
-        if (layers.Count == 0 || renderers == null || renderers.Length == 0)
-            return;
-
-        float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * breathSpeed * Mathf.PI * 2f);
-        float strength = Mathf.Lerp(breathMinAlpha, breathMaxAlpha, wave);
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] == null)
-                continue;
-
-            Color color = Color.Lerp(originalColors[i], breathColor, strength);
-            color.a = originalColors[i].a;
-            renderers[i].color = color;
-        }
-    }
-    
 
     /// <summary>
     /// 播放首次获得愤怒音效；资源键或片段缺失时输出一次性警告，避免静默失败。
@@ -344,14 +305,5 @@ internal class AngerState : MonoBehaviour
         }
 
         layers.Clear();
-
-        if (renderers == null)
-            return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] != null)
-                renderers[i].color = originalColors[i];
-        }
     }
 }

@@ -20,7 +20,9 @@ public abstract class BuffBase : MonoBehaviour
         if (prop == null || prop.GetComponent<BuildingBase>() != null)
             return false;
 
-        return ApplyBuffInternal(prop);
+        if (!ApplyBuffInternal(prop)) return false;
+        StatusEngravings.Applied(prop, this);
+        return true;
     }
 
     /// <summary>各 Buff 的实际施加逻辑（已过建筑免疫拦截）。</summary>

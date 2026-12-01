@@ -42,7 +42,8 @@ public class FindEnemy : BehaviourBase
         {
             GameObjectProperty currentTarget = prop.target.GetComponent<GameObjectProperty>();
 
-            if (currentTarget != null && !currentTarget.isDead && !currentTarget.isUntargetable)
+            if (currentTarget && currentTarget.isActiveAndEnabled && !currentTarget.isDead &&
+                !currentTarget.isUntargetable && !TeamRules.IsSameAlliance(currentTarget.side, prop.side))
             {
                 // 已有有效目标：周期后台重扫（不阻塞），发现更近敌人由 ProcessScanResult 替换。
                 if (Time.time - _lastScanTime >= rescanInterval)
@@ -95,9 +96,10 @@ public class FindEnemy : BehaviourBase
 
         _enemiesCache.Clear();
 
+        TeamCommander.CollectHostileEngineers(prop.side, prop.currentScanSession.foundEnemies);
         foreach (var otherProp in prop.currentScanSession.foundEnemies)
         {
-            if (otherProp == null || otherProp.gameObject == self) continue;
+            if (!otherProp || !otherProp.isActiveAndEnabled || otherProp.gameObject == self) continue;
 
             // 寻路失败拉黑中的目标暂时跳过（FindPath 写入 unreachableTarget/unreachableUntil）。
             if (prop.unreachableTarget != null &&
@@ -105,7 +107,7 @@ public class FindEnemy : BehaviourBase
                 Time.time < prop.unreachableUntil)
                 continue;
 
-            if (otherProp.side != prop.side &&
+            if (!TeamRules.IsSameAlliance(otherProp.side, prop.side) &&
                 !otherProp.isDead &&
                 !otherProp.isUntargetable &&
                 (!excludeBuildings || (otherProp.objectType & GameObjectType.Building) == 0))

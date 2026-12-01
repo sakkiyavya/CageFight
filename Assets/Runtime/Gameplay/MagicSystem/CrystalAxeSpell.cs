@@ -2,8 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(CrystalAxeVisual))]
-public sealed class CrystalAxeSpell : HeldEngineerSpell, ISpellWarningAnchor
+public sealed class CrystalAxeSpell : HeldEngineerSpell, ISpellWarningAnchor, ISpellRangePreview
 {
+    public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
+    {
+        if (definition) area = SpellRangeGeometry.Lane(near, far, depth);
+        area.radii.x += .19f;
+    }
+
     enum State { Idle, Held, Locked, Windup, Attack }
 
     internal const float SweepStart = .29f, SweepEnd = .82f;
@@ -206,7 +212,7 @@ public sealed class CrystalAxeSpell : HeldEngineerSpell, ISpellWarningAnchor
             damage.side = caster.Side;
             damage.source = caster.gameObject;
             damage.target = unit.gameObject;
-            damage.initialDamage = EngineerSpellCaster.ScaleDirectSpellDamage(power);
+            damage.initialDamage = EngineerSpellCaster.ScaleDirectSpellDamage(caster.Side, power);
             damage.type = DamageType.magic;
             damage.collideDir = (left == (stage != 2)) ? -1 : 1;
             damage.repel = lift ? 1f : 0f;

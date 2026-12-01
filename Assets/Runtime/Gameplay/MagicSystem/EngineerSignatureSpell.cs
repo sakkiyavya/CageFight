@@ -28,7 +28,7 @@ public sealed class EngineerSignatureSpell : MonoBehaviour, IEngineerDirectSpell
     {
         caster = engineer;
         side = engineer.Side;
-        power = EngineerSpellCaster.ScaleDirectSpellDamage(damagePerStrike);
+        power = EngineerSpellCaster.ScaleDirectSpellDamage(side, damagePerStrike);
         transform.SetPositionAndRotation(target, Quaternion.identity);
         next = 0;
         active = true;
@@ -69,7 +69,7 @@ public sealed class EngineerSignatureSpell : MonoBehaviour, IEngineerDirectSpell
         {
             if (!collider) continue;
             var unit = collider.GetComponentInParent<GameObjectProperty>();
-            if (!unit || unit.isDead || unit.isUntargetable || unit.side == side ||
+            if (!unit || unit.isDead || unit.isUntargetable || TeamRules.IsSameAlliance(unit.side, side) ||
                 !struck.Add(unit) || !unit.TryGetComponent<ICollide>(out var receiver)) continue;
             Damage damage = Damage.DefaultDamage;
             damage.side = side;

@@ -51,7 +51,7 @@ public static class EngineerWeaponEquipment
     public static int AttackDamage(int side, float baseDamage, float multiplier)
     {
         int weaponLevel = side == 1 && UserGlobalInfo.Instance != null
-            ? UserGlobalInfo.Instance.EngineerWeaponLevel : 1;
+            ? UserGlobalInfo.Instance.EngineerWeaponLevel : TeamCommander.GetForSide(side)?.EngineerWeaponLevel ?? 1;
         return AttackDamage(baseDamage, multiplier, weaponLevel);
     }
 

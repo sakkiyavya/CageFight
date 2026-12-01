@@ -48,7 +48,7 @@ public sealed class EntanglingRootsSpell : MonoBehaviour, IEngineerAimedSpellIns
         transform.SetPositionAndRotation(landing, Quaternion.identity);
         started = Time.time;
         tick = 0;
-        damage = EngineerSpellCaster.ScaleDirectSpellDamage(damagePerTick);
+        damage = EngineerSpellCaster.ScaleDirectSpellDamage(side, damagePerTick);
         active = true;
         Physics2D.OverlapCircle(transform.position, Mathf.Max(radius, depth), filter, contacts);
         foreach (var collider in contacts)

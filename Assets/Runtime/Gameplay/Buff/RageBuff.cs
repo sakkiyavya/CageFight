@@ -126,12 +126,6 @@ internal class RageState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
-    private SpriteRenderer[] renderers;
-    private Color[] originalColors;
-    private float breathSpeed = 1.2f;
-    private float breathMinAlpha = 0.15f;
-    private float breathMaxAlpha = 0.4f;
-    private Color breathColor = new Color(1f, 0.2f, 0.15f, 1f);
     private AudioSource soundAudio;            // 获得音效音频源（首层施加时解析）。
     private string soundKey = "";   // 狂暴获得音效键（已按需求关闭；恢复播放时填回 "Violent"）。
     private float soundVolume = 1f;
@@ -142,10 +136,6 @@ internal class RageState : MonoBehaviour
     {
         prop = GetComponent<GameObjectProperty>();
         ResolveSoundAudio();
-        renderers = GetComponentsInChildren<SpriteRenderer>(true);
-        originalColors = new Color[renderers.Length];
-        for (int i = 0; i < renderers.Length; i++)
-            originalColors[i] = renderers[i].color;
     }
 
     /// <summary>
@@ -180,10 +170,6 @@ internal class RageState : MonoBehaviour
         bool isFirstLayer = layers.Count == 0;
         if (isFirstLayer)
         {
-            breathSpeed = source.BreathSpeed;
-            breathMinAlpha = source.BreathMinAlpha;
-            breathMaxAlpha = source.BreathMaxAlpha;
-            breathColor = source.BreathColor;
             soundKey = source.BuffSoundKey;
             soundVolume = source.BuffSoundVolume;
             soundPriority = source.BuffSoundPriority;
@@ -258,8 +244,6 @@ internal class RageState : MonoBehaviour
             if (Time.time >= layers[i].expireTime)
                 RemoveAt(i);
         }
-
-        UpdateBreathing();
     }
 
     private void RemoveAt(int index)
@@ -289,28 +273,6 @@ internal class RageState : MonoBehaviour
         prop.RageSpeed = total;
     }
 
-    /// <summary>
-    /// 驱动红色渐变呼吸：以正弦波在原始颜色与红色之间往复混合，层数多少不影响表现。
-    /// </summary>
-    private void UpdateBreathing()
-    {
-        if (layers.Count == 0 || renderers == null || renderers.Length == 0)
-            return;
-
-        float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * breathSpeed * Mathf.PI * 2f);
-        float strength = Mathf.Lerp(breathMinAlpha, breathMaxAlpha, wave);
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] == null)
-                continue;
-
-            Color color = Color.Lerp(originalColors[i], breathColor, strength);
-            color.a = originalColors[i].a;
-            renderers[i].color = color;
-        }
-    }
-
     private void OnDisable()
     {
         var ownerHealth = GetComponent<CharacterHealth>();
@@ -332,14 +294,5 @@ internal class RageState : MonoBehaviour
         }
 
         layers.Clear();
-
-        if (renderers == null)
-            return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] != null)
-                renderers[i].color = originalColors[i];
-        }
     }
 }

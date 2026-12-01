@@ -9,6 +9,15 @@ public class EngineerController : MonoBehaviour, ICollide
 {
     public static EngineerController Active { get; private set; }
 
+    internal static GameObjectProperty HostilePlayerFor(int side)
+    {
+        var player = Active;
+        if (!player || !player.isActiveAndEnabled || !player.property || player.defeated ||
+            player.property.isDead || player.property.isUntargetable ||
+            TeamRules.IsSameAlliance(side, player.Side)) return null;
+        return player.property;
+    }
+
     [Header("工程师属性")]
     [Min(0.01f)] public float moveSpeed = 3f;
     [Min(1)] public int maxHp = 100;
@@ -45,6 +54,9 @@ public class EngineerController : MonoBehaviour, ICollide
     [Min(0f)] public float hitBounce = .15f;
 
     public int CurrentHp { get; private set; }
+    public int Level { get; private set; } = 1;
+    private int leveledMaxHp;
+    public int MaxHp => Level == 1 ? maxHp : leveledMaxHp;
     public int Side => property ? property.side : 0;
     public Vector2 FacingDirection { get; private set; } = Vector2.right;
     public Vector3 SpawnPoint { get; private set; }
@@ -92,6 +104,7 @@ public class EngineerController : MonoBehaviour, ICollide
         }
     }
     public bool IsStunned => Time.time < stunnedUntil;
+    internal bool WaitingForSelfHeal => CurrentHp < MaxHp && Time.timeAsDouble < selfHealFromTime;
 
     public event Action<int, int> OnHealthChanged;
     public event Action<Damage> OnHitted;
@@ -113,6 +126,9 @@ public class EngineerController : MonoBehaviour, ICollide
     Color baseColor;
     bool baseFlipX;
     float nextHealTime, stunnedUntil;
+    const double SelfHealDelaySeconds = 10.0;
+    const double SelfHealFractionPerSecond = 0.05;
+    double selfHealFromTime;
     bool moving, defeated;
     int moveParameterHash;
     Coroutine hitRoutine, forcedMoveRoutine;
@@ -130,12 +146,33 @@ public class EngineerController : MonoBehaviour, ICollide
         CurrentHp = maxHp;
     }
 
+    internal EnemyEngineerAI EnemyAI { get; private set; }
+
+    internal void AssignControl(EnemyEngineerAI enemy, int level = 1)
+    {
+        EnemyAI = enemy;
+        Level = enemy ? Mathf.Max(1, level) : 1;
+        float scaled = maxHp * LevelScale.Pow(Level);
+        leveledMaxHp = scaled >= int.MaxValue ? int.MaxValue : Mathf.Max(1, Mathf.RoundToInt(scaled));
+        if (CurrentHp != MaxHp)
+        {
+            CurrentHp = MaxHp;
+            OnHealthChanged?.Invoke(CurrentHp, MaxHp);
+        }
+        if (!enemy) Active = this;
+        else if (Active == this) Active = null;
+        FacingDirection = enemy ? Vector2.left : Vector2.right;
+        sprite.flipX = enemy ? !baseFlipX : baseFlipX;
+    }
+
     void OnEnable()
     {
-        Active = this;
+        Level = 1;
+        if (!Active) Active = this;
         SpawnPoint = transform.position;
         CurrentHp = maxHp;
         stunnedUntil = 0f;
+        selfHealFromTime = Time.timeAsDouble;
         nextHealTime = 0f;
         defeated = false;
         FacingDirection = Vector2.right;
@@ -147,6 +184,7 @@ public class EngineerController : MonoBehaviour, ICollide
 
     void OnDisable()
     {
+        EnemyAI = null;
         if (Active == this) Active = null;
         if (forcedMoveRoutine != null)
         {
@@ -181,8 +219,10 @@ public class EngineerController : MonoBehaviour, ICollide
 
     void Update()
     {
-        Vector2 input = !IsStunned && JoyStick.Instance
-            ? JoyStick.Instance.InputDir : Vector2.zero;
+        RegenerateHealth();
+        Vector2 input = Vector2.zero;
+        if (!IsStunned)
+            input = EnemyAI ? EnemyAI.Movement : JoyStick.Instance ? JoyStick.Instance.InputDir : Vector2.zero;
 
         if (forcedMoveRoutine == null)
             Move(input);
@@ -216,14 +256,34 @@ public class EngineerController : MonoBehaviour, ICollide
 
     public bool IsFriendly(Damage damage) => TeamRules.IsSameAlliance(damage.side, Side);
 
+    void RegenerateHealth()
+    {
+        if (defeated || CurrentHp >= MaxHp) return;
+        double elapsed = Time.timeAsDouble - selfHealFromTime;
+        if (elapsed <= 0.0) return;
+
+        double hpPerSecond = MaxHp * SelfHealFractionPerSecond;
+        int healed = (int)Math.Min(MaxHp - CurrentHp, elapsed * hpPerSecond);
+        if (healed == 0) return;
+
+        CurrentHp += healed;
+        // 只结算完整生命点，剩余时间留到下一帧。
+        selfHealFromTime += healed / hpPerSecond;
+        OnHealthChanged?.Invoke(CurrentHp, MaxHp);
+    }
+
     public Damage OnCollide(Damage damage)
     {
         if (defeated || IsFriendly(damage)) return damage;
         if (ShieldSpell.TryBlock(property, ref damage)) return damage;
         damage = DamageComputor.DamageCompute(damage);
-        CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, damage.finalDamage));
+        if (damage.finalDamage > 0)
+        {
+            CurrentHp = Mathf.Max(0, CurrentHp - damage.finalDamage);
+            selfHealFromTime = Time.timeAsDouble + SelfHealDelaySeconds;
+        }
         OnHitted?.Invoke(damage);
-        OnHealthChanged?.Invoke(CurrentHp, maxHp);
+        OnHealthChanged?.Invoke(CurrentHp, MaxHp);
 
         if (hitRoutine != null) StopCoroutine(hitRoutine);
         hitRoutine = StartCoroutine(HitVisual());
@@ -240,8 +300,8 @@ public class EngineerController : MonoBehaviour, ICollide
     void Defeat()
     {
         defeated = true;
-        CurrentHp = maxHp;
-        OnHealthChanged?.Invoke(CurrentHp, maxHp);
+        CurrentHp = MaxHp;
+        OnHealthChanged?.Invoke(CurrentHp, MaxHp);
         stunnedUntil = Time.time + defeatStunTime;
 
         Vector3 towardSpawn = SpawnPoint - transform.position;
@@ -407,7 +467,7 @@ public class EngineerController : MonoBehaviour, ICollide
         healParticles.Emit(emit, 1);
     }
 
-    Vector3 ClampToMap(Vector3 position)
+    internal Vector3 ClampToMap(Vector3 position)
     {
         if (!MapCells.Instance) return position;
         position.x = Mathf.Clamp(position.x, 0f, MapCells.Instance.width);

@@ -172,7 +172,7 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
         {
             position = follow;
             angle = -22f + Mathf.Sin(now * 4f) * 5f * Tuning.motion;
-            if (now >= nextAttack)
+            if (!owner.IsStunned && now >= nextAttack)
             {
                 nextAttack = now + Tuning.scanInterval;
                 if (TryTarget(out aim))

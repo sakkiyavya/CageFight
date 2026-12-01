@@ -60,6 +60,15 @@ MonoBehaviour:
   enemyTeams:
   - teamId: 2
     raceId: Cat
+    engineer:
+      character: {fileID: 11400000, guid: 0e359c575c3bb31408b11a6003834e75, type: 2}
+      spawnDelay: 18
+      engineerLevel: 10
+      weaponIndex: 1
+      weaponLevel: 8
+      useInnateSpell: 0
+      spell1: {fileID: 0}
+      spell2: {fileID: 0}
     startGold: 3700
     baseGoldPerSecond: 155
     incomeGrowth:
@@ -82,14 +91,16 @@ MonoBehaviour:
       gridPosition: {x: 57, y: 3}
     - buildingType: 1
       gridPosition: {x: 55, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 54, y: 3}
     - buildingType: 3
-      gridPosition: {x: 49, y: 4}
+      gridPosition: {x: 52, y: 4}
     - buildingType: 3
-      gridPosition: {x: 49, y: 2}
+      gridPosition: {x: 52, y: 2}
     randomizeBuildOrder: 1
     buildGapRange: {x: 1.5, y: 5}
     positionJitter: 1
-    maxBarracks: 3
+    maxBarracks: 4
     maxDarkBarracks: 0
     maxSentries: 2
     troopUnlocks:

@@ -58,6 +58,15 @@ MonoBehaviour:
   enemyTeams:
   - teamId: 2
     raceId: mouse_race_1
+    engineer:
+      character: {fileID: 11400000, guid: 0e359c575c3bb31408b11a6003834e75, type: 2}
+      spawnDelay: 12
+      engineerLevel: 20
+      weaponIndex: 10
+      weaponLevel: 16
+      useInnateSpell: 0
+      spell1: {fileID: 0}
+      spell2: {fileID: 0}
     startGold: 9500
     baseGoldPerSecond: 100
     incomeGrowth:
@@ -75,23 +84,41 @@ MonoBehaviour:
     homeGridPosition: {x: 60, y: 3}
     buildSlots:
     - buildingType: 1
-      gridPosition: {x: 54, y: 5}
+      gridPosition: {x: 58, y: 6}
     - buildingType: 1
-      gridPosition: {x: 49, y: 2}
+      gridPosition: {x: 57, y: 3}
+    - buildingType: 1
+      gridPosition: {x: 55, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 54, y: 3}
+    - buildingType: 1
+      gridPosition: {x: 52, y: 6}
     - buildingType: 2
-      gridPosition: {x: 41, y: 3}
+      gridPosition: {x: 51, y: 3}
     - buildingType: 2
-      gridPosition: {x: 47, y: 6}
+      gridPosition: {x: 49, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 48, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 46, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 45, y: 3}
     - buildingType: 3
-      gridPosition: {x: 52, y: 3}
+      gridPosition: {x: 42, y: 4}
     - buildingType: 3
-      gridPosition: {x: 37, y: 6}
+      gridPosition: {x: 42, y: 2}
+    - buildingType: 3
+      gridPosition: {x: 42, y: 6}
+    - buildingType: 3
+      gridPosition: {x: 39, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 39, y: 2}
     randomizeBuildOrder: 0
     buildGapRange: {x: 1.5, y: 5}
     positionJitter: 0
-    maxBarracks: 2
-    maxDarkBarracks: 2
-    maxSentries: 2
+    maxBarracks: 5
+    maxDarkBarracks: 5
+    maxSentries: 5
     troopUnlocks:
     - troop: {fileID: 11400000, guid: 7a374a17331a45a59ffac658c78ddb0a, type: 2}
       unlockTime: 0

@@ -75,6 +75,26 @@ public class EnemyTroopUnlock
     public bool Preferred => preferred;
 }
 
+[Serializable]
+public sealed class EnemyEngineerConfig
+{
+    public EngineerDefinition character;
+    [Min(0)] public float spawnDelay;
+    [Min(1), Tooltip("工程师生命按角色基础生命 × 1.1^(等级−1) 计算。")] public int engineerLevel = 1;
+    public int weaponIndex;
+    [Min(1)] public int weaponLevel = 1;
+    public bool useInnateSpell = true;
+    public SpellDefinition spell1;
+    public SpellDefinition spell2;
+
+    public SpellDefinition GetSpell(int slot, ResourceManager resources)
+    {
+        if (slot == 0)
+            return useInnateSpell && character && resources.TryGetSpell(character.InnateSpellId, out var innate) ? innate : null;
+        return slot == 1 ? spell1 : spell2;
+    }
+}
+
 /// <summary>
 /// 单支敌方队伍配置（队伍 2/4/6/8，最多 4 支）：
 /// 队伍 = 种族（决定建筑）→ 建筑（决定兵种）；经济按自己的增长曲线结算；
@@ -88,6 +108,8 @@ public class EnemyTeamConfig
     [Min(2)] public int teamId = 2;
     [Tooltip("种族 ID（与 RaceDefinition.Id 一致，决定可建建筑清单）")]
     public string raceId = string.Empty;
+
+    public EnemyEngineerConfig engineer = new EnemyEngineerConfig();
 
     [Header("经济")]
     [Min(0)] public int startGold = 200;

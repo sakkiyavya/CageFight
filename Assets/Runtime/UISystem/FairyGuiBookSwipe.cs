@@ -26,6 +26,7 @@ internal static class FairyGuiBookSwipe
         page.AddChild(sheet);
 
         int finger = -1;
+        float beganAt = 0;
         Vector2 origin = Vector2.zero;
         page.onTouchBegin.Add(context =>
         {
@@ -36,6 +37,7 @@ internal static class FairyGuiBookSwipe
             if (!new Rect(book.x, book.y - 12, book.width, book.height + 12).Contains(point)) return;
             finger = evt.touchId;
             origin = point;
+            beganAt = Time.unscaledTime;
             context.CaptureTouch();
         });
         page.onTouchEnd.Add(context =>
@@ -43,9 +45,12 @@ internal static class FairyGuiBookSwipe
             var evt = context.inputEvent;
             if (evt.touchId != finger || finger == -1) return;
             finger = -1;
-            if (active?.Invoke() == false) return;
+            if (active?.Invoke() == false || FairyGuiPointer.WasCanceled(evt.touchId)) return;
             Vector2 drag = book.parent.GlobalToLocal(evt.position) - origin;
-            if (Mathf.Abs(drag.x) < 55 || Mathf.Abs(drag.x) < Mathf.Abs(drag.y) * 1.35f) return;
+            // A deliberate short flick also turns a page. Diagonal scrolling stays with the list.
+            float distance = Mathf.Clamp(book.width * .05f, 36f, 64f);
+            if (Time.unscaledTime - beganAt < .22f) distance *= .7f;
+            if (Mathf.Abs(drag.x) < distance || Mathf.Abs(drag.x) < Mathf.Abs(drag.y) * 1.35f) return;
             Stage.inst.CancelClick(evt.touchId);
             int direction = drag.x < 0 ? 1 : -1;
             if (!canTurn(direction)) return;

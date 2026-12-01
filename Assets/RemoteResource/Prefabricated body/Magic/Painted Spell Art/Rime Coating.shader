@@ -3,7 +3,6 @@ Shader "CageFight/Rime Coating"
     Properties
     {
         [PerRendererData] _MainTex ("Unit sprite", 2D) = "white" {}
-        _FrostTex ("Baked rime", 2D) = "white" {}
         _Foot ("Foot and inverse height", Vector) = (0,0,1,0)
         _Cover ("Frost height", Float) = 0
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
@@ -24,7 +23,6 @@ Shader "CageFight/Rime Coating"
             #pragma fragment frag
             #pragma multi_compile _ ETC1_EXTERNAL_ALPHA
             #include "UnitySprites.cginc"
-            sampler2D _FrostTex;
             float4 _Foot;
             float _Cover;
             struct Interpolators { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float2 body : TEXCOORD1; };
@@ -37,18 +35,40 @@ Shader "CageFight/Rime Coating"
                 o.body = (p.xy - _Foot.xy) * _Foot.z;
                 return o;
             }
+            float ridge(float2 p,float2 a,float2 b,float w)
+            {
+                float2 v=b-a;
+                float u=saturate(dot(p-a,v)/dot(v,v));
+                return 1.-smoothstep(w*.23,w,length(p-a-u*v));
+            }
+            float frond(float2 p,float2 root,float2 v)
+            {
+                float2 n=float2(-v.y,v.x);
+                float a=ridge(p,root,root+v,.008);
+                [unroll]for(int j=1;j<=3;j++){
+                    float k=j*.20;
+                    float2 branch=root+v*k;
+                    a=max(a,ridge(p,branch,branch+(.24-.023*j)*v+n*(.17-.02*j),.005));
+                    a=max(a,ridge(p,branch+.04*v,branch+(.22-.02*j)*v-n*(.17-.023*j),.005));
+                }
+                return a;
+            }
             fixed4 frag(Interpolators i) : SV_Target
             {
-                fixed4 sprite = SampleSpriteTexture(i.uv);
-                float2 texel = (float2(124,384) + i.body * 150.0) / 512.0;
-                fixed noise = tex2D(_FrostTex, clamp(texel, float2(.025,.53), float2(.47,.97))).a;
-                float height = _Cover * .56 + (noise - .3) * .24;
-                float fill = saturate((height - i.body.y) * 26.0);
-                float lum = dot(sprite.rgb, fixed3(.27,.55,.18));
-                fixed3 ice = lerp(fixed3(.13,.39,.49), fixed3(.80,.96,.97), saturate(lum * 1.2 + noise * .82));
-                ice += fixed3(.09,.12,.12) * (1.0 - fill);
-                fixed alpha = sprite.a * fill * saturate(_Cover * 7.0) * .94;
-                return fixed4(ice * alpha,alpha);
+                fixed4 sprite=SampleSpriteTexture(i.uv);
+                float2 p=i.body;
+                float crest=_Cover*.56+.035*sin(p.x*23.+1.2)+.019*sin(p.x*41.);
+                float fill=smoothstep(-.008,.043,crest-p.y);
+                float grain=frac(sin(dot(floor(p*246.),float2(19.731,12.971)))*14375.39);
+                float veins=frond(p,float2(-.14,.028),float2(.20,.39));
+                veins=max(veins,frond(p,float2(.18,.045),float2(-.13,.48)));
+                float pearl=smoothstep(.935,1.,grain)*.37;
+                float front=saturate(1.-abs(crest-p.y-.023)/.035);
+                float lum=dot(sprite.rgb,fixed3(.27,.55,.18));
+                fixed3 ice=lerp(fixed3(.18,.46,.53),fixed3(.76,.94,.92),
+                    saturate(.24+.37*lum+.61*veins+pearl+.29*front));
+                float a=sprite.a*fill*saturate(_Cover*8.)*saturate(.44+.37*veins+.20*pearl+.17*front);
+                return fixed4(ice*a,a);
             }
             ENDCG
         }

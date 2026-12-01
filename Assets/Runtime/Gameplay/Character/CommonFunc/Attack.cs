@@ -48,7 +48,7 @@ public class Attack : BehaviourBase
             prop.target.GetComponent<CharacterHealth>();
         BuildingHealth buildingHealth = prop.target.GetComponent<BuildingHealth>();
 
-        if ((targetHealth == null && buildingHealth == null) ||
+        if ((targetHealth == null && buildingHealth == null && !prop.target.TryGetComponent<EngineerController>(out _)) ||
             (targetHealth != null && targetHealth.IsDead()) ||
             (buildingHealth != null && buildingHealth.IsDead()))
         {

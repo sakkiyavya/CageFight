@@ -1,8 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class ThunderLanceSpell : HeldEngineerSpell, ISpellLandingPoint
+public sealed class ThunderLanceSpell : HeldEngineerSpell, ISpellLandingPoint, ISpellRangePreview
 {
+    public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
+    {
+        area = SpellRangeGeometry.Lane(AimOrigin(caster), landing, Width);
+    }
+
     enum Phase { Idle, Held, Locked, Windup, Strike }
     const float Windup = .28f;
     const float Lifetime = .52f;
@@ -126,7 +131,7 @@ public sealed class ThunderLanceSpell : HeldEngineerSpell, ISpellLandingPoint
         started = Time.time;
         Physics2D.OverlapBox((origin + end) * .5f, new Vector2(distance, Width),
             Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg, filter, overlaps);
-        int power = EngineerSpellCaster.ScaleDirectSpellDamage(baseDamage);
+        int power = EngineerSpellCaster.ScaleDirectSpellDamage(caster.Side, baseDamage);
         foreach (var collider in overlaps)
         {
             if (!collider) continue;

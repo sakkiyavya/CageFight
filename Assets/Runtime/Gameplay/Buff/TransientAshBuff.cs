@@ -115,20 +115,11 @@ internal class TransientAshState : MonoBehaviour
 
     private GameObjectProperty prop;
     private CharacterHealth health;
-    private SpriteRenderer[] renderers;
-    private Color[] originalColors;
-    private float breathSpeed = 2f;
-    private float breathStrength = 0.3f;
-    private Color breathColor = new Color(0.3f, 1f, 0.45f, 1f);
 
     private void Awake()
     {
         prop = GetComponent<GameObjectProperty>();
         health = GetComponent<CharacterHealth>();
-        renderers = GetComponentsInChildren<SpriteRenderer>(true);
-        originalColors = new Color[renderers.Length];
-        for (int i = 0; i < renderers.Length; i++)
-            originalColors[i] = renderers[i].color;
     }
 
     /// <summary>
@@ -144,9 +135,6 @@ internal class TransientAshState : MonoBehaviour
         bool isFirstLayer = layers.Count == 0;
         if (isFirstLayer)
         {
-            breathSpeed = source.BreathSpeed;
-            breathStrength = source.BreathStrength;
-            breathColor = source.BreathColor;
         }
 
         int tempHp = Mathf.Max(1, Mathf.RoundToInt(prop.BaseMaxHp * source.GetTotalPercent(prop)));
@@ -203,8 +191,6 @@ internal class TransientAshState : MonoBehaviour
             enabled = false;
             return;
         }
-
-        UpdateBreathing();
     }
 
     private void RemoveAt(int index)
@@ -220,28 +206,6 @@ internal class TransientAshState : MonoBehaviour
 
         if (layers.Count == 0)
             enabled = false;
-    }
-
-    /// <summary>
-    /// 驱动绿色渐变呼吸灯：以正弦波在原始颜色与绿色之间往复混合，层数多少不影响表现。
-    /// </summary>
-    private void UpdateBreathing()
-    {
-        if (renderers == null || renderers.Length == 0)
-            return;
-
-        float wave = 0.5f + 0.5f * Mathf.Sin(Time.time * breathSpeed * Mathf.PI * 2f);
-        float strength = breathStrength * wave;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] == null)
-                continue;
-
-            Color color = Color.Lerp(originalColors[i], breathColor, strength);
-            color.a = originalColors[i].a;
-            renderers[i].color = color;
-        }
     }
 
     private void OnDisable()
@@ -266,14 +230,5 @@ internal class TransientAshState : MonoBehaviour
         }
 
         layers.Clear();
-
-        if (renderers == null)
-            return;
-
-        for (int i = 0; i < renderers.Length; i++)
-        {
-            if (renderers[i] != null)
-                renderers[i].color = originalColors[i];
-        }
     }
 }

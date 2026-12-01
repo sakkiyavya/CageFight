@@ -346,6 +346,15 @@ MonoBehaviour:
   enemyTeams:
   - teamId: 2
     raceId: mouse_race_1
+    engineer:
+      character: {fileID: 11400000, guid: 0e359c575c3bb31408b11a6003834e75, type: 2}
+      spawnDelay: 18
+      engineerLevel: 4
+      weaponIndex: 1
+      weaponLevel: 3
+      useInnateSpell: 0
+      spell1: {fileID: 0}
+      spell2: {fileID: 0}
     startGold: 2000
     baseGoldPerSecond: 100
     incomeGrowth:

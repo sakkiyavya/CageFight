@@ -103,13 +103,10 @@ internal class BlindState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
-    private const string IconVisualPrefabKey = "UnitVisualFollower"; // 图标视觉预制体资源键（池化生成）。
-    private UnitVisualFollower blindFollower;   // 图标视觉（池化跟随对象）。
     private float yOffset = 2f;
     private float firstMissPercent = 0.08f;
     private float missDecayPercent = 0.01f;
     private float maxMissPercent = 0.36f;
-    private bool warnedMissingSprite;   // 是否已输出过图像缺失警告（一次性）。
 
     private void Awake()
     {
@@ -132,7 +129,6 @@ internal class BlindState : MonoBehaviour
             firstMissPercent = source.FirstMissPercent;
             missDecayPercent = source.MissDecayPercent;
             maxMissPercent = source.MaxMissPercent;
-            CreateIcon(source.BlindSpriteKey);
         }
 
         // 第 n 层（n = layers.Count + 1）未命中率 = 首层 - (n-1) × 递减；低于 0 记为 0（8 层后不再增加）。
@@ -193,60 +189,6 @@ internal class BlindState : MonoBehaviour
         prop.missChance = Mathf.Max(prop.baseMissChance, bonus);
     }
 
-    /// <summary>
-    /// 创建图标（子级 SpriteRenderer），位于单位重心 y 轴上方 yOffset 处，静态显示。
-    /// </summary>
-    private void CreateIcon(string spriteKey)
-    {
-        DestroyIcon();
-
-        SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(true);
-
-        Sprite sprite = null;
-        if (!string.IsNullOrEmpty(spriteKey) && ResourceManager.Instance != null)
-            sprite = ResourceManager.Instance.GetSprite(spriteKey);
-        if (sprite == null)
-        {
-            if (!warnedMissingSprite)
-            {
-                warnedMissingSprite = true;
-                Debug.LogWarning($"[BlindDebuff] 精灵资源 {spriteKey} 未加载，目盲图标无法显示。", this);
-            }
-            return;
-        }
-
-        GameObject prefab = ResourceManager.Instance.GetGameObject(IconVisualPrefabKey);
-        if (prefab == null)
-            return;
-
-        GameObject go = GameObjectPool.Instance.Get(prefab);
-        if (go == null)
-            return;
-
-        UnitVisualFollower follower = go.GetComponent<UnitVisualFollower>();
-        if (follower == null)
-        {
-            // 预制体已预配置 UnitVisualFollower（正式池化表现模块）；缺失时归还并安全失败。
-            GameObjectPool.Instance.Release(go);
-            return;
-        }
-
-        SpriteRenderer iconRenderer = go.GetComponent<SpriteRenderer>();
-        if (iconRenderer != null)
-        {
-            iconRenderer.sprite = sprite;
-            iconRenderer.color = Color.white;
-            if (renderers != null && renderers.Length > 0)
-            {
-                iconRenderer.sortingLayerID = renderers[0].sortingLayerID;
-                iconRenderer.sortingOrder = renderers[0].sortingOrder + 1;
-            }
-        }
-
-        follower.Init(gameObject, new Vector3(0f, yOffset, 0f), 0f, 1f, 1f);
-        blindFollower = follower;
-    }
-
     private void RemoveAt(int index)
     {
         var layer = layers[index];
@@ -258,7 +200,6 @@ internal class BlindState : MonoBehaviour
         if (layers.Count == 0)
         {
             prop.missChance = prop.baseMissChance;
-            DestroyIcon();
             enabled = false;
         }
     }
@@ -272,16 +213,7 @@ internal class BlindState : MonoBehaviour
 
         if (prop != null && layers.Count > 0)
             prop.missChance = prop.baseMissChance;
-        DestroyIcon();
         layers.Clear();
     }
 
-    private void DestroyIcon()
-    {
-        if (blindFollower != null)
-        {
-            blindFollower.Finish();
-            blindFollower = null;
-        }
-    }
 }

@@ -70,7 +70,7 @@ public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInst
         foreach (var collider in hits)
         {
             var target = collider.GetComponentInParent<GameObjectProperty>();
-            if (!target || target.isDead || target.side == side || !targets.Add(target)) continue;
+            if (!target || target.isDead || TeamRules.IsSameAlliance(target.side, side) || !targets.Add(target)) continue;
             if (target.TryGetComponent<CharacterHealth>(out var health) && health.ApplyBuff(paralysisBuff))
             {
                 var state = target.GetComponent<ParalysisState>();

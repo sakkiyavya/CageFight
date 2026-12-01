@@ -18,10 +18,16 @@ public sealed class TeamCommander : MonoBehaviour
     private const float DarkBarracksChance = 0.4f;   // 扩兵营时选择黑暗兵营的概率（普通/黑暗混搭）。
 
     private static readonly Dictionary<int, TeamCommander> Commanders = new Dictionary<int, TeamCommander>();
+    internal static Dictionary<int, TeamCommander>.ValueCollection ActiveTeams => Commanders.Values;
 
     private EnemyTeamConfig _config;
     private StageConfig _stageConfig;
     private float _startTime;
+    private EnemyEngineerAI _engineer;
+    private bool _engineerSpawnAttempted;
+    public EngineerController Engineer => _engineer ? _engineer.Controller : null;
+    internal int EngineerWeaponLevel => Mathf.Max(1, _config?.engineer?.weaponLevel ?? 1) + GlobalRuleManager.EnemyLevelBonus;
+    internal int EngineerSpellLevel => Mathf.Max(1, _stageConfig.enemyAttackMagicLevel + GlobalRuleManager.EnemyLevelBonus);
 
     private float _gold;
     private readonly Dictionary<object, int> _upkeepSources = new Dictionary<object, int>();
@@ -122,6 +128,17 @@ public sealed class TeamCommander : MonoBehaviour
         Commanders[TeamId] = this;
     }
 
+    internal static void CollectHostileEngineers(int side, List<GameObjectProperty> targets)
+    {
+        var player = EngineerController.HostilePlayerFor(side);
+        if (player) targets.Add(player);
+        foreach (var commander in Commanders.Values)
+        {
+            if (!TeamRules.IsSameAlliance(side, commander.TeamId) && commander.Engineer)
+                targets.Add(commander.Engineer.GetComponent<GameObjectProperty>());
+        }
+    }
+
     private void UnregisterTeam()
     {
         if (TeamId >= 0 && Commanders.TryGetValue(TeamId, out TeamCommander existing) && existing == this)
@@ -136,6 +153,9 @@ public sealed class TeamCommander : MonoBehaviour
 
     private void ClearRound()
     {
+        if (_engineer && GameObjectPool.Instance) GameObjectPool.Instance.Release(_engineer.gameObject);
+        _engineer = null;
+        _engineerSpawnAttempted = false;
         foreach (var barracks in _barracks)
             if (barracks != null) barracks.ProductionCompleted -= OnProductionCompleted;
         _plannedTroops.Clear();
@@ -273,11 +293,18 @@ public sealed class TeamCommander : MonoBehaviour
         // 2. 清理失效对象，把完工建筑转入活跃列表。
         Sweep();
         RefreshArmySnapshot();
+        var loadout = _config.engineer;
+        if (loadout?.character && !_engineerSpawnAttempted && LevelTime >= loadout.spawnDelay)
+        {
+            _engineerSpawnAttempted = true;
+            _engineer = EnemyEngineerAI.Spawn(this, _config, _stageConfig);
+        }
 
         // 3. 一次扫描同时得到阵地威胁值与玩家主力定位（避免重复遍历网格）。
         EvaluatePlayerPresence(out float threat, out TroopTag dominantPlayerTag);
         float danger = Mathf.Max(0f, threat - _friendlyDefense);
         _defending = danger > 0f && danger >= _config.threatThreshold * (_defending ? 0.65f : 1f);
+        if (_engineer) _engineer.Think(this, _gold, _defending);
 
         // 5. 生产优先：先让完工兵营开训（训练消耗净收入、优先于盖新房），
         //    按“克制主力 > 兵种多样性 > 随机”选择兵种；同一 tick 同步开训 = 天然波次。

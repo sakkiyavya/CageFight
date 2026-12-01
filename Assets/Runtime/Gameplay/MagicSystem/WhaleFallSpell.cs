@@ -2,8 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(WhaleFallVisual))]
-public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpellWarningAnchor
+public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpellWarningAnchor, ISpellRangePreview
 {
+    public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
+    {
+        area.shape = SpellRangeShape.Lane;
+    }
+
     enum Phase { Idle, Held, Locked, Windup, Breach }
     internal const float RiseTime = .76f;
     internal const float TailDrop = 1.84f;
@@ -179,7 +184,7 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
 
     void ApplyHits(bool breach)
     {
-        int power = EngineerSpellCaster.ScaleDirectSpellDamage(breach ? breachDamage : tailDamage);
+        int power = EngineerSpellCaster.ScaleDirectSpellDamage(side, breach ? breachDamage : tailDamage);
         foreach (var collider in contacts)
         {
             if (!collider) continue;

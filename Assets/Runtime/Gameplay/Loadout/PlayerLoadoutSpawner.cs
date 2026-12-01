@@ -80,15 +80,16 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
             spawnRot = Quaternion.identity;
         }
 
+        controller.AssignControl(null);
         controller.PlaceAtSpawn(spawnPos, spawnRot);
 
         // 等级上下文注入：出战单位按玩家成长等级结算 Buff 等级（队伍固定为 1）。
         GameObjectProperty engineerProp = spawnedEngineer.GetComponent<GameObjectProperty>();
-        if (engineerProp != null && UserGlobalInfo.Instance != null)
+        if (engineerProp != null)
         {
             engineerProp.side = 1;
-            engineerProp.defenseMagicLevel = Mathf.Max(1, UserGlobalInfo.Instance.DefenseMagicLevel);
-            engineerProp.attackMagicLevel = Mathf.Max(1, UserGlobalInfo.Instance.AttackMagicLevel);
+            engineerProp.defenseMagicLevel = UserGlobalInfo.Instance ? Mathf.Max(1, UserGlobalInfo.Instance.DefenseMagicLevel) : 1;
+            engineerProp.attackMagicLevel = UserGlobalInfo.Instance ? Mathf.Max(1, UserGlobalInfo.Instance.AttackMagicLevel) : 1;
         }
 
         // 图鉴“获得”标记：玩家出战该工程师即视为已获得，解锁对应图鉴。

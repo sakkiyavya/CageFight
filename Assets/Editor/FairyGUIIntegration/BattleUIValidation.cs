@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -192,23 +193,26 @@ public static class BattleUIValidation
             {
                 if (fsm.CurrentStateEnum != GameState.Gameplay || View("BattleHUD") == null) return;
                 Check(View("BattleJoystick") != null, "Published joystick attaches during gameplay");
-                Check(View("BattleHUD").numChildren > 40, "Published HUD retains battle controls and cost labels");
-                Check(View("BattleHUD").numChildren >= 48, "HUD retains migrated graphics alongside the new fan controls");
+                foreach (var name in new[] { "CampButton_4", "DarkCampButton_1", "Tower_7", "BuildMain", "FanPlate",
+                    "SpellFrame1", "SpellFrame2", "SpellFrame3", "CooldownText1", "CooldownText2", "CooldownText3" })
+                    Check(View("BattleHUD").GetChild(name) != null, name + " is present in the battle HUD");
                 Check(View("BattleHUD").GetChildren().OfType<GImage>().All(g=>g.texture != null), "Every published HUD image resolves its package resource");
                 Check(UIPackage.GetByName("Battle").GetItem("designSpellAtlas")!=null,"Spell sheet is exported for runtime icon replacement");
                 var preview = UIPackage.CreateObject("Battle","BattleHUD").asCom;
                 Check(preview.GetController("BattlePreview").selectedIndex == 0, "Editor opens the clean Default preview state");
-                var catcher = preview.GetChildren().First(c=>c.name.StartsWith("GlobalRuleClickCatcher_"));
-                Check(catcher.alpha == 0, "Hidden full-screen input catcher does not cover the editor preview");
+                Check(!preview.GetChildren().Any(c => c.name.StartsWith("GlobalRuleClickCatcher_")),
+                    "Editor preview excludes the retired full-screen input catcher");
                 preview.Dispose();
                 Check(View("BattleHUD").touchable, "The published HUD owns its controls");
                 float textScale=Mathf.Min(Screen.safeArea.width*GRoot.inst.width/Screen.width/1920f,
                     Screen.safeArea.height*GRoot.inst.height/Screen.height/824f);
-                foreach(string name in new[]{"CoinCount_26","CoinPerSecond_27"})
+                foreach (var counter in new[] { (Name: "CoinCount_26", FontSize: 37), (Name: "CoinPerSecond_27", FontSize: 28) })
                 {
-                    var label=View("BattleHUD").GetChild(name).asTextField;
-                    Check(label.textFormat.size==Mathf.Max(1,Mathf.RoundToInt(26*textScale)),name+" uses the authored font size");
-                    Check(label.align==AlignType.Center&&label.verticalAlign==VertAlignType.Middle,name+" stays centered");
+                    var label = View("BattleHUD").GetChild(counter.Name).asTextField;
+                    Check(label.textFormat.size == Mathf.Max(1, Mathf.RoundToInt(counter.FontSize * textScale)),
+                        counter.Name + " uses the authored font size");
+                    Check(label.align == AlignType.Left && label.verticalAlign == VertAlignType.Middle,
+                        counter.Name + " stays aligned with the resource bar");
                 }
                 foreach(string name in new[]{"Text__TMP__29","Text__TMP__31"})
                     Check(View("BattleHUD").GetChild(name).asTextField.textFormat.size==Mathf.Max(1,Mathf.RoundToInt(18*textScale)),name+" keeps a single-line caption font size");
@@ -265,7 +269,8 @@ public static class BattleUIValidation
             {
                 var hud = View("BattleHUD");
                 if (!barracks.IsCompleted || !sentry.IsCompleted) return;
-                Check(int.TryParse(hud.GetChild("CoinCount_26").text, out int shownCoins) &&
+                Check(int.TryParse(hud.GetChild("CoinCount_26").text, NumberStyles.Number,
+                    CultureInfo.InvariantCulture, out int shownCoins) &&
                     shownCoins == Coins.Instance.CurrentCoins && shownCoins >= expectedCoins,
                     "HUD balance reflects construction charges and subsequent income");
                 Check(barracks.gameObject.activeInHierarchy && sentry.gameObject.activeInHierarchy,

@@ -60,6 +60,15 @@ MonoBehaviour:
   enemyTeams:
   - teamId: 2
     raceId: Cat
+    engineer:
+      character: {fileID: 11400000, guid: c745029733633a44e87fab2ab0c8d4c9, type: 2}
+      spawnDelay: 12
+      engineerLevel: 20
+      weaponIndex: 2
+      weaponLevel: 16
+      useInnateSpell: 0
+      spell1: {fileID: 0}
+      spell2: {fileID: 0}
     startGold: 7850
     baseGoldPerSecond: 180
     incomeGrowth:
@@ -82,16 +91,34 @@ MonoBehaviour:
       gridPosition: {x: 57, y: 3}
     - buildingType: 1
       gridPosition: {x: 55, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 54, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 52, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 51, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 49, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 48, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 46, y: 6}
     - buildingType: 3
-      gridPosition: {x: 49, y: 4}
+      gridPosition: {x: 44, y: 4}
     - buildingType: 3
-      gridPosition: {x: 49, y: 2}
+      gridPosition: {x: 44, y: 2}
+    - buildingType: 3
+      gridPosition: {x: 44, y: 6}
+    - buildingType: 3
+      gridPosition: {x: 42, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 42, y: 2}
     randomizeBuildOrder: 0
     buildGapRange: {x: 1.5, y: 5}
     positionJitter: 1
-    maxBarracks: 3
-    maxDarkBarracks: 0
-    maxSentries: 2
+    maxBarracks: 4
+    maxDarkBarracks: 5
+    maxSentries: 5
     troopUnlocks:
     - troop: {fileID: 11400000, guid: b04f301f7bbf438cb2ae8ead33256617, type: 2}
       unlockTime: 0

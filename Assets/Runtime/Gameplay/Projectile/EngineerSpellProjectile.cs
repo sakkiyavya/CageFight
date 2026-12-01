@@ -2,8 +2,15 @@ using UnityEngine;
 
 [RequireComponent(typeof(DamageSource))]
 /// <summary>由对象池复用的工程师抛射法术实例，命中数据继承施法工程师阵营。</summary>
-public sealed class EngineerSpellProjectile : MonoBehaviour, IEngineerAimedSpellInstance
+public sealed class EngineerSpellProjectile : MonoBehaviour, IEngineerAimedSpellInstance, ISpellRangePreview
 {
+    public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
+    {
+        var hitbox = GetComponent<BoxCollider2D>();
+        float reach = hitbox ? Vector2.Scale(hitbox.size, transform.lossyScale).magnitude * .5f : .5f;
+        area = SpellRangeGeometry.Lane(caster.ShootPoint, landing, reach * 2f);
+    }
+
     [SerializeField, Min(0)] private int damage = 20;
     [SerializeField] private float spinSpeed = 720f;
     [SerializeField] private float repel;
@@ -66,7 +73,7 @@ public sealed class EngineerSpellProjectile : MonoBehaviour, IEngineerAimedSpell
 
         source.damage.side = caster.Side;
         source.damage.source = caster.gameObject;
-        source.damage.initialDamage = EngineerSpellCaster.ScaleDirectSpellDamage(damage);   // 总等级跟随：1.1^(总等级-1)。
+        source.damage.initialDamage = EngineerSpellCaster.ScaleDirectSpellDamage(caster.Side, damage);   // 总等级跟随：1.1^(总等级-1)。
         source.damage.finalDamage = 0;
         source.damage.target = null;
         source.damage.type = damageType;

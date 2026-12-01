@@ -6,18 +6,15 @@ public sealed class IceCoatingVisual : MonoBehaviour
     static readonly int MainTexture = Shader.PropertyToID("_MainTex");
     static readonly int Foot = Shader.PropertyToID("_Foot");
     static readonly int Cover = Shader.PropertyToID("_Cover");
-    static readonly Rect Left = new Rect(2, 257, 86, 108);
-    static readonly Rect Right = new Rect(94, 257, 96, 108);
     SpriteRenderer body, coating;
     BoxCollider2D hitBox;
     GameObjectProperty owner;
-    Material shellMaterial;
     MaterialPropertyBlock properties;
     SpellVfxMesh shell;
     float amount, desired, transition, nextDraw;
     bool sealedIce, opening;
 
-    public void Prepare(Material frost, Material atlas)
+    public void Prepare(Material frost)
     {
         if (coating) return;
         owner = GetComponent<GameObjectProperty>();
@@ -31,7 +28,6 @@ public sealed class IceCoatingVisual : MonoBehaviour
         coating.sharedMaterial = frost;
         coating.enabled = false;
         properties = new MaterialPropertyBlock();
-        shellMaterial = atlas;
     }
 
     public void SetState(int iceLayers, bool frozen)
@@ -88,24 +84,29 @@ public sealed class IceCoatingVisual : MonoBehaviour
         if (desired == 0f && amount == 0f && !opening) enabled = false;
     }
 
+    static readonly int Ice=Shader.PropertyToID("_Ice");
+    MaterialPropertyBlock shellParams;
     void DrawShell(Vector3 foot, float height, float width)
     {
         float age = Time.time - transition;
         if (opening && age >= .34f) opening = false;
         if (!sealedIce && !opening) { shell?.Hide(); return; }
-        if (shell == null) shell = new SpellVfxMesh(transform, shellMaterial, body, 2, initialCapacity: 12);
+        if (shell == null) {
+            shell = new SpellVfxMesh(transform, StatusArt.Ice, body, 2, initialCapacity: 6);
+            shellParams=new MaterialPropertyBlock();
+        }
         shell.SetSorting(body.sortingLayerID, body.sortingOrder + 2);
         float split = opening ? Mathf.SmoothStep(0f, 1f, age / .34f) : 1f - Mathf.SmoothStep(0f, 1f, age / .16f);
         float h = height * .56f;
         float w = Mathf.Clamp(width * 1.2f, height * .49f, height * .88f);
         float alpha = opening ? 1f - split * split : 1f - .50f * split;
-        float gap = w * split * (opening ? .38f : .23f);
-        float lift = opening ? (.13f * Mathf.Sin(split * Mathf.PI) - .09f * split) * h : 0f;
-        foot += Vector3.up * (lift - .015f * height);
-        h *= opening ? 1f - .32f * split : 1f - .3f * split;
         shell.Begin();
-        AncientIceVisual.Tile(shell, Left, foot + Vector3.left * (w * 35f / 156f + gap), w * 86f / 156f, h, alpha);
-        AncientIceVisual.Tile(shell, Right, foot + Vector3.right * (w * 30f / 156f + gap), w * 96f / 156f, h, alpha);
+        Vector3 left=foot-Vector3.right*w*.78f-Vector3.up*h*.05f;
+        Vector3 right=left+Vector3.right*w*1.56f;
+        Vector3 up=Vector3.up*h*1.36f;
+        shell.TexturedQuad(left,left+up,right+up,right,0,1,0,1,Color.white);
+        shellParams.SetVector(Ice,new Vector4(split,opening?1:0,alpha,age));
+        shell.SetProperties(shellParams);
         shell.Submit();
     }
 

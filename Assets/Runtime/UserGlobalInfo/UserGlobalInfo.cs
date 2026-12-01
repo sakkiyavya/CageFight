@@ -462,15 +462,30 @@ public sealed class UserGlobalInfo : MonoBehaviour
         return SetNonNegativeValue(ref data.diamondCount, value, nameof(DiamondCount));
     }
 
-    internal bool TryUpgradeEngineerWeapon(int expectedLevel, int cost)
+    internal bool TryWorkshopUpgrade(WorkshopUpgrade item, int expectedLevel, long quotedCost)
     {
-        var profile = Data;
-        if (profile.engineerWeaponLevel != expectedLevel || expectedLevel == int.MaxValue ||
-            cost <= 0 || profile.goldBarCount < cost)
+        if (quotedCost < 0 || quotedCost > int.MaxValue || expectedLevel == int.MaxValue ||
+            quotedCost != WorkshopPrices.GetCost(item, expectedLevel))
             return false;
 
-        profile.goldBarCount -= cost;
-        profile.engineerWeaponLevel++;
+        var profile = Data;
+        switch (item)
+        {
+            case WorkshopUpgrade.Barracks: return ApplyWorkshopUpgrade(ref profile.barracksLevel, ref profile.goldBarCount, expectedLevel, (int)quotedCost);
+            case WorkshopUpgrade.DarkBarracks: return ApplyWorkshopUpgrade(ref profile.darkBarracksLevel, ref profile.goldBarCount, expectedLevel, (int)quotedCost);
+            case WorkshopUpgrade.Sentry: return ApplyWorkshopUpgrade(ref profile.sentryTowerLevel, ref profile.goldBarCount, expectedLevel, (int)quotedCost);
+            case WorkshopUpgrade.Weapon: return ApplyWorkshopUpgrade(ref profile.engineerWeaponLevel, ref profile.goldBarCount, expectedLevel, (int)quotedCost);
+            case WorkshopUpgrade.AttackMagic: return ApplyWorkshopUpgrade(ref profile.attackMagicLevel, ref profile.diamondCount, expectedLevel, (int)quotedCost);
+            case WorkshopUpgrade.DefenseMagic: return ApplyWorkshopUpgrade(ref profile.defenseMagicLevel, ref profile.diamondCount, expectedLevel, (int)quotedCost);
+            default: return false;
+        }
+    }
+
+    private bool ApplyWorkshopUpgrade(ref int level, ref int balance, int expectedLevel, int cost)
+    {
+        if (level != expectedLevel || balance < cost) return false;
+        balance -= cost;
+        level++;
         Changed?.Invoke();
         return true;
     }

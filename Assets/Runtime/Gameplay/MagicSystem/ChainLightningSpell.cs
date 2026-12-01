@@ -1,8 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellInstance, ISpellUnitTarget
+public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellInstance, ISpellUnitTarget, ISpellRangePreview
 {
+    public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
+    {
+        area.radii = SpellWarningFootprint.GroundRadii(jumpRange);
+    }
+
     const int MaxHits = 4;
     const float JumpDelay = .16f;
     const float AimTolerance = .55f;
@@ -174,7 +179,7 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
         hit.Add(unit);
         var contact = new Contact(unit, position);
         links[count] = new Link { From = from, To = contact, Started = Time.time, ShieldFacing = shieldFacing };
-        int damage = EngineerSpellCaster.ScaleDirectSpellDamage(
+        int damage = EngineerSpellCaster.ScaleDirectSpellDamage(side,
             Mathf.RoundToInt(baseDamage * Mathf.Pow(damageRetention, count)));
         count++;
         canJump = count < MaxHits;

@@ -27,6 +27,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
     private GComponent _shopView;
     private GObject _shopBackground;
+    private GComponent _shopInputSurface;
     private GComponent _shopShell;
     private Rect _lastSafeArea;
     private float _layoutExtraHeight;
@@ -42,6 +43,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
     /// <summary>True while the FairyGUI shop is attached to GRoot.</summary>
     public static bool IsOpen => _instance != null && _instance._shopVisible;
+    internal static bool CoversMenu => _instance != null && _instance._shopView?.onStage == true;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -202,6 +204,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             if (shell == null)
                 throw new InvalidOperationException("CommonShell component was not found in Shop/Main.");
 
+            _shopInputSurface = new GComponent { name = "ShopInputSurface", opaque = true };
+            _shopView.AddChildAt(_shopInputSurface, 0);
             _shopBackground = shell.GetChild("Background");
             _shopShell = shell;
             shell.SetXY(0, 0);
@@ -276,25 +280,18 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             return;
 
         var rootSize = new Vector2(GRoot.inst.width, GRoot.inst.height);
-        Rect safePixels = Screen.safeArea;
-        if (_lastRootSize == rootSize && _lastSafeArea == safePixels)
+        Rect safe = FairyGuiViewport.RootSafe;
+        if (safe.width <= 0 || safe.height <= 0 || (_lastRootSize == rootSize && _lastSafeArea == safe))
             return;
-
         _lastRootSize = rootSize;
-        _lastSafeArea = safePixels;
-        float pixelToRootX = rootSize.x / Mathf.Max(1, Screen.width);
-        float pixelToRootY = rootSize.y / Mathf.Max(1, Screen.height);
-        Rect safe = new Rect(safePixels.x * pixelToRootX,
-            (Screen.height - safePixels.yMax) * pixelToRootY,
-            safePixels.width * pixelToRootX, safePixels.height * pixelToRootY);
-        if (safe.width <= 0 || safe.height <= 0)
-            safe = new Rect(0, 0, rootSize.x, rootSize.y);
+        _lastSafeArea = safe;
 
         float contentScale = Mathf.Min(safe.width / DesignWidth, safe.height / DesignHeight);
         _layoutExtraHeight = Mathf.Max(0, safe.height / contentScale - DesignHeight);
         _shopView.SetScale(contentScale, contentScale);
         _shopView.SetXY(safe.x + (safe.width - DesignWidth * contentScale) * 0.5f, safe.y);
-        PositionResponsiveContent();
+        _shopInputSurface.SetXY(-_shopView.x / contentScale, -_shopView.y / contentScale);
+        _shopInputSurface.SetSize(rootSize.x / contentScale, rootSize.y / contentScale);
         // Convert from the viewport into the actual nested parent coordinates.
         // Main/CommonShell can have an authored offset; centering only against
         // the design dimensions leaves that offset as a visible screen-edge gap.
@@ -315,6 +312,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
         // Header stays at the safe-area top. The counter follows the bottom,
         // while navigation and merchandise use the additional tablet height.
+        var homeTabs = _shopShell.GetChild("HomeTabBar");
+        if (homeTabs != null) homeTabs.y = 174f + _layoutExtraHeight * .5f;
         GObject counter = _shopShell.GetChild("Counter");
         if (counter != null)
             counter.y = 322 + _layoutExtraHeight;

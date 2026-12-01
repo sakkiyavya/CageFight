@@ -136,7 +136,7 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
         visuals.localScale = new Vector3(InverseScale(scale.x), InverseScale(scale.y), 1);
         visuals.rotation = Quaternion.identity;
 
-        if (!flying && now >= nextAttack && now >= nextSearch)
+        if (!owner.IsStunned && !flying && now >= nextAttack && now >= nextSearch)
         {
             nextSearch = now + Tuning.scanInterval;
             struck.Clear();

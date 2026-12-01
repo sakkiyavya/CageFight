@@ -422,8 +422,6 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     {
         bool master = GlobalRuleManager.IsMasterMode;
         _view.GetChild("ModeButton").asButton.selected = master;
-        GObject oldLabel = _view.GetChild("ModeLabel");
-        if (oldLabel != null) oldLabel.visible = false;
         if (_lastProgressMaster != master)
         {
             RefreshProgressVisuals();
@@ -450,14 +448,11 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private void FitToScreen()
     {
         GRoot root = GRoot.inst;
-        Rect pixels = Screen.safeArea;
-        Vector2 size = new Vector2(root.width, root.height);
-        if (_lastSize == size && _lastSafe == pixels) return;
+        Rect safe = FairyGuiViewport.RootSafe;
+        Vector2 size = root.size;
+        if (safe.width <= 0 || safe.height <= 0 || (_lastSize == size && _lastSafe == safe)) return;
         _lastSize = size;
-        _lastSafe = pixels;
-        float rx = root.width / Mathf.Max(1, Screen.width), ry = root.height / Mathf.Max(1, Screen.height);
-        Rect safe = new Rect(pixels.x * rx, (Screen.height - pixels.yMax) * ry, pixels.width * rx, pixels.height * ry);
-        if (safe.width <= 0 || safe.height <= 0) safe = new Rect(0, 0, root.width, root.height);
+        _lastSafe = safe;
         // Fit the authored canvas in the safe area and keep the close button inset from the viewport edge.
         float designWidth = _view.sourceWidth > 0 ? _view.sourceWidth : 1920f;
         float designHeight = _view.sourceHeight > 0 ? _view.sourceHeight : 824f;
@@ -467,7 +462,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             safe.y + (safe.height - designHeight * scale) / 2);
 
         var backButton = _view.GetChild("Back");
-        float rightEdge = _view.GlobalToLocal(root.LocalToGlobal(new Vector2(root.width, 0))).x;
+        float rightEdge = _view.GlobalToLocal(root.LocalToGlobal(new Vector2(safe.xMax, 0))).x;
         backButton.x = rightEdge - _backRightInset - backButton.width;
         FitViewportBackground(_view);
     }

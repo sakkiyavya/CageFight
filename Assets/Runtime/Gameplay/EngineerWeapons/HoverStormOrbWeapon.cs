@@ -135,7 +135,7 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
         if (!float.IsNegativeInfinity(burstAt)) burstAudio.position = burstPosition;
 
         if (remaining > 0f) AdvanceBolt(now);
-        if (remaining <= 0f && now >= nextShot) UpdateCharge(now);
+        if (!owner.IsStunned && remaining <= 0f && now >= nextShot) UpdateCharge(now);
         DrawOrb(now);
         DrawBolt(now);
         DrawBurst(now);

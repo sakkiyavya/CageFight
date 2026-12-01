@@ -84,7 +84,8 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             RemoteStartup.Instance?.HideLoading(this);
         }
         FitToScreen();RefreshMiningRat();if(_view.GetController("MenuPage").selectedIndex==4)RefreshMineIncome();
-        if (!ShopSecondaryDialogs.IsOpen && Input.GetKeyDown(KeyCode.Escape))
+        _view.touchable = !FairyGuiShopBridge.CoversMenu;
+        if (_view.touchable && !ShopSecondaryDialogs.IsOpen && Input.GetKeyDown(KeyCode.Escape))
         {
             if (_weaponPanel != null) CloseWeaponPanel();
             else SetPage(0);
@@ -118,6 +119,9 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             if(_services.Data==null||_services.Data.bookCatalog==null)throw new InvalidOperationException("Missing FairyGUI/MenuData asset: run dependency migration");
             RegisterFont();GRoot.inst.SetContentScaleFactor(1920,824,UIContentScaler.ScreenMatchMode.MatchWidthOrHeight);
             _view=UIPackage.CreateObject("MainMenu","MenuMain")?.asCom;if(_view==null)throw new InvalidOperationException("Missing MainMenu/MenuMain");
+            // Editor previews embed the shop and route. The live entries open separate presenters.
+            _view.GetChild("ShopPage")?.Dispose();
+            _view.GetChild("StageSelectPage")?.Dispose();
             _leftEntryDesignX.Clear();
             foreach(string name in new[]{"RaceButton","Magic_ChooseButton"})
             {var entry=_view.GetChild(name);if(entry!=null)_leftEntryDesignX[name]=entry.x;}
@@ -207,7 +211,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         var panel = authoredPage ?? UIPackage.CreateObject("MenuPanels", "WeaponWorkbench")?.asCom;
         if (panel == null)
         {
-            OpenLegacyWeaponPanel();
+            Notice("武器工作台未载入，请重新打开");
             return;
         }
 
@@ -349,107 +353,6 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         });
         button.onTouchEnd.Add(() => button.SetScale(1f, 1f));
         button.onRemovedFromStage.Add(() => button.SetScale(1f, 1f));
-    }
-
-    void OpenLegacyWeaponPanel()
-    {
-        if (_weaponPanel != null || !_services.Loadout.TryGetSelectedEngineer(out var engineer)) return;
-        int weaponIndex = EngineerWeaponEquipment.StarterIndex(engineer.Id);
-        if (UserGlobalInfo.Instance == null) return;
-        var panel = UIPackage.CreateObject("MenuPanels", "SpellSelectionPanel")?.asCom;
-        if (panel == null) return;
-
-        _weaponPanel = panel;
-        panel.opaque = true;
-        Text(panel, "Text (TMP)", "选择工程师武器");
-        const int slotsPerPage = 6;
-        int optionCount = 1 + EngineerWeaponEquipment.Names.Length - EngineerWeaponEquipment.EchoBellIndex;
-        int pageCount = (optionCount + slotsPerPage - 1) / slotsPerPage;
-        int equipped = UserGlobalInfo.Instance.EquippedEngineerWeaponIndex;
-        int page = equipped == 0 ? 0 : (equipped - EngineerWeaponEquipment.EchoBellIndex + 1) / slotsPerPage;
-        var previous = panel.GetChild("PreviousOptionsButton");
-        var next = panel.GetChild("NextOptionsButton");
-        panel.GetChild("PreviousCategoryButton").visible = false;
-        panel.GetChild("NextCategoryButton").visible = false;
-        var pageNumber = new GTextField { touchable = false, align = AlignType.Center, autoSize = AutoSizeType.None };
-        var pageFormat = pageNumber.textFormat;
-        pageFormat.font = "Noto Sans SC Medium";
-        pageFormat.size = 19;
-        pageFormat.color = new Color32(65, 38, 18, 255);
-        pageNumber.textFormat = pageFormat;
-        pageNumber.SetXY((panel.width - 100) * .5f, 652);
-        pageNumber.SetSize(100, 30);
-        pageNumber.visible = pageCount > 1;
-        panel.AddChild(pageNumber);
-
-        var refreshSlots = new Action[slotsPerPage];
-        int SelectionAt(int slot)
-        {
-            int option = page * slotsPerPage + slot;
-            return option == 0 ? 0 : EngineerWeaponEquipment.EchoBellIndex + option - 1;
-        }
-        void RefreshPage()
-        {
-            foreach (var refresh in refreshSlots) refresh();
-            previous.visible = page > 0;
-            next.visible = page < pageCount - 1;
-            pageNumber.text = $"{page + 1} / {pageCount}";
-        }
-
-        for (int i = 0; i < slotsPerPage; i++)
-        {
-            int slot = i;
-            var button = panel.GetChild("SpellOption" + (i + 1)).asButton;
-            button.GetChildAt(0).visible = false;
-            button.touchable = true;
-            // The original full-slot check covers the icon. Use a compact status label instead.
-            button.changeStateOnClick = false;
-            button.selected = false;
-            var icon = Loader(button, "WeaponIcon", 15, 33, 116, 82);
-            var title = new GTextField { touchable = false };
-            var format = title.textFormat;
-            format.font = "Noto Sans SC Medium";
-            format.size = 24;
-            format.color = new Color32(65, 38, 18, 255);
-            title.textFormat = format;
-            title.autoSize = AutoSizeType.None;
-            title.align = AlignType.Center;
-            title.SetXY(0, 121);
-            title.SetSize(button.width, 35);
-            button.AddChild(title);
-            var status = new GTextField
-            {
-                touchable = false,
-                autoSize = AutoSizeType.None,
-                align = AlignType.Center
-            };
-            format.size = 18;
-            status.textFormat = format;
-            status.SetXY(0, 151);
-            status.SetSize(button.width, 26);
-            button.AddChild(status);
-            refreshSlots[i] = () =>
-            {
-                int selection = SelectionAt(slot);
-                button.visible = selection < EngineerWeaponEquipment.Names.Length;
-                if (!button.visible) return;
-                int index = selection == 0 ? weaponIndex : selection;
-                icon.texture = _engineerIdle.WorkbenchIcon(index);
-                title.text = index < 0 ? "默认武器" : EngineerWeaponEquipment.Names[index];
-                status.text = UserGlobalInfo.Instance.EquippedEngineerWeaponIndex == selection
-                    ? "已装备" : selection != 0 ? "通用武器" : "初始武器";
-            };
-            button.onClick.Add(() =>
-            {
-                UserGlobalInfo.Instance.SetEngineerWeapon(SelectionAt(slot));
-                RefreshPage();
-            });
-        }
-        Bind(panel, "PreviousOptionsButton", () => { if (page > 0) { page--; RefreshPage(); } });
-        Bind(panel, "NextOptionsButton", () => { if (page < pageCount - 1) { page++; RefreshPage(); } });
-        RefreshPage();
-        Bind(panel, "CloseButton", CloseWeaponPanel);
-        _view.AddChild(panel);
     }
 
     void CloseWeaponPanel()
@@ -992,36 +895,38 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     void RefreshMagicUpgrades(UserGlobalInfo info)
     {
         var panel = Page("MagicUpgrade");
-        int attackCost = UpgradeLevelRules.GetMagicUpgradeCost(info.AttackMagicLevel);
-        int defenseCost = UpgradeLevelRules.GetMagicUpgradeCost(info.DefenseMagicLevel);
+        long attackCost = UpgradeLevelRules.GetMagicUpgradeCost(UpgradeMagicKind.AttackMagic, info.AttackMagicLevel);
+        long defenseCost = UpgradeLevelRules.GetMagicUpgradeCost(UpgradeMagicKind.DefenseMagic, info.DefenseMagicLevel);
+        string attackPrice = info.AttackMagicLevel == int.MaxValue || attackCost > int.MaxValue ? "满级" : attackCost.ToString();
+        string defensePrice = info.DefenseMagicLevel == int.MaxValue || defenseCost > int.MaxValue ? "满级" : defenseCost.ToString();
         if (panel?.GetChild("DefenseUpgradeButton") == null)
         {
             Text(panel, "Visual4", info.TotalLevel.ToString());
-            Text(panel, "Visual7", attackCost.ToString());
-            Text(panel, "Visual12", defenseCost.ToString());
+            Text(panel, "Visual7", attackPrice);
+            Text(panel, "Visual12", defensePrice);
             return;
         }
 
         Text(panel, "TotalLevel", $"总等级 {info.TotalLevel}");
         Text(panel, "AttackLevel", $"Lv. {info.AttackMagicLevel}");
         Text(panel, "DefenseLevel", $"Lv. {info.DefenseMagicLevel}");
-        Text(panel.GetChild("AttackUpgradeButton")?.asCom, "Cost", attackCost.ToString());
-        Text(panel.GetChild("DefenseUpgradeButton")?.asCom, "Cost", defenseCost.ToString());
+        Text(panel.GetChild("AttackUpgradeButton")?.asCom, "Cost", attackPrice);
+        Text(panel.GetChild("DefenseUpgradeButton")?.asCom, "Cost", defensePrice);
     }
 
     void RefreshWorkshop(UserGlobalInfo info)
     {
         var workshop = Page("Upgrade");
         Text(workshop, "TotalLevel", $"总等级 {info.TotalLevel}");
-        SetWorkshopUpgrade(workshop, "Barracks", info.BarracksLevel, UpgradeLevelRules.GetUpgradeCost(info.BarracksLevel));
-        SetWorkshopUpgrade(workshop, "DarkBarracks", info.DarkBarracksLevel, UpgradeLevelRules.GetUpgradeCost(info.DarkBarracksLevel));
-        SetWorkshopUpgrade(workshop, "Sentry", info.SentryTowerLevel, UpgradeLevelRules.GetUpgradeCost(info.SentryTowerLevel));
+        SetWorkshopUpgrade(workshop, "Barracks", info.BarracksLevel, UpgradeLevelRules.GetUpgradeCost(UpgradeBuildingKind.Barracks, info.BarracksLevel));
+        SetWorkshopUpgrade(workshop, "DarkBarracks", info.DarkBarracksLevel, UpgradeLevelRules.GetUpgradeCost(UpgradeBuildingKind.DarkBarracks, info.DarkBarracksLevel));
+        SetWorkshopUpgrade(workshop, "Sentry", info.SentryTowerLevel, UpgradeLevelRules.GetUpgradeCost(UpgradeBuildingKind.Sentry, info.SentryTowerLevel));
 
         int level = info.EngineerWeaponLevel;
         long cost = UpgradeLevelRules.GetWeaponUpgradeCost(level);
         SetWorkshopUpgrade(workshop, "Weapon", level, cost);
         long bonus = EngineerWeaponEquipment.DamageBonusPercent(level);
-        Text(workshop, "WeaponDamage", cost <= int.MaxValue
+        Text(workshop, "WeaponDamage", level < int.MaxValue && cost <= int.MaxValue
             ? $"伤害 +{bonus}% → +{bonus + EngineerWeaponEquipment.DamageBonusPercentPerLevel}%"
             : $"伤害 +{bonus}%");
     }
@@ -1032,7 +937,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         var button = workshop.GetChild(item + "UpgradeButton")?.asButton;
         if (button == null) return;
 
-        if (cost > int.MaxValue)
+        if (level == int.MaxValue || cost > int.MaxValue)
         {
             Text(button, "Action", "满级");
             Text(button, "Cost", "");
@@ -1153,14 +1058,15 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         }
         // Protect the two left-side entry targets without scaling the entire
         // scene into the safe area or moving the gate/start composition.
-        float safeLeft=Screen.safeArea.x*root.width/Mathf.Max(1,Screen.width);
+        Rect safe = FairyGuiViewport.RootSafe;
+        float safeLeft = safe.xMin;
         float entryLeft=_view.GlobalToLocal(root.LocalToGlobal(new Vector2(safeLeft,0))).x+12;
         foreach(var entry in _leftEntryDesignX)_view.GetChild(entry.Key).x=Mathf.Max(entry.Value,entryLeft);
         var topBar=_view.GetChild("TopBar");
         if(topBar!=null)
         {
-            float safeTop=(Screen.height-Screen.safeArea.yMax)*root.height/Mathf.Max(1,Screen.height);
-            float safeRight=Screen.safeArea.xMax*root.width/Mathf.Max(1,Screen.width);
+            float safeTop = safe.yMin;
+            float safeRight = safe.xMax;
             var topLeft=_view.GlobalToLocal(root.LocalToGlobal(new Vector2(safeLeft,safeTop)));
             float right=_view.GlobalToLocal(root.LocalToGlobal(new Vector2(safeRight,0))).x;
             float left=Mathf.Max(40,topLeft.x+12);
@@ -1174,7 +1080,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
     void OnApplicationFocus(bool focused)
     {
-        if (focused) _homeLayout?.InvalidateHostGeometry();
+        if (focused) FairyGuiViewport.InvalidateHostGeometry();
     }
 #endif
     void Hide(){ReleaseWeaponPanel();ShopSecondaryDialogs.CloseOwnedBy(this);FairyGuiMotion.Reset(_view);_view?.RemoveFromParent();if(_view!=null)_view.GetController("MenuPage").selectedIndex=0;_visible=false;FairyGuiShopBridge.Close();FairyGuiCameraVisibility.Refresh();}

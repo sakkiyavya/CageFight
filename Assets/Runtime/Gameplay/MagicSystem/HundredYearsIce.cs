@@ -66,7 +66,7 @@ public sealed class HundredYearsIce : MonoBehaviour, IEngineerDirectSpellInstanc
         foreach (Collider2D hit in hits)
         {
             var target = hit.GetComponentInParent<GameObjectProperty>();
-            if (!target || target.isDead || target.side == side || !targets.Add(target)) continue;
+            if (!target || target.isDead || TeamRules.IsSameAlliance(target.side, side) || !targets.Add(target)) continue;
             if (target.TryGetComponent<CharacterHealth>(out var health))
                 coldDebuff.ApplyFieldPulse(health, expiresAt);
         }

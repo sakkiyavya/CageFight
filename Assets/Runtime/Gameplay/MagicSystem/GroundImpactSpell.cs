@@ -103,8 +103,8 @@ public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISp
     {
         Vector3 landing = transform.position;
         Physics2D.OverlapCircle(landing, radius, filter, contacts);
-        int center = EngineerSpellCaster.ScaleDirectSpellDamage(centerDamage);
-        int edge = EngineerSpellCaster.ScaleDirectSpellDamage(edgeDamage);
+        int center = EngineerSpellCaster.ScaleDirectSpellDamage(side, centerDamage);
+        int edge = EngineerSpellCaster.ScaleDirectSpellDamage(side, edgeDamage);
         foreach (var contact in contacts)
         {
             if (!contact) continue;
