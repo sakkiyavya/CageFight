@@ -7,7 +7,7 @@ using UnityEngine;
 /// 选择第一个满足条件的攻击执行：经动画器 Bool（IsA/IsB/IsC）释放对应动画并接管本帧（返回 true 阻断后续行为）；
 /// 攻击按槽位时长收尾（attackDuration 为 0 时自动读取动画片段实际长度），收尾后清除本槽 Bool 并放行，
 /// 由下一个满足条件的攻击槽或索敌/移动继续 —— 即 A 冷却中则 B 接、A/B 冷却中则 C 接。
-/// 弹幕：动画事件经根物体转发器（BossBarrageRelay）调用 FireBarrage，使用当前激活槽的
+/// 弹幕：根节点模组直接接收 FireBarrage 动画事件；子节点模组由 BossBarrageRelay 转发。使用当前激活槽的
 /// 弹幕资源键与伤害百分比（伤害 = 自身 atk × damagePercent%）。
 /// </summary>
 [DisallowMultipleComponent]
@@ -259,24 +259,10 @@ public sealed class BossAttackBehaviour : BehaviourBase
         return 1f;
     }
 
-    /// <summary>动画事件调用入口（转发器转发）：以当前激活攻击槽发射一枚弹幕。</summary>
+    /// <summary>每个动画事件从当前激活的槽发射一枚弹幕，连发由片段上的多个事件驱动。</summary>
     public void FireBarrage()
     {
-        FireBarrage(_activeSlot);
-    }
-
-    /// <summary>以指定下标攻击槽发射一枚弹幕（0=A、1=B、2=C）。</summary>
-    public void FireBarrage(int slotIndex)
-    {
-        AttackSlot slot = slotIndex >= 0 && slots != null && slotIndex < slots.Length
-            ? slots[slotIndex]
-            : null;
-        FireBarrage(slot);
-    }
-
-    /// <summary>以指定攻击槽发射一枚弹幕（伤害 = 自身 atk × damagePercent%，弹幕取槽位资源键）。</summary>
-    private void FireBarrage(AttackSlot slot)
-    {
+        AttackSlot slot = _activeSlot;
         if (_prop == null || slot == null)
             return;
 

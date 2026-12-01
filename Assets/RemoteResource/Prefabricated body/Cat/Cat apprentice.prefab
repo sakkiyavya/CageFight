@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 1757948559995713180}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1, y: 1, z: 0}
+  m_LocalPosition: {x: 0.73333335, y: 0.9777778, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -215,12 +215,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 2
   side: 1
-  maxHp: 150
+  baseMaxHp: 150
   defense: 0
   magicDefense: 0
   isRemoteAtk: 0
-  atk: 20
-  atkRate: 1
+  baseAtk: 20
+  baseAtkRate: 1
   magicAtk: 10
   repel: 0.5
   antiRepel: 1
@@ -238,8 +238,8 @@ MonoBehaviour:
   baseMissChance: 0
   barSustainTime: 2
   buildTime: 3
-  moveSpeed: 2.2
-  suckBlood: 0
+  baseMoveSpeed: 2.2
+  baseSuckBlood: 0
   currentHp: 0
   isDead: 0
   isUntargetable: 0
@@ -263,6 +263,7 @@ MonoBehaviour:
   attackMagicLevel: 1
   troopTag: 0
   threatScore: 1
+  giantBracePose: {fileID: 0}
 --- !u!114 &6066010034032389105
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -542,6 +543,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   radius: 0.2
+--- !u!114 &4837816345024608118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2558788921708283762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98987727941b4aff884309e5a9aa7cdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  style: 1
+  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
 --- !u!1001 &1101955682012108324
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -850,17 +865,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1266970144911561522, guid: befdb84e27fced9488bc5fdf6a2acbd2, type: 3}
   m_PrefabInstance: {fileID: 8485015185413202229}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4837816345024608118
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2558788921708283762}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 98987727941b4aff884309e5a9aa7cdd, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  style: 1
-  material: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
