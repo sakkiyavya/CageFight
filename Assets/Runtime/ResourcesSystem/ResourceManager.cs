@@ -752,7 +752,7 @@ public class ResourceManager : MonoBehaviour
 
             GameObject prefab = GetGameObject(dependency.Key);
             if (prefab != null)
-                QueuePrefabResourceDependencies(prefab, pending);
+                QueuePrefabResourceDependencies(prefab, pending, new ResourceDependencyScanContext());
         }
     }
 
@@ -782,15 +782,22 @@ public class ResourceManager : MonoBehaviour
     /// </summary>
     private static void QueuePrefabResourceDependencies(
         GameObject prefab,
-        Queue<ResourceDependency> pending)
+        Queue<ResourceDependency> pending,
+        ResourceDependencyScanContext context)
     {
-        var context = new ResourceDependencyScanContext();
+        if (!prefab || !context.VisitedUnityObjects.Add(prefab.GetInstanceID()))
+            return;
         foreach (Component component in prefab.GetComponentsInChildren<Component>(true))
         {
             if (component == null || !context.VisitedUnityObjects.Add(component.GetInstanceID()))
                 continue;
 
             ScanResourceDependencyFields(component, context, pending);
+            if (component is SummonUnitOnHit summon && summon.unitPrefabs != null)
+            {
+                foreach (GameObject unit in summon.unitPrefabs)
+                    QueuePrefabResourceDependencies(unit, pending, context);
+            }
         }
     }
 

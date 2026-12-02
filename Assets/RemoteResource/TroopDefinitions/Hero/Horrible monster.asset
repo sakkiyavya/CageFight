@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a5e5467998c5fe4e8e04fd67a7ae0c6, type: 3}
+  m_Name: Horrible monster
+  m_EditorClassIdentifier:
+  id: horrible_monster
+  displayName: "\u6676\u5316\u5DE8\u517D"
+  tag: 4
+  threatScore: 1
+  tier: 3
+  unlockLevel: 3
+  trainCount: 1
+  cooldown: 5
+  upkeep: 0
+  requiresOwnership: 0
+  stageEnemyOnly: 0
+  heroOnly: 1
+  heroRule: {fileID: 0}
+  heroDescription: "\u88AB\u51FB\u8D25\u540E\u53EF\u4EE5\u590D\u6D3B\uFF0C\u76F4\u5230\u751F\u547D\u4E0A\u9650\u8017\u5C3D\u3002"
+  iconKey: Mouse Troop UI_23
+  prefabKey: Horrible monster
+  animatorControllerKey: Crystallized giant beast AC
+  animationSpriteKey: Crystallized giant beast_12
+  editorIcon: {fileID: 1338827498, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  editorPrefab: {fileID: 6016457220928666952, guid: 25fed55ed2d4a604b96d35975e1aaa81, type: 3}

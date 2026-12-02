@@ -19,6 +19,9 @@ GameObject:
   - component: {fileID: 9000000000000000113}
   - component: {fileID: 9000000000000000114}
   - component: {fileID: -859703045021846095}
+  - component: {fileID: 7826083649345517491}
+  - component: {fileID: 4875091311223535957}
+  - component: {fileID: 8004981587317333225}
   m_Layer: 0
   m_Name: BabaDoctor Y-7
   m_TagString: Untagged
@@ -134,12 +137,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 0
   side: 2
-  maxHp: 100000
+  baseMaxHp: 100000
   defense: 0
   magicDefense: 0
   isRemoteAtk: 0
-  atk: 300
-  atkRate: 1
+  baseAtk: 300
+  baseAtkRate: 1
   magicAtk: 0
   repel: 5
   antiRepel: 15
@@ -157,8 +160,8 @@ MonoBehaviour:
   baseMissChance: 0
   barSustainTime: 2
   buildTime: 3
-  moveSpeed: 3
-  suckBlood: 0
+  baseMoveSpeed: 3
+  baseSuckBlood: 0
   currentHp: 0
   isDead: 0
   isUntargetable: 0
@@ -175,6 +178,14 @@ MonoBehaviour:
   currentDebuff: []
   occupySpace: {x: 4, y: 2}
   buildAnime: 
+  barracksLevel: 1
+  darkBarracksLevel: 1
+  sentryTowerLevel: 1
+  defenseMagicLevel: 1
+  attackMagicLevel: 1
+  troopTag: 0
+  threatScore: 1
+  giantBracePose: {fileID: 0}
 --- !u!114 &1747031205071431570
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -219,6 +230,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   HpBarUp: {fileID: 5995302136552316508}
   HpBarBottom: {fileID: 8991930282922273844}
+  alwaysShowBar: 0
+  jellyRepelReference: 1
+  jellyMaxFactor: 3
+  deathAngularSpeed: 180
+  deathFadeAlpha: 0.5
+  deathDarkFactor: 0.4
 --- !u!114 &9000000000000000105
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -245,29 +262,44 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   slots:
   - attackName: A
-    cooldown: 10
+    cooldown: 6
     damagePercent: 100
+    damageType: 0
+    repelBonusPercent: 0
+    maxHitTargets: 0
     hpBelowPercent: 0
+    hpStrictlyBelow: 0
     hpAbovePercent: 0
     requiresFlag: 
+    allowWithoutTarget: 0
     clearFlagOnFire: 0
     attackDuration: 0
     barragePrefabKey: Bullet-BabaDoctor Y-7
   - attackName: B
-    cooldown: 10
+    cooldown: 11
     damagePercent: 200
+    damageType: 0
+    repelBonusPercent: 0
+    maxHitTargets: 0
     hpBelowPercent: 0
+    hpStrictlyBelow: 0
     hpAbovePercent: 0
     requiresFlag: 
+    allowWithoutTarget: 0
     clearFlagOnFire: 0
     attackDuration: 0
     barragePrefabKey: Bullet-BabaDoctor Y-7
   - attackName: C
-    cooldown: 10
+    cooldown: 15
     damagePercent: 10
+    damageType: 0
+    repelBonusPercent: 0
+    maxHitTargets: 0
     hpBelowPercent: 75
+    hpStrictlyBelow: 0
     hpAbovePercent: 0
     requiresFlag: 
+    allowWithoutTarget: 0
     clearFlagOnFire: 0
     attackDuration: 0
     barragePrefabKey: Bullet-Mass
@@ -331,6 +363,135 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 9.097474, y: 5.5662613}
   m_EdgeRadius: 0
+--- !u!82 &7826083649345517491
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2169928049467925093}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &4875091311223535957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2169928049467925093}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d50b7439775efd343b6985bec3fbc186, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &8004981587317333225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2169928049467925093}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 972515694213711429aaf209215c4968, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  audioKey1: 
+  audioKey2: 
+  audioKey3: 
+  audioKey4: 
+  audioKey5: 
+  audioKey6: 
+  audioKey7: 
+  audioKey8: 
+  preserveSlotIndices: 1
 --- !u!1 &5995302136552316508
 GameObject:
   m_ObjectHideFlags: 0

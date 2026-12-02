@@ -15,6 +15,7 @@ public class LoadingState : SceneStateBase
     /// <returns>等待资源加载和关卡实例化完成的协程。</returns>
     protected override IEnumerator OnEnter()
     {
+        GlobalRuleManager.EndMatch();
         if (CurrentStageConfig == null)
         {
             Debug.LogError("[LoadingState] StageConfig is missing.");
@@ -49,6 +50,9 @@ public class LoadingState : SceneStateBase
             yield break;
         }
 
+        if (CurrentStageConfig.stageType == UserGlobalInfo.StageType.Boss)
+            yield return ResourceManager.Instance.PreloadGameObjectWithDependencies(CurrentStageConfig.bossPrefabKey);
+
         if (playerLoadout)
         {
             while (!playerLoadout.IsReady) yield return null;
@@ -74,6 +78,25 @@ public class LoadingState : SceneStateBase
             }
         }
 
+        GlobalRulePool rulePool = null;
+        if (GlobalRuleManager.IsMasterMode)
+        {
+            bool completed = false;
+            ResourceManager.Instance.LoadExtraResourceAsync<GlobalRulePool>(GlobalRuleManager.PoolAddress, pool =>
+            {
+                rulePool = pool;
+                completed = true;
+            });
+            while (!completed) yield return null;
+            if (!rulePool)
+            {
+                Debug.LogError("[LoadingState] 困难模式全局规则池加载失败。");
+                RecoverFromLoadFailure();
+                yield break;
+            }
+        }
+        GlobalRuleManager.BeginMatch(CurrentStageConfig, rulePool);
+
         Debug.Log($"[LoadingState] Resources loaded. Instantiating stage: {CurrentStageConfig.stageId}");
         string friendlyMainBasePrefabKey = playerLoadout
             ? playerLoadout.SelectedRaceMainBasePrefabKey
@@ -91,6 +114,7 @@ public class LoadingState : SceneStateBase
     private void RecoverFromLoadFailure()
     {
         GameObjectPool.Instance?.ReleaseAllActive();
+        GlobalRuleManager.EndMatch();
         Debug.LogWarning("[LoadingState] 加载失败，返回选关界面，请重试。");
         SceneFSM.Instance.LoadState(GameState.StageSelect);
     }

@@ -62,6 +62,7 @@ public class BuildingBase : MonoBehaviour
     private int _flipAppliedSide = int.MinValue;                                                  // 最近一次应用朝向翻转时的队伍编号。
     private Coroutine buildCoroutine;                                                             // 当前正在运行的施工协程。
     private GameObject buildAnimeInstance;                                                        // 施工期间显示的临时特效实例。
+    private SpriteRenderer hiddenBuildBody;                                                       // 本次施工临时隐藏的建筑主体。
     BuildingHealth buildingHealth;                                                                // 施工期间逐步更新的生命组件。
 
     #region 生命周期与清理回调
@@ -88,6 +89,8 @@ public class BuildingBase : MonoBehaviour
     /// </summary>
     private void OnDisable()
     {
+        if (IsPlacementPreview && BuildingPlace.Instance)
+            BuildingPlace.Instance.OnPreviewDisabled(this);
         SetPlacementPreview(false);
         StopBuildRoutine();
         ClearOccupiedCells();
@@ -161,20 +164,14 @@ public class BuildingBase : MonoBehaviour
     public void StartBuild()
     {
         if(_prop.buildAnime == null) return;
-        if (buildCoroutine != null)
-        {
-            StopCoroutine(buildCoroutine);
-            buildCoroutine = null;
-        }
-
-        CleanupBuildAnimeInstance();
+        StopBuildRoutine();
         buildCoroutine = StartCoroutine(BuildRoutine());
     }
 
     /// <summary>
     /// 建筑区域规则：该网格是否位于本建筑所属队伍的己方半场。
     /// 奇数队（玩家/友方）→ 敌我大本营中点往左；偶数队（敌方）→ 中点往右。
-    /// 中点 =（我方大本营 X + 我方 X + enemyBaseDistance）/ 2；无关卡上下文时不拦截。
+    /// 双方大本营横坐标的中点为建造分界；无关卡上下文时不限制。
     /// </summary>
     private bool IsInOwnHalf(Vector2Int cell)
     {
@@ -183,7 +180,7 @@ public class BuildingBase : MonoBehaviour
             return true;
 
         int friendlyX = config.friendlyMainBaseGridPosition.x;
-        int enemyX = friendlyX + Mathf.Max(1, config.enemyBaseDistance);
+        int enemyX = config.EnemyMainBaseGridPosition.x;
         int midpoint = (friendlyX + enemyX) / 2;
 
         bool isEnemy = _prop != null && TeamRules.IsEnemySide(_prop.side);
@@ -302,6 +299,8 @@ public class BuildingBase : MonoBehaviour
 
         if (spr != null)
         {
+            if (spr.enabled)
+                hiddenBuildBody = spr;
             spr.enabled = false;
         }
 
@@ -346,6 +345,7 @@ public class BuildingBase : MonoBehaviour
         {
             spr.enabled = true;
         }
+        hiddenBuildBody = null;
 
         CleanupBuildAnimeInstance();
         buildCoroutine = null;
@@ -362,6 +362,9 @@ public class BuildingBase : MonoBehaviour
             buildCoroutine = null;
         }
 
+        if (hiddenBuildBody != null)
+            hiddenBuildBody.enabled = true;
+        hiddenBuildBody = null;
         CleanupBuildAnimeInstance();
     }
 

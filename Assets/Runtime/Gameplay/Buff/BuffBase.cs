@@ -7,6 +7,7 @@ public abstract class BuffBase : MonoBehaviour
     public float buffApplyTime = 0;    // Buff 成功施加时的游戏时间。
     public abstract float buffSustainTime{get;}
     public abstract bool isDeBuff{get;}
+    internal bool IsPermanent { get; set; }
 
     #region Buff 生命周期
     /// <summary>

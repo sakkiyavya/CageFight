@@ -128,7 +128,6 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             DetailPart("Start").onClick.Add(StartStage);
             _view.GetController("StageSelection").selectedIndex = 0;
             RefreshDetails();
-            GlobalRuleManager.LoadMasterRulePool();
             FairyGuiMotion.Install(_view);
             _chapters=new FairyGuiChapterSelect(_view,()=>
             {
@@ -414,7 +413,6 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     {
         if (UserGlobalInfo.Instance == null) return;
         UserGlobalInfo.Instance.SetMasterModeEnabled(!GlobalRuleManager.IsMasterMode);
-        GlobalRuleManager.LoadMasterRulePool();
         RefreshMode();
     }
 

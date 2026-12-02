@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Keep chapter artwork tied to the selected stage, including when testing from the chapter-two scene.</summary>
+/// <summary>在关卡对象生成前切换章节网格和战场美术。</summary>
 public sealed class ChapterBattleEnvironment : MonoBehaviour
 {
     public SpriteRenderer road;
@@ -9,25 +9,56 @@ public sealed class ChapterBattleEnvironment : MonoBehaviour
     public Sprite mineBackdrop;
     public Sprite chapterTwoRoad;
     public Sprite chapterTwoBackdrop;
+    [SerializeField] private ChapterBattleMapSettings mapSettings;
 
-    void Awake() => Apply(1);
+    private Vector2Int sceneGridSize;
+    private Bounds sceneRoadBounds;
+    private int appliedChapter;
+
+    private void Awake() => Apply(1);
 
     public void Apply(int chapter)
     {
+        var grid = MapCells.Instance ? MapCells.Instance : FindObjectOfType<MapCells>();
+        if (sceneGridSize.x == 0 && grid)
+        {
+            sceneGridSize = new Vector2Int(Mathf.Max(1, grid.width), Mathf.Max(1, grid.height));
+            if (road) sceneRoadBounds = road.bounds;
+        }
+
         bool second = chapter == 2;
-        Replace(road, second ? chapterTwoRoad : mineRoad);
-        Replace(backdrop, second ? chapterTwoBackdrop : mineBackdrop);
+        Vector2Int size = mapSettings ? mapSettings.GridFor(chapter) : sceneGridSize;
+        if (grid && size.x > 0) grid.Configure(size);
+
+        Sprite roadSprite = second ? chapterTwoRoad : mineRoad;
+        if (road && roadSprite && sceneGridSize.x > 0 && sceneRoadBounds.size.x > 0f)
+        {
+            var factor = new Vector3((float)size.x / sceneGridSize.x, (float)size.y / sceneGridSize.y, 1f);
+            var target = new Bounds(Vector3.Scale(sceneRoadBounds.center, factor), Vector3.Scale(sceneRoadBounds.size, factor));
+            Fit(road, roadSprite, target);
+        }
+
+        Sprite backdropSprite = second ? chapterTwoBackdrop : mineBackdrop;
+        if (backdrop && backdropSprite && backdrop.sprite != backdropSprite)
+            Fit(backdrop, backdropSprite, backdrop.bounds);
+
+        if (appliedChapter != chapter)
+        {
+            appliedChapter = chapter;
+            var follow = FindObjectOfType<EngineerCameraFollow>(true);
+            if (follow) follow.RefreshBattleBackground();
+        }
     }
 
-    static void Replace(SpriteRenderer renderer, Sprite sprite)
+    private static void Fit(SpriteRenderer renderer, Sprite sprite, Bounds target)
     {
-        if (!renderer || !sprite || renderer.sprite == sprite) return;
-        Bounds bounds = renderer.bounds;
         renderer.sprite = sprite;
         Vector3 size = renderer.bounds.size;
+        if (size.x <= 0f || size.y <= 0f) return;
+
         Vector3 scale = renderer.transform.localScale;
-        renderer.transform.localScale = new Vector3(scale.x * bounds.size.x / size.x,
-            scale.y * bounds.size.y / size.y, scale.z);
-        renderer.transform.position += bounds.center - renderer.bounds.center;
+        renderer.transform.localScale = new Vector3(scale.x * target.size.x / size.x,
+            scale.y * target.size.y / size.y, scale.z);
+        renderer.transform.position += target.center - renderer.bounds.center;
     }
 }

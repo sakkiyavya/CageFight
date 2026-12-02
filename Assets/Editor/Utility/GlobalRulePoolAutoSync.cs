@@ -5,8 +5,8 @@ using UnityEngine;
 
 /// <summary>
 /// 全局规则池自动同步：每次资源导入（以及编辑器启动）后扫描项目内全部
-/// GlobalRuleDefinition 资产，按名称排序重建 GlobalRulePool.asset 的内容。
-/// 策划创建规则资产后无需手动拖入规则池——大师难度的随机抽取自动覆盖全部规则；
+/// GlobalRuleDefinition 资产，将负面和中立候选按名称写入 GlobalRulePool.asset。
+/// 负面或中立规则填写效果键后自动加入规则池。
 /// 内容无变化时不写入（避免后处理循环与无谓保存）。
 /// </summary>
 public sealed class GlobalRulePoolAutoSync : AssetPostprocessor
@@ -47,7 +47,8 @@ public sealed class GlobalRulePoolAutoSync : AssetPostprocessor
             {
                 string path = AssetDatabase.GUIDToAssetPath(guids[i]);
                 GlobalRuleDefinition rule = AssetDatabase.LoadAssetAtPath<GlobalRuleDefinition>(path);
-                if (rule != null)
+                if (rule && !string.IsNullOrWhiteSpace(rule.RuleId) &&
+                    (rule.Category == GlobalRuleCategory.Negative || rule.Category == GlobalRuleCategory.Neutral))
                     rules.Add(rule);
             }
 

@@ -22,6 +22,7 @@ public static class StageObjectInstantiator
     public static bool InstantiateStage(StageConfig config, string friendlyMainBasePrefabKey = null)
     {
         friendlyMainBase = null;
+        MainBaseHeroSummoning.ResetForStage();
         if (config == null)
         {
             Debug.LogError("[StageObjectInstantiator] StageConfig 为空，无法实例化关卡！");
@@ -204,7 +205,7 @@ public static class StageObjectInstantiator
     /// 从所选种族的建筑表中解析大本营预制体 Key（BuildingType.MainBase 条目）；
     /// 种族未配置该条目时返回传入的默认 Key（选装按钮携带的旧绑定）。
     /// </summary>
-    private static string ResolveRaceMainBaseKey(string fallbackKey)
+    internal static string ResolveRaceMainBaseKey(string fallbackKey)
     {
         if (UserGlobalInfo.Instance == null || ResourceManager.Instance == null)
             return fallbackKey;
@@ -284,16 +285,7 @@ public static class StageObjectInstantiator
             int level = Mathf.Max(1, config.enemyBarracksLevel + levelBonus);
             prop.barracksLevel = level;
             prop.ApplyLevelScale(level);
-
-            // 关卡全局规则（中立 All run）：所有兵种单位移速 +0.5。
-            GlobalRuleManager.ApplyTroopMoveSpeedBonus(prop, config);
-
-            // 关卡全局规则（负面 EnemyAtk）：敌方兵种攻击力与魔法攻击力 +10%。
-            GlobalRuleManager.ApplyEnemyAtkBonus(prop, config);
         }
-
-        // 关卡全局规则：敌方血量加强（本局所有敌方建筑与单位血量额外增加）。
-        GlobalRuleManager.ApplyEnemyHpBonus(instance, config);
     }
     #endregion
 }

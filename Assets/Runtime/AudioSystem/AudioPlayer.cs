@@ -75,6 +75,9 @@ public class AudioPlayer : MonoBehaviour
         AudioClip clip = prop.audioClips[i];                                              // 本次准备播放的音频片段。
         if (clip == null)
         {
+            // 固定序号的音效表允许留空，事件仍可放在动画模板中。
+            if (TryGetComponent(out StageAudio stageAudio) && stageAudio.preserveSlotIndices)
+                return;
             Debug.LogWarning($"[AudioPlayer] audioClips[{i}] 为 null，跳过播放。", this);
             return;
         }

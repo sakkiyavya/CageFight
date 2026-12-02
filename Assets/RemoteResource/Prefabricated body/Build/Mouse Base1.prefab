@@ -219,6 +219,7 @@ GameObject:
   - component: {fileID: 7178761928985175619}
   - component: {fileID: 2039831784276253925}
   - component: {fileID: 4236147928232562667}
+  - component: {fileID: 1564432199179441049}
   m_Layer: 0
   m_Name: Mouse Base1
   m_TagString: Untagged
@@ -226,6 +227,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1564432199179441049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8753158320783009564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c0fdc4c51f83894fad7686e139f8bb9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  raceId: mouse_race_1
+  heroes:
+  - {fileID: 11400000, guid: ac951d02b3b94bf3bd5ec762160a62f8, type: 2}
 --- !u!4 &3875018847568290433
 Transform:
   m_ObjectHideFlags: 0

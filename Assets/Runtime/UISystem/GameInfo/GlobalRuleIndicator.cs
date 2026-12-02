@@ -78,7 +78,7 @@ public class GlobalRuleIndicator : MonoBehaviour
         SceneFSM fsm = SceneFSM.Instance;
         bool inGame = fsm != null && fsm.CurrentStateEnum == GameState.Gameplay;
         int mask = GlobalRuleManager.SelectedMask;
-        int signature = GetStageRulesSignature(fsm);
+        int signature = GlobalRuleManager.Revision;
 
         if (inGame == _shownInGame && mask == _shownMask && signature == _shownRulesSignature)
             return;
@@ -162,38 +162,24 @@ public class GlobalRuleIndicator : MonoBehaviour
     {
         _entries.Clear();
 
-        SceneFSM fsm = SceneFSM.Instance;
-        StageConfig config = fsm != null ? fsm.CurrentStageConfig : null;
+        foreach (var rule in GlobalRuleManager.ActiveRules)
+            AddRuleEntry(rule);
 
-        // 大师难度随机规则：刷新前兜底抽取（幂等，正常已在 BeginStageLoad/GameplayState 完成）。
-        GlobalRuleManager.PrepareMasterRules(config);
-
-        if (config != null && config.GlobalRules != null)
-        {
-            for (int i = 0; i < config.GlobalRules.Count; i++)
-                AddRuleEntry(config.GlobalRules[i]);
-        }
-
-        // 大师难度随机抽取的负面/中立规则（本局开始时生成）。
-        IReadOnlyList<GlobalRuleDefinition> masterRules = GlobalRuleManager.MasterExtraRules;
-        for (int i = 0; i < masterRules.Count; i++)
-            AddRuleEntry(masterRules[i]);
-
-        if (GlobalRuleManager.IsEnabled(GlobalRuleId.Strengthen1))
+        if (strengthen1Icon && GlobalRuleManager.IsEnabled(GlobalRuleId.Strengthen1))
         {
             _entries.Add(new DisplayEntry
             {
                 icon = strengthen1Icon,
-                description = GlobalRuleManager.Strengthen1Description
+                description = "【友好】金币强化\n" + GlobalRuleManager.Strengthen1Description
             });
         }
 
-        if (GlobalRuleManager.IsEnabled(GlobalRuleId.Strengthen2))
+        if (strengthen2Icon && GlobalRuleManager.IsEnabled(GlobalRuleId.Strengthen2))
         {
             _entries.Add(new DisplayEntry
             {
                 icon = strengthen2Icon,
-                description = GlobalRuleManager.Strengthen2Description
+                description = "【友好】建筑等级强化\n" + GlobalRuleManager.Strengthen2Description
             });
         }
     }
@@ -205,34 +191,30 @@ public class GlobalRuleIndicator : MonoBehaviour
             return;
 
         if (rule.Icon == null)
+        {
             Debug.LogWarning($"[GlobalRuleIndicator] 全局规则 '{rule.DisplayName}' 未拖入渲染图，局内不显示图标。", this);
+            return;
+        }
 
         _entries.Add(new DisplayEntry
         {
             icon = rule.Icon,
             description = string.IsNullOrEmpty(rule.DisplayName)
                 ? rule.Description
-                : rule.DisplayName + "\n" + rule.Description
+                : RuleTitle(rule) + "\n" + rule.Description
         });
     }
 
-    /// <summary>关卡规则集合签名：本关配置或规则列表变化时触发图标行刷新。</summary>
-    private static int GetStageRulesSignature(SceneFSM fsm)
+    private static string RuleTitle(GlobalRuleDefinition rule)
     {
-        StageConfig config = fsm != null ? fsm.CurrentStageConfig : null;
-        if (config == null || config.GlobalRules == null || config.GlobalRules.Count == 0)
-            return 0;
-
-        unchecked
+        string category;
+        switch (rule.Category)
         {
-            int hash = 17;
-            for (int i = 0; i < config.GlobalRules.Count; i++)
-            {
-                GlobalRuleDefinition rule = config.GlobalRules[i];
-                hash = hash * 31 + (rule != null ? rule.GetInstanceID() : 0);
-            }
-
-            return hash;
+            case GlobalRuleCategory.Friendly: category = "友好"; break;
+            case GlobalRuleCategory.Negative: category = "负面"; break;
+            case GlobalRuleCategory.Hero: category = "英雄"; break;
+            default: category = "中立"; break;
         }
+        return $"【{category}】{rule.DisplayName}";
     }
 }

@@ -3,6 +3,13 @@ using UnityEngine;
 
 public static class AStarUtility
 {
+    private static readonly Vector2Int[] NeighborOffsets =
+    {
+        new Vector2Int(-1, -1), new Vector2Int(-1, 0), new Vector2Int(-1, 1),
+        new Vector2Int(0, -1), new Vector2Int(0, 1),
+        new Vector2Int(1, -1), new Vector2Int(1, 0), new Vector2Int(1, 1)
+    };
+
     public class Node
     {
         public Vector2Int pos;                                                                // 节点所在的地图坐标。
@@ -42,6 +49,8 @@ public static class AStarUtility
         public bool isSuccess;                                                                // 搜索结束时是否找到可达路径。
         private readonly GameObject self;
         private readonly GameObject target;
+        private readonly GameObjectProperty mover;
+        private readonly System.Func<Vector2Int, bool> attackPosition;
 
         #region 游戏逻辑
         /// <summary>
@@ -56,14 +65,17 @@ public static class AStarUtility
             Vector2Int end,
             GameObject self = null,
             GameObject target = null,
-            Vector2Int goalExtent = default)
+            Vector2Int goalExtent = default,
+            System.Func<Vector2Int, bool> attackPosition = null)
         {
             this.start = start;
             this.end = end;
             this.self = self;
             this.target = target;
+            mover = self ? self.GetComponent<GameObjectProperty>() : null;
+            this.attackPosition = attackPosition;
             this.goalExtent = goalExtent;
-            Node startNode = new Node(start, 0, GetDistance(start, end), null);               // 搜索起点节点。
+            Node startNode = new Node(start, 0, EstimateDistance(start), null);               // 搜索起点节点。
             openList.Enqueue(startNode, startNode.f);
             allNodes.Add(start, startNode);
         }
@@ -71,8 +83,16 @@ public static class AStarUtility
         /// <summary>该格子是否满足目标条件（目标盒内或精确等于终点）。</summary>
         private bool IsGoal(Vector2Int pos)
         {
+            if (attackPosition != null) return attackPosition(pos);
             return Mathf.Abs(pos.x - end.x) <= goalExtent.x &&
                    Mathf.Abs(pos.y - end.y) <= goalExtent.y;
+        }
+
+        private int EstimateDistance(Vector2Int cell)
+        {
+            int dx = Mathf.Max(0, Mathf.Abs(cell.x - end.x) - goalExtent.x);
+            int dy = Mathf.Max(0, Mathf.Abs(cell.y - end.y) - goalExtent.y);
+            return 10 * Mathf.Max(dx, dy) + 4 * Mathf.Min(dx, dy);
         }
 
         /// <summary>
@@ -105,20 +125,22 @@ public static class AStarUtility
 
                 closedList.Add(current.pos);
 
-                foreach (Vector2Int neighborPos in GetNeighbors(current.pos))
+                foreach (Vector2Int offset in NeighborOffsets)
                 {
-                    if (!map.IsInRange(neighborPos.x, neighborPos.y)) continue;
+                    Vector2Int neighborPos = current.pos + offset;
                     if (closedList.Contains(neighborPos)) continue;
-                    if (map.IsPathBlocked(neighborPos, self, target)) continue;
+                    int penalty = mover ? map.GetMovementPenalty(neighborPos, mover, target, planning: true) :
+                        !map.IsInRange(neighborPos.x, neighborPos.y) || map.IsPathBlocked(neighborPos, self, target) ? -1 : 0;
+                    if (penalty < 0) continue;
 
-                    int moveCost = GetDistance(current.pos, neighborPos);                     // 从当前节点移动到相邻节点的代价。
+                    int moveCost = GetDistance(current.pos, neighborPos) + penalty;                     // 从当前节点移动到相邻节点的代价。
                     int newG = current.g + moveCost;                                          // 经当前节点到达相邻节点的新实际代价。
                     
                     if (!allNodes.TryGetValue(neighborPos, out Node neighborNode) || newG < neighborNode.g)
                     {
                         if (neighborNode == null)
                         {
-                            neighborNode = new Node(neighborPos, newG, GetDistance(neighborPos, end), current);
+                            neighborNode = new Node(neighborPos, newG, EstimateDistance(neighborPos), current);
                             allNodes.Add(neighborPos, neighborNode);
                             openList.Enqueue(neighborNode, neighborNode.f);
                         }
@@ -178,25 +200,6 @@ public static class AStarUtility
         // 八向移动：直线 10，对角线 14 (1.414 * 10)
         if (dx > dy) return 14 * dy + 10 * (dx - dy);
         return 14 * dx + 10 * (dy - dx);
-    }
-
-    /// <summary>
-    /// 获取指定网格周围的八个相邻坐标，不在此处过滤地图边界或占用状态。
-    /// </summary>
-    /// <param name="pos">中心网格坐标。</param>
-    /// <returns>包含横向、纵向和对角方向的相邻坐标列表。</returns>
-    private static List<Vector2Int> GetNeighbors(Vector2Int pos)
-    {
-        List<Vector2Int> neighbors = new List<Vector2Int>();                                  // 相邻坐标集合。
-        for (int x = -1; x <= 1; x++)
-        {
-            for (int y = -1; y <= 1; y++)
-            {
-                if (x == 0 && y == 0) continue;
-                neighbors.Add(new Vector2Int(pos.x + x, pos.y + y));
-            }
-        }
-        return neighbors;
     }
 
     /// <summary>

@@ -102,10 +102,12 @@ public class DamageSource : MonoBehaviour
     /// <summary>
     /// 按配置重置当前启用周期的剩余存活时间和可命中次数，并清空目标去重集合。
     /// </summary>
-    public void Init()
+    public void Init() => Init(collideTimes);
+
+    internal void Init(int hitLimit)
     {
         _remainTime = sustainTime;
-        _remainCollideTime = collideTimes;
+        _remainCollideTime = hitLimit;
         _hitTargets.Clear();
         if (_swingAim != null) _swingAim.resolved = false;
     }

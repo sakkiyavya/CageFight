@@ -38,6 +38,13 @@ public sealed class TroopDefinition : ScriptableObject
     private int upkeep;
     [SerializeField, Tooltip("勾选后，该兵种仅在玩家拥有时显示于训练面板并可解锁训练")]
     private bool requiresOwnership;
+    [SerializeField, Tooltip("只允许关卡白名单指定的敌方队伍生产")]
+    private bool stageEnemyOnly;
+    [SerializeField, Tooltip("英雄单位：只能通过 3 级己方大本营的英雄选择召唤。")]
+    private bool heroOnly;
+    [SerializeField, Tooltip("不在场英雄绑定的整局规则。不在场英雄只需设置本字段和英雄信息。")]
+    private GlobalRuleDefinition heroRule;
+    [SerializeField, TextArea(1, 3)] private string heroDescription;
 
     [Header("资源")]
     [ResourceKey(typeof(Sprite))]
@@ -70,6 +77,10 @@ public sealed class TroopDefinition : ScriptableObject
     public string AnimatorControllerKey => animatorControllerKey;
     public string AnimationSpriteKey => animationSpriteKey;
     public bool RequiresOwnership => requiresOwnership;
+    public bool StageEnemyOnly => stageEnemyOnly;
+    public bool HeroOnly => heroOnly;
+    public GlobalRuleDefinition HeroRule => heroRule;
+    public string HeroDescription => heroDescription;
 
 #if UNITY_EDITOR
     public Sprite EditorIcon => editorIcon;
@@ -121,7 +132,8 @@ public static class TroopPreloader
             PreloadStageAudio(prefab.GetComponent<StageAudio>());
         });
 
-        ResourceManager.Instance.LoadExtraResourceAsync<Sprite>(troop.IconKey);
+        if (!string.IsNullOrEmpty(troop.IconKey))
+            ResourceManager.Instance.LoadExtraResourceAsync<Sprite>(troop.IconKey);
         if (!string.IsNullOrEmpty(troop.AnimatorControllerKey))
             ResourceManager.Instance.LoadExtraResourceAsync<RuntimeAnimatorController>(troop.AnimatorControllerKey);
         if (!string.IsNullOrEmpty(troop.AnimationSpriteKey))
@@ -140,8 +152,7 @@ public static class TroopPreloader
 
     /// <summary>
     /// 按敌方队伍配置预载本队兵种资源：
-    /// troopUnlocks 为空 = 本局全部兵种可用 → 整族预载；
-    /// 填写了具体兵种 = 本局只能生产列表内兵种 → 只预载白名单里的兵种（省资源）。
+    /// 未配置白名单时预载该种族的常规兵种。关卡限定敌兵只从本队白名单预载。
     /// </summary>
     public static void PreloadTeamTroops(EnemyTeamConfig team)
     {
@@ -156,17 +167,24 @@ public static class TroopPreloader
 
         // 白名单集合（拖入的 TroopDefinition 资产按 Id 匹配；空条目忽略）。
         var allowed = new HashSet<string>();
+        bool hasStageEnemy = false;
         for (int i = 0; i < team.troopUnlocks.Count; i++)
         {
             EnemyTroopUnlock unlock = team.troopUnlocks[i];
-            if (unlock != null && unlock.Troop != null)
+            if (unlock == null || !unlock.Troop || unlock.Troop.HeroOnly)
+                continue;
+            if (unlock.Troop.StageEnemyOnly)
+            {
+                hasStageEnemy = true;
+                Preload(unlock.Troop);
+            }
+            else
                 allowed.Add(unlock.Troop.Id);
         }
 
-        // 列表全是空条目 = 视为未配置白名单，整族预载。
         if (allowed.Count == 0)
         {
-            PreloadRaceTroops(team.raceId);
+            if (!hasStageEnemy) PreloadRaceTroops(team.raceId);
             return;
         }
 
@@ -188,7 +206,7 @@ public static class TroopPreloader
         for (int i = 0; i < troops.Length; i++)
         {
             TroopDefinition troop = troops[i];
-            if (troop != null && allowed.Contains(troop.Id))
+            if (troop != null && !troop.HeroOnly && !troop.StageEnemyOnly && allowed.Contains(troop.Id))
                 Preload(troop);
         }
     }
@@ -205,7 +223,11 @@ public static class TroopPreloader
             return;
 
         for (int i = 0; i < troops.Length; i++)
-            Preload(troops[i]);
+        {
+            TroopDefinition troop = troops[i];
+            if (troop && !troop.HeroOnly && !troop.StageEnemyOnly)
+                Preload(troop);
+        }
     }
 
     /// <summary>预载 StageAudio 组件上的全部非空音效键。</summary>

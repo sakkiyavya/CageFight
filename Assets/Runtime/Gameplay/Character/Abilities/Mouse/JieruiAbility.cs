@@ -130,7 +130,7 @@ public class JieruiAbility : BehaviourBase
 
     private int propMaxHpSafe()
     {
-        return _prop != null ? _prop.maxHp : 0;
+        return _prop != null ? _prop.BaseMaxHp : 0;
     }
 
     /// <summary>经 CharacterAI 调度初始化：依赖已在 Awake 缓存，此处仅兜底补齐。</summary>

@@ -124,6 +124,7 @@ public static class BookProgress
     private static BookCatalog _catalog;
     private static readonly HashSet<string> _unlockedPrefabKeys = new HashSet<string>();
     private static readonly HashSet<string> _ownedPrefabKeys = new HashSet<string>();
+    private static readonly HashSet<string> _ownedRuleHeroIds = new HashSet<string>(StringComparer.Ordinal);
 
     public static void RegisterCatalog(BookCatalog catalog)
     {
@@ -160,6 +161,15 @@ public static class BookProgress
         UnlockByPrefabKey(prefabKey);
     }
 
+    internal static void MarkRuleHeroOwned(string entryId)
+    {
+        if (string.IsNullOrEmpty(entryId)) return;
+
+        _ownedRuleHeroIds.Add(entryId);
+        PersistOwned(entryId);
+        PersistUnlock(entryId);
+    }
+
     /// <summary>按预制体键解锁对应图鉴条目并持久化（幂等）。</summary>
     private static void UnlockByPrefabKey(string prefabKey)
     {
@@ -185,6 +195,8 @@ public static class BookProgress
         if (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsBookEntryUnlocked(entry.id))
             return true;
 
+        if (_ownedRuleHeroIds.Contains(entry.id)) return true;
+
         if (!string.IsNullOrEmpty(entry.prefabKey) && _unlockedPrefabKeys.Contains(entry.prefabKey))
             return PersistUnlock(entry.id);
 
@@ -203,7 +215,8 @@ public static class BookProgress
         if (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsBookEntryOwned(entry.id))
             return true;
 
-        return !string.IsNullOrEmpty(entry.prefabKey) && _ownedPrefabKeys.Contains(entry.prefabKey);
+        return _ownedRuleHeroIds.Contains(entry.id) ||
+            (!string.IsNullOrEmpty(entry.prefabKey) && _ownedPrefabKeys.Contains(entry.prefabKey));
     }
 
     private static bool PersistUnlock(string entryId)

@@ -19,17 +19,39 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     [FormerlySerializedAs("maxHp"), SerializeField] private int baseMaxHp = 100;
     public int maxHp { get => MaxHpWithoutAsh + AshHp; set => baseMaxHp = value; }
     internal int BaseMaxHp => baseMaxHp;
-    internal int MaxHpWithoutAsh => baseMaxHp <= 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(baseMaxHp * (1f + GiantHealth)));
+    internal int MaxHpWithoutAsh => baseMaxHp <= 0 ? 0 : Mathf.Max(1,
+        Mathf.RoundToInt(baseMaxHp * (1f + GiantHealth) * GlobalRuleManager.HealthMultiplier(side)));
     public int defense = 10;                                       // 物理防御力。
     public int magicDefense = 5;                                   // 魔法防御力。
 
     [Header("攻击属性")]
     public bool isRemoteAtk = false;                               // 是否使用远程攻击。
     [FormerlySerializedAs("atk"), SerializeField] private int baseAtk = 10;
-    public int atk { get => Mathf.Max(0, Mathf.RoundToInt(baseAtk * (1f + ConcentratedAttack)) - Mathf.RoundToInt(baseAtk * DecadentAttack)); set => baseAtk = value; }
+    public int atk
+    {
+        get
+        {
+            int attack = Mathf.Max(0, Mathf.RoundToInt(baseAtk * (1f + ConcentratedAttack)) - Mathf.RoundToInt(baseAtk * DecadentAttack));
+            return Mathf.RoundToInt(attack * GlobalRuleManager.AttackMultiplier(side, objectType));
+        }
+        set => baseAtk = value;
+    }
     [FormerlySerializedAs("atkRate"), SerializeField] private float baseAtkRate = 1f;
-    public float atkRate { get => baseAtkRate * (1f + RageSpeed) * (1f + PreciseSpeed) * (1f - WoundAttack) * ColdSpeed; set => baseAtkRate = value; }
-    public int magicAtk = 5;                                       // 魔法攻击力。
+    public float atkRate
+    {
+        get
+        {
+            float modifier = RageSpeed + PreciseSpeed - WoundAttack + (ColdSpeed - 1f);
+            return baseAtkRate * Mathf.Max(0f, 1f + modifier);
+        }
+        set => baseAtkRate = value;
+    }
+    [FormerlySerializedAs("magicAtk"), SerializeField] private int baseMagicAtk = 5;
+    public int magicAtk
+    {
+        get => Mathf.RoundToInt(baseMagicAtk * GlobalRuleManager.AttackMultiplier(side, objectType));
+        set => baseMagicAtk = value;
+    }
     public float repel = 1;                                        // 攻击命中时施加的击退强度。
     [Min(0.1f)] public float antiRepel = 1;                         // 抵抗击退的除数，数值越大实际位移越小。
     public Vector2Int atkRange = Vector2Int.one;                   // 攻击矩形的网格尺寸。
@@ -52,7 +74,12 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     public float barSustainTime = 2f;                              // 受伤或治疗后血条保持显示的时间。
     public float buildTime = 3f;                                   // 建筑从开工到完成的时间。
     [FormerlySerializedAs("moveSpeed"), SerializeField] private float baseMoveSpeed = 3f;
-    public float moveSpeed { get => baseMoveSpeed * (1f + RageSpeed) * (1f + FearSpeed) * (1f - WoundMove) * ColdSpeed * StickySpeed * CrystalSpeed; set => baseMoveSpeed = value; }
+    public float moveSpeed
+    {
+        get => (baseMoveSpeed + GlobalRuleManager.MoveBonus(side, objectType)) * (1f + RageSpeed)
+            * (1f + FearSpeed) * (1f - WoundMove) * ColdSpeed * StickySpeed * CrystalSpeed;
+        set => baseMoveSpeed = value;
+    }
     [FormerlySerializedAs("suckBlood"), SerializeField] private float baseSuckBlood = 0f;
     public float suckBlood { get => baseSuckBlood + NightmareDrain + SuckBloodBonus; set => baseSuckBlood = value; }
     [Header("实时信息")]
@@ -84,6 +111,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     public AStarUtility.PathSearchSession currentPathSession;      // 跨帧推进的当前 A* 寻路会话。
     public EnemyScanSession currentScanSession;                    // 跨帧推进的当前全图索敌会话。
     [NonSerialized] public GameObject unreachableTarget;           // 寻路失败后临时拉黑的目标（避免反复选同一不可达目标）。
+    internal bool RecheckTargetFromObstruction { get; set; }
     [NonSerialized] public float unreachableUntil;                 // 拉黑截止时间（Time.time 基准）。
 
     [Header("空间属性")]
@@ -123,8 +151,11 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     internal EntanglingRootsSpell RootSpell { get; set; }
 
     /// <summary>记录等级缩放的基准值（实例首次生成 / 应用静态数据时调用）。</summary>
+    private Rigidbody2D battleBody;
+
     private void Awake()
     {
+        battleBody = GetComponent<Rigidbody2D>();
         CaptureLevelBase();
     }
     #endregion
@@ -134,15 +165,48 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     public void StartRepel(Vector3 start, float signedDistance)
     {
         if (RootSpell) signedDistance = 0;
-        repelDistance = signedDistance;
-        repelStart = start;
-        repelEnd = start + Vector3.right * signedDistance;
-        repelControl = (repelStart + repelEnd) * .5f + Vector3.up *
-            Mathf.Clamp(Mathf.Abs(signedDistance) * .35f, .12f, .8f);
+        MapCells map = MapCells.Instance;
+        repelStart = map ? map.ClampToMap(start, occupySpace) : start;
+        repelEnd = repelStart + Vector3.right * signedDistance;
+        if (map) repelEnd = map.ClampToMap(repelEnd, occupySpace);
+        repelDistance = repelEnd.x - repelStart.x;
+        float distance = Mathf.Abs(repelDistance);
+        repelControl = (repelStart + repelEnd) * .5f + Vector3.up * Mathf.Clamp(distance * .35f, .12f, .8f);
+        if (map) repelControl = map.ClampToMap(repelControl, occupySpace);
         repelElapsed = 0f;
-        repelDuration = Mathf.Clamp(.1f + Mathf.Abs(signedDistance) * .045f, .12f, .32f);
+        repelDuration = Mathf.Clamp(.1f + distance * .045f, .12f, .32f);
         repelInitialized = true;
-        isRepel = Mathf.Abs(signedDistance) > .001f;
+        isRepel = distance > .001f;
+    }
+
+    internal bool ConfineToBattlefield()
+    {
+        MapCells map = MapCells.Instance;
+        if (!map || isDead) return false;
+
+        Vector3 position = transform.position;
+        Vector3 clamped = map.ClampToMap(position, occupySpace);
+        bool moved = (clamped - position).sqrMagnitude > 0f;
+        if (moved)
+        {
+            transform.position = clamped;
+            if (battleBody) battleBody.position = clamped;
+        }
+
+        if (battleBody)
+        {
+            Vector2 velocity = battleBody.velocity;
+            if (velocity.sqrMagnitude > 0f)
+            {
+                Vector3 min = map.ClampToMap(Vector3.zero, occupySpace);
+                Vector3 max = map.ClampToMap(new Vector3(map.width, map.height, 0f), occupySpace);
+                if ((velocity.x < 0f && clamped.x <= min.x) || (velocity.x > 0f && clamped.x >= max.x)) velocity.x = 0f;
+                if ((velocity.y < 0f && clamped.y <= min.y) || (velocity.y > 0f && clamped.y >= max.y)) velocity.y = 0f;
+                if (battleBody.velocity != velocity) battleBody.velocity = velocity;
+            }
+        }
+
+        return moved;
     }
 
     /// <summary>
@@ -184,6 +248,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         currentScanSession = null;
         unreachableTarget = null;      // 拉黑目标随对象池复用复位。
         unreachableUntil = 0f;
+        RecheckTargetFromObstruction = false;
         troopTag = TroopTag.None;      // AI 定位标签随对象池复用复位（出生时由兵营重新注入）。
         threatScore = 1f;
     }
@@ -207,7 +272,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         target.isRemoteAtk = isRemoteAtk;
         target.atk = baseAtk;
         target.atkRate = baseAtkRate;
-        target.magicAtk = magicAtk;
+        target.magicAtk = baseMagicAtk;
         target.repel = repel;
         target.antiRepel = antiRepel;
         target.atkRange = atkRange;
@@ -236,7 +301,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
             magicDefense = this.magicDefense,
             atk = baseAtk,
             atkRate = baseAtkRate,
-            magicAtk = this.magicAtk,
+            magicAtk = baseMagicAtk,
             atkRange = this.atkRange,
             isRemoteAtk = this.isRemoteAtk,
             isFacingLeft = this.isFacingLeft,
@@ -285,7 +350,6 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     #endregion
 
     // 每种状态只维护自己的加成。
-    internal void AddBaseMoveSpeed(float amount) => baseMoveSpeed += amount;
 
     internal float RageSpeed, PreciseSpeed, FearSpeed, WoundAttack, WoundMove;
     internal float NightmareDrain, SuckBloodBonus, ConcentratedAttack, DecadentAttack;
@@ -299,6 +363,8 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     internal Sprite giantBracePose;
     private Vector2 giantSize = Vector2.one;
     private float concentratedScale = 1f;
+    private float scaleAnimationFactor = 1f;
+    internal int ScaleRevision { get; private set; }
     private Vector3 unmodifiedScale;
 
     internal void ApplyFacingToScale()
@@ -317,17 +383,40 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     internal void SetGiantSize(float width, float height)
         => ApplyBuffSize(new Vector2(width, height), concentratedScale);
 
-    private void ApplyBuffSize(Vector2 nextSize, float concentration)
+    internal void SetScaleAnimationFactor(float factor) =>
+        ApplyBuffSize(giantSize, concentratedScale, factor);
+
+    private void ApplyBuffSize(Vector2 nextSize, float concentration) =>
+        ApplyBuffSize(nextSize, concentration, scaleAnimationFactor);
+
+    private void ApplyBuffSize(Vector2 nextSize, float concentration, float animationFactor)
     {
-        if (giantSize.Equals(Vector2.one) && concentratedScale == 1f)
+        if (giantSize.Equals(Vector2.one) && concentratedScale == 1f && scaleAnimationFactor == 1f)
         {
-            if (nextSize.Equals(Vector2.one) && concentration == 1f) return;
+            if (nextSize.Equals(Vector2.one) && concentration == 1f && animationFactor == 1f) return;
             unmodifiedScale = transform.localScale;
         }
+
+        if (!giantSize.Equals(nextSize) || concentratedScale != concentration || scaleAnimationFactor != animationFactor)
+            ScaleRevision++;
+
         giantSize = nextSize;
         concentratedScale = concentration;
-        Vector3 scale = unmodifiedScale * (giantSize.y * concentration);
-        scale.x = Mathf.Abs(unmodifiedScale.x) * giantSize.x * concentration * (isFacingLeft ? -1f : 1f);
+        scaleAnimationFactor = animationFactor;
+        ApplyManagedScale();
+    }
+
+    internal void RestoreHitScale(Vector3 scale, int revision)
+    {
+        if (ScaleRevision == revision) transform.localScale = scale;
+        else ApplyManagedScale();
+    }
+
+    private void ApplyManagedScale()
+    {
+        float factor = concentratedScale * scaleAnimationFactor;
+        Vector3 scale = unmodifiedScale * (giantSize.y * factor);
+        scale.x = Mathf.Abs(unmodifiedScale.x) * giantSize.x * factor * (isFacingLeft ? -1f : 1f);
         transform.localScale = scale;
     }
 
@@ -354,7 +443,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     {
         _levelBaseMaxHp = baseMaxHp;
         _levelBaseAtk = baseAtk;
-        _levelBaseMagicAtk = magicAtk;
+        _levelBaseMagicAtk = baseMagicAtk;
     }
 
     /// <summary>
@@ -372,12 +461,12 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         if (characterHealth != null)
         {
             characterHealth.SetMaxHp(newMaxHp);
-            characterHealth.SetHpKeepDeadState(newMaxHp);   // 等级注入即满血（出生状态）。
+            characterHealth.SetHpKeepDeadState(maxHp);   // 等级注入即满血（出生状态）。
         }
         else
         {
             maxHp = newMaxHp;
-            currentHp = Mathf.Max(0, newMaxHp);
+            currentHp = Mathf.Max(0, maxHp);
         }
 
         atk = Mathf.Max(1, Mathf.RoundToInt(_levelBaseAtk * scale));

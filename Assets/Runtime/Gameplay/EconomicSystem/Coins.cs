@@ -50,7 +50,7 @@ public class Coins : MonoBehaviour
                 }
             }
 
-            return value + _matchBonusPerSec;   // 全局规则本局加成。
+            return value + _matchBonusPerSec;
         }
     }
 
@@ -102,7 +102,7 @@ public class Coins : MonoBehaviour
     /// </summary>
     private void Update()
     {
-        if(Time.time < nextGainTime) return;
+        if (MainBaseHeroSummoning.IsSelectionPending || Time.time < nextGainTime) return;
         nextGainTime = Time.time + 1f;
         GainCoins(NetCoinPerSec);
     }

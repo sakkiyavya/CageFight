@@ -55,13 +55,13 @@ public class EnemyBuildSlot
 
 /// <summary>
 /// 敌方队伍兵种白名单条目：本队本局可训练的兵种之一（直接拖入 TroopDefinition 资产）。
-/// troopUnlocks 整表为空 = 本局自动解锁兵营全部兵种；
+/// troopUnlocks 整表为空时，常规兵营兵种默认可用。关卡限定敌兵必须列入白名单。
 /// 一旦填写了条目，本局就**只能**训练列表内出现的兵种（未列出的兵种不可生产）。
 /// </summary>
 [Serializable]
 public class EnemyTroopUnlock
 {
-    [Tooltip("本队可训练的兵种（拖入 TroopDefinition 资产；按资产 Id 匹配）")]
+    [Tooltip("本队可训练的兵种（常规兵种按 ID 匹配，关卡限定敌兵直接引用配置资产）")]
     [SerializeField] private TroopDefinition troop;
 
     [Tooltip("本局可训练该兵种的时间门槛（秒，关卡开始后；0 = 开局即可训练）")]
@@ -152,7 +152,7 @@ public class EnemyTeamConfig
     [Min(0)] public int maxSentries = 2;
 
     [Header("兵种")]
-    [Tooltip("本队本局兵种白名单：留空 = 自动解锁兵营全部兵种；拖入兵种资产后本局只能训练列表内兵种（unlockTime 为该兵种本局可训练的时间门槛，0 = 开局即可）")]
+    [Tooltip("本队本局兵种白名单。留空时可训练常规兵营兵种。关卡限定敌兵需加入名单。启用时间为 0 时开局即可训练。")]
     public List<EnemyTroopUnlock> troopUnlocks = new List<EnemyTroopUnlock>();
 }
 
@@ -214,6 +214,15 @@ public class StageConfig : ScriptableObject
 
     [Tooltip("构建时从己方大本营标记自动扫描的占地区域左下网格坐标；运行时按实际占地尺寸换算为预制体中心位置。")]
     public Vector2Int friendlyMainBaseGridPosition;
+
+    public bool hasEnemyMainBaseGridPosition;
+    public Vector2Int enemyMainBaseGridPosition;
+    public bool hasPlayerSpawnGridPosition;
+    public Vector2Int playerSpawnGridPosition;
+
+    public Vector2Int EnemyMainBaseGridPosition => hasEnemyMainBaseGridPosition
+        ? enemyMainBaseGridPosition
+        : friendlyMainBaseGridPosition + new Vector2Int(Mathf.Max(1, enemyBaseDistance), 0);
 
     [Tooltip("预制体资源 Key 清单")]
     public List<string> prefabs = new List<string>();                      // 本关卡依赖的预制体资源键集合。

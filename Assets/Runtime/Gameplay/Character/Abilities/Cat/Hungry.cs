@@ -279,7 +279,7 @@ public class Hungry : BehaviourBase
 
         if (!_baseCached)
         {
-            _baseMaxHp = _prop.maxHp;
+            _baseMaxHp = _prop.BaseMaxHp;
             _baseAtk = _prop.atk;
             _baseCached = true;
         }
@@ -288,9 +288,9 @@ public class Hungry : BehaviourBase
 
         int newMaxHp = Mathf.Max(1, Mathf.RoundToInt(_baseMaxHp * (1f + _growPercent)));
         int newAtk = Mathf.Max(1, Mathf.RoundToInt(_baseAtk * (1f + _growPercent)));
-        int hpDelta = newMaxHp - _prop.maxHp;
-
+        int previousMaxHp = _prop.maxHp;
         _health.SetMaxHp(newMaxHp);
+        int hpDelta = _prop.maxHp - previousMaxHp;
         _prop.atk = newAtk;
         if (hpDelta > 0)
             _health.SetHpKeepDeadState(Mathf.Min(_prop.maxHp, _prop.currentHp + hpDelta));

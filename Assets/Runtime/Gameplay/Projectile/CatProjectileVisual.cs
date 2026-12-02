@@ -9,6 +9,10 @@ internal sealed class CatProjectileVisual : MonoBehaviour
 
     [SerializeField] private Style style;
     [SerializeField] private Material material;
+    [SerializeField] private bool overrideTint;
+    [SerializeField] private Color customTint = Color.white;
+
+    private Color EffectTint => overrideTint ? customTint : Tint(style);
 
     private SpellVfxMesh mesh;
     private SpriteRenderer oldSprite;
@@ -70,7 +74,7 @@ internal sealed class CatProjectileVisual : MonoBehaviour
             Style.TowerOrb or Style.Star => CatAttackArt.Mark.Ripple,
             _ => CatAttackArt.Mark.Break
         };
-        CatMagicImpact.Emit(material, point, Tint(style), style == Style.Trauma ? .83f : .46f,
+        CatMagicImpact.Emit(material, point, EffectTint, style == Style.Trauma ? .83f : .46f,
             sampled ? heading : transform.right, mark);
     }
 
@@ -89,7 +93,7 @@ internal sealed class CatProjectileVisual : MonoBehaviour
         previous = at;
 
         mesh.Begin();
-        Color color = Tint(style);
+        Color color = EffectTint;
         float age = Time.time - started;
         switch (style)
         {
@@ -148,7 +152,8 @@ internal sealed class CatProjectileVisual : MonoBehaviour
     {
         mesh.FeatheredStrip(at - heading * .65f, at, .015f, .08f, Alpha(tint, .78f));
         float size = .39f + .04f * Mathf.Sin(age * 20f);
-        CatAttackArt.Stamp(mesh, CatAttackArt.Mark.Wheel, at, Dir(age * 7f), size, size, Color.white);
+        CatAttackArt.Stamp(mesh, CatAttackArt.Mark.Wheel, at, Dir(age * 7f), size, size,
+            overrideTint ? tint : Color.white);
     }
 
     private void DrawTowerOrb(Vector3 at, Color tint, float age)

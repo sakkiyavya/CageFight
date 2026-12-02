@@ -46,6 +46,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     private Coroutine _hitEffectCoroutine;                                                              // 当前受击闪色与形变协程。
     private Coroutine _deathEffectCoroutine;                                                            // 当前死亡抛飞协程。
     private Vector3 _hitEffectBasePosition;                                                             // 受击形变开始前的世界坐标。
+    private int _hitEffectScaleRevision;
     private Vector3 _hitEffectBaseScale;                                                                // 受击形变开始前的局部缩放。
     private bool _hasHitEffectState;                                                                    // 是否保存了需要恢复的受击变换状态。
     private bool _jellyPlayed;                                                                          // 本次受击是否播放了果冻形变（无击退命中不播，也不做变换恢复）。
@@ -61,6 +62,8 @@ public class CharacterHealth : MonoBehaviour, ICollide
     // ── 统一生命扩展点（有序登记，登记顺序即执行顺序；登记方须在 OnDisable 对称注销）──────────
     private readonly List<Func<Damage, int>> _damageModifiers = new List<Func<Damage, int>>(4);         // 入伤修正器：护盾吸收/减伤/反击，正式扣血前依序修正最终伤害。
     private readonly List<Func<BuffBase, bool>> _buffFilters = new List<Func<BuffBase, bool>>(4);       // 状态过滤器：免疫/转化，返回 true 表示已接管、不再施加。
+    private GiantBuff _trainingGiant;
+    private ConcentratedBuff _trainingConcentration;
     private readonly List<Func<Damage, bool>> _deathRevivers = new List<Func<Damage, bool>>(4);         // 死亡复活器：假死/晶化复活，返回 true 表示已接管、跳过常规死亡。
 
     #region 生命周期与碰撞回调
@@ -207,6 +210,27 @@ public class CharacterHealth : MonoBehaviour, ICollide
     public bool ApplyBuff(BuffBase buff)
     {
         return ApplyBuff(buff, Damage.DefaultDamage);
+    }
+
+    internal void ApplyTrainedSizeBuff(int stacks)
+    {
+        if (stacks == 0) return;
+
+        BuffBase buff;
+        if (stacks > 0)
+        {
+            if (!_trainingGiant) _trainingGiant = gameObject.AddComponent<GiantBuff>();
+            buff = _trainingGiant;
+        }
+        else
+        {
+            if (!_trainingConcentration) _trainingConcentration = gameObject.AddComponent<ConcentratedBuff>();
+            buff = _trainingConcentration;
+        }
+
+        buff.IsPermanent = true;
+        for (int i = 0; i < Mathf.Abs(stacks); i++)
+            ApplyBuff(buff);
     }
 
     /// <summary>
@@ -372,8 +396,9 @@ public class CharacterHealth : MonoBehaviour, ICollide
             GroundLaunch launch = damage.groundLaunch;
             if (launch.duration > 0f && _prop.isRepel && d.finalDamage > 0 && !d.missed)
             {
-                if (MapCells.Instance) _prop.repelEnd = MapCells.Instance.ClampToMap(_prop.repelEnd);
+                if (MapCells.Instance) _prop.repelEnd = MapCells.Instance.ClampToMap(_prop.repelEnd, _prop.occupySpace);
                 _prop.repelControl = (_prop.repelStart + _prop.repelEnd) * .5f + Vector3.up * launch.height;
+                if (MapCells.Instance) _prop.repelControl = MapCells.Instance.ClampToMap(_prop.repelControl, _prop.occupySpace);
                 _prop.repelDuration = launch.duration;
                 tilt = launch.tilt;
             }
@@ -586,6 +611,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
         if (tilt != 0f) _launchBaseRotation = transform.localRotation;
         _hitEffectBasePosition = transform.position;
         _hitEffectBaseScale = transform.localScale;
+        _hitEffectScaleRevision = _prop.ScaleRevision;
         _hasHitEffectState = true;
         _hitEffectCoroutine = StartCoroutine(HitEffectCoroutine());
     }
@@ -719,6 +745,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
                 Vector3 startToControl = Vector3.Lerp(startPosition, repelControl, progress);
                 Vector3 controlToEnd = Vector3.Lerp(repelControl, launchPosition, progress);
                 position = Vector3.Lerp(startToControl, controlToEnd, progress);
+                if (MapCells.Instance) position = MapCells.Instance.ClampToMap(position, _prop.occupySpace);
             }
             else
             {
@@ -849,7 +876,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
                 transform.position.x,
                 _hitEffectBasePosition.y,
                 transform.position.z);
-        transform.localScale = _hitEffectBaseScale;
+        _prop.RestoreHitScale(_hitEffectBaseScale, _hitEffectScaleRevision);
         _hasHitEffectState = false;
     }
 

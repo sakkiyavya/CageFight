@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 [RequireComponent(typeof(DamageSource))]
 public class SummonUnitOnHit : MonoBehaviour
@@ -11,6 +11,11 @@ public class SummonUnitOnHit : MonoBehaviour
     [Range(0.01f, 1f)]
     public float summonedHpPercent = 1f;
 
+    [SerializeField, Tooltip("从 DamageSource 的有效伤害事件召唤，避免碰撞回调与弹幕回收之间的顺序问题。")]
+    private bool requireDamagingHit;
+    [SerializeField, Min(0), Tooltip("多个召唤单位沿 y 轴分开生成时的间距。")]
+    private float summonSpacing;
+
     private DamageSource damageSource;
     private bool hasSummoned;
 
@@ -22,11 +27,17 @@ public class SummonUnitOnHit : MonoBehaviour
     private void OnEnable()
     {
         hasSummoned = false;
+        if (requireDamagingHit) damageSource.DamagingHit += SummonAtHit;
+    }
+
+    private void OnDisable()
+    {
+        if (requireDamagingHit) damageSource.DamagingHit -= SummonAtHit;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (hasSummoned || unitPrefabs == null || unitPrefabs.Length == 0)
+        if (requireDamagingHit || hasSummoned || unitPrefabs == null || unitPrefabs.Length == 0)
             return;
 
         CharacterHealth targetHealth =
@@ -38,17 +49,28 @@ public class SummonUnitOnHit : MonoBehaviour
         if (targetHealth.IsFriendly(damageSource.damage))
             return;
 
+        SummonAtHit(other.transform.position);
+    }
+
+    private void SummonAtHit(Vector3 position)
+    {
+        if (hasSummoned || unitPrefabs == null || unitPrefabs.Length == 0 || !GameObjectPool.Instance)
+            return;
+
         hasSummoned = true;
 
         if (randomSummon)
         {
             int index = Random.Range(0, unitPrefabs.Length);
-            Summon(unitPrefabs[index], other.transform.position);
+            Summon(unitPrefabs[index], position);
         }
         else
         {
-            foreach (GameObject prefab in unitPrefabs)
-                Summon(prefab, other.transform.position);
+            for (int i = 0; i < unitPrefabs.Length; i++)
+            {
+                float offset = (i - (unitPrefabs.Length - 1) * .5f) * summonSpacing;
+                Summon(unitPrefabs[i], position + Vector3.up * offset);
+            }
         }
     }
 
@@ -62,13 +84,18 @@ public class SummonUnitOnHit : MonoBehaviour
         if (unit == null)
             return;
 
-        unit.transform.position = position;
-
-        GameObjectProperty unitProp =
-            unit.GetComponent<GameObjectProperty>();
-
-        if (unitProp != null)
+        GameObjectProperty unitProp = unit.GetComponent<GameObjectProperty>();
+        if (unitProp)
+        {
             unitProp.side = damageSource.damage.side;
+            if (requireDamagingHit)
+            {
+                unitProp.isFacingLeft = transform.right.x < 0f;
+                unitProp.ApplyFacingToScale();
+                if (MapCells.Instance) position = MapCells.Instance.ClampToMap(position, unitProp.occupySpace);
+            }
+        }
+        unit.transform.position = position;
 
         CharacterHealth health =
             unit.GetComponent<CharacterHealth>();

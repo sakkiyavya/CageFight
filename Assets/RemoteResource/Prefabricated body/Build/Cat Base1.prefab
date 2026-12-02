@@ -186,6 +186,7 @@ GameObject:
   - component: {fileID: 209360250817401949}
   - component: {fileID: 2600203841349000697}
   - component: {fileID: 6425402861684668129}
+  - component: {fileID: 4281906338075542909}
   m_Layer: 0
   m_Name: Cat Base1
   m_TagString: Untagged
@@ -299,7 +300,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5397587, y: 0.068572514}
-    oldSize: {x: 6.605, y: 4.97}
+    oldSize: {x: 4.7178574, y: 3.55}
     newSize: {x: 3.5714285, y: 4.7642856}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -365,12 +366,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 1
   side: 0
-  maxHp: 100
+  baseMaxHp: 100
   defense: 0
   magicDefense: 0
   isRemoteAtk: 0
-  atk: 10
-  atkRate: 1
+  baseAtk: 10
+  baseAtkRate: 1
   magicAtk: 0
   repel: 1
   antiRepel: 1
@@ -388,8 +389,8 @@ MonoBehaviour:
   baseMissChance: 0
   barSustainTime: 2
   buildTime: 3
-  moveSpeed: 3
-  suckBlood: 0
+  baseMoveSpeed: 3
+  baseSuckBlood: 0
   currentHp: 0
   isDead: 0
   isUntargetable: 0
@@ -413,6 +414,7 @@ MonoBehaviour:
   attackMagicLevel: 1
   troopTag: 0
   threatScore: 1
+  giantBracePose: {fileID: 0}
 --- !u!114 &2600203841349000697
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -451,6 +453,21 @@ MonoBehaviour:
   deathDarkFactor: 0.4
   HpBarUp: {fileID: 4054077903831668059}
   HpBarBottom: {fileID: 6141995113647559810}
+--- !u!114 &4281906338075542909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3764049329195438471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c0fdc4c51f83894fad7686e139f8bb9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  raceId: Cat
+  heroes:
+  - {fileID: 11400000, guid: 0f77cc4dcbb53da44932d25e5cc414c5, type: 2}
 --- !u!1 &7985102473196865193
 GameObject:
   m_ObjectHideFlags: 0

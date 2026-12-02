@@ -18,6 +18,9 @@ public class MapCells : MonoBehaviour
 
     private HashSet<GameObject>[,] cellData;               // 每个网格当前登记的占用对象集合（占地账：建筑+兵种）。
     private HashSet<GameObject>[,] pathBlockerData;        // 每个网格登记的挡路对象集合（建筑和兵种）。
+    private readonly Dictionary<GameObject, GameObjectProperty> registeredUnits = new Dictionary<GameObject, GameObjectProperty>();
+    internal Dictionary<GameObject, GameObjectProperty>.ValueCollection RegisteredUnits => registeredUnits.Values;
+
     private int version;                                   // 网格重新初始化的次数。
 
     #region 生命周期与回调
@@ -33,7 +36,7 @@ public class MapCells : MonoBehaviour
             return;
         }
 
-        InitializeGrid();
+        Configure(new Vector2Int(width, height));
     }
     #endregion
 
@@ -41,8 +44,23 @@ public class MapCells : MonoBehaviour
     /// <summary>
     /// 按当前宽高重新创建全部格子的空占用集合，并递增版本号通知依赖对象刷新登记。
     /// </summary>
+    public void Configure(Vector2Int size)
+    {
+        int nextWidth = Mathf.Max(1, size.x);
+        int nextHeight = Mathf.Max(1, size.y);
+        if (cellData != null && cellData.GetLength(0) == nextWidth && cellData.GetLength(1) == nextHeight &&
+            width == nextWidth && height == nextHeight) return;
+
+        width = nextWidth;
+        height = nextHeight;
+        InitializeGrid();
+    }
+
     public void InitializeGrid()
     {
+        width = Mathf.Max(1, width);
+        height = Mathf.Max(1, height);
+        registeredUnits.Clear();
         cellData = new HashSet<GameObject>[width, height];
         pathBlockerData = new HashSet<GameObject>[width, height];
         for (int x = 0; x < width; x++)
@@ -76,6 +94,8 @@ public class MapCells : MonoBehaviour
             if (IsInRange(x, y))
             {
                 cellData[x, y].Add(occupier);
+                if (!registeredUnits.ContainsKey(occupier) && occupier.TryGetComponent(out GameObjectProperty unit))
+                    registeredUnits.Add(occupier, unit);
                 if (blocksPath)
                     pathBlockerData[x, y].Add(occupier);
             }
@@ -91,6 +111,7 @@ public class MapCells : MonoBehaviour
     {
         if (occupier == null || cellData == null) return;
 
+        registeredUnits.Remove(occupier);
         foreach (var pos in cells)
         {
             int x = pos.x;                                 // 当前网格横坐标。
@@ -120,6 +141,34 @@ public class MapCells : MonoBehaviour
                 return true;
         }
         return false;
+    }
+
+    /// <summary>规划时用代价避开移动单位，执行移动时继续挡住非当前目标的敌人。</summary>
+    internal int GetMovementPenalty(Vector2Int cell, GameObjectProperty mover, GameObject target, bool planning = false)
+    {
+        if (!CanFitUnitAt(cell, mover.occupySpace)) return -1;
+        if (pathBlockerData == null) return 0;
+
+        RectInt footprint = CharacterBase.OccupiedCells(mover.occupySpace, new Vector2(cell.x + .5f, cell.y + .5f));
+        int penalty = 0;
+        GameObject self = mover.gameObject;
+        for (int x = footprint.xMin; x < footprint.xMax; x++)
+        {
+            for (int y = footprint.yMin; y < footprint.yMax; y++)
+            {
+                foreach (GameObject blocker in pathBlockerData[x, y])
+                {
+                    if (!blocker || blocker == self || blocker == target || !blocker.activeInHierarchy) continue;
+                    if (!registeredUnits.TryGetValue(blocker, out GameObjectProperty other) ||
+                        (other.objectType & GameObjectType.Building) != 0) return -1;
+                    if (other.isDead) continue;
+                    bool allied = TeamRules.IsSameAlliance(mover.side, other.side);
+                    if (!allied && !planning) return -1;
+                    penalty += allied ? 36 : 80;
+                }
+            }
+        }
+        return penalty;
     }
 
     /// <summary>
@@ -248,12 +297,25 @@ public class MapCells : MonoBehaviour
     /// </summary>
     /// <param name="position">需要限制的世界坐标。</param>
     /// <returns>限制在地图内的世界坐标。</returns>
-    public Vector3 ClampToMap(Vector3 position)
+    public Vector3 ClampToMap(Vector3 position) => ClampToMap(position, Vector2Int.one);
+
+    internal Vector3 ClampToMap(Vector3 position, Vector2Int footprint)
     {
-        float half = 0.5f;
-        position.x = Mathf.Clamp(position.x, half, Mathf.Max(half, width - half));
-        position.y = Mathf.Clamp(position.y, half, Mathf.Max(half, height - half));
+        float halfWidth = .5f * Mathf.Clamp(footprint.x, 1, width);
+        float halfHeight = .5f * Mathf.Clamp(footprint.y, 1, height);
+        position.x = Mathf.Clamp(position.x, halfWidth, width - halfWidth);
+        position.y = Mathf.Clamp(position.y, halfHeight, height - halfHeight);
         return position;
+    }
+
+    internal bool CanFitUnitAt(Vector2Int cell, Vector2Int footprint)
+    {
+        float x = cell.x + .5f;
+        float y = cell.y + .5f;
+        float halfWidth = .5f * Mathf.Max(1, footprint.x);
+        float halfHeight = .5f * Mathf.Max(1, footprint.y);
+        return x >= halfWidth && x <= width - halfWidth &&
+               y >= halfHeight && y <= height - halfHeight;
     }
     #endregion
 

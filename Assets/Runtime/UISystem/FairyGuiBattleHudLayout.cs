@@ -16,6 +16,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     {
         public GComponent node;
         public Rect design;
+        public bool anchorLeft;
     }
 
     private sealed class SpellSlot
@@ -34,6 +35,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     }
 
     private const int NoTouch = int.MinValue;
+    private const float RuleIconSize = 96f;
+    private const float RuleIconGap = 8f;
     private readonly FairyGuiBattleControls controls;
     private readonly FairyGuiSettingsPanel settings;
     private readonly Func<Sprite, NTexture> texture;
@@ -58,10 +61,12 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private readonly GObject[] buildingHits = new GObject[3];
     private readonly SpellSlot[] spellSlots = new SpellSlot[3];
     private readonly GLoader[] ruleIcons = new GLoader[10];
+    private readonly Rect firstRuleBounds;
     private readonly GGraph ruleCatcher;
     private readonly GComponent rulePopup;
     private readonly GTextField ruleText;
     private GComponent bookModal, book;
+    private BattleHeroSelection heroSelection;
     private FairyGuiBookPresenter bookPresenter;
     private float nextBookRefresh;
     private readonly float started = Time.time;
@@ -76,7 +81,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private Vector2 stickOffset;
     private int displayedBalance = -1, displayedIncome = -1, displayedTimer = -1;
     public bool Expanded { get; private set; }
-    internal bool ModalOpen => settings.IsOpen || bookModal != null;
+    internal bool ModalOpen => settings.IsOpen || bookModal != null || heroSelection != null;
 
     internal FairyGuiBattleHudLayout(FairyGuiBattleControls controls, FairyGuiSettingsPanel settings, Func<Sprite, NTexture> texture)
     {
@@ -148,7 +153,11 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             CancelTouches();
             settings.Open();
         });
-        AddHit(view, BookInput, view.GetChild("Hand_book_30"), OpenBook);
+        var bookIcon = view.GetChild("Hand_book_30");
+        AddHit(view, BookInput, bookIcon, OpenBook);
+        Rect bookBounds = authored[bookIcon];
+        firstRuleBounds = new Rect(bookBounds.xMax + RuleIconGap, bookBounds.center.y - RuleIconSize * .5f,
+            RuleIconSize, RuleIconSize);
         AddHit(view, "UpgradeInput", upgrade, controls.Upgrade.ToggleUpgrade);
         AddHit(view, "RemoveInput", remove, controls.Remove.ToggleRemove);
 
@@ -217,9 +226,15 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         for (int i = 0; i < ruleIcons.Length; i++)
         {
             int index = i;
-            var target = CreateHit(view, "RuleInput" + i, new Rect(230 + i * 53, 272, 48, 48));
-            var icon = new GLoader { fill = FillType.Scale, touchable = false };
-            icon.SetSize(48, 48);
+            Rect bounds = firstRuleBounds;
+            bounds.x += i * (RuleIconSize + RuleIconGap);
+            var target = CreateHit(view, "RuleInput" + i, bounds, anchorLeft: true);
+            target.SetSize(RuleIconSize, RuleIconSize);
+            var icon = new GLoader
+            {
+                fill = FillType.Scale, align = AlignType.Center, verticalAlign = VertAlignType.Middle, touchable = false
+            };
+            icon.SetSize(RuleIconSize, RuleIconSize);
             icon.AddRelation(target, RelationType.Size);
             target.AddChild(icon);
             target.onClick.Add(() => ShowRule(index));
@@ -261,7 +276,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         label.textFormat = format;
     }
 
-    private GComponent CreateHit(GComponent parent, string name, Rect design, Vector2[] polygon = null)
+    private GComponent CreateHit(GComponent parent, string name, Rect design, Vector2[] polygon = null, bool anchorLeft = false)
     {
         var node = new GComponent { name = name, opaque = polygon == null };
         if (polygon != null)
@@ -272,7 +287,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             node.AddChild(shape);
         }
         parent.AddChild(node);
-        hits.Add(new Hit { node = node, design = design });
+        hits.Add(new Hit { node = node, design = design, anchorLeft = anchorLeft });
         return node;
     }
 
@@ -308,9 +323,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     {
         var input = context.inputEvent;
         if (input.touchId != buildingTouch) return;
-        buildingTouch = NoTouch;
-        if (heldBuilding >= 0) buildingReleased[heldBuilding] = Time.unscaledTime;
-        heldBuilding = -1;
+        ClearBuildingTouch();
         var place = BuildingPlace.Instance;
         if (!place) return;
         if (FairyGuiPointer.WasCanceled(input.touchId)) place.CancelPlacement();
@@ -319,6 +332,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             place.UpdatePlacement(ScreenPoint(input));
             place.ExitPlaceMode();
         }
+    }
+
+    private void ClearBuildingTouch()
+    {
+        buildingTouch = NoTouch;
+        if (heldBuilding >= 0) buildingReleased[heldBuilding] = Time.unscaledTime;
+        heldBuilding = -1;
     }
 
     private void StartSpell(int index, EventContext context)
@@ -447,7 +467,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         viewportScale = Mathf.Min(viewport.width / 1920f, viewport.height / 824f);
         float scale = viewportScale;
         foreach (var pair in authored) ApplyRect(pair.Key, Fit(pair.Value));
-        foreach (var hit in hits) ApplyRect(hit.node, Fit(hit.design));
+        foreach (var hit in hits) ApplyRect(hit.node, Fit(hit.design, hit.anchorLeft));
         foreach (var pair in fontSizes)
         {
             var format = pair.Key.textFormat;
@@ -468,13 +488,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         }
     }
 
-    private Rect Fit(Rect design)
+    private Rect Fit(Rect design, bool anchorLeft = false)
     {
         Rect area = viewport;
         float scale = viewportScale;
-        float x = design.x > 960 ? area.xMax - (1920 - design.x) * scale : area.x + design.x * scale;
+        float x = !anchorLeft && design.x > 960 ? area.xMax - (1920 - design.x) * scale : area.x + design.x * scale;
         float y = design.y > 412 ? area.yMax - (824 - design.y) * scale : area.y + design.y * scale;
-        if (design.x == 840) x = area.center.x - design.width * scale * .5f;
+        if (!anchorLeft && design.x == 840) x = area.center.x - design.width * scale * .5f;
         return new Rect(x, y, design.width * scale, design.height * scale);
     }
 
@@ -512,8 +532,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         joystick.SetSize(root.width, root.height);
         UpdateEngineerHealthBars();
         LayoutViewport();
+        UpdateHeroSelection();
         joystickHandle.xy = Fit(authored[joystickHandle]).position + stickOffset;
-        cancel.visible = controls.Spells.IsAiming || (BuildingPlace.Instance && BuildingPlace.Instance.IsPlacing);
+        var placement = BuildingPlace.Instance;
+        bool placing = placement && placement.IsPlacing;
+        if (buildingTouch != NoTouch && !placing)
+            ClearBuildingTouch();
+        cancel.visible = controls.Spells.IsAiming || placing;
         upgrade.color = BuildingUpgradeButton.Active ? new Color(.65f,.92f,1f) : Color.white;
         remove.color = BuildingRemoveButton.Active ? new Color(1f,.58f,.48f) : Color.white;
 
@@ -544,6 +569,27 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
                 bookPresenter.Refresh();
             }
         }
+    }
+
+    private void UpdateHeroSelection()
+    {
+        if (heroSelection != null && !heroSelection.IsOpen)
+        {
+            heroSelection.Dispose();
+            heroSelection = null;
+        }
+
+        if (!ModalOpen && MainBaseHeroSummoning.TryBeginSelection() is MainBaseHeroSummoning source)
+        {
+            CancelTouches();
+            CloseRule();
+            TroopTrainingPanel.DeselectBuilding(TroopTrainingPanel.ActiveBuilding);
+            BuildingUpgradeButton.CloseAll();
+            BuildingRemoveButton.CloseAll();
+            heroSelection = new BattleHeroSelection(source, texture);
+        }
+
+        heroSelection?.Fit(viewport);
     }
 
     private static float PressScale(bool held, float releaseTime)
@@ -661,7 +707,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         if (!ruleCatcher.visible) return;
         if (ruleCatcher.width != view.width || ruleCatcher.height != view.height)
             ruleCatcher.DrawRect(view.width, view.height, 0, Color.clear, Color.clear);
-        Rect near = Fit(new Rect(230, 324, 360, 98));
+        Rect near = Fit(new Rect(firstRuleBounds.x, firstRuleBounds.yMax + RuleIconGap, 360, 98), anchorLeft: true);
         rulePopup.SetScale(near.width / 360f, near.height / 98f);
         rulePopup.SetXY(near.x, near.y);
     }
@@ -730,6 +776,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     public void Dispose()
     {
+        heroSelection?.Dispose();
+        heroSelection = null;
         settings.Dismiss();
         CloseBook();
         CancelTouches();

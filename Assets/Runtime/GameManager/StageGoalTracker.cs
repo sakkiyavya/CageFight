@@ -8,7 +8,7 @@ using UnityEngine;
 ///   Attack ：摧毁敌方大本营 → 胜；计时到点未摧毁 → 败；我方大本营被拆 → 败。
 ///   Boss   ：击败 Boss → 胜；我方大本营被拆 → 败。计时归零后继续战斗。
 /// 工程师无敌（失败判定不含工程师阵亡）。
-/// 敌方大本营按 enemyBaseDistance 自动摆放在我方大本营右侧（第一支敌方队伍的种族大本营）；
+/// 敌方大本营使用关卡配置坐标和第一支敌方队伍的种族；
 /// Boss 按 bossPrefabKey / bossGridPosition 生成（Boss 血条由预制体 CharacterHealth.alwaysShowBar 常显）。
 /// 倒计时文本在 Setup 时按模式限时显隐，结算统一走 GameOverManager.TriggerGameOver。
 /// </summary>
@@ -195,7 +195,7 @@ public sealed class StageGoalTracker : MonoBehaviour
 
     /// <summary>
     /// 敌方大本营 = 第一支敌方队伍种族的大本营预制体，
-    /// 摆放在我方大本营右侧 enemyBaseDistance 格（同一行）。
+    /// 未指定独立坐标时使用我方大本营同一行的默认距离。
     /// </summary>
     private void SpawnEnemyBase(StageConfig config)
     {
@@ -228,11 +228,10 @@ public sealed class StageGoalTracker : MonoBehaviour
             prop.side = side;   // 偶数队 = 敌方。
 
         Vector2Int occupy = prop != null ? prop.occupySpace : Vector2Int.one;
-        int gridX = config.friendlyMainBaseGridPosition.x + Mathf.Max(1, config.enemyBaseDistance);
-        int gridY = config.friendlyMainBaseGridPosition.y;
+        Vector2Int grid = config.EnemyMainBaseGridPosition;
         _enemyBase.transform.position = new Vector3(
-            gridX + occupy.x / 2f,
-            gridY + occupy.y / 2f,
+            grid.x + occupy.x / 2f,
+            grid.y + occupy.y / 2f,
             0f);
 
         StageObjectInstantiator.ApplyEnemyLevels(_enemyBase, config);
@@ -284,11 +283,8 @@ public sealed class StageGoalTracker : MonoBehaviour
             prop.barracksLevel = Mathf.Max(1, config.enemyBarracksLevel + levelBonus);
         }
 
-        // 关卡全局规则：敌方血量加强（Boss 同为敌方单位，同样生效）。
-        GlobalRuleManager.ApplyEnemyHpBonus(_boss, config);
-
-        // 关卡全局规则（负面 EnemyAtk）：敌方兵种攻击力与魔法攻击力 +10%（Boss 同样生效）。
-        GlobalRuleManager.ApplyEnemyAtkBonus(prop, config);
+        if (_boss.TryGetComponent(out CharacterHealth bossHealth))
+            bossHealth.SetPercentHp(1f);
 
         Vector2Int occupy = prop != null ? prop.occupySpace : Vector2Int.one;
         _boss.transform.position = new Vector3(

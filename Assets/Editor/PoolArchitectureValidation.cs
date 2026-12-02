@@ -186,7 +186,9 @@ public static class PoolArchitectureValidation
             Check(Mathf.Abs(a.suckBlood-.25f)<.0001f&&!a.currentBuff.Contains(suck),"suck-blood cancel and expiry restore the original value",report);
             ah.ApplyBuff(suck);first.SetActive(false);
             Check(Mathf.Abs(a.suckBlood-.25f)<.0001f,"pooled target cleanup removes suck-blood layers",report);
-            b.atkRate = 2f;
+            bh.SetPercentHp(1f);
+            const float baseAttackRate = 2f;
+            b.atkRate = baseAttackRate;
             var rage = source.AddComponent<RageBuff>();
             var precise = source.AddComponent<PreciseBuff>();
             bh.ApplyBuff(rage);
@@ -195,8 +197,8 @@ public static class PoolArchitectureValidation
             bh.ApplyBuff(precise);
             float preciseOnly = b.atkRate;
             bh.ApplyBuff(rage);
-            Check(Mathf.Abs(b.atkRate - rageOnly * preciseOnly / 2f) < .0001f,
-                "rage and precise both contribute to attack speed", report);
+            Check(Mathf.Abs(b.atkRate - (rageOnly + preciseOnly - baseAttackRate)) < .0001f,
+                "rage and precise stack additively", report);
             precise.CancelBuff(b);
             Check(Mathf.Abs(b.atkRate - rageOnly) < .0001f,
                 "removing precise leaves rage active", report);
@@ -204,6 +206,23 @@ public static class PoolArchitectureValidation
             rage.CancelBuff(b);
             Check(Mathf.Abs(b.atkRate - preciseOnly) < .0001f,
                 "removing rage leaves precise active", report);
+
+            var cold = source.AddComponent<ColdDebuff>();
+            var wound = source.AddComponent<HeavyWoundDebuff>();
+            bh.ApplyBuff(rage);
+            bh.ApplyBuff(rage);
+            bh.ApplyBuff(cold);
+            bh.ApplyBuff(wound);
+            // One layer of ordinary cold lowers attack speed by seven percentage points.
+            float expectedRate = baseAttackRate * (1f + 2f * rage.GetTotalPercent(b) + precise.GetTotalPercent(b) - .07f - wound.AtkPenalty);
+            Check(Mathf.Abs(b.atkRate - expectedRate) < .0001f,
+                "attack speed bonuses and penalties cancel by percentage points", report);
+            cold.CancelBuff(b);
+            wound.CancelBuff(b);
+            rage.CancelBuff(b);
+            rage.CancelBuff(b);
+            Check(Mathf.Abs(b.atkRate - preciseOnly) < .0001f,
+                "removing mixed attack speed modifiers restores the remaining bonus", report);
 
             var sticky = source.AddComponent<StickyDebuff>();
             var power = source.AddComponent<FalsePowerBuff>();

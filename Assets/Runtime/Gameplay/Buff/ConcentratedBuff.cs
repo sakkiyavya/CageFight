@@ -33,7 +33,7 @@ public class ConcentratedBuff : BuffBase
     [SerializeField, Range(0, 256)]
     private int buffSoundPriority = 32;       // 获得音效优先级（越小越高）。
 
-    public override float buffSustainTime => duration;
+    public override float buffSustainTime => IsPermanent ? float.PositiveInfinity : duration;
     public override bool isDeBuff => false;
 
     /// <summary>每层持续时间，供层管理器读取。</summary>
@@ -72,18 +72,13 @@ public class ConcentratedBuff : BuffBase
     /// <summary>
     /// 从层管理器移除由当前实例施加的一层浓缩。
     /// </summary>
-    public override bool CancelBuff(GameObjectProperty prop)
-    {
-        if (prop == null)
-            return false;
-
-        ConcentratedState state = prop.GetComponent<ConcentratedState>();
-        return state != null && state.RemoveLayer(this);
-    }
+    public override bool CancelBuff(GameObjectProperty prop) =>
+        !IsPermanent && prop && prop.TryGetComponent(out ConcentratedState state) && state.RemoveLayer(this);
 
     internal override void ClearFrom(GameObjectProperty prop)
     {
-        while (CancelBuff(prop)) { }
+        if (!prop || !prop.TryGetComponent(out ConcentratedState state)) return;
+        while (state.RemoveLayer(this)) { }
     }
     #endregion
 
@@ -185,7 +180,7 @@ internal class ConcentratedState : MonoBehaviour
         {
             source = source,
             percent = source.GetTotalPercent(prop),
-            expireTime = Time.time + source.Duration,
+            expireTime = Time.time + source.buffSustainTime,
         });
 
         ApplyEffect();

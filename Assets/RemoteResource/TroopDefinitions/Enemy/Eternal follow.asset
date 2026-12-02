@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a5e5467998c5fe4e8e04fd67a7ae0c6, type: 3}
+  m_Name: Eternal follow
+  m_EditorClassIdentifier: 
+  id: eternal_follow
+  displayName: "\u6C38\u6052\u8DDF\u968F"
+  tag: 1
+  threatScore: 1
+  tier: 1
+  unlockLevel: 2
+  trainCount: 2
+  cooldown: 5
+  upkeep: 0
+  requiresOwnership: 0
+  stageEnemyOnly: 1
+  iconKey: Enemy Troop UI_6
+  prefabKey: Eternal follow
+  animatorControllerKey: Eternal follow AC
+  animationSpriteKey: Eternal follow AP_0
+  editorIcon: {fileID: 0}
+  editorPrefab: {fileID: 0}

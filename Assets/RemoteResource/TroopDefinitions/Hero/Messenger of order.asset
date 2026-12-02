@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a5e5467998c5fe4e8e04fd67a7ae0c6, type: 3}
+  m_Name: Messenger of order
+  m_EditorClassIdentifier: 
+  id: messenger_of_order
+  displayName: "\u79E9\u5E8F\u4FE1\u4F7F"
+  tag: 5
+  threatScore: 1
+  tier: 3
+  unlockLevel: 3
+  trainCount: 1
+  cooldown: 5
+  upkeep: 0
+  requiresOwnership: 0
+  stageEnemyOnly: 0
+  heroOnly: 1
+  heroDescription: "\u5E03\u4E0B\u653B\u51FB\u548C\u79FB\u52A8\u9886\u57DF\uFF0C\u60E9\u7F5A\u5728\u9886\u57DF\u4E2D\u884C\u52A8\u7684\u654C\u4EBA\u3002"
+  iconKey: Messenger of order AP_0
+  prefabKey: Messenger of order
+  animatorControllerKey: Messenger of order AC
+  animationSpriteKey: Messenger of order AP_0
+  editorIcon: {fileID: -1131455635, guid: 147ae3b2e0075d841afc689f3977ad99, type: 3}
+  editorPrefab: {fileID: 5359600317456503246, guid: 422a436ef0e0cfa4593d55f57e2a67ac, type: 3}

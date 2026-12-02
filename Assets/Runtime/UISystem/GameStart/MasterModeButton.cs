@@ -35,17 +35,7 @@ public sealed class MasterModeButton : MonoBehaviour, IPointerDownHandler
 
     private Coroutine _subtitleRoutine;
 
-    private void Awake()
-    {
-        RefreshVisual();
-        GlobalRuleManager.LoadMasterRulePool();
-    }
-
-    private void OnEnable()
-    {
-        RefreshVisual();
-        GlobalRuleManager.LoadMasterRulePool();
-    }
+    private void OnEnable() => RefreshVisual();
 
     private void OnDisable()
     {
@@ -71,7 +61,6 @@ public sealed class MasterModeButton : MonoBehaviour, IPointerDownHandler
 
         RefreshVisual();
         ShowSubtitle(enabled ? OnSubtitle : OffSubtitle);
-        GlobalRuleManager.LoadMasterRulePool();   // 点击时重试加载（幂等）。
     }
 
     /// <summary>按当前大师难度状态刷新图标亮/灭。</summary>

@@ -298,7 +298,7 @@ public class CrystallizedGiantBeastAbility : BehaviourBase
         if (baseSnapshotted || _prop == null)
             return;
 
-        baseMaxHp = _prop.maxHp;
+        baseMaxHp = _prop.BaseMaxHp;
         baseSnapshotted = true;
     }
 

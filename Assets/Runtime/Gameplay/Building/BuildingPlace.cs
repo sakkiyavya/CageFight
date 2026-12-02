@@ -27,6 +27,8 @@ public class BuildingPlace : MonoBehaviour
 
     private void OnDisable()
     {
+        if (isInPlaceMode)
+            CancelPlacement();
         Unsubscribe();
     }
     #endregion
@@ -95,7 +97,8 @@ public class BuildingPlace : MonoBehaviour
 
     private BuildingBase currentBuilding;                                                        // 当前正在拖动预览的建筑。
     private bool isInPlaceMode = false;                                                          // 是否正在处理建筑放置输入。
-    internal bool IsPlacing => isInPlaceMode;
+    internal bool IsPlacing => isInPlaceMode && currentBuilding && currentBuilding.isActiveAndEnabled &&
+        currentBuilding.IsPlacementPreview;
     internal System.Func<Vector2, bool> HudCancelZone { get; set; }
     private bool cancelRequested;                                                                // 指针是否已拖入取消区。
     private static bool warnedMissingCamera;                                                     // 主相机缺失的一次性警告标记。
@@ -113,7 +116,7 @@ public class BuildingPlace : MonoBehaviour
     /// <returns>该建筑正在被拖拽预览时返回 <see langword="true"/>。</returns>
     public bool IsBuildingInPreview(BuildingBase building)
     {
-        return isInPlaceMode && currentBuilding != null && currentBuilding == building;
+        return IsPlacing && currentBuilding == building;
     }
 
     /// <summary>
@@ -123,11 +126,12 @@ public class BuildingPlace : MonoBehaviour
     /// <param name="initialFingerId">创建建筑时已经按下的指针编号；-1 表示等待新的有效触摸（编辑器鼠标）。</param>
     public void EnterPlaceMode(BuildingBase building, int initialFingerId = -1)
     {
-        if (building != null) building.SetPlacementPreview(true);
+        if (!building || !building.isActiveAndEnabled) return;
+        building.SetPlacementPreview(true);
         // 预览即注入玩家队伍与等级上下文：拖拽期间建筑朝向/队伍即正确
         // （否则预览对象沿用预制体默认或上一轮池化的阵营，偶数队会被翻转成敌方外观）。
         // 测试工具指定过阵营时跳过注入（保留 DesiredSide）。
-        if (building != null && FightTest.DesiredSide < 0)
+        if (FightTest.DesiredSide < 0)
             ApplyPlayerLevels(building);
 
         currentBuilding = building;
@@ -150,7 +154,11 @@ public class BuildingPlace : MonoBehaviour
     /// <returns>建筑通过合法性检查并成功开始施工时返回 <see langword="true"/>。</returns>
     public bool ExitPlaceMode()
     {
-        if (!isInPlaceMode || currentBuilding == null) return false;
+        if (!IsPlacing)
+        {
+            if (isInPlaceMode) ResetPlacement();
+            return false;
+        }
 
         if (cancelRequested)
         {
@@ -172,14 +180,7 @@ public class BuildingPlace : MonoBehaviour
                     DamageTextPool.Instance.ShowText("大本营等级不足", currentBuilding.transform.position, Color.red);
                 CurrencyFeedbackAudio.PlayWrong();   // 内容不满足要求：Wrong UI AD。
 
-                if (GameObjectPool.Instance != null)
-                    GameObjectPool.Instance.Release(currentBuilding.gameObject);
-                else
-                    currentBuilding.gameObject.SetActive(false);
-                currentBuilding = null;
-                isInPlaceMode = false;
-                SetCancelZoneVisible(false);
-                fingerHandler.Unbind();
+                CancelPlacement();
                 return false;
             }
 
@@ -191,14 +192,7 @@ public class BuildingPlace : MonoBehaviour
                 if (DamageTextPool.Instance != null)
                     DamageTextPool.Instance.ShowCoinLack(currentBuilding.transform.position);
 
-                if (GameObjectPool.Instance != null)
-                    GameObjectPool.Instance.Release(currentBuilding.gameObject);
-                else
-                    currentBuilding.gameObject.SetActive(false);
-                currentBuilding = null;
-                isInPlaceMode = false;
-                SetCancelZoneVisible(false);
-                fingerHandler.Unbind();
+                CancelPlacement();
                 return false;
             }
 
@@ -212,35 +206,36 @@ public class BuildingPlace : MonoBehaviour
             currentBuilding.SetPlacementPreview(false);
             currentBuilding.RefreshOccupancy();
             currentBuilding.StartBuild();
-            currentBuilding = null;
-            isInPlaceMode = false;
-            SetCancelZoneVisible(false);
-            fingerHandler.Unbind();
+            ResetPlacement();
             return true;
         }
 
         // 位置不合法：经对象池归还预览建筑（池服务未就绪时仅停用，不直接 Destroy）。
-        if (GameObjectPool.Instance != null)
-            GameObjectPool.Instance.Release(currentBuilding.gameObject);
-        else
-            currentBuilding.gameObject.SetActive(false);
-        currentBuilding = null;
-        isInPlaceMode = false;
-        SetCancelZoneVisible(false);
-        fingerHandler.Unbind();
+        CancelPlacement();
         return false;
     }
     #endregion
 
     internal void CancelPlacement()
     {
-        if (currentBuilding != null)
-        {
-            if (GameObjectPool.Instance != null)
-                GameObjectPool.Instance.Release(currentBuilding.gameObject);
-            else
-                currentBuilding.gameObject.SetActive(false);
-        }
+        BuildingBase preview = IsPlacing ? currentBuilding : null;
+        ResetPlacement();
+        if (!preview) return;
+
+        if (GameObjectPool.Instance != null)
+            GameObjectPool.Instance.Release(preview.gameObject);
+        else
+            preview.gameObject.SetActive(false);
+    }
+
+    internal void OnPreviewDisabled(BuildingBase building)
+    {
+        if (currentBuilding == building)
+            ResetPlacement();
+    }
+
+    private void ResetPlacement()
+    {
         currentBuilding = null;
         isInPlaceMode = false;
         cancelRequested = false;
@@ -261,7 +256,12 @@ public class BuildingPlace : MonoBehaviour
         // 懒订阅重试：UserGlobalInfo 后于本组件就绪时，在这里补上订阅（每帧一次判空，成本可忽略）。
         SubscribeIfReady();
 
-        if (!isInPlaceMode || currentBuilding == null || HudCancelZone != null) return;
+        if (!IsPlacing)
+        {
+            if (isInPlaceMode) ResetPlacement();
+            return;
+        }
+        if (HudCancelZone != null) return;
 
         // 1. 如果还没绑定手指，寻找第一个有效手指（不在 UI 上）
         if (!fingerHandler.IsOccupied)
@@ -318,7 +318,7 @@ public class BuildingPlace : MonoBehaviour
 
     internal void UpdatePlacement(Vector2 pointer)
     {
-        if (!isInPlaceMode || !currentBuilding) return;
+        if (!IsPlacing) return;
         cancelRequested = IsInCancelZone(pointer);
 
         // 4. 移动预览建筑并吸附网格

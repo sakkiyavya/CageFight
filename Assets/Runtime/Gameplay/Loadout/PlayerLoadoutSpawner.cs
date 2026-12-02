@@ -15,7 +15,7 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
     private GameObject spawnedRaceEffect;
 
     /// <summary>等待存档准备完成后生成已选择的工程师；仅由 GameplayState 在入局时调用。</summary>
-    public IEnumerator SpawnSelectedEngineerRoutine()
+    public IEnumerator SpawnSelectedEngineerRoutine(StageConfig stage = null)
     {
         if (!loadout)
         {
@@ -24,11 +24,11 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
         }
 
         while (!loadout.IsReady) yield return null;
-        SpawnSelectedEngineer();
+        SpawnSelectedEngineer(stage);
     }
 
     /// <summary>生成当前选择；资源未预载或配置无效时返回 false。</summary>
-    public bool SpawnSelectedEngineer()
+    public bool SpawnSelectedEngineer(StageConfig stage = null)
     {
         if (spawnedEngineer && spawnedEngineer.activeInHierarchy) return true;
         var active = EngineerController.Active;
@@ -80,8 +80,17 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
             spawnRot = Quaternion.identity;
         }
 
+        bool useStageSpawn = stage != null && stage.hasPlayerSpawnGridPosition;
+        if (useStageSpawn)
+        {
+            Vector2Int cell = stage.playerSpawnGridPosition;
+            spawnPos = new Vector3(cell.x + .5f, cell.y + .5f, spawnPos.z);
+            if (MapCells.Instance) spawnPos = MapCells.Instance.ClampToMap(spawnPos);
+            spawnRot = Quaternion.identity;
+        }
+
         controller.AssignControl(null);
-        controller.PlaceAtSpawn(spawnPos, spawnRot);
+        controller.PlaceAtSpawn(spawnPos, spawnRot, useStageSpawn);
 
         // 等级上下文注入：出战单位按玩家成长等级结算 Buff 等级（队伍固定为 1）。
         GameObjectProperty engineerProp = spawnedEngineer.GetComponent<GameObjectProperty>();

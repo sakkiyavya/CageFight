@@ -130,6 +130,7 @@ public class EngineerController : MonoBehaviour, ICollide
     const double SelfHealFractionPerSecond = 0.05;
     double selfHealFromTime;
     bool moving, defeated;
+    bool returnToSpawnOnDefeat;
     int moveParameterHash;
     Coroutine hitRoutine, forcedMoveRoutine;
 
@@ -170,6 +171,7 @@ public class EngineerController : MonoBehaviour, ICollide
         Level = 1;
         if (!Active) Active = this;
         SpawnPoint = transform.position;
+        returnToSpawnOnDefeat = false;
         CurrentHp = maxHp;
         stunnedUntil = 0f;
         selfHealFromTime = Time.timeAsDouble;
@@ -211,14 +213,16 @@ public class EngineerController : MonoBehaviour, ICollide
         healParticles = null;
     }
 
-    internal void PlaceAtSpawn(Vector3 position, Quaternion rotation)
+    internal void PlaceAtSpawn(Vector3 position, Quaternion rotation, bool returnOnDefeat = false)
     {
         transform.SetPositionAndRotation(position, rotation);
         SpawnPoint = position;
+        returnToSpawnOnDefeat = returnOnDefeat;
     }
 
     void Update()
     {
+        if (MainBaseHeroSummoning.IsSelectionPending) return;
         RegenerateHealth();
         Vector2 input = Vector2.zero;
         if (!IsStunned)
@@ -306,8 +310,9 @@ public class EngineerController : MonoBehaviour, ICollide
 
         Vector3 towardSpawn = SpawnPoint - transform.position;
         if (towardSpawn.sqrMagnitude < .001f) towardSpawn = Vector3.left;
-        Vector3 destination = ClampToMap(
-            transform.position + towardSpawn.normalized * defeatFlyDistance);
+        Vector3 destination = ClampToMap(returnToSpawnOnDefeat
+            ? SpawnPoint
+            : transform.position + towardSpawn.normalized * defeatFlyDistance);
         StartForcedMove(destination, defeatFlyTime, () => defeated = false);
     }
 

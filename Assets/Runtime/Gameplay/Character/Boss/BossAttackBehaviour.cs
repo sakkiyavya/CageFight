@@ -3,9 +3,9 @@ using UnityEngine;
 
 /// <summary>
 /// BOSS 攻击行为（行为树选择器，单组件）：挂入 CharacterAI.Behaviours 首位（替换普通平砍位置）。
-/// 内含一组攻击槽（顺序即优先级；命名沿用 A/B/C）。每帧按“冷却 → 血量窗口 → 黑板标志 → 目标在射程内”
-/// 选择第一个满足条件的攻击执行：经动画器 Bool（IsA/IsB/IsC）释放对应动画并接管本帧（返回 true 阻断后续行为）；
-/// 攻击按槽位时长收尾（attackDuration 为 0 时自动读取动画片段实际长度），收尾后清除本槽 Bool 并放行，
+/// 内含一组攻击槽（顺序即优先级）。每帧按“冷却 → 血量窗口 → 黑板标志 → 射程（可选）”
+/// 选择第一个满足条件的攻击执行：经动画器 Bool（Is + 攻击名）释放对应动画并接管本帧（返回 true 阻断后续行为）；
+/// 攻击按已播放的动画进度或配置时长收尾，受硬控暂停动画时保留攻击槽，结束后清除本槽 Bool，
 /// 由下一个满足条件的攻击槽或索敌/移动继续 —— 即 A 冷却中则 B 接、A/B 冷却中则 C 接。
 /// 弹幕：根节点模组直接接收 FireBarrage 动画事件；子节点模组由 BossBarrageRelay 转发。使用当前激活槽的
 /// 弹幕资源键与伤害百分比（伤害 = 自身 atk × damagePercent%）。
@@ -16,18 +16,28 @@ public sealed class BossAttackBehaviour : BehaviourBase
     [Serializable]
     public sealed class AttackSlot
     {
-        [Tooltip("攻击动画状态名（沿用 A/B/C 命名）")]
+        [Tooltip("攻击动画状态名，Animator 使用 Is<状态名> Bool。")]
         public string attackName = "A";
         [Min(0f), Tooltip("冷却（秒）")]
         public float cooldown = 3f;
         [Min(0), Tooltip("伤害 = 自身 atk × percent%")]
         public int damagePercent = 100;
+        [Tooltip("本槽弹幕使用的伤害类型。")]
+        public DamageType damageType;
+        [Min(0), Tooltip("相对基础击退的额外百分比；0 = 沿用基础击退")]
+        public int repelBonusPercent;
+        [Min(0), Tooltip("单枚弹幕最多命中的不同目标数，0 = 沿用弹幕预制体")]
+        public int maxHitTargets;
         [Range(0, 100), Tooltip("仅当血量低于该百分比时可触发；0 = 不限")]
         public int hpBelowPercent = 0;
+        [Tooltip("勾选时，刚好等于血量上限百分比也无法触发。")]
+        public bool hpStrictlyBelow;
         [Range(0, 100), Tooltip("仅当血量高于该百分比时可触发；0 = 不限")]
         public int hpAbovePercent = 0;
         [Tooltip("黑板标志名（非空时要求该标志为 true 才能触发）")]
         public string requiresFlag = "";
+        [Tooltip("即使没有射程内的目标，也允许通过冷却、血量和黑板条件触发动作。")]
+        public bool allowWithoutTarget;
         [Tooltip("触发后清除该标志（一次性触发用）")]
         public bool clearFlagOnFire = false;
         [Min(0f), Tooltip("本攻击动画时长（秒）；0 = 自动按片段实际长度收尾")]
@@ -35,29 +45,36 @@ public sealed class BossAttackBehaviour : BehaviourBase
         [ResourceKey(typeof(GameObject)), Tooltip("弹幕预制体资源键；为空时回退 GameObjectProperty.atkObj")]
         public string barragePrefabKey = "";
         [NonSerialized] public float lastCastTime = float.NegativeInfinity;
-        [NonSerialized] public string resolvedStateName;
+        [NonSerialized] internal int stateHash;
+        [NonSerialized] internal int parameterHash;
+        [NonSerialized] internal float clipDuration;
     }
 
-    [Header("攻击槽（顺序即优先级；命名沿用 A/B/C）")]
-    [SerializeField] private AttackSlot[] slots = new AttackSlot[]
-    {
-        new AttackSlot(),
-        new AttackSlot(),
-        new AttackSlot()
-    };
+    [Header("攻击槽（顺序即优先级）")]
+    [SerializeField] private AttackSlot[] slots = Array.Empty<AttackSlot>();
     [SerializeField, Tooltip("诊断日志开关（仅排查时打开）")]
     private bool debugLog = false;
 
     private GameObjectProperty _prop;
     private Animator _animator;
+    private RuntimeAnimatorController _configuredController;
+    private bool _hasMoveParameter;
+    private CharacterBase _body;
     private Transform _shootPoint;
     private BossBlackboard _blackboard;
     private AttackSlot _activeSlot;
+    private float _activeAnimationTime;
+    private bool _enteredAttackState;
     private string _lastFailReason;
+
+    internal bool IsExecutingAttack => _activeSlot != null;
 
     private void OnEnable()
     {
         // 池化复用：清除激活攻击槽与全部冷却记录。
+        if (_activeSlot != null && _animator && _animator.isInitialized && _configuredController == _animator.runtimeAnimatorController &&
+            _activeSlot.parameterHash != 0)
+            _animator.SetBool(_activeSlot.parameterHash, false);
         _activeSlot = null;
         _lastFailReason = null;
         if (slots != null)
@@ -74,6 +91,7 @@ public sealed class BossAttackBehaviour : BehaviourBase
     {
         _prop = prop;
         _animator = self.GetComponent<Animator>();
+        _body = self.GetComponent<CharacterBase>();
         _blackboard = self.GetComponent<BossBlackboard>();
         _shootPoint = self.transform.Find("ShootPoint");
         if (!_shootPoint)
@@ -81,91 +99,131 @@ public sealed class BossAttackBehaviour : BehaviourBase
         if (!_shootPoint)
             _shootPoint = self.transform;
 
-        if (slots == null)
-            return;
+        ConfigureAnimations(self);
+    }
 
+    private void ConfigureAnimations(GameObject self)
+    {
+        _configuredController = _animator ? _animator.runtimeAnimatorController : null;
+        var parameters = _configuredController ? _animator.parameters : Array.Empty<AnimatorControllerParameter>();
+        _hasMoveParameter = HasBool(parameters, "IsMoving");
+        if (slots == null) return;
+
+        string unitName = self.name.Replace("(Clone)", "");
         foreach (AttackSlot slot in slots)
         {
-            if (slot == null)
-                continue;
-            slot.resolvedStateName = ResolveStateName(self, slot.attackName);
-            if (slot.attackDuration <= 0f)
-                slot.attackDuration = ReadClipLength(slot);
+            if (slot == null) continue;
+            string parameter = "Is" + slot.attackName;
+            slot.parameterHash = !string.IsNullOrEmpty(slot.attackName) && HasBool(parameters, parameter)
+                ? Animator.StringToHash(parameter)
+                : 0;
+            ConfigureAnimation(slot, unitName);
         }
     }
 
     public override bool AIBehaviour(GameObject self, GameObjectProperty prop, CharacterHealth health)
     {
-        // 攻击进行中：到时长收尾前一直接管（无打断规则）。
-        if (_activeSlot != null)
+        if (_animator && _configuredController != _animator.runtimeAnimatorController)
         {
-            if (_activeSlot.attackDuration > 0f &&
-                Time.time >= _activeSlot.lastCastTime + _activeSlot.attackDuration)
-            {
-                EndAttack();
-            }
-            else
-            {
-                return true;
-            }
+            _activeSlot = null;
+            prop.isAttack = false;
+            ConfigureAnimations(self);
         }
-
-        // 非攻击期：同步移动动画参数（有目标即移动，无目标待机）。
-        if (_animator != null)
-            _animator.SetBool("IsMoving", prop != null && prop.target != null);
-
-        AttackSlot slot = SelectSlot();
-        if (slot == null)
+        if (slots == null || slots.Length == 0)
         {
-            if (debugLog)
-                LogFailReason();
+            if (_hasMoveParameter)
+                _animator.SetBool("IsMoving", prop.target && prop.path?.Count > 0 && !prop.RootSpell);
             return false;
         }
 
-        StartAttack(slot, prop);
+        // 攻击进行中：到时长收尾前一直接管（无打断规则）。
+        if (_activeSlot != null)
+        {
+            if (HasFinishedAttack(_activeSlot))
+                EndAttack();
+            return true;
+        }
+
+        bool inRange = TryAimAtTarget();
+        if (_hasMoveParameter)
+            _animator.SetBool("IsMoving", !inRange && prop.target && prop.path?.Count > 0 && !prop.RootSpell);
+
+        AttackSlot slot = SelectSlot(inRange);
+        if (!inRange && slot == null)
+        {
+            if (debugLog) LogFailReason();
+            return false;
+        }
+
+        // 动作期间或等候射程内的下一次攻击时，停下旧路径。
+        prop.path?.Clear();
+        prop.currentPathSession = null;
+
+        if (slot != null) StartAttack(slot, prop);
+        else if (debugLog) LogFailReason();
         return true;
     }
 
-    /// <summary>按优先级选择第一个条件满足的攻击槽；无满足返回 null。</summary>
-    private AttackSlot SelectSlot()
+    private bool TryAimAtTarget()
     {
-        if (_prop == null || _prop.target == null || slots == null)
+        if (_prop == null || !_prop.target) return false;
+        if (!_prop.target.TryGetComponent(out GameObjectProperty target) || !target.isActiveAndEnabled ||
+            target.isDead || target.isUntargetable || TeamRules.IsSameAlliance(_prop.side, target.side))
+        {
+            _prop.target = null;
+            _prop.path?.Clear();
+            _prop.currentPathSession = null;
+            return false;
+        }
+
+        float offsetX = target.transform.position.x - _prop.transform.position.x;
+        if (Mathf.Abs(offsetX) > .05f && _prop.isFacingLeft != (offsetX < 0f))
+        {
+            _prop.isFacingLeft = offsetX < 0f;
+            _prop.ApplyFacingToScale();
+        }
+
+        if (_body) _body.UpdateAtkRange();
+        Vector2Int min = _prop.atkRangeMin;
+        Vector2Int max = _prop.atkRangeMax;
+        RectInt cells = CharacterBase.OccupiedCells(target);
+        return cells.xMin <= max.x && cells.xMax > min.x && cells.yMin <= max.y && cells.yMax > min.y;
+    }
+
+    /// <summary>按优先级选择第一个条件满足的攻击槽；无满足返回 null。</summary>
+    private AttackSlot SelectSlot(bool inRange)
+    {
+        if (_prop == null || slots == null)
             return null;
 
         foreach (AttackSlot slot in slots)
         {
-            if (slot == null || string.IsNullOrEmpty(slot.attackName))
+            if (slot == null || slot.parameterHash == 0 || (!inRange && !slot.allowWithoutTarget))
                 continue;
             if (Time.time < slot.lastCastTime + slot.cooldown)
                 continue;
-            if (slot.hpBelowPercent > 0 && _prop.currentHp * 100f > _prop.maxHp * slot.hpBelowPercent)
-                continue;
+            if (slot.hpBelowPercent > 0)
+            {
+                long difference = (long)_prop.currentHp * 100 - (long)_prop.maxHp * slot.hpBelowPercent;
+                if (difference > 0 || (slot.hpStrictlyBelow && difference == 0)) continue;
+            }
             if (slot.hpAbovePercent > 0 && _prop.currentHp * 100f < _prop.maxHp * slot.hpAbovePercent)
                 continue;
             if (!string.IsNullOrEmpty(slot.requiresFlag) &&
                 (_blackboard == null || !_blackboard.GetFlag(slot.requiresFlag)))
                 continue;
 
-            // 目标须位于攻击范围内（CharacterBase 每帧维护的 atkRangeMin/Max 世界网格矩形），
-            // 否则先移动接近，不远程抢先开火。
-            GameObject target = _prop.target;
-            int targetX = (int)target.transform.position.x;
-            int targetY = (int)target.transform.position.y;
-            if (targetX < _prop.atkRangeMin.x || targetX > _prop.atkRangeMax.x ||
-                targetY < _prop.atkRangeMin.y || targetY > _prop.atkRangeMax.y)
-            {
-                continue;
-            }
-
             return slot;
         }
         return null;
     }
 
-    /// <summary>开始指定槽位的攻击：置位对应动画 Bool（IsA/IsB/IsC）、关闭移动参数并记录开火时间。</summary>
+    /// <summary>开始指定槽位的攻击：置位对应动画 Bool、关闭移动参数并记录开火时间。</summary>
     private void StartAttack(AttackSlot slot, GameObjectProperty prop)
     {
         _activeSlot = slot;
+        _activeAnimationTime = 0f;
+        _enteredAttackState = false;
         slot.lastCastTime = Time.time;
         if (slot.clearFlagOnFire && _blackboard != null && !string.IsNullOrEmpty(slot.requiresFlag))
             _blackboard.SetFlag(slot.requiresFlag, false);
@@ -173,13 +231,10 @@ public sealed class BossAttackBehaviour : BehaviourBase
         if (prop != null)
             prop.isAttack = true;
 
-        if (_animator != null)
-        {
+        if (_hasMoveParameter)
             _animator.SetBool("IsMoving", false);
-            _animator.SetBool("IsA", slot.attackName == "A");
-            _animator.SetBool("IsB", slot.attackName == "B");
-            _animator.SetBool("IsC", slot.attackName == "C");
-        }
+        if (_animator && slot.parameterHash != 0)
+            _animator.SetBool(slot.parameterHash, true);
 
         if (debugLog)
             Debug.Log($"[BossAttack:{slot.attackName}] 攻击开始 t={Time.time:F2}", this);
@@ -195,8 +250,8 @@ public sealed class BossAttackBehaviour : BehaviourBase
 
         if (_prop != null)
             _prop.isAttack = false;
-        if (_animator != null)
-            _animator.SetBool("Is" + slot.attackName, false);
+        if (_animator && slot.parameterHash != 0)
+            _animator.SetBool(slot.parameterHash, false);
 
         if (debugLog)
             Debug.Log($"[BossAttack:{slot.attackName}] 攻击结束 t={Time.time:F2}", this);
@@ -221,42 +276,56 @@ public sealed class BossAttackBehaviour : BehaviourBase
         Debug.Log($"[BossAttack] 未就绪 - {reason}", this);
     }
 
-    /// <summary>解析实际可播放的动画状态名：优先攻击名本身（如 A），其次“角色名-攻击名”（如 BabaDoctor Y-7-A）。</summary>
-    private string ResolveStateName(GameObject self, string name)
+    private bool HasFinishedAttack(AttackSlot slot)
     {
-        if (string.IsNullOrEmpty(name) || _animator == null)
-            return name;
+        // 硬控会同时暂停 Animator 和 CharacterAI。用播放进度收招，避免解控后跳过发射帧。
+        _activeAnimationTime += Time.deltaTime * (_animator ? Mathf.Abs(_animator.speed) : 1f);
+        if (slot.attackDuration > 0f)
+            return _activeAnimationTime >= slot.attackDuration;
 
-        string[] candidates = new string[]
+        if (_animator && _animator.isActiveAndEnabled && slot.stateHash != 0)
         {
-            name,
-            self.name + "-" + name
-        };
-        foreach (string candidate in candidates)
-        {
-            if (_animator.HasState(0, Animator.StringToHash(candidate)))
-                return candidate;
-        }
-        return name;
-    }
-
-    /// <summary>从动画控制器读取本攻击片段的实际长度（匹配状态名或攻击名）；读不到时回退 1 秒。</summary>
-    private float ReadClipLength(AttackSlot slot)
-    {
-        if (_animator == null || _animator.runtimeAnimatorController == null)
-            return 1f;
-
-        foreach (AnimationClip clip in _animator.runtimeAnimatorController.animationClips)
-        {
-            if (clip == null)
-                continue;
-            if (clip.name == slot.resolvedStateName || clip.name == slot.attackName ||
-                clip.name.EndsWith("-" + slot.attackName))
+            AnimatorStateInfo state = _animator.GetCurrentAnimatorStateInfo(0);
+            if (state.shortNameHash == slot.stateHash)
             {
-                return clip.length;
+                if (state.normalizedTime < 1f) _enteredAttackState = true;
+                if (_enteredAttackState) return state.normalizedTime >= 1f;
             }
         }
-        return 1f;
+
+        return _activeAnimationTime >= slot.clipDuration + .1f;
+    }
+
+    private static bool HasBool(AnimatorControllerParameter[] parameters, string name)
+    {
+        foreach (var parameter in parameters)
+            if (parameter.type == AnimatorControllerParameterType.Bool && parameter.name == name) return true;
+        return false;
+    }
+
+    private void ConfigureAnimation(AttackSlot slot, string unitName)
+    {
+        slot.stateHash = 0;
+        slot.clipDuration = 1f;
+        if (!_animator || !_animator.runtimeAnimatorController || string.IsNullOrEmpty(slot.attackName)) return;
+
+        AnimationClip attackClip = null;
+        foreach (AnimationClip clip in _animator.runtimeAnimatorController.animationClips)
+        {
+            if (!clip || (clip.name != slot.attackName && !clip.name.EndsWith("-" + slot.attackName, StringComparison.Ordinal)))
+                continue;
+            attackClip = clip;
+            slot.clipDuration = clip.length;
+            break;
+        }
+
+        string layer = _animator.GetLayerName(0) + ".";
+        foreach (string name in new[] { slot.attackName, unitName + "-" + slot.attackName, attackClip ? attackClip.name : null })
+        {
+            if (string.IsNullOrEmpty(name) || !_animator.HasState(0, Animator.StringToHash(layer + name))) continue;
+            slot.stateHash = Animator.StringToHash(name);
+            break;
+        }
     }
 
     /// <summary>每个动画事件从当前激活的槽发射一枚弹幕，连发由片段上的多个事件驱动。</summary>
@@ -280,15 +349,20 @@ public sealed class BossAttackBehaviour : BehaviourBase
         projectile.transform.position = _shootPoint != null ? _shootPoint.position : transform.position;
         projectile.transform.right = _prop.isFacingLeft ? Vector3.left : Vector3.right;
 
+        if (projectile.TryGetComponent(out BossAttackArea attackArea))
+            attackArea.FitToAttackCells(_prop.atkRangeMin, _prop.atkRangeMax);
+
         DamageSource ds = projectile.GetComponent<DamageSource>();
         if (ds != null)
         {
             ds.damage.initialDamage = Mathf.RoundToInt(_prop.atk * slot.damagePercent / 100f);
             ds.damage.source = gameObject;
             ds.damage.side = _prop.side;
-            ds.damage.repel = _prop.repel;
+            ds.damage.repel = _prop.repel * (1f + slot.repelBonusPercent / 100f);
             ds.target = _prop.target;
-            ds.damage.type = DamageType.normal;
+            ds.damage.type = slot.damageType;
+            if (slot.maxHitTargets > 0)
+                ds.Init(slot.maxHitTargets);
         }
 
         ISummonedUnit summoned = projectile.GetComponent<ISummonedUnit>();

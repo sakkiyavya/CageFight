@@ -8,6 +8,7 @@ public class CharacterAI : MonoBehaviour
     [SerializeField] private Transform shootPoint;                                       // 投射物生成位置；未配置时自动查找 ShootPoint 子节点。
     private GameObjectProperty _prop;                                                   // 角色运行时属性和 AI 状态。
     private CharacterHealth _health;                                                    // 角色生命组件。
+    private BossAttackBehaviour _bossAttack;
     private Animator _animator;                                                         // 同步攻击状态的动画组件。
     private EnemyTroopMarker _enemyMarker;
     private bool _wasAttacking;
@@ -23,6 +24,7 @@ public class CharacterAI : MonoBehaviour
         _prop = GetComponent<GameObjectProperty>();
         _health = GetComponent<CharacterHealth>();
         _animator = GetComponent<Animator>();
+        _bossAttack = Behaviours?.Find(behaviour => behaviour is BossAttackBehaviour) as BossAttackBehaviour;
         if(!shootPoint)
             shootPoint = transform.Find("ShootPoint");
     }
@@ -153,13 +155,14 @@ public class CharacterAI : MonoBehaviour
     /// </summary>
     void Update()
     {
-        if (_prop.isDead)
+        if (_prop.isDead || MainBaseHeroSummoning.IsSelectionPending)
             return;
 
         if (_prop.MinecartCarrier || (CollapseWinch && !_prop.isRepel))
         {
             _prop.isAttack = false;
             if (_animator) _animator.SetBool("IsAtt", false);
+            ConfineToMap();
             return;
         }
 
@@ -171,14 +174,7 @@ public class CharacterAI : MonoBehaviour
     }
 
     /// <summary>把角色位置钳回地图网格内（经 MapCells 统一入口）。</summary>
-    private void ConfineToMap()
-    {
-        MapCells map = MapCells.Instance;
-        if (map == null)
-            return;
-
-        transform.position = map.ClampToMap(transform.position);
-    }
+    private void ConfineToMap() => _prop.ConfineToBattlefield();
     #endregion
 
     #region 攻击安全钳
@@ -189,7 +185,7 @@ public class CharacterAI : MonoBehaviour
     /// </summary>
     private void UpdateAttackLatch()
     {
-        if (!_prop.isAttack)
+        if (!_prop.isAttack || (_bossAttack && _bossAttack.IsExecutingAttack))
         {
             _attackLatchStamp = -1f;
             return;

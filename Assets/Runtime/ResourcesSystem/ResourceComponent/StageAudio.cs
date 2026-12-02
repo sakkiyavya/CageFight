@@ -17,6 +17,7 @@ public class StageAudioData : ComponentData
     [ResourceKey(typeof(AudioClip))] public string audioKey6;                // 按播放顺序保存的第 6 个音频资源键。
     [ResourceKey(typeof(AudioClip))] public string audioKey7;                // 按播放顺序保存的第 7 个音频资源键。
     [ResourceKey(typeof(AudioClip))] public string audioKey8;                // 按播放顺序保存的第 8 个音频资源键。
+    public bool preserveSlotIndices;
 }
 
 [ExecuteAlways]
@@ -31,6 +32,9 @@ public class StageAudio : MonoBehaviour, IStageComponent
     [ResourceKey(typeof(AudioClip))] public string audioKey6;                // 注入属性组件音频列表的第 6 个资源键。
     [ResourceKey(typeof(AudioClip))] public string audioKey7;                // 注入属性组件音频列表的第 7 个资源键。
     [ResourceKey(typeof(AudioClip))] public string audioKey8;                // 注入属性组件音频列表的第 8 个资源键。
+
+    [Tooltip("保留空槽位，使动画事件的序号与 audioKey1 至 audioKey8 一一对应。")]
+    public bool preserveSlotIndices;
 
     public Type DataType => typeof(StageAudioData);                          // 该组件在关卡配置中对应的数据类型。
 
@@ -62,6 +66,7 @@ public class StageAudio : MonoBehaviour, IStageComponent
         audioKey6 = audioKey6,
         audioKey7 = audioKey7,
         audioKey8 = audioKey8,
+        preserveSlotIndices = preserveSlotIndices,
     };
 
     /// <summary>
@@ -80,6 +85,7 @@ public class StageAudio : MonoBehaviour, IStageComponent
         audioKey6 = d.audioKey6;
         audioKey7 = d.audioKey7;
         audioKey8 = d.audioKey8;
+        preserveSlotIndices = d.preserveSlotIndices;
 
         if (Application.isPlaying)
             ApplyRuntimeResource();
@@ -112,12 +118,11 @@ public class StageAudio : MonoBehaviour, IStageComponent
 
         foreach (var key in AllKeys())
         {
-            if (string.IsNullOrEmpty(key)) continue;
-
-            AudioClip clip = ResourceManager.Instance.GetAudio(key);         // 当前资源键对应的已加载音频片段。
-            if (clip != null)
+            bool assigned = !string.IsNullOrEmpty(key);
+            AudioClip clip = assigned ? ResourceManager.Instance.GetAudio(key) : null;
+            if (clip != null || preserveSlotIndices)
                 prop.audioClips.Add(clip);
-            else
+            if (assigned && clip == null)
                 Debug.LogWarning($"[StageAudio] 未找到音频资源 Key: {key}", this);
         }
     }

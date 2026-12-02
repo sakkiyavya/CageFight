@@ -164,9 +164,11 @@ public class EngineerCameraFollow : MonoBehaviour
             : renderer.bounds.min.y;
     }
 
-    internal void SetPresentationPosition(Vector3 position)
+    internal void RefreshBattleBackground() => backgroundReady = false;
+
+    internal void SetPresentationPosition(Vector3 position, bool constrainToGameplayView = true)
     {
-        transform.position = ClampCamera(position);
+        transform.position = constrainToGameplayView ? ClampCamera(position) : position;
         UpdateBackground();
     }
 

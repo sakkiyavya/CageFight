@@ -5,18 +5,21 @@ using UnityEngine;
 /// </summary>
 public enum GlobalRuleCategory
 {
-    [Tooltip("正面规则：对玩家有利的增益效果")]
-    Positive = 0,
+    [Tooltip("友好规则：对玩家有利的增益效果")]
+    Friendly = 0,
 
     [Tooltip("负面规则：对玩家不利的减益效果")]
     Negative = 1,
 
     [Tooltip("中立规则：改变玩法但不偏向任何一方的效果")]
     Neutral = 2,
+
+    [Tooltip("英雄规则：从三级大本营选择对应的不在场英雄后生效")]
+    Hero = 3,
 }
 
 /// <summary>
-/// 全局规则定义资产：拖入 StageConfig.globalRules 后，本局整局生效。
+/// 关卡规则随开局生效。英雄规则由对应的不在场英雄在局中激活。
 /// 策划/使用方创建规则时只填写：类别、渲染图（可直接拖入精灵）、效果字幕；
 /// 规则的实际效果由开发按 ruleId 在 GlobalRuleManager 中单独实现
 /// （策划提出效果需求后，由开发补写代码并在资产上填写 ruleId）。
@@ -26,7 +29,7 @@ public enum GlobalRuleCategory
 [CreateAssetMenu(fileName = "GlobalRule", menuName = "StageSystem/全局规则")]
 public class GlobalRuleDefinition : ScriptableObject
 {
-    [Tooltip("规则分类：正面 / 负面 / 中立")]
+    [Tooltip("规则分类：友好 / 负面 / 中立 / 英雄")]
     [SerializeField] private GlobalRuleCategory category = GlobalRuleCategory.Neutral;
 
     [Tooltip("规则显示名（局内弹出字幕的标题）")]

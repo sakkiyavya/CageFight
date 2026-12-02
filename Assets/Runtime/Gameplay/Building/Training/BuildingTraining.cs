@@ -201,7 +201,11 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
 
     private bool HasTroopAccess(TroopDefinition troop)
     {
+        if (troop.HeroOnly) return false;
         int side = prop != null ? prop.side : 1;
+        if (troop.StageEnemyOnly)
+            return TeamRules.IsEnemySide(side) && TeamCommander.GetForSide(side)?.IsStageEnemyTroopUnlocked(troop) == true;
+
         return TeamRules.IsEnemySide(side) || !(troop.RequiresOwnership || ShopProductCatalog.RequiresRecruitment(troop.Id)) ||
             (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsTroopOwned(troop.Id));
     }
@@ -284,9 +288,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
             return;
         }
 
-        // 图鉴“获得”标记：兵营产出该兵种即视为玩家获得了该兵种，解锁对应图鉴。
-        BookProgress.MarkOwned(currentTroop.PrefabKey);
-
+        bool enemyProduction = prop && TeamRules.IsEnemySide(prop.side);
         int count = Mathf.Max(1, currentTroop.TrainCount);
         for (int i = 0; i < count; i++)
         {
@@ -318,6 +320,11 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
             unit.transform.position = spawnPos;
             LastProductionTime = Time.time;
 
+            if (enemyProduction)
+                BookProgress.MarkEncountered(currentTroop.PrefabKey);
+            else
+                BookProgress.MarkOwned(currentTroop.PrefabKey);
+
             // 等级注入：兵种继承兵营的等级上下文（兵营等级缩放 + Buff 等级），并按其缩放生命/攻击/魔攻。
             // ApplyLevelScale 内部经 CharacterHealth 受控 API 同步满血。
             GameObjectProperty unitProp = unit.GetComponent<GameObjectProperty>();
@@ -332,17 +339,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
                 unitProp.troopTag = currentTroop.Tag;               // AI 定位标签（敌方 AI 判定作用/转产）。
                 unitProp.threatScore = currentTroop.ThreatScore;    // 威胁权重（敌方 AI 威胁评估）。
                 unitProp.ApplyLevelScale(prop.barracksLevel);
-
-                StageConfig config = SceneFSM.Instance != null ? SceneFSM.Instance.CurrentStageConfig : null;
-
-                // 关卡全局规则：敌方血量加强（敌方兵营训练产出的兵种同样生效）。
-                GlobalRuleManager.ApplyEnemyHpBonus(unit, config);
-
-                // 关卡全局规则（中立 All run）：所有兵种单位移速 +0.5。
-                GlobalRuleManager.ApplyTroopMoveSpeedBonus(unitProp, config);
-
-                // 关卡全局规则（负面 EnemyAtk）：敌方兵种攻击力与魔法攻击力 +10%。
-                GlobalRuleManager.ApplyEnemyAtkBonus(unitProp, config);
+                GlobalRuleManager.ApplyTrainedTroopSize(unitProp);
             }
         }
     }

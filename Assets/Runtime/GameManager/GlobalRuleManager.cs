@@ -64,209 +64,132 @@ public static class GlobalRuleManager
         }
     }
 
-    /// <summary>敌方血量加强（负面规则）的效果实现键与效果参数（参数由开发在代码中维护）。</summary>
-    public const string EnemyHpBoostRuleId = "enemyHpBoost";
-    public const float EnemyHpBoostPercent = 30f;
-
-    /// <summary>全局兵种移速（中立规则 All run）的效果实现键与效果参数。</summary>
-    public const string AllRunSpeedRuleId = "allRunSpeed";
-    public const float AllRunSpeedBonus = 0.5f;
-
-    /// <summary>敌方攻击加强（负面规则 EnemyAtk）的效果实现键与效果参数。</summary>
-    public const string EnemyAtkRuleId = "enemyAtk";
-    public const float EnemyAtkBonusPercent = 10f;
-
-    /// <summary>大师难度：本局敌方等级额外增加的级数（兵营/黑暗兵营/哨塔/魔法等级与兵种缩放统一生效）。</summary>
     public const int MasterModeEnemyLevelBonus = 3;
-
-    /// <summary>规则池的 Addressables 固定地址（由 GlobalRulePoolAutoSync 登记）。</summary>
     public const string PoolAddress = "GlobalRulePool";
 
-    private static GlobalRulePool _masterRulePool;
-    private static readonly List<GlobalRuleDefinition> _masterExtraRules = new List<GlobalRuleDefinition>();
-    private static StageConfig _masterRulesStage;   // 已为哪一关处理过抽取（幂等防重复抽取）。
+    private const string EnemyHpRule = "enemyHpBoost";
+    private const string AllRunRule = "allRunSpeed";
+    private const string EnemyAttackRule = "enemyAtk";
+    private const string EnemyIncomeRule = "enemyStartingIncome";
+    private const string MixedSizeRule = "mixedTroopSize";
 
-    /// <summary>大师难度是否开启（选关界面 Difficult 开关）。</summary>
+    private static readonly List<GlobalRuleDefinition> activeRules = new List<GlobalRuleDefinition>();
+    private static readonly HashSet<string> activeIds = new HashSet<string>(System.StringComparer.Ordinal);
+
+    public static IReadOnlyList<GlobalRuleDefinition> ActiveRules => activeRules;
+    internal static int Revision { get; private set; }
+
     public static bool IsMasterMode =>
         UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.MasterModeEnabled;
-
-    /// <summary>大师难度下本局敌方等级加成（未开启时为 0）。</summary>
     public static int EnemyLevelBonus => IsMasterMode ? MasterModeEnemyLevelBonus : 0;
 
-    /// <summary>本局大师难度随机抽取出的追加规则（开局时生成；局内图标行与效果共用）。</summary>
-    public static IReadOnlyList<GlobalRuleDefinition> MasterExtraRules => _masterExtraRules;
+    internal static int EnemyIncomeBonus { get; private set; }
+    private static float enemyHealthMultiplier = 1f;
+    private static float enemyAttackMultiplier = 1f;
+    private static float allMoveBonus;
+    private static bool mixedSize;
 
-    /// <summary>当前注入的规则池（异步加载完成前为 null）。</summary>
-    public static GlobalRulePool MasterRulePool => _masterRulePool;
-
-    /// <summary>注册大师难度随机抽取使用的规则池（由选关界面的难度开关组件注入）。</summary>
-    public static void SetMasterRulePool(GlobalRulePool pool)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    internal static void EndMatch()
     {
-        _masterRulePool = pool;
+        activeRules.Clear();
+        activeIds.Clear();
+        enemyHealthMultiplier = enemyAttackMultiplier = 1f;
+        EnemyIncomeBonus = 0;
+        allMoveBonus = 0f;
+        mixedSize = false;
+        Revision++;
     }
 
-    /// <summary>
-    /// 按需加载规则池（幂等）：编辑器下经 ResourceManager 直取路径同步完成；
-    /// 玩家构建经 Addressables 固定地址异步完成（回调注入）。
-    /// 由抽取逻辑与难度开关共同调用，不依赖任何单点的加载时序。
-    /// </summary>
-    public static void LoadMasterRulePool()
+    internal static void BeginMatch(StageConfig config, GlobalRulePool pool)
     {
-        if (_masterRulePool != null || ResourceManager.Instance == null)
-            return;
-
-        ResourceManager.Instance.LoadExtraResourceAsync<GlobalRulePool>(PoolAddress, pool =>
+        EndMatch();
+        if (config && config.GlobalRules != null)
         {
-            if (pool != null)
-                _masterRulePool = pool;
-        });
-    }
-
-    /// <summary>
-    /// 本局大师难度随机规则抽取（幂等：同一关只抽取一次）。
-    /// 在 BeginStageLoad（加载/出生前）、GameplayState.OnEnter（进入局内）与局内图标行刷新前
-    /// 三处调用兜底，任何进入局内的路径都保证完成抽取。
-    /// 大师难度开启时：从规则池随机抽取 1 个负面规则 + 1 个中立规则加入本局；
-    /// 未开启或对应类别无规则时跳过。
-    /// </summary>
-    public static void PrepareMasterRules(StageConfig config)
-    {
-        if (config != null && _masterRulesStage == config &&
-            (_masterExtraRules.Count > 0 || !IsMasterMode))
-        {
-            return;   // 本关已抽取过（或已确认大师模式未开启）。
-        }
-
-        _masterRulesStage = config;
-        _masterExtraRules.Clear();
-        if (!IsMasterMode)
-            return;
-
-        // 池未到位时先请求一次加载（编辑器直取路径同步完成；异步路径由后续重试兜底）。
-        if (_masterRulePool == null)
-            LoadMasterRulePool();
-
-        if (_masterRulePool == null || _masterRulePool.Rules == null)
-        {
-            Debug.LogWarning("[GlobalRuleManager] 大师难度已开启但规则池尚未加载完成（Addressables 地址 GlobalRulePool）。");
-            return;
-        }
-
-        // 按类别收集候选（不用 LINQ，保持零分配）。
-        var negatives = new List<GlobalRuleDefinition>();
-        var neutrals = new List<GlobalRuleDefinition>();
-        for (int i = 0; i < _masterRulePool.Rules.Count; i++)
-        {
-            GlobalRuleDefinition rule = _masterRulePool.Rules[i];
-            if (rule == null)
-                continue;
-
-            if (rule.Category == GlobalRuleCategory.Negative)
-                negatives.Add(rule);
-            else if (rule.Category == GlobalRuleCategory.Neutral)
-                neutrals.Add(rule);
-        }
-
-        if (negatives.Count > 0)
-            _masterExtraRules.Add(negatives[Random.Range(0, negatives.Count)]);
-        if (neutrals.Count > 0)
-            _masterExtraRules.Add(neutrals[Random.Range(0, neutrals.Count)]);
-
-        Debug.Log(
-            $"[GlobalRuleManager] 大师难度规则抽取完成：负面候选 {negatives.Count} 条、中立候选 {neutrals.Count} 条，" +
-            $"本局追加 {_masterExtraRules.Count} 条。");
-    }
-
-    /// <summary>该关卡（配置规则 + 大师难度随机追加规则）是否生效指定 ruleId 的全局规则。</summary>
-    public static bool HasRule(StageConfig config, string ruleId)
-    {
-        if (string.IsNullOrEmpty(ruleId))
-            return false;
-
-        if (config != null && config.GlobalRules != null)
-        {
-            for (int i = 0; i < config.GlobalRules.Count; i++)
+            foreach (var rule in config.GlobalRules)
             {
-                GlobalRuleDefinition rule = config.GlobalRules[i];
-                if (rule != null && rule.RuleId == ruleId)
-                    return true;
+                if (rule && rule.Category != GlobalRuleCategory.Hero
+                    && !Activate(rule) && !activeIds.Contains(rule.RuleId))
+                    Debug.LogWarning($"[GlobalRuleManager] 全局规则“{rule.DisplayName}”缺少可用效果。", rule);
             }
         }
 
-        for (int i = 0; i < _masterExtraRules.Count; i++)
+        if (!IsMasterMode || !pool || pool.Rules == null) return;
+        DrawRule(pool.Rules, GlobalRuleCategory.Negative);
+        DrawRule(pool.Rules, GlobalRuleCategory.Neutral);
+    }
+
+    private static void DrawRule(List<GlobalRuleDefinition> rules, GlobalRuleCategory category)
+    {
+        var candidates = new List<GlobalRuleDefinition>();
+        var ids = new HashSet<string>(System.StringComparer.Ordinal);
+        foreach (var rule in rules)
         {
-            GlobalRuleDefinition rule = _masterExtraRules[i];
-            if (rule != null && rule.RuleId == ruleId)
+            if (!rule || rule.Category != category || !HasImplementedEffect(rule)
+                || activeIds.Contains(rule.RuleId) || !ids.Add(rule.RuleId))
+                continue;
+
+            candidates.Add(rule);
+        }
+        if (candidates.Count > 0)
+            Activate(candidates[Random.Range(0, candidates.Count)]);
+    }
+
+    private static bool HasImplementedEffect(GlobalRuleDefinition rule)
+    {
+        switch (rule.RuleId)
+        {
+            case EnemyHpRule:
+            case AllRunRule:
+            case EnemyAttackRule:
+            case EnemyIncomeRule:
+            case MixedSizeRule:
                 return true;
+            default:
+                return false;
         }
-
-        return false;
     }
 
-    /// <summary>敌方血量加强：本局所有敌方建筑与单位血量额外增加的百分比（未配置该规则时返回 0）。</summary>
-    public static float GetEnemyHpBonusPercent(StageConfig config)
+    internal static bool CanActivateHeroRule(GlobalRuleDefinition rule) =>
+        rule && rule.Category == GlobalRuleCategory.Hero && HasImplementedEffect(rule)
+        && !activeIds.Contains(rule.RuleId);
+
+    internal static bool TryActivateHeroRule(GlobalRuleDefinition rule) =>
+        CanActivateHeroRule(rule) && Activate(rule);
+
+    private static bool Activate(GlobalRuleDefinition rule)
     {
-        return HasRule(config, EnemyHpBoostRuleId) ? EnemyHpBoostPercent : 0f;
-    }
+        if (!HasImplementedEffect(rule) || !activeIds.Add(rule.RuleId)) return false;
 
-    /// <summary>
-    /// 关卡全局规则：敌方血量加强 —— 本局所有敌方建筑与单位血量额外增加。
-    /// 仅处理偶数队（敌方）；经受控 API（CharacterHealth/BuildingHealth.SetMaxHp）写入并补满血。
-    /// 所有敌方出生路径统一调用：预摆对象 / 敌方 AI 建造 / 训练产出 / 敌方大本营 / Boss。
-    /// </summary>
-    public static void ApplyEnemyHpBonus(GameObject instance, StageConfig config)
-    {
-        float percent = GetEnemyHpBonusPercent(config);
-        if (percent <= 0f || instance == null)
-            return;
-
-        GameObjectProperty prop = instance.GetComponent<GameObjectProperty>();
-        if (prop == null || prop.maxHp <= 0 || prop.side % 2 != 0)
-            return;
-
-        int newMaxHp = Mathf.Max(1, Mathf.RoundToInt(prop.maxHp * (1f + percent * 0.01f)));
-
-        CharacterHealth characterHealth = instance.GetComponent<CharacterHealth>();
-        if (characterHealth != null)
+        switch (rule.RuleId)
         {
-            characterHealth.SetMaxHp(newMaxHp);
-            characterHealth.SetPercentHp(1f);   // SetMaxHp 会压缩当前血量，这里补满。
-            return;
+            case EnemyHpRule: enemyHealthMultiplier = 1.3f; break;
+            case AllRunRule: allMoveBonus = .5f; break;
+            case EnemyAttackRule: enemyAttackMultiplier = 1.1f; break;
+            case EnemyIncomeRule: EnemyIncomeBonus = 60; break;
+            case MixedSizeRule: mixedSize = true; break;
         }
 
-        BuildingHealth buildingHealth = instance.GetComponent<BuildingHealth>();
-        if (buildingHealth != null)
-        {
-            buildingHealth.SetMaxHp(newMaxHp);
-            buildingHealth.SetPercentHp(1f);    // 同上，补满。
-        }
+        activeRules.Add(rule);
+        Revision++;
+        return true;
     }
 
-    /// <summary>
-    /// 关卡全局规则（中立 All run）：所有兵种单位移动速度 +0.5。
-    /// 在兵种出生注入点统一调用（兵营训练产出 / 预摆与 AI 敌方单位），
-    /// 直接写入 GameObjectProperty.moveSpeed（基础运行时数据归属）。
-    /// </summary>
-    public static void ApplyTroopMoveSpeedBonus(GameObjectProperty prop, StageConfig config)
+    internal static float HealthMultiplier(int side) =>
+        IsEnemy(side) ? enemyHealthMultiplier : 1f;
+
+    internal static float AttackMultiplier(int side, GameObjectType type) =>
+        IsEnemy(side) && IsCharacter(type) ? enemyAttackMultiplier : 1f;
+
+    internal static float MoveBonus(int side, GameObjectType type) =>
+        side > 0 && IsCharacter(type) ? allMoveBonus : 0f;
+
+    internal static void ApplyTrainedTroopSize(GameObjectProperty troop)
     {
-        if (prop == null || !HasRule(config, AllRunSpeedRuleId))
-            return;
-
-        prop.AddBaseMoveSpeed(AllRunSpeedBonus);
+        if (mixedSize && troop.TryGetComponent(out CharacterHealth health))
+            health.ApplyTrainedSizeBuff(Random.Range(-2, 3));
     }
 
-    /// <summary>
-    /// 关卡全局规则（负面 EnemyAtk）：本局所有敌方兵种单位攻击力与魔法攻击力额外增加 10%。
-    /// 在敌方兵种出生注入点统一调用（预摆单位 / 敌方训练产出 / Boss），
-    /// 直接写入 GameObjectProperty.atk / magicAtk（建筑与友方不受影响）。
-    /// </summary>
-    public static void ApplyEnemyAtkBonus(GameObjectProperty prop, StageConfig config)
-    {
-        if (prop == null || prop.side % 2 != 0 || !HasRule(config, EnemyAtkRuleId))
-            return;
-
-        float multiplier = 1f + EnemyAtkBonusPercent * 0.01f;
-        prop.atk = Mathf.Max(1, Mathf.RoundToInt(prop.atk * multiplier));
-        prop.magicAtk = Mathf.Max(1, Mathf.RoundToInt(prop.magicAtk * multiplier));
-    }
+    private static bool IsEnemy(int side) => side > 0 && TeamRules.IsEnemySide(side);
+    private static bool IsCharacter(GameObjectType type) => (type & GameObjectType.Character) != 0;
 }

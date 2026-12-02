@@ -35,9 +35,6 @@ public class GameplayState : SceneStateBase
     /// <returns>局内状态的进入协程。</returns>
     protected override IEnumerator OnEnter()
     {
-        // 全局规则：大师难度随机规则抽取兜底（任何进入局内的路径都保证完成；幂等）。
-        GlobalRuleManager.PrepareMasterRules(CurrentStageConfig);
-
         // 先关闭菜单侧残留面板，保证进入战斗时界面干净。
         for (int i = 0; i < closeOnEnter.Count; i++)
         {
@@ -50,7 +47,7 @@ public class GameplayState : SceneStateBase
 
         if (playerLoadoutSpawner)
         {
-            yield return playerLoadoutSpawner.SpawnSelectedEngineerRoutine();
+            yield return playerLoadoutSpawner.SpawnSelectedEngineerRoutine(CurrentStageConfig);
             if (!EngineerController.Active)
             {
                 Debug.LogError("[GameplayState] 工程师未能进入战场，返回选关。", this);
@@ -101,6 +98,7 @@ public class GameplayState : SceneStateBase
     protected override IEnumerator OnExit()
     {
         FairyGuiBattleBridge.CancelActiveInput();
+        MainBaseHeroSummoning.CancelSelection();
         var engineer = EngineerController.Active;
         if (engineer && engineer.TryGetComponent<SpellWarningCasting>(out var warnings)) warnings.CancelAll();
         // 先停用全部敌方指挥官：防止进入结算后 AI 继续决策、在地图上盖出新建筑。
@@ -137,6 +135,7 @@ public class GameplayState : SceneStateBase
         // 工程师已先释放（处于停用状态），不会被重复回收；非池化对象保持原位。
         if (GameObjectPool.Instance != null)
             GameObjectPool.Instance.ReleaseAllActive();
+        GlobalRuleManager.EndMatch();
     }
 
     /// <summary>

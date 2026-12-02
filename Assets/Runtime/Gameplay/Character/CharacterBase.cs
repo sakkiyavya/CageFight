@@ -30,6 +30,12 @@ public class CharacterBase : MonoBehaviour
         UpdateAtkRange();
     }
 
+    private void LateUpdate()
+    {
+        if (Application.isPlaying && _prop && _prop.ConfineToBattlefield())
+            RefreshOccupancy();
+    }
+
     /// <summary>
     /// 角色停用时清除地图占用登记。
     /// </summary>
@@ -58,6 +64,12 @@ public class CharacterBase : MonoBehaviour
 
         MapCells mapCells = MapCells.Instance;                                                        // 当前地图网格管理器。
         if (mapCells == null) return;
+
+        if (Application.isPlaying && _prop.isDead)
+        {
+            ClearOccupancy();
+            return;
+        }
 
         Vector2Int currentBasePos = GetBasePos();                                                     // 当前占用矩形左下坐标。
 
@@ -94,13 +106,17 @@ public class CharacterBase : MonoBehaviour
     /// 根据角色中心世界坐标和占地尺寸计算占用矩形的左下网格坐标。
     /// </summary>
     /// <returns>角色占用区域的左下网格坐标。</returns>
-    private Vector2Int GetBasePos()
+    private Vector2Int GetBasePos() => OccupiedCells(_prop).position;
+
+    internal static RectInt OccupiedCells(GameObjectProperty unit) => OccupiedCells(unit.occupySpace, unit.transform.position);
+
+    internal static RectInt OccupiedCells(Vector2Int size, Vector2 position)
     {
-        if (_prop == null) _prop = GetComponent<GameObjectProperty>();
-        return new Vector2Int(
-            (int)(transform.position.x - _prop.occupySpace.x / 2f + 0.5f),
-            (int)(transform.position.y - _prop.occupySpace.y / 2f + 0.5f)
-        );
+        return new RectInt(
+            (int)(position.x - size.x * .5f + .5f),
+            (int)(position.y - size.y * .5f + .5f),
+            Mathf.Max(1, size.x),
+            Mathf.Max(1, size.y));
     }
 
     /// <summary>
@@ -129,16 +145,16 @@ public class CharacterBase : MonoBehaviour
         if (_prop == null) _prop = GetComponent<GameObjectProperty>();
         if (_prop == null) return;
 
-        // 确保占用信息最新
-        Vector2Int basePos = lastOccupyBasePos;                                                       // 当前占用矩形左下坐标。
+        RectInt range = AttackCells(GetBasePos(), _prop.occupySpace, _prop.atkRange, _prop.isFacingLeft);
+        _prop.atkRangeMin = range.min;
+        _prop.atkRangeMax = range.max - Vector2Int.one;
+    }
 
-        int startX = _prop.isFacingLeft
-            ? basePos.x - _prop.atkRange.x + 1
-            : basePos.x;
-        int startY = basePos.y + Mathf.CeilToInt((_prop.occupySpace.y - _prop.atkRange.y) / 2.0f);    // 纵向居中后的攻击矩形起点。
-
-        _prop.atkRangeMin = new Vector2Int(startX, startY);
-        _prop.atkRangeMax = new Vector2Int(startX + _prop.atkRange.x - 1, startY + _prop.atkRange.y - 1);
+    internal static RectInt AttackCells(Vector2Int baseCell, Vector2Int footprint, Vector2Int range, bool faceLeft)
+    {
+        int x = faceLeft ? baseCell.x - range.x + 1 : baseCell.x;
+        int y = baseCell.y + Mathf.CeilToInt((footprint.y - range.y) * .5f);
+        return new RectInt(x, y, range.x, range.y);
     }
     #endregion
 

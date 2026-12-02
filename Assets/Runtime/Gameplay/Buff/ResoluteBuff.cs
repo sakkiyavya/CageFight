@@ -125,12 +125,13 @@ internal class ResoluteState : MonoBehaviour
         if (source == null || prop == null)
             return false;
 
+        RemoveSpentLayers();
         enabled = true;
 
         layers.Add(new Layer
         {
             source = source,
-            expireTime = Time.time + source.Duration,
+            expireTime = source.Duration > 0f ? Time.time + source.Duration : float.PositiveInfinity,
         });
 
         prop.blockHits++;
@@ -142,6 +143,7 @@ internal class ResoluteState : MonoBehaviour
     /// </summary>
     public bool RemoveLayer(ResoluteBuff source)
     {
+        RemoveSpentLayers();
         for (int i = 0; i < layers.Count; i++)
         {
             if (layers[i].source != source)
@@ -156,18 +158,18 @@ internal class ResoluteState : MonoBehaviour
 
     private void Update()
     {
-        // 配置了时长时逐层到期清理；否则层只被伤害消耗。
-        if (layers.Count > 0)
+        // 同一帧既受击又到期时，先结清已消耗的层，避免到期逻辑再扣一次。
+        RemoveSpentLayers();
+        for (int i = layers.Count - 1; i >= 0; i--)
         {
-            for (int i = layers.Count - 1; i >= 0; i--)
-            {
-                if (layers[i].source.Duration > 0f && Time.time >= layers[i].expireTime)
-                    RemoveAt(i, true);
-            }
+            if (Time.time >= layers[i].expireTime)
+                RemoveAt(i, true);
         }
+    }
 
-        // 与 CharacterHealth 的消耗同步：受伤后 blockHits 已减少，移除最旧的一层对应
-        // （blockHits 由伤害流程扣减，这里只移除层，不再重复扣减）。
+    private void RemoveSpentLayers()
+    {
+        if (!prop) return;
         while (layers.Count > prop.blockHits)
         {
             if (TryGetComponent<StatusEngravings>(out var marks)) marks.Pulse(StatusEngravings.Mark.Guard);

@@ -38,7 +38,7 @@ public class GiantBuff : BuffBase
     [SerializeField, Range(0, 256)]
     private int buffSoundPriority = 32;     // 获得音效优先级（越小越高）。
 
-    public override float buffSustainTime => duration;
+    public override float buffSustainTime => IsPermanent ? float.PositiveInfinity : duration;
     public override bool isDeBuff => false;
 
     /// <summary>每层持续时间，供层管理器读取。</summary>
@@ -73,18 +73,13 @@ public class GiantBuff : BuffBase
     /// <summary>
     /// 从层管理器移除由当前实例施加的一层巨化。
     /// </summary>
-    public override bool CancelBuff(GameObjectProperty prop)
-    {
-        if (prop == null)
-            return false;
-
-        GiantState state = prop.GetComponent<GiantState>();
-        return state != null && state.RemoveLayer(this);
-    }
+    public override bool CancelBuff(GameObjectProperty prop) =>
+        !IsPermanent && prop && prop.TryGetComponent(out GiantState state) && state.RemoveLayer(this);
 
     internal override void ClearFrom(GameObjectProperty prop)
     {
-        while (CancelBuff(prop)) { }
+        if (!prop || !prop.TryGetComponent(out GiantState state)) return;
+        while (state.RemoveLayer(this)) { }
     }
     #endregion
 
@@ -206,7 +201,7 @@ internal class GiantState : MonoBehaviour
             percent = percent,
             antiBonus = source.GetTotalAntiRepel(prop),
             tempHp = 0,
-            expireTime = Time.time + source.Duration,
+            expireTime = Time.time + source.buffSustainTime,
         };
         prop.GiantHealth += percent;
         int gain = Mathf.Max(0, prop.maxHp - prevMax);

@@ -25,7 +25,6 @@ public class CatAddict : BehaviourBase
     public float HealHpPercent => healHpPercent;
 
     private GameObjectProperty _prop;
-    private Vector3 baseScale;              // 基础体型（含朝向符号，由 Move 维护的翻转约定）。
     private float scaleFactor = 1f;         // 当前缩放系数（0 = 完全消失，1 = 正常体型）。
     private Coroutine scaleRoutine;
     private bool despawning;                // 是否正在离场缩小。
@@ -55,7 +54,6 @@ public class CatAddict : BehaviourBase
 
     private void OnEnable()
     {
-        baseScale = transform.localScale;
         // 召唤出场：由小变大。
         scaleFactor = 0f;
         despawning = false;
@@ -67,7 +65,7 @@ public class CatAddict : BehaviourBase
         StopScaleAnimation();
         scaleFactor = 1f;
         despawning = false;
-        transform.localScale = baseScale;
+        if (_prop) _prop.SetScaleAnimationFactor(1f);
     }
 
     /// <summary>
@@ -92,11 +90,7 @@ public class CatAddict : BehaviourBase
     /// </summary>
     private void LateUpdate()
     {
-        if (_prop == null)
-            return;
-
-        Vector3 flip = new Vector3(_prop.isFacingLeft ? -1f : 1f, 1f, 1f);
-        transform.localScale = Vector3.Scale(baseScale, flip) * scaleFactor;
+        if (_prop) _prop.SetScaleAnimationFactor(scaleFactor);
     }
 
     private void StartScaleAnimation(float from, float to, float duration, System.Action onDone)

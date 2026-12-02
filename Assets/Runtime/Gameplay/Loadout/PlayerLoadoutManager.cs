@@ -199,11 +199,9 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
         if (TryGetSelectedRace(out RaceDefinition race))
             yield return ResourceManager.Instance.LoadRegisteredGameObject(race.RuntimeEffectPrefabKey);
 
-        if (!string.IsNullOrWhiteSpace(SelectedRaceMainBasePrefabKey))
-        {
-            yield return ResourceManager.Instance.PreloadGameObjectWithDependencies(
-                SelectedRaceMainBasePrefabKey);
-        }
+        string mainBase = StageObjectInstantiator.ResolveRaceMainBaseKey(SelectedRaceMainBasePrefabKey);
+        if (!string.IsNullOrWhiteSpace(mainBase))
+            yield return ResourceManager.Instance.PreloadGameObjectWithDependencies(mainBase);
 
         for (int slot = 1; slot < 3; slot++)
             if (TryGetGameplaySpell(slot, out SpellDefinition spell))

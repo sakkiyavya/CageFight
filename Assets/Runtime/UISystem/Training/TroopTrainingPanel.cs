@@ -17,11 +17,11 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
     [SerializeField, Tooltip("取消出兵按钮（位于关闭键下方）；点击后取消当前兵营正在训练的兵种并关闭面板")]
     private Image cancelButtonImage;
 
-    private const string PanelPrefabKey = "TroopTrainingPanel";
+    internal const string PanelPrefabKey = "TroopTrainingPanel";
 
     private static TroopTrainingPanel instance;
     private static BuildingTraining activeBuilding;
-    private static BuildingTraining lastClosedBuilding;
+    private static BuildingTraining lastClosedSource;
     private static bool warnedOpenFailure;
     private static float nextOpenAt = float.NegativeInfinity;
 
@@ -102,9 +102,9 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
     /// </summary>
     public static bool Open(BuildingTraining building)
     {
-        if (!building) return false;
-        if (instance && RecentlyClosed && lastClosedBuilding == building) return true;
-        if (!instance && !TryCreatePanel()) return false;
+        if (!building || MainBaseHeroSummoning.IsSelectionPending) return false;
+        if (instance && RecentlyClosed && lastClosedSource == building) return true;
+        if (!instance && !TryCreatePanel(PanelPrefabKey)) return false;
 
         instance.gameObject.SetActive(true);
         instance.transform.SetParent(null);
@@ -135,11 +135,10 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
         }
     }
 
-    /// <summary>槽位点击：交由选中建筑开始持续产出，成功后自动关闭面板。</summary>
+    /// <summary>槽位点击后交给兵营训练。成功时关闭面板。</summary>
     public void SelectTroop(TroopDefinition troop)
     {
-        if (!activeBuilding || !troop || !activeBuilding.TryStartTraining(troop)) return;
-        Close();
+        if (troop && activeBuilding && activeBuilding.TryStartTraining(troop)) Close();
     }
 
     /// <summary>
@@ -215,7 +214,7 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
     /// <summary>立即取消建筑选中并隐藏面板本体（纯 SetActive，不依赖任何动画）。</summary>
     private void Hide()
     {
-        lastClosedBuilding = activeBuilding;
+        lastClosedSource = activeBuilding;
         if (activeBuilding)
         {
             activeBuilding.SetSelected(false);
@@ -275,7 +274,7 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
     /// 经对象池生成面板实例。面板自带 Canvas 与 CanvasScaler，独立于场景主画布渲染
     /// （m_OverrideSorting 置顶），不挂到普通 Transform 下，避免锚点与点击位置错位。
     /// </summary>
-    private static bool TryCreatePanel()
+    private static bool TryCreatePanel(string panelPrefabKey)
     {
         if (!ResourceManager.Instance || !GameObjectPool.Instance || !UIStack.Instance)
         {
@@ -283,7 +282,7 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
             return false;
         }
 
-        GameObject prefab = ResourceManager.Instance.GetGameObject(PanelPrefabKey);
+        GameObject prefab = ResourceManager.Instance.GetGameObject(panelPrefabKey);
         if (!prefab)
         {
             WarnOpenFailure("[TroopTrainingPanel] 训练面板预制体未预载。");

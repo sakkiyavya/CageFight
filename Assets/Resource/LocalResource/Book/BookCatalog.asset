@@ -418,7 +418,7 @@ MonoBehaviour:
     timeText: 9
     weightText: 1
     coinText: 30
-    explainText: "\u6BCF\u6B21\u88AB\u51FB\u8D25\u90FD\u4F1A\u590D\u6D3B\uFF0C\u76F4\u5230\u751F\u547D\u503C\u4E0A\u9650\u88AB\u5F7B\u5E95\u6263\u9664\uFF01"
+    explainText: "\u9F20\u65CF\u5927\u672C\u8425\u5347\u5230 3 \u7EA7\u540E\u53EF\u53EC\u5524\uFF0C\u672C\u5C40\u53EA\u80FD\u9009\u62E9\u4E00\u4F4D\u82F1\u96C4\u3002\u6BCF\u6B21\u88AB\u51FB\u8D25\u90FD\u4F1A\u590D\u6D3B\uFF0C\u76F4\u5230\u751F\u547D\u503C\u4E0A\u9650\u88AB\u5F7B\u5E95\u6263\u9664\uFF01"
   - id: Cat apprentice
     displayName: "\u5B66\u5F92\u732B\u54AA"
     categoryId: cat
@@ -794,3 +794,122 @@ MonoBehaviour:
     weightText: 
     coinText: 
     explainText: "\u8FDB\u5165\u96F7\u9706\u72B6\u6001\uFF1A+200%\u6700\u5927HP\u62A4\u76FE\uFF0C\u53D7\u51FB\u53CD\u4F24\u5BF9\u654C\u65B9+\u201C\u9EBB\u75F9\u201D\u3002\u76FE\u7834\u81EA\u8EAB\u201C\u9EBB\u75F9\u201D(3s)\u3002\u2014\u2014\n\u53EF\u522B\u6B3A\u8D1F\u6211\u8EAB\u9AD8\u3002"
+  - id: BabaDoctor Y-7
+    displayName: BabaDoctor Y-7
+    categoryId: mouse
+    raceId: mouse
+    avatarSprite: {fileID: -182805030, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+    roleSprite: {fileID: 851484997, guid: 255d995f54973274194aa65b8caec08b, type: 3}
+    avatarSpriteKey: Enemy Troop UI_1
+    roleSpriteKey: BabaDoctor Y-7 AP_7
+    star: 7
+    prefabKey: BabaDoctor Y-7
+    repelText: 
+    quantityText: /
+    scopeText: /
+    timeText: /
+    weightText: 
+    coinText: 99999999
+    explainText: "\u5DF4\u5DF4\u535A\u58EB\u7684\u5F97\u610F\u4E4B\u4F5C"
+  - id: Y-3
+    displayName: Y-3
+    categoryId: mouse
+    raceId: mouse
+    avatarSprite: {fileID: -1502161318, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+    roleSprite: {fileID: 1237134191, guid: 4dadb88d6d9818e418658714d22d5d0d, type: 3}
+    avatarSpriteKey: Enemy Troop UI_0
+    roleSpriteKey: Y-3 AP_0
+    star: 7
+    prefabKey: Y-3
+    repelText: 5-10
+    quantityText: /
+    scopeText: /
+    timeText: /
+    weightText: 9
+    coinText: "\u672A\u77E5"
+    explainText: "Y\u7CFB\u5217\u7B2C\u4E09\u4EE3\uFF0C\u517C\u5177\u81EA\u52A8\u4FEE\u590D\u548C\u4E00\u5B9A\u653B\u51FB\u80FD\u529B\u3002"
+  - id: BabaDoctor Believer
+    displayName: BabaDoctor Believer
+    categoryId: en
+    raceId: mouse
+    avatarSprite: {fileID: 708522151, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+    roleSprite: {fileID: -1129629126, guid: 4ed0852f1778cea4596ca917f0b4838c, type: 3}
+    avatarSpriteKey: Enemy Troop UI_8
+    roleSpriteKey: BabaDoctor Believer_0
+    star: 2
+    prefabKey: BabaDoctor Believer
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: 
+  - id: Eternal follow
+    displayName: Eternal follow
+    categoryId: en
+    raceId: cat
+    avatarSprite: {fileID: 1195787060, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+    roleSprite: {fileID: 1098830404, guid: f99e9a6a31e9c75409fdfe042c8dcd4c, type: 3}
+    avatarSpriteKey: Enemy Troop UI_6
+    roleSpriteKey: Eternal follow AP_0
+    star: 2
+    prefabKey: Eternal follow
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: 
+  - id: Family follow
+    displayName: Family follow
+    categoryId: en
+    raceId: cat
+    avatarSprite: {fileID: -1598386353, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+    roleSprite: {fileID: -517838422, guid: b2bf53ba088cee747978b8d657535f75, type: 3}
+    avatarSpriteKey: Enemy Troop UI_5
+    roleSpriteKey: Family follow_15
+    star: 1
+    prefabKey: Family follow
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: 
+  - id: Mass-produce mouse
+    displayName: Mass-produce mouse
+    categoryId: en
+    raceId: 
+    avatarSprite: {fileID: -859916271, guid: ba753152b29afb148bc9a950f7117e8c, type: 3}
+    roleSprite: {fileID: -859916271, guid: ba753152b29afb148bc9a950f7117e8c, type: 3}
+    avatarSpriteKey: Mass-produce mouse_7
+    roleSpriteKey: Mass-produce mouse_7
+    star: 1
+    prefabKey: Mass-produce mouse
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: 
+  - id: Messenger of order
+    displayName: "\u79E9\u5E8F\u4FE1\u4F7F"
+    categoryId: cat
+    raceId: cat
+    avatarSprite: {fileID: -1131455635, guid: 147ae3b2e0075d841afc689f3977ad99, type: 3}
+    roleSprite: {fileID: -1131455635, guid: 147ae3b2e0075d841afc689f3977ad99, type: 3}
+    avatarSpriteKey: Messenger of order AP_0
+    roleSpriteKey: Messenger of order AP_0
+    star: 7
+    prefabKey: Messenger of order
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u732B\u65CF\u5927\u672C\u8425\u5347\u5230 3 \u7EA7\u540E\u53EF\u53EC\u5524\uFF0C\u6BCF\u5C40\u4E00\u6B21\u3002\u653B\u51FB\u65F6\u5E03\u4E0B\u4E24\u7247\u9886\u57DF\uFF1A\u653B\u51FB\u9886\u57DF\u60E9\u7F5A\u53D1\u8D77\u653B\u51FB\u7684\u654C\u4EBA\u5E76\u65BD\u52A0\u5BD2\u51B7\uFF0C\u79FB\u52A8\u9886\u57DF\u4F7F\u79FB\u52A8\u7684\u654C\u4EBA\u9EBB\u75F9\u3002"

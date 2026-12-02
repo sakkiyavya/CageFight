@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5060128337507255979}
   - component: {fileID: 1454311316966404554}
   - component: {fileID: 1141047156249573464}
+  - component: {fileID: 7044619258466251073}
   m_Layer: 6
   m_Name: Bullet-BabaDoctor Y-7
   m_TagString: Untagged
@@ -148,3 +149,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   buffApplyTime: 0
+--- !u!114 &7044619258466251073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6232159242274623743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d26d567a59f4cab861ffc2106fd494a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
