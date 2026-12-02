@@ -81,7 +81,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private Vector2 stickOffset;
     private int displayedBalance = -1, displayedIncome = -1, displayedTimer = -1;
     public bool Expanded { get; private set; }
-    internal bool ModalOpen => settings.IsOpen || bookModal != null || heroSelection != null;
+    internal bool ModalOpen => settings.IsOpen || bookModal != null || heroSelection != null || FairyGuiBattleBridge.IsEntryGuideOpen;
 
     internal FairyGuiBattleHudLayout(FairyGuiBattleControls controls, FairyGuiSettingsPanel settings, Func<Sprite, NTexture> texture)
     {

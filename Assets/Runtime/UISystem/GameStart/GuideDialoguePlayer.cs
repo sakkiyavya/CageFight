@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using FairyGUI;
 using TMPro;
 using UnityEngine;
@@ -6,7 +7,7 @@ using UnityEngine.UI;
 using UIImage = UnityEngine.UI.Image;
 
 /// <summary>
-/// 选关界面的导游对话：点击关卡后按该关 StageConfig.guideDialogues 依次弹出。
+/// 选关和入场引导共用的头像对白表现。
 /// 时序（每条）：导游头像弹入并换成条目头像 → 对话背景+文本弹出并播放条目音频
 /// → 文本渐上飘、淡出 → 隐藏背景 → 下一条。多句台词逐条重复；无对话的关卡不弹。
 /// 订阅 StageButton.Selected（与 StageSelectSelection 共用同一事件源）；
@@ -44,10 +45,17 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
     private NTexture _fairyAvatarTexture;
     private float _fairyBubbleBaseX;
     private float _fairyBubbleBaseY;
+    private GComponent _battleOverlay;
+    private GGraph _battleShade;
+    private GTextField _advancePrompt;
+    private bool _advanceRequested;
+    private float _previousTimeScale;
+    private int _voiceRequest;
 
     public Canvas PresentationCanvas => _fairyOverlay;
     public GComponent FairyGuiPresentation => _fairyView;
     public bool IsPlaying => _playing;
+    internal bool IsBattleGuidePlaying => _battleOverlay != null;
     public void ConfigureTimings(FairyGuiMenuData data)
     {
         avatarPopDuration=data.avatarPopDuration;avatarHoldDelay=data.avatarHoldDelay;
@@ -58,7 +66,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
     private void Awake()
     {
         StageButton.Selected += OnStageSelected;
-        StageConfigLoader.PageTurned += StopSequence;
+        StageConfigLoader.PageTurned += StopMenuSequence;
         if (guideAvatar != null)
             _avatarBaseScale = guideAvatar.rectTransform.localScale;
         if (guideSayBackground != null)
@@ -73,7 +81,8 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
     private void OnDestroy()
     {
         StageButton.Selected -= OnStageSelected;
-        StageConfigLoader.PageTurned -= StopSequence;
+        StageConfigLoader.PageTurned -= StopMenuSequence;
+        StopSequence();
         ReleaseFairyAvatarTexture();
         if (_fairyOverlay != null) Destroy(_fairyOverlay.gameObject);
     }
@@ -114,6 +123,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
     /// <summary>Legacy uGUI overlay fallback used only when no FairyGUI component is supplied.</summary>
     public void SetFairyGuiPresentation(bool enabled)
     {
+        if (IsBattleGuidePlaying) return;
         if (!enabled && _fairyView != null)
         {
             StopSequence();
@@ -163,6 +173,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
     private void LateUpdate()
     {
         if (_fairyOverlay != null && _fairyOverlay.enabled) LayoutOverlay();
+        if (IsBattleGuidePlaying) LayoutBattleGuide();
     }
 
     private void LayoutOverlay()
@@ -180,7 +191,11 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
             return;
 
         SceneFSM fsm = SceneFSM.Instance;
-        if (GlobalRuleManager.IsMasterMode ||
+        if (IsBattleGuidePlaying)
+        {
+            if (!fsm || fsm.CurrentStateEnum != GameState.Gameplay) StopSequence();
+        }
+        else if (GlobalRuleManager.IsMasterMode ||
             (fsm != null && fsm.CurrentStateEnum != GameState.StageSelect))
             StopSequence();
     }
@@ -196,6 +211,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
     /// <summary>Shared entry point for native uGUI buttons and FairyGUI stage buttons.</summary>
     public void PlayStage(StageConfig config)
     {
+        if (IsBattleGuidePlaying) return;
         if (GlobalRuleManager.IsMasterMode)
         {
             StopSequence();
@@ -211,26 +227,97 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         if (_config == config && _playing)
             return;   // 同一关播放中重复点击不重播。
 
+        StopSequence();
         _config = config;
-        if (_sequence != null)
-            StopCoroutine(_sequence);
-        HideAll();
         if (guideAvatar != null) guideAvatar.rectTransform.localRotation = Quaternion.identity;
-        _sequence = StartCoroutine(PlaySequence(config));
+        _sequence = StartCoroutine(PlaySequence(config.guideDialogues));
     }
 
-    private IEnumerator PlaySequence(StageConfig config)
+    internal static bool HasBattleGuide(StageConfig config) =>
+        config && config.battleGuideDialogues != null &&
+        config.battleGuideDialogues.Exists(line => line != null && !string.IsNullOrWhiteSpace(line.text));
+
+    internal bool TryPlayBattle(StageConfig config)
+    {
+        if (!HasBattleGuide(config) || !isActiveAndEnabled || IsBattleGuidePlaying) return false;
+        if (!FairyGuiPackageLoader.EnsureReady("StageSelect"))
+        {
+            Debug.LogWarning("[GuideDialoguePlayer] 入场引导界面资源尚未就绪，已跳过本次引导。", this);
+            return false;
+        }
+
+        var presentation = UIPackage.CreateObject("StageSelect", "GuideDialogue")?.asCom;
+        if (presentation?.GetChild("DialogueBubble")?.asCom?.GetChild("Text")?.asTextField == null)
+        {
+            presentation?.Dispose();
+            Debug.LogWarning("[GuideDialoguePlayer] 入场引导缺少对白组件。", this);
+            return false;
+        }
+
+        SetFairyGuiPresentation(presentation);
+        _battleOverlay = new GComponent { name = "BattleEntryGuide", opaque = true, sortingOrder = 10002 };
+        _battleShade = new GGraph { touchable = false };
+        _battleOverlay.AddChild(_battleShade);
+        _battleOverlay.AddChild(presentation);
+
+        _advancePrompt = new GTextField
+        {
+            name = "AdvancePrompt", text = "点击继续", visible = false, touchable = false,
+            verticalAlign = VertAlignType.Middle, autoSize = AutoSizeType.None,
+            textFormat = new TextFormat { font = "Noto Sans SC Medium", size = 25, color = Color.white, align = AlignType.Center }
+        };
+        float promptY = _fairyBubbleBaseY + _fairyBubble.height + 6f;
+        _advancePrompt.SetXY(_fairyBubbleBaseX, promptY);
+        _advancePrompt.SetSize(_fairyBubble.width, 42f);
+        presentation.SetSize(presentation.width, promptY + _advancePrompt.height);
+        presentation.AddChild(_advancePrompt);
+
+        _battleOverlay.onClick.Add(() =>
+        {
+            if (_advancePrompt.visible) _advanceRequested = true;
+        });
+        GRoot.inst.AddChild(_battleOverlay);
+        LayoutBattleGuide();
+        _previousTimeScale = Time.timeScale;
+        Time.timeScale = 0f;
+        _sequence = StartCoroutine(PlaySequence(config.battleGuideDialogues));
+        return true;
+    }
+
+    private void LayoutBattleGuide()
+    {
+        Vector2 size = GRoot.inst.size;
+        _battleOverlay.SetSize(size.x, size.y);
+        if (_battleShade.size != size)
+            _battleShade.DrawRect(size.x, size.y, 0, Color.clear, new Color(0f, 0f, 0f, .40f));
+
+        Rect safe = FairyGuiViewport.RootSafe;
+        float margin = safe.width * .07f;
+        safe.xMin += margin;
+        safe.xMax -= margin;
+        FairyGuiViewport.FitCentered(_fairyView, safe, 1.2f);
+    }
+
+    internal void StopBattleGuide()
+    {
+        if (IsBattleGuidePlaying) StopSequence();
+    }
+
+    private void StopMenuSequence()
+    {
+        if (!IsBattleGuidePlaying) StopSequence();
+    }
+
+    private IEnumerator PlaySequence(IReadOnlyList<GuideDialogueEntry> entries)
     {
         _playing = true;
-
-        Debug.Log($"[GuideDialoguePlayer] 开始播放导游对话：{config.name}，共 {config.guideDialogues.Count} 条。", this);
         if ((_fairyBubble == null || _fairyText == null) && (guideSayBackground == null || dialogueText == null))
             Debug.LogWarning("[GuideDialoguePlayer] guideSayBackground/dialogueText 未配置，对话无法显示。", this);
 
-        for (int i = 0; i < config.guideDialogues.Count; i++)
+        for (int i = 0; i < entries.Count; i++)
         {
-            GuideDialogueEntry entry = config.guideDialogues[i];
-            if (entry == null || string.IsNullOrEmpty(entry.text))
+            GuideDialogueEntry entry = entries[i];
+            if (entry == null || string.IsNullOrWhiteSpace(entry.text))
                 continue;
 
             Sprite avatar = null;
@@ -238,7 +325,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
             if (!string.IsNullOrEmpty(entry.avatarSpriteKey) && resources)
             {
                 avatar = resources.GetSprite(entry.avatarSpriteKey);
-                if (!avatar)
+                if (!avatar && !IsBattleGuidePlaying)
                 {
                     // Selecting another stage stops the dialogue, but the shared portrait can finish loading.
                     yield return resources.StartCoroutine(resources.LoadPresentationSprite(entry.avatarSpriteKey));
@@ -276,7 +363,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
             }
 
             if (avatarHoldDelay > 0f)
-                yield return new WaitForSeconds(avatarHoldDelay);
+                yield return new WaitForSecondsRealtime(avatarHoldDelay);
 
             // 2) 对话背景 + 文本弹出（文本黑色），随后整个对话框上飘淡出。
             if (_fairyBubble != null && _fairyText != null)
@@ -288,7 +375,14 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
                 _fairyBubble.SetXY(_fairyBubbleBaseX, _fairyBubbleBaseY);
                 _fairyBubble.visible = true;
                 yield return PopIn(_fairyBubble, 0.22f);
-                yield return RiseAndFadeFairy();
+                if (IsBattleGuidePlaying)
+                {
+                    _advanceRequested = false;
+                    _advancePrompt.visible = true;
+                    yield return new WaitUntil(() => _advanceRequested);
+                    _advancePrompt.visible = false;
+                }
+                yield return RiseAndFadeFairy(IsBattleGuidePlaying ? .18f : lineDuration);
                 _fairyBubble.visible = false;
             }
             else if (guideSayBackground != null && dialogueText != null)
@@ -307,7 +401,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
             }
 
             if (lineInterval > 0f)
-                yield return new WaitForSeconds(lineInterval);
+                yield return new WaitForSecondsRealtime(lineInterval);
         }
 
         // 导游头像退场：缩小到消失后隐藏。
@@ -325,6 +419,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
 
         _playing = false;
         _sequence = null;
+        CloseBattleGuide();
     }
 
     /// <summary>退场动画：从基准缩放平滑缩小到 0（缩小到消失），结束后复位基准缩放。</summary>
@@ -336,7 +431,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             rt.localScale = baseScale * (1f - t);
             yield return null;
@@ -353,7 +448,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float scale = 1f - Mathf.Clamp01(elapsed / duration);
             obj.SetScale(scale, scale);
             yield return null;
@@ -367,7 +462,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float p = Mathf.Clamp01(elapsed / duration);
             float back = 1f + 1.70158f * Mathf.Pow(p - 1f, 3f) + 1.70158f * Mathf.Pow(p - 1f, 2f);
             rt.localScale = baseScale * Mathf.Lerp(0f, 1f, Mathf.Clamp01(back));
@@ -381,7 +476,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float p = Mathf.Clamp01(elapsed / duration);
             float back = 1f + 1.70158f * Mathf.Pow(p - 1f, 3f) + 1.70158f * Mathf.Pow(p - 1f, 2f);
             float scale = Mathf.Lerp(0f, 1f, Mathf.Clamp01(back));
@@ -399,7 +494,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float p = Mathf.Clamp01(elapsed / duration);
 
             // 回弹过冲缩放（easeOutBack）。
@@ -429,7 +524,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float p = Mathf.Clamp01(elapsed / duration);
             float back = 1f + 1.70158f * Mathf.Pow(p - 1f, 3f) + 1.70158f * Mathf.Pow(p - 1f, 2f);
             float grow = Mathf.Lerp(0f, 1f, Mathf.Clamp01(back));
@@ -462,7 +557,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
 
         while (elapsed < lineDuration)
         {
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / lineDuration);
 
             // 整个对话框向上飘。
@@ -501,17 +596,17 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         }
     }
 
-    private IEnumerator RiseAndFadeFairy()
+    private IEnumerator RiseAndFadeFairy(float duration)
     {
         if (_fairyBubble == null)
             yield break;
 
         float elapsed = 0f;
         float fadeSpan = Mathf.Max(0.001f, 1f - Mathf.Clamp01(fadeStart));
-        while (elapsed < lineDuration)
+        while (elapsed < duration)
         {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / lineDuration);
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
             _fairyBubble.SetXY(_fairyBubbleBaseX, _fairyBubbleBaseY - riseDistance * t);
             _fairyBubble.alpha = t > fadeStart
                 ? Mathf.Clamp01(1f - (t - fadeStart) / fadeSpan)
@@ -547,6 +642,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
     /// </summary>
     private void PlayAudio(string audioKey)
     {
+        int request = ++_voiceRequest;
         if (string.IsNullOrEmpty(audioKey) || ResourceManager.Instance == null || AudioManager.Instance == null)
             return;
 
@@ -560,6 +656,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         Debug.LogWarning($"[GuideDialoguePlayer] 导游语音未在缓存中：{audioKey}，正在现场异步加载。", this);
         ResourceManager.Instance.LoadExtraResourceAsync<AudioClip>(audioKey, loaded =>
         {
+            if (!_playing || request != _voiceRequest) return;
             if (loaded != null && AudioManager.Instance != null)
             {
                 PlayEffectAtCamera(loaded);
@@ -588,6 +685,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
 
     private void StopSequence()
     {
+        _voiceRequest++;
         if (_sequence != null)
         {
             StopCoroutine(_sequence);
@@ -596,6 +694,22 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         _playing = false;
         _config = null;
         HideAll();
+        CloseBattleGuide();
+    }
+
+    private void CloseBattleGuide()
+    {
+        if (_battleOverlay == null) return;
+
+        ReleaseFairyAvatarTexture();
+        _battleOverlay.Dispose();
+        _battleOverlay = null;
+        _battleShade = null;
+        _advancePrompt = null;
+        _fairyView = _fairyBubble = null;
+        _fairyAvatar = null;
+        _fairyText = null;
+        if (Time.timeScale == 0f) Time.timeScale = _previousTimeScale;
     }
 
     private static bool IsFairyObjectAlive(GObject obj)

@@ -653,6 +653,15 @@ public class ResourceManager : MonoBehaviour
         AddStageRequests<AnimationClip>(requests, MergeKeys(stage.animationClips, null));
         AddStageRequests<RuntimeAnimatorController>(requests, MergeKeys(stage.animatorControllers, commonAnimatorControllers));
         AddStageRequests<Sprite>(requests, MergeKeys(stage.sprites, commonSprites));
+        if (stage.battleGuideDialogues != null)
+        {
+            foreach (var line in stage.battleGuideDialogues)
+            {
+                if (line == null || string.IsNullOrWhiteSpace(line.text)) continue;
+                AddStageRequest<Sprite>(requests, line.avatarSpriteKey);
+                AddStageRequest<AudioClip>(requests, line.audioKey);
+            }
+        }
 
         var validLocations = new Dictionary<ResourceDependency, IResourceLocation>();
         foreach (var kvp in requests)
@@ -698,7 +707,14 @@ public class ResourceManager : MonoBehaviour
     private void AddStageRequests<T>(Dictionary<ResourceDependency, object> requests, IEnumerable<string> keys) where T : UnityEngine.Object
     {
         foreach (string key in keys)
-            if (!string.IsNullOrEmpty(key)) requests[new ResourceDependency(typeof(T), key)] = ResolveRegisteredKey<T>(key);
+            AddStageRequest<T>(requests, key);
+    }
+
+    private void AddStageRequest<T>(Dictionary<ResourceDependency, object> requests, string key)
+        where T : UnityEngine.Object
+    {
+        if (!string.IsNullOrWhiteSpace(key))
+            requests[new ResourceDependency(typeof(T), key)] = ResolveRegisteredKey<T>(key);
     }
 
     private IEnumerator LoadStageAsset<T>(string key, IResourceLocation location, int generation) where T : UnityEngine.Object

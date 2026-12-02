@@ -33,6 +33,8 @@ public class LoadingState : SceneStateBase
         Debug.Log($"[LoadingState] Loading resources for stage: {CurrentStageConfig.stageId}");
         Object.FindObjectOfType<ChapterBattleEnvironment>(true)?.Apply(CurrentStageConfig.chapterId);
         BookProgress.RegisterCatalog(bookCatalog);
+        bool hasGuide = GuideDialoguePlayer.HasBattleGuide(CurrentStageConfig);
+        if (hasGuide) FairyGuiPackageLoader.EnsureReady("StageSelect");
         if (!ResourceManager.Instance.LoadStageResources(CurrentStageConfig, SceneFSM.Instance?.BattleMusicKey))
         {
             Debug.LogError("[LoadingState] Failed to start resource loading.");
@@ -96,6 +98,12 @@ public class LoadingState : SceneStateBase
             }
         }
         GlobalRuleManager.BeginMatch(CurrentStageConfig, rulePool);
+        if (hasGuide)
+        {
+            float deadline = Time.unscaledTime + 5f;
+            while (!FairyGuiPackageLoader.EnsureReady("StageSelect") && Time.unscaledTime < deadline)
+                yield return null;
+        }
 
         Debug.Log($"[LoadingState] Resources loaded. Instantiating stage: {CurrentStageConfig.stageId}");
         string friendlyMainBasePrefabKey = playerLoadout

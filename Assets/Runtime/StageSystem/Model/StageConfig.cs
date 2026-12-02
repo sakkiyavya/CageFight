@@ -157,7 +157,7 @@ public class EnemyTeamConfig
 }
 
 /// <summary>
-/// 导游对话条目：选关时点击该关弹出的一条导游台词。
+/// 导游对话条目：选关或进场时弹出的一条导游台词。
 /// 头像精灵与音频均为资源键（经 ResourceManager 解析，加载期由 GuideDialoguePlayer.Preload 预载）。
 /// </summary>
 [Serializable]
@@ -249,6 +249,10 @@ public class StageConfig : ScriptableObject
     [Header("导游对话")]
     [Tooltip("选关界面点击本关时依次弹出的导游对话（头像/文本/音频按条目配置）；空列表 = 无对话")]
     public List<GuideDialogueEntry> guideDialogues = new List<GuideDialogueEntry>();
+
+    [Header("局内入场引导")]
+    [Tooltip("进入战斗后按顺序弹出的头像对白。留空时直接开始对局。")]
+    public List<GuideDialogueEntry> battleGuideDialogues = new List<GuideDialogueEntry>();
 
     [Tooltip("关卡开始时的基础每秒金币产量")]
     [Min(0)] public float baseGoldPerSecond = 10f;

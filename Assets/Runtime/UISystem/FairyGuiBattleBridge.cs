@@ -48,9 +48,15 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
     FairyGuiBattleHudLayout hud;
     FairyGuiSettingsPanel settings;
     bool warnedMissingControls;
+    bool entryGuideChecked;
+    GuideDialoguePlayer entryGuide;
 
     internal static bool BlocksWorldPointer(Vector2 screenPoint) =>
-        instance != null && instance.hud != null && instance.hud.BlocksWorldPoint(screenPoint);
+        instance != null && (instance.EntryGuideOpen || (instance.hud != null && instance.hud.BlocksWorldPoint(screenPoint)));
+
+    internal static bool IsEntryGuideOpen => instance != null && instance.EntryGuideOpen;
+
+    private bool EntryGuideOpen => entryGuide && entryGuide.IsBattleGuidePlaying;
 
     internal static void CancelActiveInput()
     {
@@ -113,10 +119,12 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
                     warnedMissingControls = true;
                 }
             }
+            ShowEntryGuide(fsm.CurrentStageConfig);
             hud?.Update();
         }
         else
         {
+            ClearEntryGuide();
             hud?.Dispose();
             hud = null;
         }
@@ -125,6 +133,24 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         if (Time.unscaledTime >= nextScan) { nextScan = Time.unscaledTime + .25f; Scan(); }
         foreach (var page in pages) UpdatePage(page);
         if (hud != null || pages.Count > 0) FairyGuiCameraVisibility.Refresh();
+    }
+
+    private void ShowEntryGuide(StageConfig stage)
+    {
+        if (entryGuideChecked || DialogueManager.IsInputBlocked || Time.timeScale <= 0f) return;
+        entryGuideChecked = true;
+        if (!GuideDialoguePlayer.HasBattleGuide(stage)) return;
+
+        entryGuide = FairyGuiMenuServices.Ensure().Guide;
+        if (entryGuide.TryPlayBattle(stage))
+            hud?.CancelTouches();
+    }
+
+    private void ClearEntryGuide()
+    {
+        if (entryGuide) entryGuide.StopBattleGuide();
+        entryGuide = null;
+        entryGuideChecked = false;
     }
 
     void EnsureCameraOverlay()
@@ -379,6 +405,7 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
     void Clear()
     {
         active = false;
+        ClearEntryGuide();
         hud?.Dispose();
         hud = null;
         warnedMissingControls = false;

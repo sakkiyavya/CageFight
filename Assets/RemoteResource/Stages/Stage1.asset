@@ -41,6 +41,16 @@ MonoBehaviour:
   - avatarSpriteKey: Guide_8
     text: "\u4E0A\u5427\uFF01\u51FB\u8D25\u8FD9\u4E9B\u5C0F\u5352\u5B50"
     audioKey: DabaDoctor talk1
+  battleGuideDialogues:
+  - avatarSpriteKey: Guide_8
+    text: "\u7528\u5DE6\u4E0B\u89D2\u7684\u6447\u6746\u79FB\u52A8\u5DE5\u7A0B\u5E08\u3002\u70B9\u5F00\u53F3\u4E0B\u89D2\u300C\u5EFA\u9020\u300D\uFF0C\u628A\u5175\u8425\u56FE\u6807\u62D6\u5230\u5DF1\u65B9\u5730\u9762\u3002"
+    audioKey:
+  - avatarSpriteKey: Guide_8
+    text: "\u5175\u8425\u5EFA\u597D\u540E\uFF0C\u70B9\u5B83\u5E76\u9009\u62E9\u8981\u8BAD\u7EC3\u7684\u5175\u79CD\uFF0C\u5175\u8425\u5C31\u4F1A\u6301\u7EED\u51FA\u5175\u3002"
+    audioKey:
+  - avatarSpriteKey: Guide_8
+    text: "\u8FD9\u4E00\u5173\u8981\u5B88\u4F4F\u6211\u65B9\u5927\u672C\u8425\uFF0C\u6491\u5230\u5012\u8BA1\u65F6\u7ED3\u675F\u3002"
+    audioKey:
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0
