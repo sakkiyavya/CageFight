@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Swept single-hit projectile. Uses the existing ICollide/Damage pipeline and object pool.</summary>
-public sealed class RivetProjectile : MonoBehaviour
+public sealed class RivetProjectile : InterceptableFlight
 {
+    protected override int? FlightSide => launched ? damage.side : (int?)null;
+
     [Min(.001f)] public float radius = .045f;
     readonly List<RaycastHit2D> hits = new List<RaycastHit2D>(32);
     HoverRivetWeapon weapon;
@@ -19,9 +21,13 @@ public sealed class RivetProjectile : MonoBehaviour
     bool interceptable;
     void Awake() { presentation = GetComponent<CompanionProjectileFeedback>(); }
 
-    void OnEnable() { launched = false; weapon = null; owner = null; }
-    void OnDisable()
+    protected override void OnEnable() {
+        base.OnEnable();
+        launched = false; weapon = null; owner = null;
+    }
+    protected override void OnDisable()
     {
+        base.OnDisable();
         launched = false;
         if (weapon) weapon.ProjectileReturned(this);
         returned?.Invoke(this);

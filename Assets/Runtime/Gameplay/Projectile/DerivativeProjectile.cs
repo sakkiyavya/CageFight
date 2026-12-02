@@ -1,7 +1,9 @@
 using UnityEngine;
 
-public class DerivativeProjectile : MonoBehaviour
+public class DerivativeProjectile : InterceptableFlight
 {
+    protected override int? FlightSide => ready ? ownerSide : (int?)null;
+
     public float speed = 1, lifeTime = 5;
     [ResourceKey(typeof(GameObject))] public string projectileKey;
     public float searchRange = 5, fireInterval = 1, breatheSpeed = 2;
@@ -24,8 +26,9 @@ public class DerivativeProjectile : MonoBehaviour
         carrier = GetComponent<DamageSource>();
     }
 
-    void OnEnable()
+    protected override void OnEnable()
     {
+        base.OnEnable();
         life = fire = 0;
         ready = false;
 

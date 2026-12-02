@@ -39,12 +39,13 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     [FormerlySerializedAs("atkRate"), SerializeField] private float baseAtkRate = 1f;
     public float atkRate
     {
-        get
-        {
-            float modifier = RageSpeed + PreciseSpeed - WoundAttack + (ColdSpeed - 1f);
-            return baseAtkRate * Mathf.Max(0f, 1f + modifier);
-        }
+        get => AttackRateWithBonus(0f);
         set => baseAtkRate = value;
+    }
+    internal float AttackRateWithBonus(float bonus)
+    {
+        float modifier = RageSpeed + PreciseSpeed - WoundAttack + (ColdSpeed - 1f);
+        return baseAtkRate * Mathf.Max(0f, 1f + modifier + bonus);
     }
     [FormerlySerializedAs("magicAtk"), SerializeField] private int baseMagicAtk = 5;
     public int magicAtk

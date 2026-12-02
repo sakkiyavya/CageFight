@@ -4,8 +4,10 @@ using UnityEngine;
 [RequireComponent(typeof(DamageSource))]
 [RequireComponent(typeof(Collider2D))]
 [RequireComponent(typeof(Rigidbody2D))]
-public class BOOMBroProjectile : MonoBehaviour
+public class BOOMBroProjectile : InterceptableFlight
 {
+    protected override int? FlightSide => canBeIntercepted && !exploding && damageSource && damageSource.damage.source ? damageSource.damage.side : (int?)null;
+
     [Header("飞行")]
     [SerializeField] private Sprite flightSprite;
     [SerializeField] private float moveSpeed = 8f;
@@ -66,8 +68,9 @@ public class BOOMBroProjectile : MonoBehaviour
             col.isTrigger = true;
     }
 
-    private void OnEnable()
+    protected override void OnEnable()
     {
+        base.OnEnable();
         CancelFallbackRelease();
         initialized = false;
         exploding = false;

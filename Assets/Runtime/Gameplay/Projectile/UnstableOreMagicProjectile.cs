@@ -13,8 +13,10 @@ using UnityEngine;
 /// 实现 IEngineerAimedSpellInstance，由 EngineerSpellCaster 以对象池方式生成并初始化。
 /// </summary>
 [RequireComponent(typeof(Animator))]
-public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSpellInstance, ISpellWarningArea
+public sealed class UnstableOreMagicProjectile : InterceptableFlight, IEngineerAimedSpellInstance, ISpellWarningArea
 {
+    protected override int? FlightSide => initialized && !finished && !exploding ? casterSide : (int?)null;
+
     public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(explosionRadius);
 
     [Header("直伤")]
@@ -87,8 +89,9 @@ public sealed class UnstableOreMagicProjectile : MonoBehaviour, IEngineerAimedSp
         }
     }
 
-    private void OnEnable()
+    protected override void OnEnable()
     {
+        base.OnEnable();
         initialized = false;
         exploding = false;
         finished = false;

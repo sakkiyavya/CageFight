@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>A swept wind blade hits up to three distinct enemies once each, including compound hurtboxes.</summary>
-public sealed class WindBladeProjectile : MonoBehaviour
+public sealed class WindBladeProjectile : InterceptableFlight
 {
+    protected override int? FlightSide => launched ? damage.side : (int?)null;
+
     [Min(.01f)] public float radius = .20f;
     [Min(1)] public int maxTargets = 3;
     readonly List<RaycastHit2D> hits = new List<RaycastHit2D>(32);
@@ -19,9 +21,13 @@ public sealed class WindBladeProjectile : MonoBehaviour
     CompanionProjectileFeedback presentation;
     void Awake() { presentation = GetComponent<CompanionProjectileFeedback>(); }
     static readonly System.Comparison<RaycastHit2D> ByDistance = (a, b) => a.distance.CompareTo(b.distance);
-    void OnEnable() { launched = false; struck.Clear(); weapon = null; owner = null; }
-    void OnDisable()
+    protected override void OnEnable() {
+        base.OnEnable();
+        launched = false; struck.Clear(); weapon = null; owner = null;
+    }
+    protected override void OnDisable()
     {
+        base.OnDisable();
         if (weapon && AudioManager.Instance) AudioManager.Instance.StopEffectsAt(transform);
         launched = false; struck.Clear();
         if (weapon) weapon.ProjectileReturned(this);

@@ -48,6 +48,7 @@ public sealed class BossAttackBehaviour : BehaviourBase
         [NonSerialized] internal int stateHash;
         [NonSerialized] internal int parameterHash;
         [NonSerialized] internal float clipDuration;
+        [NonSerialized] internal float? cooldownOverride;
     }
 
     [Header("攻击槽（顺序即优先级）")]
@@ -68,6 +69,13 @@ public sealed class BossAttackBehaviour : BehaviourBase
     private string _lastFailReason;
 
     internal bool IsExecutingAttack => _activeSlot != null;
+
+    internal void SetCooldownOverride(string attackName, float? seconds)
+    {
+        foreach (var slot in slots)
+            if (slot != null && slot.attackName == attackName)
+                slot.cooldownOverride = seconds;
+    }
 
     private void OnEnable()
     {
@@ -184,8 +192,13 @@ public sealed class BossAttackBehaviour : BehaviourBase
         }
 
         if (_body) _body.UpdateAtkRange();
-        Vector2Int min = _prop.atkRangeMin;
-        Vector2Int max = _prop.atkRangeMax;
+        return InAttackCells(_prop, target);
+    }
+
+    internal static bool InAttackCells(GameObjectProperty owner, GameObjectProperty target)
+    {
+        Vector2Int min = owner.atkRangeMin;
+        Vector2Int max = owner.atkRangeMax;
         RectInt cells = CharacterBase.OccupiedCells(target);
         return cells.xMin <= max.x && cells.xMax > min.x && cells.yMin <= max.y && cells.yMax > min.y;
     }
@@ -200,7 +213,7 @@ public sealed class BossAttackBehaviour : BehaviourBase
         {
             if (slot == null || slot.parameterHash == 0 || (!inRange && !slot.allowWithoutTarget))
                 continue;
-            if (Time.time < slot.lastCastTime + slot.cooldown)
+            if (Time.time < slot.lastCastTime + (slot.cooldownOverride ?? slot.cooldown))
                 continue;
             if (slot.hpBelowPercent > 0)
             {

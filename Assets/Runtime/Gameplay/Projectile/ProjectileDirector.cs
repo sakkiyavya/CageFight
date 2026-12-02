@@ -1,8 +1,10 @@
 using UnityEngine;
 
 [RequireComponent(typeof(DamageSource))]
-public class ProjectileDirector : MonoBehaviour
+public class ProjectileDirector : InterceptableFlight
 {
+    protected override int? FlightSide => damageSource && damageSource.damage.source ? damageSource.damage.side : (int?)null;
+
     [Min(0.1f)]
     public float speed = 1.0f;
 
@@ -16,8 +18,9 @@ public class ProjectileDirector : MonoBehaviour
         damageSource = GetComponent<DamageSource>();
     }
 
-    private void OnEnable()
+    protected override void OnEnable()
     {
+        base.OnEnable();
         hasSetDirection = false;
         deflected = false;
         moveDirection = transform.right;

@@ -14,8 +14,10 @@ using UnityEngine;
 /// </summary>
 [RequireComponent(typeof(DamageSource))]
 [RequireComponent(typeof(Collider2D))]
-public class CatGrassSmokeProjectile : MonoBehaviour
+public class CatGrassSmokeProjectile : InterceptableFlight
 {
+    protected override int? FlightSide => flying && damageSource && damageSource.damage.source ? damageSource.damage.side : (int?)null;
+
     [Header("飞行")]
     [SerializeField, Min(0.1f)]
     private float moveSpeed = 6f;           // 直线飞行速度。
@@ -49,8 +51,9 @@ public class CatGrassSmokeProjectile : MonoBehaviour
         rage.SetDuration(rageDuration);
     }
 
-    private void OnEnable()
+    protected override void OnEnable()
     {
+        base.OnEnable();
         // 子投射物模式：自行处理飞行、命中与回收，跳过 DamageSource 的触发器与计时逻辑。
         damageSource.hasSubProjectile = true;
         damageSource.enabled = false;

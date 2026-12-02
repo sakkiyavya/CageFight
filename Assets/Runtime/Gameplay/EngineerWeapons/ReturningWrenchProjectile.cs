@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>One hit per enemy per leg; return follows the live dock even after the target dies.</summary>
-public sealed class ReturningWrenchProjectile : MonoBehaviour
+public sealed class ReturningWrenchProjectile : InterceptableFlight
 {
+    protected override int? FlightSide => launched ? damage.side : (int?)null;
+
     public float radius = .14f;
     public float spinSpeed = 900;
     readonly List<RaycastHit2D> hits = new List<RaycastHit2D>(32);
@@ -19,9 +21,13 @@ public sealed class ReturningWrenchProjectile : MonoBehaviour
     CompanionProjectileFeedback presentation;
     void Awake() { presentation = GetComponent<CompanionProjectileFeedback>(); }
     public bool Returning { get; private set; }
-    void OnEnable() { launched = false; Returning = false; weapon = null; owner = null; age = 0; outboundHits.Clear(); inboundHits.Clear(); }
-    void OnDisable()
+    protected override void OnEnable() {
+        base.OnEnable();
+        launched = false; Returning = false; weapon = null; owner = null; age = 0; outboundHits.Clear(); inboundHits.Clear();
+    }
+    protected override void OnDisable()
     {
+        base.OnDisable();
         if (weapon && AudioManager.Instance) AudioManager.Instance.StopEffectsAt(transform);
         launched = false;
         if (weapon) weapon.ProjectileReturned(this);

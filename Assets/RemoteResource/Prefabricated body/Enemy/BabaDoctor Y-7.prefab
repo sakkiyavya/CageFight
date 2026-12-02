@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 7826083649345517491}
   - component: {fileID: 4875091311223535957}
   - component: {fileID: 8004981587317333225}
+  - component: {fileID: 7132480194750612200}
   m_Layer: 0
   m_Name: BabaDoctor Y-7
   m_TagString: Untagged
@@ -29,6 +30,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7132480194750612200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2169928049467925093}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31bac26232e44da8892a40dce17b2d85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  droneSprite: {fileID: 21300000, guid: 0bd0adc92b354af390180cdcc6a5b223, type: 3}
+  laserSprite: {fileID: 21300000, guid: 9ed7889220cf47318f4ea0d3703735b5, type: 3}
+  orbitRadii: {x: 5.1, y: 1.05}
+  orbitHeight: 4.5
+  guardRadius: 8
 --- !u!4 &1986436097164946962
 Transform:
   m_ObjectHideFlags: 0

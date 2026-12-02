@@ -2,8 +2,10 @@ using UnityEngine;
 
 [RequireComponent(typeof(DamageSource))]
 /// <summary>由对象池复用的工程师抛射法术实例，命中数据继承施法工程师阵营。</summary>
-public sealed class EngineerSpellProjectile : MonoBehaviour, IEngineerAimedSpellInstance, ISpellRangePreview
+public sealed class EngineerSpellProjectile : InterceptableFlight, IEngineerAimedSpellInstance, ISpellRangePreview
 {
+    protected override int? FlightSide => initialized && !finished ? source.damage.side : (int?)null;
+
     public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
     {
         var hitbox = GetComponent<BoxCollider2D>();
@@ -46,8 +48,9 @@ public sealed class EngineerSpellProjectile : MonoBehaviour, IEngineerAimedSpell
         }
     }
 
-    void OnEnable()
+    protected override void OnEnable()
     {
+        base.OnEnable();
         elapsed = 0f;
         finished = false;
         initialized = false;
