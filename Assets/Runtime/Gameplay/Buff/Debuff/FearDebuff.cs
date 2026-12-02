@@ -228,7 +228,7 @@ internal class FearState : MonoBehaviour
         if (Mathf.Abs(fearDir.x) > 0.01f)
             ownerProp.isFacingLeft = fearDir.x < 0f;
 
-        self.transform.localScale = new Vector3(ownerProp.isFacingLeft ? -1f : 1f, 1f, 1f);
+        ownerProp.ApplyFacingToScale();
     }
 
     private void RemoveAt(int index)

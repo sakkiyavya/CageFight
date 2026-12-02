@@ -82,7 +82,7 @@ public class Move : BehaviourBase
             return true;
         if(_transform)
         {
-            _transform.localScale = new Vector3(prop.isFacingLeft ? -1 : 1, 1, 1);
+            prop.ApplyFacingToScale();
         }
 
         // 如果足够接近目标格点，则从路径中移除该点，准备前往下一个点

@@ -301,6 +301,13 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     private float concentratedScale = 1f;
     private Vector3 unmodifiedScale;
 
+    internal void ApplyFacingToScale()
+    {
+        Vector3 scale = transform.localScale;
+        scale.x = Mathf.Abs(scale.x) * (isFacingLeft ? -1f : 1f);
+        transform.localScale = scale;
+    }
+
     internal void SetBuffScale(bool giant, float factor)
     {
         if (giant) SetGiantSize(factor, factor);

@@ -168,12 +168,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 0
   side: 0
-  maxHp: 1000
+  baseMaxHp: 1000
   defense: 0
   magicDefense: 0
   isRemoteAtk: 0
-  atk: 30
-  atkRate: 0
+  baseAtk: 30
+  baseAtkRate: 1
   magicAtk: 0
   repel: 1
   antiRepel: 1
@@ -191,8 +191,8 @@ MonoBehaviour:
   baseMissChance: 0
   barSustainTime: 2
   buildTime: 3
-  moveSpeed: 3.6
-  suckBlood: 0
+  baseMoveSpeed: 3.6
+  baseSuckBlood: 0
   currentHp: 0
   isDead: 0
   isUntargetable: 0
@@ -209,6 +209,14 @@ MonoBehaviour:
   currentDebuff: []
   occupySpace: {x: 1, y: 1}
   buildAnime: 
+  barracksLevel: 1
+  darkBarracksLevel: 1
+  sentryTowerLevel: 1
+  defenseMagicLevel: 1
+  attackMagicLevel: 1
+  troopTag: 0
+  threatScore: 1
+  giantBracePose: {fileID: 0}
 --- !u!114 &4608387263038604271
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -253,6 +261,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   HpBarUp: {fileID: 0}
   HpBarBottom: {fileID: 0}
+  alwaysShowBar: 0
+  jellyRepelReference: 1
+  jellyMaxFactor: 3
+  deathAngularSpeed: 180
+  deathFadeAlpha: 0.5
+  deathDarkFactor: 0.4
 --- !u!61 &3810843174880581047
 BoxCollider2D:
   m_ObjectHideFlags: 0

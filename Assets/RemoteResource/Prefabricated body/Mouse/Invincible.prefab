@@ -281,12 +281,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 2
   side: 0
-  maxHp: 800
+  baseMaxHp: 800
   defense: 0
   magicDefense: 0
   isRemoteAtk: 0
-  atk: 60
-  atkRate: 0
+  baseAtk: 60
+  baseAtkRate: 1
   magicAtk: 20
   repel: 4
   antiRepel: 6
@@ -304,8 +304,8 @@ MonoBehaviour:
   baseMissChance: 0
   barSustainTime: 2
   buildTime: 3
-  moveSpeed: 2.1
-  suckBlood: 0
+  baseMoveSpeed: 2.1
+  baseSuckBlood: 0
   currentHp: 20000
   isDead: 0
   isUntargetable: 0
@@ -329,6 +329,7 @@ MonoBehaviour:
   attackMagicLevel: 1
   troopTag: 0
   threatScore: 1
+  giantBracePose: {fileID: 0}
 --- !u!114 &8044513548444427366
 MonoBehaviour:
   m_ObjectHideFlags: 0
