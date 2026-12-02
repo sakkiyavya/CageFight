@@ -7,15 +7,18 @@ using UnityEditor;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public sealed class BattleTestArena : MonoBehaviour
+public sealed partial class BattleTestArena : MonoBehaviour
 {
     private const string RegistryPath = "Assets/RemoteResource/PrefabRegistry.asset";
-    private const float CloseViewWidth = 38f;
+    private const float CloseViewWidth = 32f;
 
     private sealed class Unit
     {
         public string Key;
         public string Label;
+        public string Group;
+        public Sprite Portrait;
+        public int PortraitOrder;
         public Vector2Int Footprint;
     }
 
@@ -29,9 +32,7 @@ public sealed class BattleTestArena : MonoBehaviour
     {
         public readonly List<Line> Lines = new List<Line>();
         public readonly List<GameObjectProperty> AliveCandidates = new List<GameObjectProperty>();
-        public Vector2 Scroll;
-        public Vector2 RosterScroll;
-        public string Filter = "";
+        public int Page;
     }
 
     private struct Placement
@@ -53,7 +54,7 @@ public sealed class BattleTestArena : MonoBehaviour
     private bool preparing;
     private bool running;
     private bool controlsVisible = true;
-    private bool gridVisible = true;
+    private bool gridVisible;
     private bool overview;
     private int chapter = 1;
     private Bounds authoredBackdrop;
@@ -63,7 +64,7 @@ public sealed class BattleTestArena : MonoBehaviour
     private Vector3 lastPointer;
     private bool draggingCamera;
     private bool editingRosterSearch;
-    private GUIStyle titleStyle;
+
 
     private void Start()
     {
@@ -84,6 +85,7 @@ public sealed class BattleTestArena : MonoBehaviour
         CenterCamera();
 
         units = LoadUnits();
+        BuildLibrary();
         if (units.Length == 0)
         {
             status = "无法从 PrefabRegistry 找到可对撞兵种。";
@@ -96,6 +98,7 @@ public sealed class BattleTestArena : MonoBehaviour
 
     private void LateUpdate()
     {
+        SamplePerformance();
         if (battleCamera) UpdateCamera();
 
         if (!running || preparing) return;
@@ -161,7 +164,8 @@ public sealed class BattleTestArena : MonoBehaviour
             (visibleWidth * .5f + 1f) / Mathf.Max(.1f, battleCamera.aspect));
         float unitsPerPixel = 2f * battleCamera.orthographicSize / Mathf.Max(1, battleCamera.pixelHeight);
         PanCamera(direction.normalized * (12f * Time.unscaledDeltaTime) + (Vector2)drag * unitsPerPixel);
-        cameraFollow.SetPresentationPosition(new Vector3(cameraCenter.x, cameraCenter.y, -20f), false);
+        float dockOffset = controlsVisible && !overview ? battleCamera.orthographicSize * .17f : 0f;
+        cameraFollow.SetPresentationPosition(new Vector3(cameraCenter.x, cameraCenter.y - dockOffset, -20f), false);
     }
 
     private void ResetBackdrop()
@@ -226,6 +230,15 @@ public sealed class BattleTestArena : MonoBehaviour
         var registry = AssetDatabase.LoadAssetAtPath<PrefabRegistry>(RegistryPath);
         if (!registry) return Array.Empty<Unit>();
 
+        var definitions = new Dictionary<string, TroopDefinition>(StringComparer.OrdinalIgnoreCase);
+        foreach (string guid in AssetDatabase.FindAssets("t:TroopDefinition"))
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<TroopDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+            if (definition && !string.IsNullOrWhiteSpace(definition.PrefabKey))
+                definitions[definition.PrefabKey] = definition;
+        }
+        var book = AssetDatabase.LoadAssetAtPath<BookCatalog>("Assets/Resource/LocalResource/Book/BookCatalog.asset");
+        var sprites = AssetDatabase.LoadAssetAtPath<SpriteRegistry>("Assets/RemoteResource/SpriteRegistry.asset");
         var result = new List<Unit>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var mapping in registry.mappings)
@@ -238,172 +251,59 @@ public sealed class BattleTestArena : MonoBehaviour
                 continue;
 
             string path = AssetDatabase.GetAssetPath(prefab);
-            string category = prefab.GetComponentInChildren<BossAttackBehaviour>(true) ? "Boss" :
-                System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path));
+            definitions.TryGetValue(mapping.key, out var definition);
+            var entry = book ? book.GetEntryByPrefabKey(mapping.key) : null;
+            Sprite portrait = definition ? definition.EditorIcon : null;
+            if (!portrait && definition && sprites && !string.IsNullOrEmpty(definition.IconKey))
+                portrait = sprites.GetAsset(definition.IconKey);
+            if (!portrait && entry != null) portrait = entry.avatarSprite;
+            if (!portrait && sprites && !string.IsNullOrEmpty(entry?.avatarSpriteKey))
+                portrait = sprites.GetAsset(entry.avatarSpriteKey);
+            if (!portrait)
+                portrait = prefab.GetComponentsInChildren<SpriteRenderer>(true).Select(renderer => renderer.sprite).FirstOrDefault(sprite => sprite);
+
+            string label = definition ? definition.DisplayName : null;
+            if ((string.IsNullOrWhiteSpace(label) || string.Equals(label, mapping.key, StringComparison.OrdinalIgnoreCase))
+                && !string.IsNullOrWhiteSpace(entry?.displayName)) label = entry.displayName;
+            if (string.IsNullOrWhiteSpace(label) && prefab.TryGetComponent(out RuifaMirror _)) label = "瑞法镜像";
+            string iconKey = definition ? definition.IconKey : entry?.avatarSpriteKey;
+            int iconOrder = int.MaxValue;
+            int suffix = iconKey?.LastIndexOf('_') ?? -1;
+            if (suffix >= 0 && int.TryParse(iconKey.Substring(suffix + 1), out int ordinal)) iconOrder = ordinal;
             result.Add(new Unit
             {
                 Key = mapping.key,
-                Label = mapping.key + "  ·  " + category,
+                Label = string.IsNullOrWhiteSpace(label) ? mapping.key : label,
+                Group = Classify(path, entry, prefab),
+                Portrait = portrait,
+                PortraitOrder = iconOrder,
                 Footprint = new Vector2Int(Mathf.Max(1, prop.occupySpace.x), Mathf.Max(1, prop.occupySpace.y))
             });
         }
-        return result.OrderBy(unit => unit.Label, StringComparer.OrdinalIgnoreCase).ToArray();
+        return result.OrderBy(unit => unit.PortraitOrder).ThenBy(unit => unit.Label, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
-    private void OnGUI()
+    private static string Classify(string path, BookEntry entry, GameObject prefab)
     {
-        if (!Application.isPlaying) return;
-        Event input = Event.current;
-        if ((input.type == EventType.KeyDown && input.keyCode == KeyCode.Escape) ||
-            (input.type == EventType.MouseDown && input.button == 2))
-            GUI.FocusControl(null);
-        DrawGrid();
-        titleStyle ??= new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold };
-        GUILayout.BeginArea(new Rect(12, 10, Screen.width - 24, Screen.height - 20));
-        GUILayout.BeginHorizontal();
-        if (GUILayout.Button(controlsVisible ? "收起配置" : "展开配置", GUILayout.Width(100)))
-            controlsVisible = !controlsVisible;
-        GUILayout.FlexibleSpace();
-        GUILayout.Label("左队 " + Alive(left) + "　·　右队 " + Alive(right), titleStyle);
-        GUILayout.FlexibleSpace();
-        bool previousGui = GUI.enabled;
-        GUI.enabled = !preparing;
-        if (GUILayout.Button(paused ? "继续" : "暂停", GUILayout.Width(66)))
+        if (prefab.GetComponentInChildren<BossAttackBehaviour>(true)) return "首领";
+        string folder = System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path));
+        string race = (entry?.raceId ?? "").ToLowerInvariant();
+        switch (folder.ToLowerInvariant())
         {
-            paused = !paused;
-            ApplyTimeScale();
+            case "mouse": return "鼠族";
+            case "cat": return "猫族";
+            case "chicken": return "鸡族";
+            case "dog": return "犬族";
+            case "enemy": return "敌军";
         }
-        if (GUILayout.Button(speed == 1f ? "1×" : "0.25×", GUILayout.Width(58)))
+        switch (race)
         {
-            speed = speed == 1f ? .25f : 1f;
-            ApplyTimeScale();
+            case "mouse": return "鼠族";
+            case "cat": return "猫族";
+            case "chicken": return "鸡族";
+            case "dog": return "犬族";
+            default: return "其他";
         }
-        GUI.enabled = previousGui;
-        GUILayout.EndHorizontal();
-        GUILayout.Space(5);
-
-        if (battleCamera)
-        {
-            GUILayout.BeginHorizontal();
-            GUILayout.FlexibleSpace();
-            GUI.enabled = !preparing;
-            int next = GUILayout.Toolbar(chapter - 1, new[] { "第一章", "第二章" }, GUILayout.Width(146)) + 1;
-            if (next != chapter) SelectChapter(next);
-            GUI.enabled = previousGui;
-            if (GUILayout.Button(overview ? "战斗近景" : "查看全图", GUILayout.Width(80)))
-            {
-                overview = !overview;
-                CenterCamera();
-                ResetBackdrop();
-            }
-            gridVisible = GUILayout.Toggle(gridVisible, $"网格 {grid.width} × {grid.height}", GUILayout.Width(114));
-            if (GUILayout.Button("镜头归中", GUILayout.Width(76)))
-            {
-                GUI.FocusControl(null);
-                CenterCamera();
-            }
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-            GUILayout.FlexibleSpace();
-            DrawCameraDirection("←", new Vector2(-4f, 0f));
-            DrawCameraDirection("↑", new Vector2(0f, 2f));
-            DrawCameraDirection("↓", new Vector2(0f, -2f));
-            DrawCameraDirection("→", new Vector2(4f, 0f));
-            GUILayout.Label("Game 视图可用 WASD、方向键和中键拖动");
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
-        }
-        GUILayout.Space(5);
-
-        if (controlsVisible)
-        {
-            float available = Screen.width - 24f;
-            float inset = Mathf.Max(0f, (available - Mathf.Clamp(available * .84f, 440f, 1120f)) * .5f);
-            float width = Mathf.Clamp(available * .24f, 145f, 280f);
-            GUILayout.BeginHorizontal();
-            GUILayout.Space(inset);
-            DrawTeam(left, "左队 · 队伍 1", width);
-            GUILayout.FlexibleSpace();
-            DrawTeam(right, "右队 · 队伍 2", width);
-            GUILayout.Space(inset);
-            GUILayout.EndHorizontal();
-        }
-
-        if (input.type == EventType.MouseDown && input.button == 0 && GUIUtility.hotControl == 0)
-            GUI.FocusControl(null);
-        string focused = GUI.GetNameOfFocusedControl();
-        editingRosterSearch = controlsVisible && !string.IsNullOrEmpty(focused) && focused.StartsWith("ArenaSearch", StringComparison.Ordinal);
-
-        GUILayout.FlexibleSpace();
-        GUILayout.BeginHorizontal();
-        GUILayout.FlexibleSpace();
-        GUILayout.BeginVertical(GUI.skin.box, GUILayout.MinWidth(270));
-        GUILayout.Label(status);
-        GUILayout.BeginHorizontal();
-        GUI.enabled = !preparing && left.Lines.Count > 0 && right.Lines.Count > 0;
-        if (GUILayout.Button(running ? "重开对撞" : "开始对撞", GUILayout.Height(29))) BeginRound();
-        GUI.enabled = !preparing;
-        if (GUILayout.Button("清场", GUILayout.Height(29))) ClearRound();
-        GUI.enabled = previousGui;
-        GUILayout.EndHorizontal();
-        GUILayout.EndVertical();
-        GUILayout.FlexibleSpace();
-        GUILayout.EndHorizontal();
-        GUILayout.EndArea();
-    }
-
-    private void DrawCameraDirection(string label, Vector2 delta)
-    {
-        if (!GUILayout.Button(label, GUILayout.Width(36f), GUILayout.Height(23f))) return;
-        GUI.FocusControl(null);
-        if (overview)
-        {
-            overview = false;
-            ResetBackdrop();
-        }
-        PanCamera(delta);
-    }
-
-    private void DrawTeam(Team team, string title, float width)
-    {
-        GUILayout.BeginVertical(GUI.skin.box, GUILayout.Width(width));
-        GUILayout.Label(title, titleStyle);
-        bool previousGui = GUI.enabled;
-        GUI.enabled = !preparing;
-        GUILayout.Label("已选编队");
-        team.RosterScroll = GUILayout.BeginScrollView(team.RosterScroll,
-            GUILayout.Height(Mathf.Clamp(Screen.height * .18f, 70f, 130f)));
-        Line remove = null;
-        foreach (Line line in team.Lines)
-        {
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(line.Unit.Key);
-            if (GUILayout.Button("−", GUILayout.Width(24))) line.Count = Mathf.Max(1, line.Count - 1);
-            GUILayout.Label(line.Count.ToString(), GUILayout.Width(27));
-            if (GUILayout.Button("+", GUILayout.Width(24))) line.Count++;
-            if (GUILayout.Button("×", GUILayout.Width(24))) remove = line;
-            GUILayout.EndHorizontal();
-        }
-        GUILayout.EndScrollView();
-        GUILayout.Space(6);
-        GUILayout.Label("搜索并加入兵种");
-        GUI.SetNextControlName(team == left ? "ArenaSearchLeft" : "ArenaSearchRight");
-        team.Filter = GUILayout.TextField(team.Filter);
-        team.Scroll = GUILayout.BeginScrollView(team.Scroll,
-            GUILayout.Height(Mathf.Clamp(Screen.height * .24f, 85f, 190f)));
-        Unit add = null;
-        string query = team.Filter.Trim();
-        foreach (Unit unit in units)
-        {
-            if (unit.Label.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 && GUILayout.Button(unit.Label))
-                add = unit;
-        }
-        GUILayout.EndScrollView();
-        GUI.enabled = previousGui;
-        GUILayout.EndVertical();
-        if (remove != null) team.Lines.Remove(remove);
-        if (add != null) AddUnit(team, add);
     }
 
     private static void AddUnit(Team team, Unit unit)
