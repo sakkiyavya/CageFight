@@ -19,6 +19,7 @@ MonoBehaviour:
   - goat
   - magic
   - en
+  - engineer
   raceOptions:
   - mouse
   - cat
@@ -913,3 +914,627 @@ MonoBehaviour:
     weightText: 
     coinText: 
     explainText: "\u732B\u65CF\u5927\u672C\u8425\u5347\u5230 3 \u7EA7\u540E\u53EF\u53EC\u5524\uFF0C\u6BCF\u5C40\u4E00\u6B21\u3002\u653B\u51FB\u65F6\u5E03\u4E0B\u4E24\u7247\u9886\u57DF\uFF1A\u653B\u51FB\u9886\u57DF\u60E9\u7F5A\u53D1\u8D77\u653B\u51FB\u7684\u654C\u4EBA\u5E76\u65BD\u52A0\u5BD2\u51B7\uFF0C\u79FB\u52A8\u9886\u57DF\u4F7F\u79FB\u52A8\u7684\u654C\u4EBA\u9EBB\u75F9\u3002"
+  - id: "spell.Bababoyi magic"
+    displayName: "落铆重锤"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  10 秒\n消耗  350 金币\n施放  0.68 秒"
+    explainText: "重锤从落点上方砸下，造成一次魔法伤害并向外击退敌人。"
+    avatarSpriteKey: "Rivet Relic"
+    roleSpriteKey: "Rivet Relic"
+    avatarSprite: {fileID: 21300000, guid: 89126f99645342bbb2dbe00ffae4a6e9, type: 3}
+    roleSprite: {fileID: 21300000, guid: 89126f99645342bbb2dbe00ffae4a6e9, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.brick_slam"
+    displayName: "一板砖"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  12 秒\n消耗  100 金币\n飞行  0.48 秒"
+    explainText: "将板砖砸向指定位置，中心目标承受更高的伤害，轻型敌人会被掀起。"
+    avatarSpriteKey: "Brick Slam Icon"
+    roleSpriteKey: "Brick Slam Icon"
+    avatarSprite: {fileID: 21300000, guid: dc07b36bb13a4e80be8acdef84416db2, type: 3}
+    roleSprite: {fileID: 21300000, guid: dc07b36bb13a4e80be8acdef84416db2, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.Broom cat magic"
+    displayName: "回旋风帚"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  5 秒\n消耗  100 金币\n施放  0.68 秒"
+    explainText: "飞帚绕落点连扫三次，每次对周围敌人造成魔法伤害并施加轻微击退。"
+    avatarSpriteKey: "Broom Relic"
+    roleSpriteKey: "Broom Relic"
+    avatarSprite: {fileID: 21300000, guid: 7a54416b58844d47bf4263f89e6aee43, type: 3}
+    roleSprite: {fileID: 21300000, guid: 7a54416b58844d47bf4263f89e6aee43, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.chain_lightning"
+    displayName: "连锁闪电"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  12 秒\n消耗  120 金币\n飞行  0.82 秒"
+    explainText: "拖到一名敌兵身上松手，落雷命中后跳向附近最近的敌兵。最多命中四名敌兵，每跳伤害递减。"
+    avatarSpriteKey: "Chain Lightning Icon"
+    roleSpriteKey: "Chain Lightning Icon"
+    avatarSprite: {fileID: 21300000, guid: a50791b740854096841dd43500c838e1, type: 3}
+    roleSprite: {fileID: 21300000, guid: a50791b740854096841dd43500c838e1, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.crowbar"
+    displayName: "撬棍"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  5 秒\n消耗  100 金币\n飞行  0.6 秒"
+    explainText: "旋转着掷出撬棍，击中敌人时造成伤害并将其击退。"
+    avatarSpriteKey: "Crowbar Relic"
+    roleSpriteKey: "Crowbar Relic"
+    avatarSprite: {fileID: 21300000, guid: 1ebab16f4f304b17ab5b870c7722e8fc, type: 3}
+    roleSprite: {fileID: 21300000, guid: 1ebab16f4f304b17ab5b870c7722e8fc, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.crystal_axe"
+    displayName: "晶髓巨斧"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  19 秒\n消耗  150 金币\n飞行  0.84 秒"
+    explainText: "巨斧横扫留痕，回挑掀飞，落斧引爆裂缝中的紫晶。带晶痕的敌人承受额外魔法伤害。"
+    avatarSpriteKey: "Crystal Axe Icon"
+    roleSpriteKey: "Crystal Axe Icon"
+    avatarSprite: {fileID: 21300000, guid: 459ee810cd1544bca8f9ccbde92c0dd5, type: 3}
+    roleSprite: {fileID: 21300000, guid: 459ee810cd1544bca8f9ccbde92c0dd5, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.dancing_statue_magic"
+    displayName: "舞动雕像"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  8 秒\n消耗  100 金币\n持续  5 秒"
+    explainText: "在落点召出舞动的雕像，周期性麻痹附近敌人，打断其行动。"
+    avatarSpriteKey: "Statue Relic"
+    roleSpriteKey: "Statue Relic"
+    avatarSprite: {fileID: 21300000, guid: ae46ef6dec41445cbeb9ba1c277a5275, type: 3}
+    roleSprite: {fileID: 21300000, guid: ae46ef6dec41445cbeb9ba1c277a5275, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.ember_wheel"
+    displayName: "赤金火轮"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  12 秒\n消耗  110 金币\n飞行  1.25 秒"
+    explainText: "召出贴地滚行的赤金火轮，沿途各造成一次魔法伤害，并撞开轻型敌人。"
+    avatarSpriteKey: "Ember Wheel Icon"
+    roleSpriteKey: "Ember Wheel Icon"
+    avatarSprite: {fileID: 21300000, guid: 1a0b51fb26004c17aeb918eb4970b8ba, type: 3}
+    roleSprite: {fileID: 21300000, guid: 1a0b51fb26004c17aeb918eb4970b8ba, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.entangling_roots"
+    displayName: "范围缠绕术"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  24 秒\n消耗  150 金币\n持续  10 秒"
+    explainText: "拖到地面，定住落点范围内的所有敌兵10秒，每秒造成12点基础魔法伤害。被缠绕的敌兵仍能攻击。"
+    avatarSpriteKey: "Entangling Roots Icon"
+    roleSpriteKey: "Entangling Roots Icon"
+    avatarSprite: {fileID: 21300000, guid: bb9263d8550b4ce381fc5e950ecb3cfc, type: 3}
+    roleSprite: {fileID: 21300000, guid: bb9263d8550b4ce381fc5e950ecb3cfc, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.fireball"
+    displayName: "火球术"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  7 秒\n消耗  70 金币\n飞行  0.82 秒"
+    explainText: "拖动瞄准后射出一颗小火球，在碰到第一个敌兵时炸开，造成一次魔法伤害。"
+    avatarSpriteKey: "Fireball Icon"
+    roleSpriteKey: "Fireball Icon"
+    avatarSprite: {fileID: 21300000, guid: 9420c50ad8d94a1f831e77c964f5b60f, type: 3}
+    roleSprite: {fileID: 21300000, guid: 9420c50ad8d94a1f831e77c964f5b60f, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.healing_circle"
+    displayName: "治疗之环"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  16 秒\n消耗  100 金币\n持续  3 秒"
+    explainText: "拖到地面生成持续3秒的治疗圈。圈内受伤的友军每秒恢复20点生命，离开范围便停止回血。"
+    avatarSpriteKey: "Healing Circle Icon"
+    roleSpriteKey: "Healing Circle Icon"
+    avatarSprite: {fileID: 21300000, guid: f7e39c7a0c4f4266a0223f318a0f3a00, type: 3}
+    roleSprite: {fileID: 21300000, guid: f7e39c7a0c4f4266a0223f318a0f3a00, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.huge_cheese_magic"
+    displayName: "巨化奶酪"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  0.3 秒\n消耗  100 金币\n施放  0.68 秒"
+    explainText: "把巨化奶酪分给落点附近的友军，获得巨化的单位体型变大，最大生命与抗击退能力提升。"
+    avatarSpriteKey: "Cheese Relic"
+    roleSpriteKey: "Cheese Relic"
+    avatarSprite: {fileID: 21300000, guid: 2323f8edbbbd46a9965f07d2c1a252b8, type: 3}
+    roleSprite: {fileID: 21300000, guid: 2323f8edbbbd46a9965f07d2c1a252b8, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.hundred_years_ice"
+    displayName: "千年老冰"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  8 秒\n消耗  100 金币\n持续  5 秒"
+    explainText: "在落点释放寒气，持续给范围内敌人施加寒冷，叠满十层时冻结。"
+    avatarSpriteKey: "Ice Relic"
+    roleSpriteKey: "Ice Relic"
+    avatarSprite: {fileID: 21300000, guid: 5710262c818b4300a0c58c99bfdbca13, type: 3}
+    roleSprite: {fileID: 21300000, guid: 5710262c818b4300a0c58c99bfdbca13, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.Kende magic"
+    displayName: "翻炉焰潮"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  5 秒\n消耗  100 金币\n施放  0.68 秒"
+    explainText: "炉盖弹开，接连喷出两股火浪，对落点周围的敌人造成魔法伤害。"
+    avatarSpriteKey: "Kende Relic"
+    roleSpriteKey: "Kende Relic"
+    avatarSprite: {fileID: 21300000, guid: 83f00276e93748a881e252cb816d17d7, type: 3}
+    roleSprite: {fileID: 21300000, guid: 83f00276e93748a881e252cb816d17d7, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.last_minecart"
+    displayName: "失控的末班矿车"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  13 秒\n消耗  100 金币\n飞行  0.84 秒"
+    explainText: "矿车沿铺好的轨道冲向落点，撞伤沿途敌人并铲起最多四名轻型敌人。急停后抛出紫水晶和乘员，对前方扇形区域造成魔法伤害。"
+    avatarSpriteKey: "Last Minecart Icon"
+    roleSpriteKey: "Last Minecart Icon"
+    avatarSprite: {fileID: 21300000, guid: a6b3c24c34224720a1353106380fdbf4, type: 3}
+    roleSprite: {fileID: 21300000, guid: a6b3c24c34224720a1353106380fdbf4, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.magic_energy_sing"
+    displayName: "奇异矿石"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  12 秒\n消耗  400 金币\n施放  0.68 秒"
+    explainText: "在落点积聚能量后爆发，对范围内敌人造成魔法伤害与击退。"
+    avatarSpriteKey: "Energy Relic"
+    roleSpriteKey: "Energy Relic"
+    avatarSprite: {fileID: 21300000, guid: 518e22fb82f747279f762d9bbf4aa7a6, type: 3}
+    roleSprite: {fileID: 21300000, guid: 518e22fb82f747279f762d9bbf4aa7a6, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.meteor_fall"
+    displayName: "天陨"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  30 秒\n消耗  250 金币\n飞行  0.82 秒"
+    explainText: "陨石从左上方斜砸落点，火浪贴地扩散。中心敌人受到高额魔法伤害，外围敌人受伤，轻型敌人被向外震飞。"
+    avatarSpriteKey: "Meteor Fall Icon"
+    roleSpriteKey: "Meteor Fall Icon"
+    avatarSprite: {fileID: 21300000, guid: 4de2659e4ea347e2b361a46cc8185543, type: 3}
+    roleSprite: {fileID: 21300000, guid: 4de2659e4ea347e2b361a46cc8185543, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.Omniscient magic"
+    displayName: "星盘裁光"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  5 秒\n消耗  100 金币\n施放  0.68 秒"
+    explainText: "星盘睁眼聚光，短暂蓄力后对落点范围内的敌人造成一次魔法重击。"
+    avatarSpriteKey: "Oracle Relic"
+    roleSpriteKey: "Oracle Relic"
+    avatarSprite: {fileID: 21300000, guid: 1fb81beec21740169729eee6b90210d2, type: 3}
+    roleSprite: {fileID: 21300000, guid: 1fb81beec21740169729eee6b90210d2, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.shield_spell"
+    displayName: "护盾术"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  24 秒\n消耗  150 金币\n持续  10 秒"
+    explainText: "拖到一名友军或工程师身上，使其无敌10秒。持续期间可抵挡任意次数的攻击。"
+    avatarSpriteKey: "Shield Icon"
+    roleSpriteKey: "Shield Icon"
+    avatarSprite: {fileID: 21300000, guid: 16a2db51e5df4f9c82b0f04d4497d244, type: 3}
+    roleSprite: {fileID: 21300000, guid: 16a2db51e5df4f9c82b0f04d4497d244, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.strange_mine_magic"
+    displayName: "魔能法术"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  15 秒\n消耗  300 金币\n持续  5 秒"
+    explainText: "矿石持续给范围内的敌人叠加创伤，后续每次创伤结算随存续层数增加。"
+    avatarSpriteKey: "Mine Relic"
+    roleSpriteKey: "Mine Relic"
+    avatarSprite: {fileID: 21300000, guid: 392895bbe9704d398f5a6c946be78a2e, type: 3}
+    roleSprite: {fileID: 21300000, guid: 392895bbe9704d398f5a6c946be78a2e, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.thunder_lance"
+    displayName: "天雷"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  9 秒\n消耗  100 金币\n飞行  0.84 秒"
+    explainText: "按住聚雷，拖动瞄准，松手向前刺出蓝白雷锋，对路径上的敌人造成一次魔法伤害。"
+    avatarSpriteKey: "Thunder Lance Icon"
+    roleSpriteKey: "Thunder Lance Icon"
+    avatarSprite: {fileID: 21300000, guid: 2e0d725826bd48978392e0400d1b213b, type: 3}
+    roleSprite: {fileID: 21300000, guid: 2e0d725826bd48978392e0400d1b213b, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.Unstable ore Magic"
+    displayName: "不稳定矿石"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  5 秒\n消耗  100 金币\n飞行  0.6 秒"
+    explainText: "沿抛物线掷出矿石，落地时爆炸，对周围敌人造成伤害与击退。"
+    avatarSpriteKey: "Ore Relic"
+    roleSpriteKey: "Ore Relic"
+    avatarSprite: {fileID: 21300000, guid: 0d778cb7225e4c53ae7e72406ef69214, type: 3}
+    roleSprite: {fileID: 21300000, guid: 0d778cb7225e4c53ae7e72406ef69214, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "spell.whale_fall"
+    displayName: "鲸落"
+    categoryId: magic
+    cardKind: 2
+    detailText: "冷却  15 秒\n消耗  100 金币\n飞行  0.84 秒"
+    explainText: "按住引鲸，拖动背鳍瞄准。松手时铁骨鲸沿途挑飞轻型敌人，鲸尾随后重击落点。"
+    avatarSpriteKey: "Whale Fall Icon"
+    roleSpriteKey: "Whale Fall Icon"
+    avatarSprite: {fileID: 21300000, guid: f38c5aeff52e484797479554426d2135, type: 3}
+    roleSprite: {fileID: 21300000, guid: f38c5aeff52e484797479554426d2135, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "status.ArmorBuff"
+    displayName: "护甲"
+    categoryId: magic
+    cardKind: 1
+    detailText: "每层护甲抵消固定伤害，基础为 10 点。"
+    explainText: "多层护甲相加，在比例修正之后结算。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
+    roleSprite: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
+    statusPreview: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
+    star: 1
+  - id: "status.RageBuff"
+    displayName: "狂暴"
+    categoryId: magic
+    cardKind: 1
+    detailText: "同时加快攻击和移动，基础每层提高 6%。"
+    explainText: "每层单独计时，攻击魔法等级会提高加成。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
+    roleSprite: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
+    statusPreview: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
+    star: 1
+  - id: "status.AngerBuff"
+    displayName: "愤怒"
+    categoryId: magic
+    cardKind: 1
+    detailText: "提高输出伤害和暴击概率，同时增加自身承受的伤害。"
+    explainText: "暴击造成双倍伤害，额外风险也会随层数增加。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
+    roleSprite: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
+    statusPreview: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
+    star: 1
+  - id: "status.PreciseBuff"
+    displayName: "精准"
+    categoryId: magic
+    cardKind: 1
+    detailText: "提高攻击速度，基础每层提高 5%。"
+    explainText: "每层单独计时，攻击魔法等级会提高加成。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
+    roleSprite: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
+    statusPreview: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
+    star: 1
+  - id: "status.GiantBuff"
+    displayName: "巨化"
+    categoryId: magic
+    cardKind: 1
+    detailText: "体型和最大生命增加，同时获得抗击退能力。"
+    explainText: "增加的生命会随对应的巨化层一同消退。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
+    roleSprite: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
+    statusPreview: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
+    star: 1
+  - id: "status.ConcentratedBuff"
+    displayName: "浓缩"
+    categoryId: magic
+    cardKind: 1
+    detailText: "体型缩小，攻击力提升，基础每层变化 7%。"
+    explainText: "多层加成相加，防御魔法等级影响强度。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
+    roleSprite: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
+    statusPreview: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
+    star: 1
+  - id: "status.CourageBuff"
+    displayName: "勇气"
+    categoryId: magic
+    cardKind: 1
+    detailText: "按比例减免最终伤害，基础每层减免 3%。"
+    explainText: "多层减免相加，最高可达 100%。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
+    roleSprite: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
+    statusPreview: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
+    star: 1
+  - id: "status.ResoluteBuff"
+    displayName: "坚毅"
+    categoryId: magic
+    cardKind: 1
+    detailText: "受到伤害时消耗一层，将该次伤害降至 1 点，并抵挡击退。"
+    explainText: "每一层提供一次格挡机会。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
+    roleSprite: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
+    statusPreview: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
+    star: 1
+  - id: "status.TransientAshBuff"
+    displayName: "须臾之烬"
+    categoryId: magic
+    cardKind: 1
+    detailText: "暂时提高最大生命，并立即补上新增的生命值。"
+    explainText: "临时生命被打光时，剩余层数一起消失。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
+    roleSprite: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
+    statusPreview: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
+    star: 1
+  - id: "status.FalseLifeBuff"
+    displayName: "妄业之力"
+    categoryId: magic
+    cardKind: 1
+    detailText: "致命伤触发时恢复部分生命，随后生命持续流失。"
+    explainText: "触发时的层数决定生命流失阶段的时长。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
+    roleSprite: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
+    statusPreview: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
+    star: 1
+  - id: "status.FalsePowerBuff"
+    displayName: "虚假力量"
+    categoryId: magic
+    cardKind: 1
+    detailText: "提高攻击的击退强度，基础每层增加 1 点。"
+    explainText: "各层独立计时，攻击魔法等级影响强度。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
+    roleSprite: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
+    statusPreview: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
+    star: 1
+  - id: "status.PhantomNightmareBuff"
+    displayName: "虚魇之力"
+    categoryId: magic
+    cardKind: 1
+    detailText: "获得额外吸血，基础每层增加 3%。"
+    explainText: "各层加成相加，防御魔法等级影响强度。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
+    roleSprite: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
+    statusPreview: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
+    star: 1
+  - id: "status.AttackHealBuff"
+    displayName: "攻击回血"
+    categoryId: magic
+    cardKind: 1
+    detailText: "每次攻击为自身恢复生命，每层提供 10 点回复。"
+    explainText: "单层持续 10 秒，可叠加。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
+    roleSprite: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
+    statusPreview: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
+    star: 1
+  - id: "status.SuckBloodBuff"
+    displayName: "吸血"
+    categoryId: magic
+    cardKind: 1
+    detailText: "获得额外的伤害吸血比例，每层增加 10%。"
+    explainText: "单层持续 10 秒，回复量随伤害变化。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
+    roleSprite: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
+    statusPreview: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
+    star: 1
+  - id: "status.BlindDebuff"
+    displayName: "目盲"
+    categoryId: magic
+    cardKind: 1
+    detailText: "攻击可能落空。未命中时，伤害和击退均不生效。"
+    explainText: "前八层逐层递减，合计最高 36% 未命中率。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
+    roleSprite: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
+    statusPreview: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
+    star: 1
+  - id: "status.FearDebuff"
+    displayName: "畏惧"
+    categoryId: magic
+    cardKind: 1
+    detailText: "单位停止索敌和攻击，向随机方向逃跑。"
+    explainText: "层数独立计时，最后一层结束后恢复行动。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
+    roleSprite: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
+    statusPreview: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
+    star: 1
+  - id: "status.StickyDebuff"
+    displayName: "黏黏"
+    categoryId: magic
+    cardKind: 1
+    detailText: "降低移动速度。第一层减速 10%，后续每层的增量递减。"
+    explainText: "前十层提供有效减速。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
+    roleSprite: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
+    statusPreview: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
+    star: 1
+  - id: "status.ColdDebuff"
+    displayName: "寒冷"
+    categoryId: magic
+    cardKind: 1
+    detailText: "降低移动速度，叠满十层时冻结目标。"
+    explainText: "层数低于冻结门槛后解除冻结。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
+    roleSprite: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
+    statusPreview: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
+    star: 1
+  - id: "status.DecadentDebuff"
+    displayName: "颓废"
+    categoryId: magic
+    cardKind: 1
+    detailText: "降低攻击力，越靠后的层数提供的额外削弱越少。"
+    explainText: "各层独立计时，到期时重新计算降幅。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
+    roleSprite: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
+    statusPreview: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
+    star: 1
+  - id: "status.HeavyWoundDebuff"
+    displayName: "重伤"
+    categoryId: magic
+    cardKind: 1
+    detailText: "攻速与移速下降，更容易被击退，受到的治疗减半。"
+    explainText: "生命低于 30% 时也会触发。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
+    roleSprite: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
+    statusPreview: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
+    star: 1
+  - id: "status.CrystallizationDebuff"
+    displayName: "结晶"
+    categoryId: magic
+    cardKind: 1
+    detailText: "移动速度减半，持续期间额外具有建筑类型。"
+    explainText: "结晶解除后恢复原本的单位类型。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
+    roleSprite: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
+    statusPreview: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
+    star: 1
+  - id: "status.TraumaDebuff"
+    displayName: "创伤"
+    categoryId: magic
+    cardKind: 1
+    detailText: "持续造成直接伤害，存续层数越多，每次结算的总伤害越高。"
+    explainText: "各层独立到期，伤害和持续时间由施加者决定。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
+    roleSprite: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
+    statusPreview: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
+    star: 1
+  - id: "status.ParalysisDebuff"
+    displayName: "麻痹"
+    categoryId: magic
+    cardKind: 1
+    detailText: "短暂封锁移动与行动，持续 0.5 秒。"
+    explainText: "控制解除后恢复行动。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
+    roleSprite: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
+    statusPreview: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
+    star: 1
+  - id: "status.ThunderstormParalysisDebuff"
+    displayName: "雷暴麻痹"
+    categoryId: magic
+    cardKind: 1
+    detailText: "雷暴猫结束雷霆模式后暂时无法移动或行动。"
+    explainText: "该变体默认持续 3 秒。"
+    avatarSpriteKey: ""
+    roleSpriteKey: ""
+    avatarSprite: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
+    roleSprite: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
+    statusPreview: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
+    star: 1
+  - id: "engineer.Bababoyi"
+    displayName: "巴巴博伊"
+    categoryId: engineer
+    cardKind: 3
+    detailText: "视野距离  5\n移动速度  4.4\n生命  一般\n专属法术  落铆重锤"
+    explainText: "用落铆重锤轰击落点，把聚在一起的敌人震开。"
+    avatarSpriteKey: "Bababoyi AP_20"
+    roleSpriteKey: "Bababoyi AP_20"
+    avatarSprite: {fileID: 2028627102, guid: a643b23fd43be784a93bc53d0637c908, type: 3}
+    roleSprite: {fileID: 2028627102, guid: a643b23fd43be784a93bc53d0637c908, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "engineer.Broom cat"
+    displayName: "扫帚猫"
+    categoryId: engineer
+    cardKind: 3
+    detailText: "视野距离  5\n移动速度  4.4\n生命  一般\n专属法术  回旋风帚"
+    explainText: "用飞帚围绕落点接连扫击，给前线的友军腾出空间。"
+    avatarSpriteKey: "Broom cat_0"
+    roleSpriteKey: "Broom cat_0"
+    avatarSprite: {fileID: 1564761150, guid: cab86a7b246644f4ca9c71c84bd0e9da, type: 3}
+    roleSprite: {fileID: 1564761150, guid: cab86a7b246644f4ca9c71c84bd0e9da, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "engineer.Kende"
+    displayName: "肯德"
+    categoryId: engineer
+    cardKind: 3
+    detailText: "视野距离  5\n移动速度  4.4\n生命  一般\n专属法术  翻炉焰潮"
+    explainText: "翻开炉盖，连续喷出两股火浪，烧伤聚在落点周围的敌人。"
+    avatarSpriteKey: "Kende_16"
+    roleSpriteKey: "Kende_16"
+    avatarSprite: {fileID: 0}
+    roleSprite: {fileID: 0}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "engineer.mouse_engineer_1"
+    displayName: "鼠工程师"
+    categoryId: engineer
+    cardKind: 3
+    detailText: "视野距离  5\n移动速度  4.4\n生命  一般\n专属法术  撬棍"
+    explainText: "随身携带一把撬棍。可以在前线投掷撬棍击退敌人，也能靠近受损的友方建筑进行维修。"
+    avatarSpriteKey: "Mouse engineer-free_0"
+    roleSpriteKey: "Mouse engineer-free_0"
+    avatarSprite: {fileID: -2102368743, guid: 538599a2a69a2cf4685e82e376c3bfbb, type: 3}
+    roleSprite: {fileID: -2102368743, guid: 538599a2a69a2cf4685e82e376c3bfbb, type: 3}
+    statusPreview: {fileID: 0}
+    star: 1
+  - id: "engineer.Omniscient"
+    displayName: "全知者"
+    categoryId: engineer
+    cardKind: 3
+    detailText: "视野距离  5\n移动速度  4.4\n生命  一般\n专属法术  星盘裁光"
+    explainText: "操纵星盘短暂聚光，对落点范围内的敌人打出一次魔法重击。"
+    avatarSpriteKey: "Omniscient_15"
+    roleSpriteKey: "Omniscient_15"
+    avatarSprite: {fileID: 0}
+    roleSprite: {fileID: 0}
+    statusPreview: {fileID: 0}
+    star: 1
