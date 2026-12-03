@@ -25,6 +25,18 @@ public sealed class DarkMageEffects : MonoBehaviour
     private float _flashRange;
     private bool _impactFacesLeft;
 
+    private bool enhanced;
+
+    private void Awake()
+    {
+        enhanced = GetComponentInParent<DarkMageVisuals>() != null;
+        if (enhanced)
+        {
+            _ritual.forceRenderingOff = true;
+            _flash.forceRenderingOff = true;
+        }
+    }
+
     private void OnEnable() => Clear();
     private void OnDisable() => Clear();
 
@@ -118,7 +130,16 @@ public sealed class DarkMageEffects : MonoBehaviour
             }
         }
 
-        if (_clockStart >= 0f) DrawClock(now - _clockStart);
+        if (_clockStart >= 0f)
+        {
+            DrawClock(now - _clockStart);
+            if (enhanced && _clock.enabled)
+            {
+                var color = _clock.color;
+                color.a *= .56f;
+                _clock.color = color;
+            }
+        }
 
         if (_impactWindupAnimator)
         {

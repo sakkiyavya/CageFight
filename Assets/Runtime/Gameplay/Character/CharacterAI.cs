@@ -4,6 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(GameObjectProperty))]
 public class CharacterAI : MonoBehaviour
 {
+    internal bool IsInPortalPassage { get; set; }
     public List<BehaviourBase> Behaviours = new List<BehaviourBase>();                  // 按优先顺序执行的 AI 行为组件。
     [SerializeField] private Transform shootPoint;                                       // 投射物生成位置；未配置时自动查找 ShootPoint 子节点。
     private GameObjectProperty _prop;                                                   // 角色运行时属性和 AI 状态。
@@ -56,7 +57,7 @@ public class CharacterAI : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (_prop.isDead || _prop.isUntargetable || _prop.MinecartCarrier)
+        if (_prop.isDead || _prop.isUntargetable || _prop.MinecartCarrier || IsInPortalPassage)
         {
             _enemyMarker?.Hide();
             _wasAttacking = false;
@@ -155,7 +156,7 @@ public class CharacterAI : MonoBehaviour
     /// </summary>
     void Update()
     {
-        if (_prop.isDead || MainBaseHeroSummoning.IsSelectionPending)
+        if (_prop.isDead || IsInPortalPassage || MainBaseHeroSummoning.IsSelectionPending)
             return;
 
         if (_prop.MinecartCarrier || (CollapseWinch && !_prop.isRepel))

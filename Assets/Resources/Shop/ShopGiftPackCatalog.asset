@@ -39,7 +39,7 @@ MonoBehaviour:
   - visible: 1
     title: "\u8E0F\u4E0A\u65C5\u9014"
     description: 
-    artwork: 6
+    artwork: 3
     image: {fileID: 0}
     rowId: 
     payment: 2
@@ -52,11 +52,11 @@ MonoBehaviour:
     weaponIndices: 
     goldBars: 200
     diamonds: 0
-    unlockCondition: 1
+    unlockCondition: 2
     requiredVideoCount: 1
-    requiredChapterId: 0
-    requiredStageId: 0
-    requiredStageNumber: 0
+    requiredChapterId: 1
+    requiredStageId: 5
+    requiredStageNumber: 5
   - visible: 0
     title: "\u732B\u54AA\u6697\u9ED1\u5305"
     description: 

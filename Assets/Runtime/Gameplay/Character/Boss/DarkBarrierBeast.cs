@@ -19,6 +19,17 @@ public sealed class DarkBarrierBeast : MonoBehaviour
     private static readonly int HeavyAttack = Animator.StringToHash("HeavyAttack");
     internal static readonly Vector2 HeavyRadii = new Vector2(3.4f, 1.65f);
 
+    internal SpriteRenderer[] WardBars { get; private set; }
+
+    internal Vector2 EntryPoint(GameObjectProperty owner)
+    {
+        Vector2 offset = _hoverOffset;
+        if (owner.isFacingLeft) offset.x = -offset.x;
+        offset.x += .84f;
+        var point = (Vector2)owner.transform.position + offset;
+        return MapCells.Instance ? (Vector2)MapCells.Instance.ClampToMap(point, GetComponent<GameObjectProperty>().occupySpace) : point;
+    }
+
     private Animator _animator;
     private GameObjectProperty _stats;
     private SpriteRenderer _sprite;
@@ -40,6 +51,8 @@ public sealed class DarkBarrierBeast : MonoBehaviour
         _animator = GetComponent<Animator>();
         _stats = GetComponent<GameObjectProperty>();
         _sprite = GetComponent<SpriteRenderer>();
+        WardBars = System.Array.FindAll(GetComponentsInChildren<SpriteRenderer>(true),
+            renderer => renderer.name.StartsWith("Ward Bar", System.StringComparison.Ordinal));
     }
 
     private void OnDisable()

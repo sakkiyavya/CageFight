@@ -97,14 +97,14 @@ public sealed partial class FairyGuiShopBridge
             {
                 var card = UIPackage.CreateObjectFromURL(template.resourceURL).asCom;
                 var artSource = adventure.GetChild(offer.artwork.ToString()) ?? template;
-                var texture = DrawGiftCard(card, offer, artSource, catalog.ResolveArtwork(offer.artwork, offer.image));
+                DrawGiftCard(card, offer, artSource, catalog.ResolveArtwork(offer.artwork, offer.image));
                 var action = card.GetChild("Action")?.asButton;
                 if (action != null)
                 {
                     var label = action.GetChild("title")?.asTextField;
                     if (label != null) label.autoSize = AutoSizeType.Shrink;
                     _giftActions.Add((offer, action));
-                    action.onClick.Add(() => ConfirmGiftPack(offer, texture, isSelected));
+                    action.onClick.Add(() => ConfirmGiftPack(offer, isSelected));
                 }
                 card.SetXY(row.numChildren * (card.width + 22), 0);
                 row.AddChild(card);
@@ -172,35 +172,24 @@ public sealed partial class FairyGuiShopBridge
         }
     }
 
-    private NTexture DrawGiftCard(GComponent card, ShopGiftPackCatalog.Offer offer, GObject artSource, Sprite artwork)
+    private void DrawGiftCard(GComponent card, ShopGiftPackCatalog.Offer offer, GObject artSource, Sprite artwork)
     {
         var title = card.GetChild("OfferTitle")?.asTextField;
         if (title != null) title.text = offer.title;
         card.tooltips = offer.description;
+        bool itemStrip = offer.ChooseOne || offer.HasItems;
         bool mixed = offer.goldBars > 0 && offer.diamonds > 0;
-        SetGiftReward(card, "Gold", offer.goldBars, mixed ? 64 : 80);
-        SetGiftReward(card, "Diamond", offer.diamonds, mixed ? 103 : 80);
-
-        if ((offer.ChooseOne || offer.HasItems) && card.GetChild("GoldAmount") is GTextField contents)
-        {
-            card.GetChild("GoldIcon").visible = false;
-            card.GetChild("DiamondIcon").visible = false;
-            card.GetChild("DiamondAmount").visible = false;
-            contents.SetXY(292, 60);
-            contents.SetSize(236, 82);
-            contents.visible = true;
-            contents.singleLine = false;
-            contents.autoSize = AutoSizeType.Shrink;
-            contents.text = offer.RewardText;
-        }
+        SetGiftReward(card, "Gold", itemStrip ? 0 : offer.goldBars, mixed ? 64 : 80);
+        SetGiftReward(card, "Diamond", itemStrip ? 0 : offer.diamonds, mixed ? 103 : 80);
+        if (itemStrip) DrawGiftRewardStrip(card, offer);
         var art = card.GetChild("Centerpiece");
         var texture = GiftTexture(artwork);
-        if (art == null) return texture;
+        if (art == null) return;
         if (texture != null)
         {
             AddGiftArtwork(card, art, texture, card.GetChildIndex(art));
             card.RemoveChild(art, true);
-            return texture;
+            return;
         }
 
         if (artSource.name != "BundleStarter")
@@ -212,11 +201,115 @@ public sealed partial class FairyGuiShopBridge
                 sourceCard.RemoveChild(sourceArt, false);
                 card.AddChildAt(sourceArt, card.GetChildIndex(art));
                 card.RemoveChild(art, true);
-                art = sourceArt;
             }
             sourceCard?.Dispose();
         }
-        return art.asImage?.texture;
+    }
+
+    private void DrawGiftRewardStrip(GComponent card, ShopGiftPackCatalog.Offer offer)
+    {
+        const float width = 236, height = 52, gap = 6;
+        var pages = new List<GComponent>();
+        GComponent page = null;
+        float x = 0;
+        foreach (var reward in offer.Rewards())
+        {
+            var cell = new GComponent { name = "Reward", tooltips = reward.Label };
+            bool currency = reward.Gold > 0 || reward.Diamonds > 0;
+            float cellWidth = height;
+            if (currency)
+            {
+                var amount = RecruitLabel(cell, 33, 0, 1, height, 26, true);
+                amount.autoSize = AutoSizeType.Both;
+                amount.singleLine = true;
+                amount.text = "×" + Mathf.Max(reward.Gold, reward.Diamonds);
+                cellWidth = 36 + amount.textWidth;
+                amount.y = (height - amount.textHeight) * .5f;
+            }
+            else
+            {
+                var frame = new GLoader { url = "ui://cgshop01spicon", fill = FillType.Scale,
+                    align = AlignType.Center, verticalAlign = VertAlignType.Middle, touchable = false };
+                // The shop frame has transparent padding outside its gold rim.
+                frame.SetSize(64, 64);
+                frame.SetXY((height - frame.width) * .5f, (height - frame.height) * .5f);
+                cell.AddChild(frame);
+            }
+            var icon = new GLoader { name = "Icon", fill = FillType.Scale, align = AlignType.Center,
+                verticalAlign = VertAlignType.Middle, touchable = false };
+            float size = currency ? 31 : 40;
+            icon.SetSize(size, size);
+            icon.SetXY(currency ? 0 : (height - size) * .5f, (height - size) * .5f);
+            cell.AddChild(icon);
+            BindGiftRewardIcon(icon, reward);
+            cell.SetSize(cellWidth, height);
+            if (page == null || x + cellWidth > width)
+            {
+                page = new GComponent { name = "RewardPage" + pages.Count };
+                page.SetSize(width, height);
+                page.visible = pages.Count == 0;
+                pages.Add(page);
+                card.AddChild(page);
+                x = 0;
+            }
+            cell.x = x;
+            page.AddChild(cell);
+            x += cellWidth + gap;
+        }
+        bool header = offer.ChooseOne || pages.Count > 1;
+        foreach (var group in pages) group.SetXY(292, header ? 88 : 75);
+        if (offer.ChooseOne)
+        {
+            var hint = RecruitLabel(card, 292, 58, 132, 28, 20, true);
+            hint.align = AlignType.Left;
+            hint.text = "任选一项";
+        }
+        if (pages.Count < 2) return;
+        var pager = new GComponent { name = "RewardPager", opaque = true };
+        pager.SetXY(426, 53);
+        pager.SetSize(100, 35);
+        card.AddChild(pager);
+        var label = RecruitLabel(pager, 0, 0, 100, 35, 19, true);
+        int current = 0;
+        void UpdatePageLabel() => label.text = $"{current + 1}/{pages.Count}  ›";
+        UpdatePageLabel();
+        pager.onClick.Add(() =>
+        {
+            pages[current].visible = false;
+            current = (current + 1) % pages.Count;
+            pages[current].visible = true;
+            UpdatePageLabel();
+        });
+    }
+
+    private void BindGiftRewardIcon(GLoader icon, ShopGiftPackCatalog.Reward reward)
+    {
+        if (!this) return;
+        if (reward.Gold > 0 || reward.Diamonds > 0)
+        {
+            icon.url = reward.Gold > 0 ? ShopSecondaryDialogs.Gold : ShopSecondaryDialogs.Diamond;
+            return;
+        }
+        if (reward.WeaponIndex >= 0)
+        {
+            if (_extraWeaponIcons.TryGetValue(reward.WeaponIndex, out var weapon)) icon.texture = weapon;
+            else icon.url = "ui://cgshop01engweapon" + reward.WeaponIndex;
+            return;
+        }
+        var resources = ResourceManager.Instance;
+        if (!resources || reward.Product == null) return;
+        string key = reward.Product.recruitIcon;
+        if (reward.Product.kind == ShopProductKind.Spell && resources.TryGetSpell(reward.Product.contentId, out var spell))
+            key = spell.IconKey;
+        if (string.IsNullOrEmpty(key)) return;
+        icon.texture = GiftTexture(resources.GetSprite(key));
+        StartCoroutine(LoadGiftPortrait(resources, key, icon));
+    }
+
+    private System.Collections.IEnumerator LoadGiftPortrait(ResourceManager resources, string key, GLoader icon)
+    {
+        yield return resources.LoadPresentationSprite(key);
+        if (resources && !icon.isDisposed) icon.texture = GiftTexture(resources.GetSprite(key));
     }
 
     private static void AddGiftArtwork(GComponent card, GObject bounds, NTexture texture, int index)
@@ -250,7 +343,7 @@ public sealed partial class FairyGuiShopBridge
         return texture;
     }
 
-    private void ConfirmGiftPack(ShopGiftPackCatalog.Offer offer, NTexture texture, System.Func<bool> isGiftTabSelected,
+    private void ConfirmGiftPack(ShopGiftPackCatalog.Offer offer, System.Func<bool> isGiftTabSelected,
         ShopGiftPackCatalog.Reward? choice = null)
     {
         var info = UserGlobalInfo.Instance;
@@ -262,9 +355,9 @@ public sealed partial class FairyGuiShopBridge
         string issue = info.GiftPurchaseIssue(offer, choice);
         if (issue == null && offer.ChooseOne && !choice.HasValue)
         {
-            ShopSecondaryDialogs.ChooseGift(_giftPage, offer, info, reward =>
+            ShopSecondaryDialogs.ChooseGift(_giftPage, offer, info, BindGiftRewardIcon, reward =>
             {
-                if (this && info == UserGlobalInfo.Instance) ConfirmGiftPack(offer, texture, isGiftTabSelected, reward);
+                if (this && info == UserGlobalInfo.Instance) ConfirmGiftPack(offer, isGiftTabSelected, reward);
             });
             return;
         }
@@ -290,7 +383,7 @@ public sealed partial class FairyGuiShopBridge
                 if (info == null || info != UserGlobalInfo.Instance) return;
                 var granted = new List<ShopGiftPackCatalog.Reward>();
                 if (info.TryPurchaseGiftPack(offer, video, granted, choice))
-                    ShopSecondaryDialogs.GiftReward(granted, texture);
+                    ShopSecondaryDialogs.GiftReward(granted, BindGiftRewardIcon);
                 else if (this && _shopVisible && isGiftTabSelected())
                     ShopSecondaryDialogs.Confirm(_giftPage, "本次未领取礼包", info.GiftPurchaseIssue(offer, choice) ?? "请重新选择奖励。", null);
             }

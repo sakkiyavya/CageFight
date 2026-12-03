@@ -219,6 +219,7 @@ GameObject:
   - component: {fileID: 1100087737861268894}
   - component: {fileID: 2556842117875341091}
   - component: {fileID: 3134795091502022781}
+  - component: {fileID: 8220432880745016901}
   m_Layer: 0
   m_Name: Great Dark Mage
   m_TagString: Untagged
@@ -1710,3 +1711,27 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1405032498280354926, guid: 05d8b304555cd294abe3379eb112d58e, type: 3}
   m_PrefabInstance: {fileID: 6637558257034668787}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8220432880745016901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1597857751203249271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7299b6cb41537d2408b296823d03e9b9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  poseShader: {fileID: 4800000, guid: c0d20b501aea5428bcda0efe629428da, type: 3}
+  arrivalShader: {fileID: 4800000, guid: 020fa8ec2c8553cbb656d6566af1056e, type: 3}
+  pigmentShader: {fileID: 4800000, guid: 3510316f427054cda92f9765a3099d09, type: 3}
+  soulShader: {fileID: 4800000, guid: 45003a93040054f9971785d414c28265, type: 3}
+  scriptureShader: {fileID: 4800000, guid: 4331061cfbd85ec7966cfd9efbfa3dc3, type: 3}
+  screenShader: {fileID: 4800000, guid: 0e350dda708658c79150cf0779d7aded, type: 3}
+  paint: {fileID: 2800000, guid: 2f1359472433573cb4892407ae46690e, type: 3}
+  flow: {fileID: 2800000, guid: 10a72f09868d55ce80fbdc3ca7d41702, type: 3}
+  motion: {fileID: 4900000, guid: febf17e300c25098a0bb10f138b2550d, type: 3}
+  sample: {fileID: 887106567, guid: 5206f21a6871d7f49bfdcddc4bb327ed, type: 3}
+  beastIdle: {fileID: -2014333394, guid: 369e2f2d9782f9b40875a67f10be998e, type: 3}
+  sigil: {fileID: 2800000, guid: dabe1df264d94c44ba429a1469c107e2, type: 3}

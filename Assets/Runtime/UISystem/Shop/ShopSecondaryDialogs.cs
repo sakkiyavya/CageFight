@@ -87,14 +87,14 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         if (items.Count > 0) Enqueue(items.ToArray());
     }
 
-    internal static void GiftReward(List<ShopGiftPackCatalog.Reward> granted, NTexture art)
+    internal static void GiftReward(List<ShopGiftPackCatalog.Reward> granted, Action<GLoader, ShopGiftPackCatalog.Reward> bindIcon)
     {
         var items = new List<RewardItem>();
         foreach (var reward in granted)
         {
             if (reward.Gold > 0) items.Add(new RewardItem(reward.Gold.ToString("N0"), Gold, null));
             else if (reward.Diamonds > 0) items.Add(new RewardItem(reward.Diamonds.ToString("N0"), Diamond, null));
-            else items.Add(new RewardItem(reward.Label, null, art));
+            else items.Add(new RewardItem(reward.Label, null, null, icon => bindIcon(icon, reward)));
         }
         for (int i = 0; i < items.Count; i += 3)
             Enqueue(items.GetRange(i, Math.Min(3, items.Count - i)).ToArray());
@@ -116,8 +116,9 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     {
         internal readonly string Label, Url;
         internal readonly NTexture Texture;
-        internal RewardItem(string label, string url, NTexture texture)
-        { Label = label; Url = url; Texture = texture; }
+        internal readonly Action<GLoader> BindIcon;
+        internal RewardItem(string label, string url, NTexture texture, Action<GLoader> bindIcon = null)
+        { Label = label; Url = url; Texture = texture; BindIcon = bindIcon; }
     }
 
     private static void Enqueue(RewardItem[] items)
@@ -254,12 +255,13 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     }
 
     internal static void ChooseGift(object source, ShopGiftPackCatalog.Offer offer, UserGlobalInfo info,
-        Action<ShopGiftPackCatalog.Reward> select)
+        Action<GLoader, ShopGiftPackCatalog.Reward> bindIcon, Action<ShopGiftPackCatalog.Reward> select)
     {
-        QueueConfirmation(source, ui => ui.OpenGiftChoices(offer, info, select));
+        QueueConfirmation(source, ui => ui.OpenGiftChoices(offer, info, bindIcon, select));
     }
 
-    private void OpenGiftChoices(ShopGiftPackCatalog.Offer offer, UserGlobalInfo info, Action<ShopGiftPackCatalog.Reward> select)
+    private void OpenGiftChoices(ShopGiftPackCatalog.Offer offer, UserGlobalInfo info,
+        Action<GLoader, ShopGiftPackCatalog.Reward> bindIcon, Action<ShopGiftPackCatalog.Reward> select)
     {
         var panel = Create("PurchaseConfirmPanel");
         if (panel == null || !info) { panel?.Dispose(); Close(); return; }
@@ -294,6 +296,9 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         {
             int slot = i;
             var row = rows[i] = AddButton("Choice" + i, 74, 93 + i * 54, 332, 48);
+            var caption = row.GetChild("title");
+            caption.SetXY(62, 0);
+            caption.SetSize(row.width - 80, row.height);
             row.onClick.Add(() =>
             {
                 var reward = options[page * perPage + slot];
@@ -318,9 +323,17 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
             {
                 int index = page * perPage + i;
                 var row = rows[i];
+                var previousIcon = row.GetChild("RewardIcon");
+                if (previousIcon != null) row.RemoveChild(previousIcon, true);
                 row.visible = index < options.Count;
                 if (!row.visible) continue;
                 var reward = options[index];
+                var icon = new GLoader { name = "RewardIcon", fill = FillType.Scale, align = AlignType.Center,
+                    verticalAlign = VertAlignType.Middle, touchable = false };
+                icon.SetXY(24, 4);
+                icon.SetSize(40, 40);
+                row.AddChild(icon);
+                bindIcon(icon, reward);
                 string issue = info.GiftOptionIssue(offer, reward);
                 row.enabled = issue == null;
                 row.title = issue == null ? reward.Label : $"{reward.Label}（{issue}）";
@@ -348,7 +361,8 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
             var icon = row.GetChild("Icon")?.asLoader;
             if (icon != null)
             {
-                if (item.Url != null) icon.url = item.Url;
+                if (item.BindIcon != null) item.BindIcon(icon);
+                else if (item.Url != null) icon.url = item.Url;
                 else icon.texture = item.Texture;
             }
             SetText(row, "Label", item.Label);

@@ -36,6 +36,10 @@ public sealed class DarkMageEncounter : MonoBehaviour
     private CharacterHealth _health;
     private GameObjectProperty _owner;
     private Animator _animator;
+    private DarkMageVisuals _visuals;
+    private CharacterAI _ai;
+    private CharacterBase _body;
+    internal DarkMageRetreat Retreat { get; private set; }
     [SerializeField, Min(0f)] private float _wardBreakWindow = 2.5f;
 
     private DarkBarrierBeast _companion;
@@ -45,7 +49,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
     private float _ritualStart, _clockStart, _nextClockScan;
     private Vector2 _clockOrigin;
 
-    private bool CanAct => !_defeated && !_owner.IsDarkTimeStopped;
+    private bool CanAct => !_defeated && !_owner.IsDarkTimeStopped && Retreat == null;
 
     private void Awake()
     {
@@ -53,6 +57,10 @@ public sealed class DarkMageEncounter : MonoBehaviour
         _health = GetComponent<CharacterHealth>();
         _owner = GetComponent<GameObjectProperty>();
         _animator = GetComponent<Animator>();
+        _ai = GetComponent<CharacterAI>();
+        _body = GetComponent<CharacterBase>();
+        _visuals = GetComponent<DarkMageVisuals>();
+        if (_visuals) _visuals.SetMuzzle(_muzzle);
     }
 
     private void OnEnable()
@@ -70,6 +78,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
 
     private void OnDisable()
     {
+        EndRetreat();
         _health.Died -= OnBossDied;
         _health.UnregisterBuffFilter(BlocksDebuff);
         ClearCompanion(true);
@@ -86,6 +95,19 @@ public sealed class DarkMageEncounter : MonoBehaviour
     private void Update()
     {
         UpdateClock();
+        if (Retreat != null)
+        {
+            Retreat.Advance(_owner.IsDarkTimeStopped);
+            Vector2 point = Retreat.GroundPosition;
+            if ((Vector2)transform.position != point)
+            {
+                transform.position = new Vector3(point.x, point.y, transform.position.z);
+                _body.RefreshOccupancy();
+                _body.UpdateAtkRange();
+            }
+            if (Retreat.Age < DarkMageRetreat.Duration) return;
+            EndRetreat();
+        }
         if (!CanAct) return;
         if (_wardActive && (!_companion || !_companion.isActiveAndEnabled))
             OnCompanionDied(null);
@@ -113,6 +135,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         if (!CanAct || _companion || _ritualStart >= 0f) return;
         _ritualStart = Time.time;
         if (_effects) _effects.ShowRitual(_ritualSeconds);
+        if (_visuals && _companionPrefab) _visuals.StartRitual(_ritualSeconds, _companionPrefab);
     }
 
     /// <summary>法杖完全伸出时释放穿透式黑闪。</summary>
@@ -124,6 +147,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         Vector2 direction = Aim(feet);
         Vector2 end = feet + direction * _flashLength;
         if (_effects) _effects.ShowFlash(origin, direction, _flashLength);
+        if (_visuals) _visuals.Flash(origin, direction, _flashLength);
         Collect(Vector2.Min(feet, end) - Vector2.one, Vector2.Max(feet, end) + Vector2.one);
         foreach (var candidate in _candidates)
         {
@@ -150,6 +174,11 @@ public sealed class DarkMageEncounter : MonoBehaviour
         source.target = _owner.target;
         bullet.transform.position = _muzzle ? _muzzle.position : transform.position;
         bullet.transform.right = Aim(transform.position);
+        if (_visuals)
+        {
+            if (!bullet.TryGetComponent(out DarkMageBoltTrail trail)) trail = bullet.AddComponent<DarkMageBoltTrail>();
+            trail.Launch(_visuals, source);
+        }
     }
 
     /// <summary>开启先扩张爆发、再收缩与脉动的停时钟表阵。</summary>
@@ -159,6 +188,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         _clockStart = Time.time;
         _nextClockScan = _clockStart + _clockPreparation;
         _clockOrigin = transform.position;
+        if (_visuals) _visuals.Clock(_clockOrigin);
         if (_effects && _clockStop)
             _effects.ShowClock(_clockOrigin, _clockRadii, _clockPreparation, _clockStop.buffSustainTime);
     }
@@ -253,7 +283,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         Damage damage = MakeDamage(_heavyDamage, beast);
         foreach (var candidate in _candidates)
             if (Hostile(candidate, out var unit) && InEllipse(unit.transform.position, center, radii))
-                Hit(unit, damage, null);
+                Hit(unit, damage, null, heavy: true);
     }
 
     private Vector2 Aim(Vector2 origin)
@@ -309,11 +339,14 @@ public sealed class DarkMageEncounter : MonoBehaviour
     private void Hit(GameObjectProperty unit, float scale, DarkMageDebuff status) =>
         Hit(unit, MakeDamage(scale), status);
 
-    private static void Hit(GameObjectProperty unit, Damage damage, DarkMageDebuff status)
+    private void Hit(GameObjectProperty unit, Damage damage, DarkMageDebuff status, bool heavy = false)
     {
         if (!unit.TryGetComponent<ICollide>(out var receiver)) return;
         damage.target = unit.gameObject;
+        var point = (Vector2)unit.transform.position + Vector2.up * (heavy ? .16f : .90f);
         var result = receiver.OnCollide(damage);
+        if (_visuals && !result.missed && result.finalDamage > 0)
+            _visuals.Impact(point, heavy, status && status == _flashSlow);
         if (!result.missed && !unit.isDead && status) ApplyStatus(unit, status);
     }
 
@@ -327,6 +360,8 @@ public sealed class DarkMageEncounter : MonoBehaviour
     private void OnBossDied(GameObject boss)
     {
         _defeated = true;
+        EndRetreat();
+        if (_visuals) _visuals.StopEffects();
         ClearCompanion(true);
         ClearClock();
         if (_effects) _effects.Clear();
@@ -337,6 +372,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         var instance = _companionPrefab && GameObjectPool.Instance ? GameObjectPool.Instance.Get(_companionPrefab.gameObject) : null;
         if (!instance)
         {
+            if (_visuals) _visuals.WardEnded();
             _resummonAt = Time.time + _wardBreakWindow;
             return;
         }
@@ -344,6 +380,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         _companion = instance.GetComponent<DarkBarrierBeast>();
         _companionHealth = instance.GetComponent<CharacterHealth>();
         _companion.Bind(_owner, this, _effects);
+        if (_visuals) _visuals.Summoned(_companion);
         _companionHealth.SetPercentHp(1f);
         _companionHealth.Died += OnCompanionDied;
         _wardActive = true;
@@ -355,14 +392,31 @@ public sealed class DarkMageEncounter : MonoBehaviour
 
     private void OnCompanionDied(GameObject companion)
     {
+        bool killed = _wardActive && companion && _companion && companion == _companion.gameObject;
         ClearCompanion(false);
+        if (killed && !_defeated && !_owner.isDead)
+        {
+            Retreat = new DarkMageRetreat(_owner);
+            _ai.IsInPortalPassage = true;
+        }
         if (!_defeated)
             _resummonAt = Time.time + _wardBreakWindow;
+    }
+
+    private void EndRetreat()
+    {
+        if (Retreat == null) return;
+        Retreat = null;
+        _ai.IsInPortalPassage = false;
+        // A knockback registered on the entry side must not pull the mage back after landing.
+        _owner.isRepel = _owner.repelInitialized = false;
+        if (_visuals) _visuals.ClosePassage();
     }
 
     private void ClearCompanion(bool release)
     {
         if (!_wardActive) return;
+        if (_visuals) _visuals.WardEnded();
         _wardActive = false;
         var companion = _companion;
         _companion = null;
