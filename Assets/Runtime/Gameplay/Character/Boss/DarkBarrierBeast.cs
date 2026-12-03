@@ -126,7 +126,7 @@ public sealed class DarkBarrierBeast : MonoBehaviour
     {
         if (!ConsumeImpact(Attack)) return;
         if (_clawSound && AudioManager.Instance)
-            AudioManager.Instance.PlayEffectClip(_clawSound, 40u, transform, .71f);
+            AudioManager.Instance.PlayEffectClip(_clawSound, 32u, transform, .92f);
         if (HasTarget() && CanReach(_target.transform.position, AttackReach))
             _encounter.OnBeastClaw(_stats, _target);
     }
@@ -140,7 +140,7 @@ public sealed class DarkBarrierBeast : MonoBehaviour
 
         if (_effects) _effects.ShowImpact(_heavyPoint, HeavyRadii, _stats.isFacingLeft);
         if (_heavySound && AudioManager.Instance)
-            AudioManager.Instance.PlayEffectClip(_heavySound, 28u, transform, .88f);
+            AudioManager.Instance.PlayEffectClip(_heavySound, 24u, transform, 1f);
         _encounter.OnBeastHeavy(_stats, _heavyPoint);
     }
 
