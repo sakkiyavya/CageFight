@@ -8,7 +8,7 @@ public sealed class HealingCircleSpell : MonoBehaviour, IEngineerAimedSpellInsta
     public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
     {
         Vector3 origin = spell.AimFromGround ? engineer.transform.position : engineer.SpellPosition;
-        Vector3 point = SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.MaxDistance);
+        Vector3 point = SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.CastRangeFor(engineer));
         return SpellWarningFootprint.MapPoint(point);
     }
 

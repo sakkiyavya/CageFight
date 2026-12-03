@@ -132,7 +132,7 @@ public sealed partial class BattleTestArena : MonoBehaviour
     private void PanCamera(Vector2 delta)
     {
         cameraCenter += delta;
-        cameraCenter.x = Mathf.Clamp(cameraCenter.x, 0f, grid.width);
+        cameraCenter.x = cameraFollow.ClampHorizontalCenter(cameraCenter.x);
         cameraCenter.y = Mathf.Clamp(cameraCenter.y, 0f, grid.height);
     }
 
@@ -160,8 +160,8 @@ public sealed partial class BattleTestArena : MonoBehaviour
         }
 
         float visibleWidth = overview ? grid.width : Mathf.Min(grid.width, CloseViewWidth);
-        battleCamera.orthographicSize = Mathf.Max(grid.height * .5f + 2f,
-            (visibleWidth * .5f + 1f) / Mathf.Max(.1f, battleCamera.aspect));
+        battleCamera.orthographicSize = cameraFollow.LimitHorizontalZoom(Mathf.Max(grid.height * .5f + 2f,
+            (visibleWidth * .5f + 1f) / Mathf.Max(.1f, battleCamera.aspect)));
         float unitsPerPixel = 2f * battleCamera.orthographicSize / Mathf.Max(1, battleCamera.pixelHeight);
         PanCamera(direction.normalized * (12f * Time.unscaledDeltaTime) + (Vector2)drag * unitsPerPixel);
         float dockOffset = controlsVisible && !overview ? battleCamera.orthographicSize * .17f : 0f;

@@ -60,6 +60,7 @@ public sealed class SpellWarningCasting : MonoBehaviour
         cast.target = target;
         cast.area = SpellRangeGeometry.ForAim(held ? held.gameObject : prefab, engineer, target, center, radii);
         bool fromEngineer = spell.ReleaseMode == SpellReleaseMode.FromEngineer;
+        if (prefab.TryGetComponent<ILockedAreaSpell>(out _)) target = cast.area.center;
         cast.spawn = direct ? target : fromEngineer ? engineer.ShootPoint + spell.SpawnOffset : Vector3.zero;
         Vector2 facing = engineer.FacingDirection;
         cast.rotation = fromEngineer && spell.FaceEngineerDirection
@@ -97,7 +98,7 @@ public sealed class SpellWarningCasting : MonoBehaviour
     }
 
     GameObject Spawn(Cast cast) => EngineerSpellCaster.SpawnLocked(cast.prefab, caster,
-        cast.spell, cast.target, cast.spawn, cast.rotation, cast.unit, cast.spawnVersion);
+        cast.spell, cast.target, cast.spawn, cast.rotation, cast.unit, cast.spawnVersion, cast.area);
 
     void Update()
     {

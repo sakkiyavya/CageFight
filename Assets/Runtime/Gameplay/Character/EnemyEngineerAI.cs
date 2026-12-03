@@ -161,19 +161,21 @@ public sealed class EnemyEngineerAI : MonoBehaviour
             int slot = (nextSlot + i) % spells.Length;
             var spell = spells[slot];
             if (!spell || Time.time < readyAt[slot] || gold < spell.GoldCost) continue;
+            float range = spell.CastRangeFor(Controller);
+            float rangeSquared = range * range;
             GameObjectProperty target = opponent;
             switch (aim[slot])
             {
                 case Aim.Ally: target = ally; break;
                 case Aim.WoundedAlly: target = wounded; break;
                 case Aim.Shield:
-                    if ((opponent.transform.position - transform.position).sqrMagnitude > spell.MaxDistance * spell.MaxDistance)
+                    if ((opponent.transform.position - transform.position).sqrMagnitude > rangeSquared)
                         continue;
-                    target = ally && (ally.transform.position - transform.position).sqrMagnitude <= spell.MaxDistance * spell.MaxDistance
+                    target = ally && (ally.transform.position - transform.position).sqrMagnitude <= rangeSquared
                         ? ally : GetComponent<GameObjectProperty>();
                     break;
             }
-            if (!target || (target.transform.position - transform.position).sqrMagnitude > spell.MaxDistance * spell.MaxDistance)
+            if (!target || (target.transform.position - transform.position).sqrMagnitude > rangeSquared)
                 continue;
             if (!EngineerSpellCaster.Cast(spell, Controller, target.transform.position)) continue;
             team.TrySpendGold(spell.GoldCost);

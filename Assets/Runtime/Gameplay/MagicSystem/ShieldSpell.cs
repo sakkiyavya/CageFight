@@ -42,7 +42,7 @@ public sealed class ShieldSpell : MonoBehaviour, IEngineerTargetedSpellInstance,
             // Only body colliders can be aimed at. Child attack and detection zones may extend well beyond a unit.
             if (!contact || !contact.TryGetComponent<GameObjectProperty>(out var candidate) ||
                 !CanShield(caster, candidate) ||
-                Vector2.Distance(candidate.transform.position, caster.transform.position) > definition.MaxDistance)
+                Vector2.Distance(candidate.transform.position, caster.transform.position) > definition.CastRangeFor(caster))
                 continue;
 
             float distance = (contact.ClosestPoint(point) - (Vector2)point).sqrMagnitude;

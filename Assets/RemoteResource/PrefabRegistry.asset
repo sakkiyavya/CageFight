@@ -769,6 +769,13 @@ MonoBehaviour:
       m_SubObjectType: 
       m_EditorAssetChanged: 0
     prefab: {fileID: 7141039889819595872, guid: 2903519e43bd64e43997c5555322130c, type: 3}
+  - key: Bullet-Eternal follow
+    prefabReference:
+      m_AssetGUID: 522f0dab270e4a71a335ddef63c79b5c
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    prefab: {fileID: 8284212860389023551, guid: 522f0dab270e4a71a335ddef63c79b5c, type: 3}
   - key: Bullet-Mass
     prefabReference:
       m_AssetGUID: 40464e939c2dd8347ac3ed4377bbfd0f
@@ -818,6 +825,13 @@ MonoBehaviour:
       m_SubObjectType: 
       m_EditorAssetChanged: 0
     prefab: {fileID: 569217668182195859, guid: fd73b5cbdb4fda84eb89539a7c16dbd7, type: 3}
+  - key: Bullet-Family follow
+    prefabReference:
+      m_AssetGUID: 45050026c8ac4e14ad70e7074d80f690
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    prefab: {fileID: 8284212860389023551, guid: 45050026c8ac4e14ad70e7074d80f690, type: 3}
   - key: FindPath
     prefabReference:
       m_AssetGUID: 05d8b304555cd294abe3379eb112d58e
@@ -993,7 +1007,7 @@ MonoBehaviour:
       m_SubObjectType: 
       m_EditorAssetChanged: 0
     prefab: {fileID: 1265368072536891690, guid: 4507f8f42bffd8e43a5e0025bc5a9cc3, type: 3}
-  - key: Rivet Press Spell
+  - key: Gravity Drill Spell
     prefabReference:
       m_AssetGUID: d93032db680945cf84cdb2aba8877d87
       m_SubObjectName: 
@@ -1210,6 +1224,13 @@ MonoBehaviour:
       m_SubObjectType: 
       m_EditorAssetChanged: 0
     prefab: {fileID: 8507462940108364553, guid: f7271635f397f5e40afd04ce091fbea0, type: 3}
+  - key: Thunder Lance Spell
+    prefabReference:
+      m_AssetGUID: 9ed0e5af1992444198898f6521ad141b
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    prefab: {fileID: 100000, guid: 9ed0e5af1992444198898f6521ad141b, type: 3}
   - key: Dark Magic Monster
     prefabReference:
       m_AssetGUID: a2e30763628f02941a3592ce0e4a2d44

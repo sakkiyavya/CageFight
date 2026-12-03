@@ -26,6 +26,7 @@ public sealed class ChapterBattleEnvironment : MonoBehaviour
             if (road) sceneRoadBounds = road.bounds;
         }
 
+        float margin = mapSettings ? mapSettings.HorizontalMargin : 0f;
         bool second = chapter == 2;
         Vector2Int size = mapSettings ? mapSettings.GridFor(chapter) : sceneGridSize;
         if (grid && size.x > 0) grid.Configure(size);
@@ -35,6 +36,11 @@ public sealed class ChapterBattleEnvironment : MonoBehaviour
         {
             var factor = new Vector3((float)size.x / sceneGridSize.x, (float)size.y / sceneGridSize.y, 1f);
             var target = new Bounds(Vector3.Scale(sceneRoadBounds.center, factor), Vector3.Scale(sceneRoadBounds.size, factor));
+            if (mapSettings)
+            {
+                target.center = new Vector3(size.x * .5f, target.center.y, target.center.z);
+                target.size = new Vector3(size.x + 2f * margin, target.size.y, target.size.z);
+            }
             Fit(road, roadSprite, target);
         }
 
@@ -46,7 +52,11 @@ public sealed class ChapterBattleEnvironment : MonoBehaviour
         {
             appliedChapter = chapter;
             var follow = FindObjectOfType<EngineerCameraFollow>(true);
-            if (follow) follow.RefreshBattleBackground();
+            if (follow)
+            {
+                if (mapSettings) follow.horizontalExtraView = margin;
+                follow.RefreshBattleBackground();
+            }
         }
     }
 

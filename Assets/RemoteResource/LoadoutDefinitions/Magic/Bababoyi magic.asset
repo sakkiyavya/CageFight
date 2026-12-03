@@ -13,19 +13,24 @@ MonoBehaviour:
   m_Name: Bababoyi magic
   m_EditorClassIdentifier: 
   id: Bababoyi magic
-  displayName: "\u843D\u94C6\u91CD\u9524"
-  iconKey: Rivet Relic
-  cooldown: 10
-  description: "\u91CD\u9524\u4ECE\u843D\u70B9\u4E0A\u65B9\u7838\u4E0B\uFF0C\u9020\u6210\u4E00\u6B21\u9B54\u6CD5\u4F24\u5BB3\u5E76\u5411\u5916\u51FB\u9000\u654C\u4EBA\u3002"
+  displayName: "\u9B54\u80FD\u5F15\u529B\u94BB"
+  iconKey: Gravity Drill Icon
+  cooldown: 12
+  description: "\u5728\u843D\u70B9\u94BB\u51FA\u4E00\u53F0\u88C5\u6709\u7D2B\u8272\u9B54\u80FD\u77FF\u77F3\u7684\u673A\u68B0\u88C5\u7F6E\u3002\u88C5\u7F6E\u6709
+    380 \u70B9\u57FA\u7840\u751F\u547D\uFF0C\u6301\u7EED 16 \u79D2\uFF0C\u6BCF 1.5
+    \u79D2\u5C06\u5468\u56F4\u654C\u4EBA\u5411\u4E2D\u5FC3\u62C9\u8FD1\u6700\u591A
+    1.25 \u683C\u3002\u88AB\u51FB\u7834\u6216\u5230\u671F\u65F6\uFF0C\u5728\u6A2A\u5411\u534A\u5F84
+    1.55 \u683C\u3001\u7EB5\u5411\u534A\u5F84 0.74 \u683C\u7684\u692D\u5706\u5185\u5F15\u7206\uFF0C\u9020\u6210
+    320 \u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\u3002"
   goldCost: 350
-  castPrefabKey: Rivet Press Spell
+  castPrefabKey: Gravity Drill Spell
   deliveryType: 1
-  directCastTime: 0.68
+  directCastTime: 0.14
   releaseMode: 0
   spawnOffset: {x: 0, y: 0, z: 0}
   faceEngineerDirection: 1
   dragAim: 1
-  aimFromGround: 0
+  aimFromGround: 1
   maxDistance: 8
   arcHeight: 2
   flightTime: 0.6

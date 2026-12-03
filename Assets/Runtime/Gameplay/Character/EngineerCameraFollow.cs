@@ -65,6 +65,7 @@ public class EngineerCameraFollow : MonoBehaviour
         cam.orthographicSize = Mathf.Lerp(
             cam.orthographicSize, current.cameraViewSize, 1f - Mathf.Exp(-8f * Time.deltaTime));
 
+        cam.orthographicSize = LimitHorizontalZoom(cam.orthographicSize);
         Vector3 desired = ClampCamera(current.transform.position + Vector3.up * skylineExtraView);
         desired.z = transform.position.z;
         transform.position = Vector3.SmoothDamp(
@@ -178,18 +179,27 @@ public class EngineerCameraFollow : MonoBehaviour
         cameraVelocity = new Vector3(-2.5f, -4.5f, 0f);
     }
 
+    internal float LimitHorizontalZoom(float zoom) => MapCells.Instance
+        ? Mathf.Min(zoom, (MapCells.Instance.width * .5f + horizontalExtraView) / Mathf.Max(.01f, cam.aspect))
+        : zoom;
+
+    internal float ClampHorizontalCenter(float x)
+    {
+        if (!MapCells.Instance) return x;
+        float halfWidth = cam.orthographicSize * cam.aspect;
+        float min = mapOrigin.x - horizontalExtraView + halfWidth;
+        float max = mapOrigin.x + MapCells.Instance.width + horizontalExtraView - halfWidth;
+        return min >= max ? mapOrigin.x + MapCells.Instance.width * .5f : Mathf.Clamp(x, min, max);
+    }
+
     Vector3 ClampCamera(Vector3 desired)
     {
         if (!MapCells.Instance) return desired;
         float halfHeight = cam.orthographicSize;
-        float halfWidth = halfHeight * cam.aspect;
-        float minX = mapOrigin.x - horizontalExtraView + halfWidth;
-        float maxX = mapOrigin.x + MapCells.Instance.width + horizontalExtraView - halfWidth;
         float minY = mapOrigin.y + halfHeight;
         float maxY = mapOrigin.y + MapCells.Instance.height + topExtraView - halfHeight;
 
-        desired.x = minX > maxX ? mapOrigin.x + MapCells.Instance.width * .5f
-            : Mathf.Clamp(desired.x, minX, maxX);
+        desired.x = ClampHorizontalCenter(desired.x);
         desired.y = minY > maxY ? mapOrigin.y + MapCells.Instance.height * .5f
             : Mathf.Clamp(desired.y, minY, maxY);
         return desired;

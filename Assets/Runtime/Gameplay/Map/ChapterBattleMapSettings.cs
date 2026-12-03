@@ -8,6 +8,9 @@ public sealed class ChapterBattleMapSettings : ScriptableObject
     [SerializeField] private Vector2Int chapterOne = new Vector2Int(72, 8);
     [SerializeField] private Vector2Int chapterTwo = new Vector2Int(96, 8);
 
+    [SerializeField, Min(0f)] private float horizontalMargin = 10f;
+    public float HorizontalMargin => Mathf.Max(0f, horizontalMargin);
+
     public Vector2Int GridFor(int chapter)
     {
         Vector2Int size = chapter == 2 ? chapterTwo : chapterOne;

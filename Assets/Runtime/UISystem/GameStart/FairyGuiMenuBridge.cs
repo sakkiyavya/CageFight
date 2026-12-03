@@ -29,14 +29,12 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     readonly Dictionary<string,int> _loadoutPages=new Dictionary<string,int>();
     readonly Dictionary<Sprite,NTexture> _textures=new Dictionary<Sprite,NTexture>();
     readonly Dictionary<Sprite,NTexture> _miningFrames=new Dictionary<Sprite,NTexture>();
-    readonly List<BookEntry> _entries=new List<BookEntry>();
     string _previewSpellId;
     int? _spellTargetSlot;
     FairyGuiBookPresenter _bookPresenter;
     FairyGuiEngineerRoster _engineerRoster;
     PresentationMap _map;
     readonly FairyGuiEngineerIdle _engineerIdle = new FairyGuiEngineerIdle();
-    static readonly string[] Categories={"mouse","cat","chicken","goat","magic","en"};
     static readonly string[] MenuPackages = { "Shop", "MenuPanels", "MainMenu" };
     static readonly string[] RaceBannerOrder = { "mouse_race_1", "Cat" };
     [Serializable] sealed class PresentationMap { public Panel[] panels; }
@@ -127,7 +125,6 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             {var entry=_view.GetChild(name);if(entry!=null)_leftEntryDesignX[name]=entry.x;}
             var map=Resources.Load<TextAsset>("FairyGUI/MenuMigrationMap");if(map!=null)_map=JsonUtility.FromJson<PresentationMap>(map.text);
             BookProgress.RegisterCatalog(_services.Data.bookCatalog);
-            foreach(string cat in Categories){var list=_services.Data.bookCatalog.GetEntriesByCategory(cat);list.Sort((a,b)=>a.star.CompareTo(b.star));_entries.AddRange(list);}
             Bind(_view,"BeginButton",OpenStageSelect);
             Bind(_view,"ShooppingButton",()=>{SetPage(0);FairyGuiShopBridge.Open();});
             _homeLayout = _view.GetChild("RaceHeader") == null ? null : new FairyGuiHomeLayout(_view);
@@ -147,7 +144,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             FairyGuiMotion.Install(_view,true);
             return true;
         }
-        catch(Exception e){_view?.Dispose();_view=null;_entries.Clear();if(!_warned)Debug.LogError("[MainMenu] Initialization failed: "+e);_warned=true;return false;}
+        catch(Exception e){_view?.Dispose();_view=null;if(!_warned)Debug.LogError("[MainMenu] Initialization failed: "+e);_warned=true;return false;}
     }
     static void RegisterFont()
     {
@@ -454,7 +451,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
                 if (page?.GetChild("EngineerRoster") != null)
                 {
                     SetLoadoutMarker(_view, "ReturnEngineerAction9", false);
-                    _engineerRoster = new FairyGuiEngineerRoster(page, Texture, id => SelectDefinition("Engineer", id));
+                    _engineerRoster = new FairyGuiEngineerRoster(page, _services.Data.bookCatalog, Texture, id => SelectDefinition("Engineer", id));
                     continue;
                 }
                 var data=FindPanel(kind);if(data==null)continue;
@@ -809,8 +806,6 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         presenter.BindReferenceTabs(book.GetChild("Page0Action6")?.asButton);
         return presenter;
     }
-    BookEntry BookEntryAt(int state,int slot)
-    {int page=state;foreach(string cat in Categories){var list=_entries.FindAll(entry=>entry.categoryId==cat);int pages=Mathf.Max(1,(list.Count+11)/12);if(page<pages){int index=page*12+slot;return index<list.Count?list[index]:null;}page-=pages;}return null;}
     void RefreshBook()
     {
         _bookPresenter?.Refresh();
@@ -819,9 +814,9 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     {
         var resources = ResourceManager.Instance;
         if (!resources) yield break;
-        foreach (var entry in _entries)
+        foreach (var entry in _services.Data.bookCatalog.Entries)
         {
-            if (!string.IsNullOrEmpty(entry.avatarSpriteKey))
+            if (entry != null && !string.IsNullOrEmpty(entry.avatarSpriteKey))
                 yield return resources.LoadPresentationSprite(entry.avatarSpriteKey);
         }
     }

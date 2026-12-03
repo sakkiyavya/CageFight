@@ -294,6 +294,7 @@ public sealed class StageGoalTracker : MonoBehaviour
 
         _bossHealth = _boss.GetComponent<CharacterHealth>();
         _bossSpawned = true;
+        BookProgress.MarkEncountered(config.bossPrefabKey);
     }
 
     private static string FormatTime(float seconds)

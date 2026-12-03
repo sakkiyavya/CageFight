@@ -5321,11 +5321,12 @@ MonoBehaviour:
   maxHp: 2000
   antiRepel: 3
   cameraViewSize: 5
+  castRangeMultiplier: 1
   defeatFlyDistance: 5
   defeatFlyTime: 0.35
   defeatStunTime: 3
-  buildingHealRadius: 2
-  buildingHealPercentPerSecond: 0.02
+  buildingHealRadius: 2.8
+  buildingHealPercentPerSecond: 0.035
   buildingHealTick: 0.25
   buildingLayer:
     serializedVersion: 2

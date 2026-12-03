@@ -17,10 +17,12 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
 
     [Header("基础属性")]
     [FormerlySerializedAs("maxHp"), SerializeField] private int baseMaxHp = 100;
-    public int maxHp { get => MaxHpWithoutAsh + AshHp; set => baseMaxHp = value; }
+    public int maxHp { get => (int)Math.Min(int.MaxValue, (long)MaxHpWithoutAsh + AshHp); set => baseMaxHp = value; }
     internal int BaseMaxHp => baseMaxHp;
-    internal int MaxHpWithoutAsh => baseMaxHp <= 0 ? 0 : Mathf.Max(1,
-        Mathf.RoundToInt(baseMaxHp * (1f + GiantHealth) * GlobalRuleManager.HealthMultiplier(side)));
+    internal int MaxHpWithoutAsh => baseMaxHp <= 0 ? 0 : (int)Math.Clamp(
+        (long)Mathf.Max(1, Mathf.RoundToInt(baseMaxHp * (1f + GiantHealth) * GlobalRuleManager.HealthMultiplier(side)))
+        + MaxHpTransfer, 1L, int.MaxValue);
+    internal long MaxHpTransfer { get; set; }
     public int defense = 10;                                       // 物理防御力。
     public int magicDefense = 5;                                   // 魔法防御力。
 
@@ -158,6 +160,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     internal int SpawnVersion { get; private set; }
     internal ShieldSpell ActiveShield { get; set; }
     internal EntanglingRootsSpell RootSpell { get; set; }
+    internal bool IsGroundPulled { get; set; }
 
     /// <summary>记录等级缩放的基准值（实例首次生成 / 应用静态数据时调用）。</summary>
     private Rigidbody2D battleBody;
@@ -173,6 +176,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     /// <summary>开始一次带轻微上抛弧线的击退。</summary>
     public void StartRepel(Vector3 start, float signedDistance)
     {
+        IsGroundPulled = false;
         if (RootSpell) signedDistance = 0;
         MapCells map = MapCells.Instance;
         repelStart = map ? map.ClampToMap(start, occupySpace) : start;
@@ -186,6 +190,25 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         repelDuration = Mathf.Clamp(.1f + distance * .045f, .12f, .32f);
         repelInitialized = true;
         isRepel = distance > .001f;
+    }
+
+    internal bool TryStartGroundPull(Vector3 destination, float duration)
+    {
+        if (RootSpell || isRepel || IsDarkTimeStopped || blockHits > 0) return false;
+        Vector3 start = transform.position;
+        Vector3 end = MapCells.Instance ? MapCells.Instance.ClampToMap(destination, occupySpace) : destination;
+        if ((end - start).sqrMagnitude < .0025f) return false;
+
+        repelStart = start;
+        repelEnd = end;
+        repelControl = Vector3.Lerp(start, end, .75f);
+        repelElapsed = 0f;
+        repelDuration = duration;
+        repelDistance = end.x - start.x;
+        repelInitialized = true;
+        IsGroundPulled = true;
+        isRepel = true;
+        return true;
     }
 
     internal bool ConfineToBattlefield()
@@ -225,6 +248,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     {
         ActiveShield = null;
         RootSpell = null;
+        MaxHpTransfer = 0;
         currentHp = Mathf.Max(0, maxHp);
         isDead = false;
         isUntargetable = false;
@@ -234,6 +258,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
             isFacingLeft = recordGOPD.isFacingLeft;
         isAttack = false;
         isRepel = false;
+        IsGroundPulled = false;
         MinecartCarrier = null;
         repelDistance = 0f;
         repelElapsed = 0f;

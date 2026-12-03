@@ -39,7 +39,7 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
 
     public override void Hold(EngineerController engineer, SpellDefinition spell)
     {
-        Begin(engineer, spell, AimOrigin(engineer) + (Vector3)engineer.FacingDirection * spell.MaxDistance, Phase.Held);
+        Begin(engineer, spell, AimOrigin(engineer) + (Vector3)engineer.FacingDirection * spell.CastRangeFor(engineer), Phase.Held);
     }
 
     public override void Initialize(EngineerController engineer, SpellDefinition spell, Vector3 point)
@@ -80,7 +80,7 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
         origin = AimOrigin(caster);
         Vector3 point = pointer;
         point.z = origin.z;
-        Vector3 delta = Vector3.ClampMagnitude(point - origin, definition.MaxDistance);
+        Vector3 delta = Vector3.ClampMagnitude(point - origin, definition.CastRangeFor(caster));
         landing = ClampToMap(origin + delta);
         Vector2 route = landing - origin;
         axis = route.sqrMagnitude > .0001f ? route.normalized : caster.FacingDirection;

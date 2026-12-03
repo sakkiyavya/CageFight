@@ -519,7 +519,7 @@ AudioSource:
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
-  Priority: 128
+  Priority: 32
   DopplerLevel: 1
   MinDistance: 1
   MaxDistance: 500
@@ -621,8 +621,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 972515694213711429aaf209215c4968, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  audioKey1: 
-  audioKey2: 
+  audioKey1: Y3 Hydraulic Sweep
+  audioKey2: Y3 Piston Jab
   audioKey3: 
   audioKey4: 
   audioKey5: 
@@ -1097,7 +1097,7 @@ MonoBehaviour:
   - {fileID: 21300033, guid: edae6dcd178a5b8abbe1f162cb8066af, type: 3}
   - {fileID: 21300034, guid: edae6dcd178a5b8abbe1f162cb8066af, type: 3}
   chargeSound: {fileID: 8300000, guid: 9ab2cb732bf45fa59fc34b834d6df1de, type: 3}
-  strikeSound: {fileID: 8300000, guid: 7a9421d564375004bbfb90ee2a5f38e1, type: 3}
+  strikeSound: {fileID: 0}
   heavySound: {fileID: 8300000, guid: b07cf1f076bb5b93a318993d172ef2f5, type: 3}
-  shotSound: {fileID: 8300000, guid: 09c705ae0c1f53c181301b1f098e6cf5, type: 3}
+  shotSound: {fileID: 8300000, guid: 7676c7b7b0b550142b52e4758425e952, type: 3}
   breakSound: {fileID: 8300000, guid: bc61390144bf5b17b014368f2d1e7a31, type: 3}

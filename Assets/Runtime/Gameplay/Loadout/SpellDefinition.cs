@@ -71,6 +71,7 @@ public sealed class SpellDefinition : ScriptableObject
     public bool DragAim => dragAim;
     public bool AimFromGround => aimFromGround;
     public float MaxDistance => maxDistance;
+    public float CastRangeFor(EngineerController caster) => maxDistance * caster.castRangeMultiplier;
     public float ArcHeight => arcHeight;
     public float FlightTime => flightTime;
     public bool ShowWarningCircle => showWarningCircle;

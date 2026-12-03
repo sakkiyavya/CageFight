@@ -17,7 +17,7 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
     public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
     {
         Vector3 origin = SpellWarningFootprint.MapPoint(engineer.transform.position);
-        Vector3 point = SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.MaxDistance);
+        Vector3 point = SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.CastRangeFor(engineer));
         return SpellWarningFootprint.MapPoint(point);
     }
 
@@ -61,7 +61,7 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
         Vector2 route = destination - start;
         direction = route.sqrMagnitude > .01f ? route.normalized : engineer.FacingDirection;
         facing = direction.x < 0f ? -1 : 1;
-        travelTime = Mathf.Max(.35f, definition.FlightTime * Mathf.Clamp01(route.magnitude / definition.MaxDistance));
+        travelTime = Mathf.Max(.35f, definition.FlightTime * Mathf.Clamp01(route.magnitude / definition.CastRangeFor(engineer)));
         transform.SetPositionAndRotation(start, Quaternion.identity);
         position = start;
         elapsed = 0f;

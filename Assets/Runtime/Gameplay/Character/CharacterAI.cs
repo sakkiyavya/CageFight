@@ -119,6 +119,7 @@ public class CharacterAI : MonoBehaviour
         {
             _prop.isRepel = false;
             _prop.repelInitialized = false;
+            _prop.IsGroundPulled = false;
         }
     }
 
@@ -157,7 +158,7 @@ public class CharacterAI : MonoBehaviour
     /// </summary>
     void Update()
     {
-        if (_prop.isDead || IsInPortalPassage || MainBaseHeroSummoning.IsSelectionPending)
+        if (_prop.isDead || IsInPortalPassage || (_health && _health.IsReforming) || MainBaseHeroSummoning.IsSelectionPending)
             return;
 
         if (_prop.MinecartCarrier || (CollapseWinch && !_prop.isRepel))
@@ -168,8 +169,16 @@ public class CharacterAI : MonoBehaviour
             return;
         }
 
-        if(_prop.isRepel)
+        if (_prop.isRepel)
+        {
+            bool pulling = _prop.IsGroundPulled;
             Repel();
+            if (pulling)
+            {
+                ConfineToMap();
+                return;
+            }
+        }
         AIBehaviour();
         UpdateAttackLatch();
         ConfineToMap();
@@ -214,7 +223,7 @@ public class CharacterAI : MonoBehaviour
     /// </summary>
     public void ShootProjectile()
     {
-        if (_prop == null || _prop.MinecartCarrier || CollapseWinch ||
+        if (_prop == null || (_health && _health.IsReforming) || _prop.MinecartCarrier || CollapseWinch ||
             (!attackPrefabOverride && string.IsNullOrEmpty(_prop.atkObj))) return;
 
         GameObject atkPrefab = attackPrefabOverride ? attackPrefabOverride : ResourceManager.Instance.GetGameObject(_prop.atkObj);
@@ -246,6 +255,7 @@ public class CharacterAI : MonoBehaviour
                 // ds.damage.target = _prop.target;
                 ds.target = _prop.target;
                 ds.damage.type = DamageType.normal;
+                if (ds is FollowerProjectile follower) follower.BindShooter(_prop);
             }
 
             // 近战类攻击物（无追踪组件、无刚体自驱、非召唤单位）：直接放到目标身上并转向朝敌，
