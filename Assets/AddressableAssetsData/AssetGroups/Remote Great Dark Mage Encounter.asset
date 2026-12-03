@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Remote Great Dark Mage Encounter
+  m_EditorClassIdentifier: 
+  m_GroupName: Remote Great Dark Mage Encounter
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 3d43a7897bf21bd4d8fd6bebd60e8d1e
+  m_SerializeEntries:
+  - m_GUID: 369e2f2d9782f9b40875a67f10be998e
+    m_Address: Dark Magic Beast AP
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5206f21a6871d7f49bfdcddc4bb327ed
+    m_Address: Great Dark Mage AP
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5d8b0f793f18e3e4884b1c33c2160556
+    m_Address: Dark Magic Beast
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f7271635f397f5e40afd04ce091fbea0
+    m_Address: Dark Mage Bolt
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f9aaa9270f62a864fb1612e4e3af2990
+    m_Address: Great Dark Mage
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 5263d9771633c7847aec4cb38b7fdb5b, type: 2}
+    - {fileID: 11400000, guid: e96f8cdc427e97b4f84b1376f9928f45, type: 2}

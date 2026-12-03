@@ -45,7 +45,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     internal float AttackRateWithBonus(float bonus)
     {
         float modifier = RageSpeed + PreciseSpeed - WoundAttack + (ColdSpeed - 1f);
-        return baseAtkRate * Mathf.Max(0f, 1f + modifier + bonus);
+        return baseAtkRate * Mathf.Max(0f, 1f + modifier + bonus) * DarkActionRate;
     }
     [FormerlySerializedAs("magicAtk"), SerializeField] private int baseMagicAtk = 5;
     public int magicAtk
@@ -78,7 +78,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     public float moveSpeed
     {
         get => (baseMoveSpeed + GlobalRuleManager.MoveBonus(side, objectType)) * (1f + RageSpeed)
-            * (1f + FearSpeed) * (1f - WoundMove) * ColdSpeed * StickySpeed * CrystalSpeed;
+            * (1f + FearSpeed) * (1f - WoundMove) * ColdSpeed * StickySpeed * CrystalSpeed * DarkActionRate;
         set => baseMoveSpeed = value;
     }
     [FormerlySerializedAs("suckBlood"), SerializeField] private float baseSuckBlood = 0f;
@@ -147,6 +147,8 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         ResetRuntimeState();
     }
 
+    internal float DarkActionRate { get; set; } = 1f;
+    internal bool IsDarkTimeStopped { get; set; }
     internal int SpawnVersion { get; private set; }
     internal ShieldSpell ActiveShield { get; set; }
     internal EntanglingRootsSpell RootSpell { get; set; }

@@ -16,6 +16,14 @@ public class CharacterHealth : MonoBehaviour, ICollide
 
     public int HP => _prop != null ? _prop.currentHp : 0;                                               // 当前生命值的安全只读访问器。
     // IStageComponent removed; data handled by GameObjectProperty
+    private CharacterHealth _effectReceiver;
+
+    /// <summary>设置承担本单位入伤与减益的存活守卫，传入空引用即解除。</summary>
+    internal void SetEffectReceiver(CharacterHealth receiver) => _effectReceiver = receiver == this ? null : receiver;
+
+    internal CharacterHealth EffectReceiver => _effectReceiver && _effectReceiver.isActiveAndEnabled &&
+        _effectReceiver._prop && !_effectReceiver._prop.isDead ? _effectReceiver : null;
+
     /// <summary>单位死亡时触发，参数为死亡单位；供死亡表现、掉落等扩展订阅。</summary>
     public event Action<GameObject> Died;
     public GameObject HpBarUp;                                                                          // 通过横向缩放显示剩余生命的前景条。
@@ -136,22 +144,20 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// <param name="damage">碰撞源携带的伤害、阵营、击退和 Buff 数据。</param>
     /// <returns>经过伤害计算器处理后的伤害结果；角色已死亡时原样返回。</returns>
     public Damage OnCollide(Damage damage)
-    {   
-        if (_prop.isDead || ShieldSpell.TryBlock(_prop, ref damage))
+    {
+        if (_prop.isDead) return damage;
+        if (EffectReceiver is CharacterHealth receiver)
+        {
+            damage.target = receiver.gameObject;
+            return receiver.OnCollide(damage);
+        }
+        if (ShieldSpell.TryBlock(_prop, ref damage))
             return damage;
 
         if(damage.buffs != null && damage.buffs.Length > 0)
         {
             foreach(var buff in damage.buffs)
             {
-                // 按登记顺序询问状态过滤器（免疫/转化）：已接管的状态不再施加。
-                bool handled = false;
-                for (int i = 0; i < _buffFilters.Count && !handled; i++)
-                    handled = _buffFilters[i](buff);
-                if (handled)
-                    continue;
-
-                // 统一状态入口：执行 ApplyBuff 并登记到 currentBuff/currentDebuff。
                 ApplyBuff(buff, damage);
             }
         }
@@ -173,16 +179,17 @@ public class CharacterHealth : MonoBehaviour, ICollide
         if (buff == null || _prop == null || _prop.isDead)
             return false;
 
-        // 统一状态入口的过滤器询问：任何施加路径（伤害携带或业务直调）的 Debuff
-        // 都在施加前按登记顺序询问状态过滤器（免疫/转化）；被接管则本次不施加。
-        // 增益（isDeBuff == false）不受过滤器影响，避免转化流程自身递归。
-        if (buff.isDeBuff)
+        if (buff.isDeBuff && EffectReceiver is CharacterHealth receiver)
         {
-            for (int i = 0; i < _buffFilters.Count; i++)
-            {
-                if (_buffFilters[i](buff))
-                    return false;
-            }
+            damage.target = receiver.gameObject;
+            return receiver.ApplyBuff(buff, damage);
+        }
+
+        // 免疫可针对任意状态；减益转化器自行判断 isDeBuff。
+        for (int i = 0; i < _buffFilters.Count; i++)
+        {
+            if (_buffFilters[i](buff))
+                return false;
         }
 
         if (!buff.ApplyBuff(_prop, damage))
@@ -359,6 +366,11 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// <returns>写入最终伤害值后的计算结果。</returns>
     public Damage TakeDamage(Damage damage)
     {
+        if (!_prop.isDead && EffectReceiver is CharacterHealth receiver)
+        {
+            damage.target = receiver.gameObject;
+            return receiver.TakeDamage(damage);
+        }
         if (ShieldSpell.TryBlock(_prop, ref damage)) return damage;
         return ResolveDamage(damage);
     }

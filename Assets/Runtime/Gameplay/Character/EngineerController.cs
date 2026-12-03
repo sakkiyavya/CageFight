@@ -103,7 +103,7 @@ public class EngineerController : MonoBehaviour, ICollide
             return SpellPosition;
         }
     }
-    public bool IsStunned => Time.time < stunnedUntil;
+    public bool IsStunned => Time.time < stunnedUntil || (property && property.IsDarkTimeStopped);
     internal bool WaitingForSelfHeal => CurrentHp < MaxHp && Time.timeAsDouble < selfHealFromTime;
 
     public event Action<int, int> OnHealthChanged;
@@ -222,7 +222,7 @@ public class EngineerController : MonoBehaviour, ICollide
 
     void Update()
     {
-        if (MainBaseHeroSummoning.IsSelectionPending) return;
+        if (MainBaseHeroSummoning.IsSelectionPending || property.IsDarkTimeStopped) return;
         RegenerateHealth();
         Vector2 input = Vector2.zero;
         if (!IsStunned)
@@ -246,7 +246,7 @@ public class EngineerController : MonoBehaviour, ICollide
         FacingDirection = input.normalized;
         if (Mathf.Abs(input.x) > .01f) sprite.flipX = input.x < 0f;
 
-        Vector3 next = transform.position + (Vector3)input * (moveSpeed * Time.deltaTime);
+        Vector3 next = transform.position + (Vector3)input * (moveSpeed * property.DarkActionRate * Time.deltaTime);
         transform.position = ClampToMap(next);
     }
 

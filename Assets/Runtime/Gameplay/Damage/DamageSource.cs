@@ -61,6 +61,10 @@ public class DamageSource : MonoBehaviour
         if (c == null)
             return;
 
+        // 护卫替身与原本体按同一个受击者去重，避免同一弹体因两个碰撞体重复结算。
+        if (c is CharacterHealth guarded && guarded.EffectReceiver is CharacterHealth receiver)
+            c = receiver;
+
         GameObject hitObject = (c as Component) != null
             ? ((Component)c).gameObject
             : collision.gameObject;
