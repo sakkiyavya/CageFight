@@ -2177,3 +2177,43 @@ MonoBehaviour:
     weightText: "\u5F85\u5B9A"
     coinText: "\u2014"
     explainText: "\u5728\u5927\u6CD5\u5E08\u8EAB\u8FB9\u6D6E\u6E38\u62A4\u536B\uFF0C\u4F1A\u4E3B\u52A8\u5BFB\u627E\u654C\u4EBA\u5E76\u9760\u8FD1\u6325\u722A\u3002\u91CD\u51FB\u5148\u6807\u8BB0\u843D\u70B9\uFF0C\u518D\u4EE5\u58A8\u7EFF\u51B2\u51FB\u6CE2\u6253\u51FB\u9635\u5185\u654C\u4EBA\u3002\u5B83\u66FF\u5927\u6CD5\u5E08\u627F\u53D7\u4F24\u5BB3\u548C\u51CF\u76CA\uFF0C\u53EF\u4EE5\u76F4\u63A5\u51FB\u7834\u3002\u53EA\u8981\u5927\u6CD5\u5E08\u8FD8\u6D3B\u7740\uFF0C\u5C31\u80FD\u518D\u53EC\u5524\u4E00\u53EA\u6EE1\u8840\u7ED3\u754C\u517D\u3002"
+  - id: spell.dark_drain
+    cardKind: 2
+    detailText: "\u51B7\u5374  24 \u79D2\n\u6D88\u8017  120 \u91D1\u5E01\n\u6536\u7F29  4 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u9ED1\u6697\u6C72\u53D6"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: ba59fcf8c35ca50468b829ba2ec9b030, type: 3}
+    roleSprite: {fileID: 21300000, guid: ba59fcf8c35ca50468b829ba2ec9b030, type: 3}
+    avatarSpriteKey: Dark Drain Icon
+    roleSpriteKey: Dark Drain Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u62D6\u62FD\u9009\u5B9A\u843D\u70B9\uFF0C\u751F\u6210\u534A\u5F84\u7EA6 6.2 \u00D7 2.45 \u683C\u7684\u6F29\u6DA1\uFF0C4 \u79D2\u5185\u6536\u7F29\u3002\u654C\u65B9\u5175\u79CD\u9996\u6B21\u5165\u9635\u83B7\u5F97\u4E24\u5C42\u9ECF\u9ECF\uFF0C\u6700\u591A\u627F\u53D7 6 \u6B21\u3001\u6BCF\u6B21 12 \u70B9\u6CD5\u672F\u4F24\u5BB3\u3002\u9ED1\u6CD5\u5996\u4EE5\u5B9E\u9645\u6C72\u53D6\u91CF\u7684 200% \u4F5C\u4E3A\u751F\u547D\u4E0A\u9650\uFF0C\u5E26\u4E00\u5C42 20% \u5438\u8840\u3002\u6251\u51FB\u4F1A\u5411\u76EE\u6807\u8DC3\u8FDB\uFF0C\u4F53\u578B\u968F\u5269\u4F59\u751F\u547D\u53D8\u5316\uFF0C\u672A\u53D7\u5176\u4ED6\u4F24\u5BB3\u6216\u6CBB\u7597\u65F6\u7EA6 20 \u79D2\u8017\u5C3D\u751F\u547D\u3002"
+  - id: Dark Magic Monster
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
+    displayName: "\u9ED1\u6CD5\u5996"
+    categoryId: en
+    raceId: cat
+    avatarSprite: {fileID: -7914016362869612984, guid: 0bfc34df628bb1445a54cae2ea912a94, type: 3}
+    roleSprite: {fileID: -7914016362869612984, guid: 0bfc34df628bb1445a54cae2ea912a94, type: 3}
+    avatarSpriteKey: Dark Magic Monster Portrait
+    roleSpriteKey: Dark Magic Monster Portrait
+    star: 2
+    prefabKey: Dark Magic Monster
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u7531\u9ED1\u6697\u6C72\u53D6\u53EC\u5524\uFF0C\u751F\u547D\u4E0A\u9650\u7B49\u4E8E\u5B9E\u9645\u6C72\u53D6\u91CF\u7684 200%\u3002\u5411\u76EE\u6807\u8DC3\u8FDB\u6251\u51FB\uFF0C\u5E76\u83B7\u5F97\u4E00\u5C42 20% \u5438\u8840\u3002\u4F53\u578B\u968F\u5269\u4F59\u751F\u547D\u53D8\u5316\uFF0C\u65E0\u989D\u5916\u4F24\u5BB3\u6216\u6CBB\u7597\u65F6\u7EA6 20 \u79D2\u8017\u5C3D\u751F\u547D\u3002"

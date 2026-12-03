@@ -71,7 +71,7 @@ public class DamageSource : MonoBehaviour
 
         // 同一目标去重：单位的多个碰撞体（Box/Circle）会各自触发一次本回调，
         // 只允许同一目标结算一次，避免“一瞬间两次伤害”的叠伤。
-        if (!_hitTargets.Add(hitObject))
+        if (!CanHit(c) || !_hitTargets.Add(hitObject))
             return;
 
         if(c.IsFriendly(damage))
@@ -96,7 +96,9 @@ public class DamageSource : MonoBehaviour
         }
         // A lethal hit can disable the collider before the visual callback.
         var damagingHit = DamagingHit;
-        Vector3 contact = damagingHit != null ? collision.ClosestPoint(transform.position) : default;
+        bool captureHit = CaptureResolvedHit;
+        Vector3 contact = damagingHit != null || captureHit ? collision.ClosestPoint(transform.position) : default;
+        int previousHp = captureHit && c is CharacterHealth character ? character.HP : 0;
         Damage result = c.OnCollide(impactDamage);
         if (damagingHit != null && result.finalDamage > 0 && !result.missed) damagingHit(contact);
         HitConfirmed?.Invoke(collision.ClosestPoint(transform.position));
@@ -108,9 +110,17 @@ public class DamageSource : MonoBehaviour
         // DamageTextPool.Instance.ShowDamage(damage, collision.transform.position + Vector3.up);
         _remainCollideTime--;
         
-        if(_remainCollideTime <= 0)
-            GameObjectPool.Instance.Release(gameObject);
+        bool lastHit = _remainCollideTime == 0;
+        if (captureHit)
+            OnHitResolved(c, result, previousHp, contact, lastHit);
+        if (lastHit)
+            FinishHitLimit();
     }
+
+    protected virtual bool CanHit(ICollide receiver) => true;
+    protected virtual bool CaptureResolvedHit => false;
+    protected virtual void OnHitResolved(ICollide receiver, Damage result, int previousHp, Vector3 contact, bool lastHit) { }
+    protected virtual void FinishHitLimit() => GameObjectPool.Instance.Release(gameObject);
     #endregion
 
     #region 公开接口
