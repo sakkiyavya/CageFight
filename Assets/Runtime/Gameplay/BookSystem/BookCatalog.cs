@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum BookCardKind { Unit, Buff, Spell, Engineer }
+
 /// <summary>
 /// 图鉴单条目：一个角色在图鉴格子（Example）与 Card 上展示所需的全部数据。
 /// 在 BookCatalog.asset 的 Inspector 里填写。
@@ -11,6 +13,12 @@ public sealed class BookEntry
 {
     [Tooltip("稳定 ID（唯一，解锁记录用）")]
     public string id = string.Empty;
+    public BookCardKind cardKind;
+    [TextArea(3, 8)] public string detailText = string.Empty;
+    [Tooltip("Buff 在战斗单位身上的效果图")] public Sprite statusPreview;
+    public bool IsReferenceCard => cardKind != BookCardKind.Unit;
+    public string UpperHeading => cardKind == BookCardKind.Buff ? "buff效果" : "数据";
+    public string LowerHeading => cardKind == BookCardKind.Buff ? "备注" : cardKind == BookCardKind.Spell ? "效果描述" : "描述";
     [Tooltip("角色显示名")]
     public string displayName = string.Empty;
     [Tooltip("所属派系（对应 BookCatalog.categories 里的页签 ID）")]
@@ -192,6 +200,7 @@ public static class BookProgress
         if (entry == null || string.IsNullOrEmpty(entry.id))
             return false;
 
+        if (entry.IsReferenceCard) return true;
         if (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsBookEntryUnlocked(entry.id))
             return true;
 
@@ -212,6 +221,7 @@ public static class BookProgress
         if (entry == null || string.IsNullOrEmpty(entry.id))
             return false;
 
+        if (entry.IsReferenceCard) return true;
         if (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsBookEntryOwned(entry.id))
             return true;
 

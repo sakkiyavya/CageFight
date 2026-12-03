@@ -806,6 +806,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
                 hit.onClick.Add(()=>presenter.OpenCategory(category));
             }
         }
+        presenter.BindReferenceTabs(book.GetChild("Page0Action6")?.asButton);
         return presenter;
     }
     BookEntry BookEntryAt(int state,int slot)
