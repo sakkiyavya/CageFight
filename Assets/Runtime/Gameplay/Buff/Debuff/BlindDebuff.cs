@@ -6,8 +6,7 @@ using UnityEngine;
 /// 目标头顶跳出 “miss” 字样。
 /// 叠加公式（递减）：第 1 层 8%、第 2 层 7%、…第 8 层 1%，此后每层不再增加，
 /// 8 层封顶：8+7+6+5+4+3+2+1 = 36%（极限）。层独立计时、逐层到期，总未命中率按剩余层求和。
-/// 视觉：单位重心 y 轴上方 2 格处显示一个静态图标
-/// （默认资源键 "State1 AP_1"，即 State1 AP 图集的第二个子精灵，可在 Inspector 调整）。
+/// 头顶显示带叉的眼睛，紫色描边随层数增至八圈。
 /// 无等级成长、无音效。
 /// </summary>
 public class BlindDebuff : BuffBase
@@ -22,12 +21,6 @@ public class BlindDebuff : BuffBase
     [SerializeField, Min(0.1f)]
     private float duration = 5f;            // 每层持续秒。
 
-    [Header("目盲图标视觉")]
-    [SerializeField, ResourceKey(typeof(Sprite))]
-    private string blindSpriteKey = "State1 AP_1"; // 图标图像资源键（State1 AP 图集的第二个子精灵）。
-    [SerializeField, Min(0f)]
-    private float yOffset = 2f;             // 图标相对单位重心 y 轴上的偏移（默认 2 格）。
-
     public override float buffSustainTime => duration;
     public override bool isDeBuff => true;
 
@@ -39,11 +32,6 @@ public class BlindDebuff : BuffBase
     public float MaxMissPercent => maxMissPercent;
     /// <summary>每层持续时间，供层管理器读取。</summary>
     public float Duration => duration;
-    /// <summary>图标图像资源键，供层管理器读取。</summary>
-    public string BlindSpriteKey => blindSpriteKey;
-    /// <summary>图标 y 偏移，供层管理器读取。</summary>
-    public float YOffset => yOffset;
-
     /// <summary>供运行时创建/配置实例时设置每层持续时间。</summary>
     public void SetDuration(float seconds)
     {
@@ -103,7 +91,7 @@ internal class BlindState : MonoBehaviour
     private readonly List<Layer> layers = new List<Layer>();
 
     private GameObjectProperty prop;
-    private float yOffset = 2f;
+    internal int LayerCount => layers.Count;
     private float firstMissPercent = 0.08f;
     private float missDecayPercent = 0.01f;
     private float maxMissPercent = 0.36f;
@@ -125,7 +113,6 @@ internal class BlindState : MonoBehaviour
 
         if (layers.Count == 0)
         {
-            yOffset = source.YOffset;
             firstMissPercent = source.FirstMissPercent;
             missDecayPercent = source.MissDecayPercent;
             maxMissPercent = source.MaxMissPercent;

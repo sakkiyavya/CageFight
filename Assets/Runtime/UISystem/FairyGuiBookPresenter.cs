@@ -21,12 +21,16 @@ public sealed class FairyGuiBookPresenter
     FairyGuiReferenceCard referenceCard;
     GTextField referencePage;
     readonly GTextField[] captions = new GTextField[12];
+    readonly Dictionary<int, (FillType fill, AlignType align, VertAlignType verticalAlign)> avatarLayouts = new();
     readonly Dictionary<int,GComponent> extraCards=new Dictionary<int,GComponent>();
     public int CurrentPage=>page;
     public int PageCount=>Mathf.Max(1,(categoryEntries.Count+11)/12);
     public FairyGuiBookPresenter(GComponent book,FairyGuiMenuData data,Func<Sprite,NTexture> texture,Dictionary<int,GObject> slots,Dictionary<int,GButton> hits)
     {
         this.book=book;this.data=data;this.texture=texture;this.slots=slots;this.hits=hits;grid=book.GetChild("BookPage0").asCom;
+        foreach (var pair in slots)
+            if (pair.Value is GLoader avatar)
+                avatarLayouts.Add(pair.Key, (avatar.fill, avatar.align, avatar.verticalAlign));
         category=data.bookCatalog.categories.Count>0?data.bookCatalog.categories[0]:"mouse";
         book.GetController("BookPageState").selectedIndex=0;
         foreach(var pair in hits){int index=pair.Key;pair.Value.relatedController=null;pair.Value.onClick.Add(()=>Select(index));}
@@ -143,7 +147,17 @@ public sealed class FairyGuiBookPresenter
             if(slots.TryGetValue(slot,out var art))
             {
                 art.visible=unlocked;
-                if(art is GLoader avatar){avatar.texture=entry==null?null:texture(Resolve(entry.avatarSpriteKey,entry.statusPreview ? entry.statusPreview : entry.AvatarEditorFallback));avatar.color=entry!=null&&BookProgress.IsOwned(entry)?Color.white:new Color(.62f,.62f,.62f);}
+                if (art is GLoader avatar)
+                {
+                    bool isSpell = entry != null && entry.cardKind == BookCardKind.Spell;
+                    var layout = avatarLayouts[slot];
+                    avatar.fill = isSpell ? FillType.Scale : layout.fill;
+                    avatar.align = isSpell ? AlignType.Center : layout.align;
+                    avatar.verticalAlign = isSpell ? VertAlignType.Middle : layout.verticalAlign;
+                    avatar.texture = entry == null ? null : texture(Resolve(entry.avatarSpriteKey,
+                        entry.statusPreview ? entry.statusPreview : entry.AvatarEditorFallback));
+                    avatar.color = entry != null && BookProgress.IsOwned(entry) ? Color.white : new Color(.62f, .62f, .62f);
+                }
                 if(unlocked && (entry == referenceEntry || selection.selectedIndex>0 && entries.IndexOf(entry)==selection.selectedIndex-1))selectedAvatar=art;
                 if (entry != null && entry.IsReferenceCard)
                 {

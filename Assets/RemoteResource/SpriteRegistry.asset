@@ -13,6 +13,22 @@ MonoBehaviour:
   m_Name: SpriteRegistry
   m_EditorClassIdentifier: 
   mappings:
+  - key: Goat Professor Portrait
+    spriteReference:
+      m_AssetGUID: 9bac7beb26e4b8c4ebea43686a4e10ed
+      m_SubObjectName: Goat Professor Portrait
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 9bac7beb26e4b8c4ebea43686a4e10ed, type: 3}
+  - key: Limitless Current Icon
+    spriteReference:
+      m_AssetGUID: 83e62b1df824c46409451595ddd4a5dd
+      m_SubObjectName: Limitless Current Icon
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 83e62b1df824c46409451595ddd4a5dd, type: 3}
   - key: BabaDoctor Y-7 AP_15
     spriteReference:
       m_AssetGUID: 255d995f54973274194aa65b8caec08b
@@ -4445,22 +4461,38 @@ MonoBehaviour:
         Culture=neutral, PublicKeyToken=null
       m_EditorAssetChanged: 1
     sprite: {fileID: 21300000, guid: 7a54416b58844d47bf4263f89e6aee43, type: 3}
-  - key: Kende Relic
+  - key: Kalomi Sigil Icon
     spriteReference:
-      m_AssetGUID: 83f00276e93748a881e252cb816d17d7
-      m_SubObjectName: Kende Relic
+      m_AssetGUID: 4ef3f0b53cc74fe5a934875a3220b483
+      m_SubObjectName: Kalomi Sigil Icon
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_EditorAssetChanged: 1
-    sprite: {fileID: 21300000, guid: 83f00276e93748a881e252cb816d17d7, type: 3}
-  - key: Oracle Relic
+    sprite: {fileID: 21300000, guid: 4ef3f0b53cc74fe5a934875a3220b483, type: 3}
+  - key: Kalomi Sigil Lines
     spriteReference:
-      m_AssetGUID: 1fb81beec21740169729eee6b90210d2
-      m_SubObjectName: Oracle Relic
+      m_AssetGUID: 8b518793266444eaad846fa0e518ad94
+      m_SubObjectName: Kalomi Sigil Lines
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_EditorAssetChanged: 1
-    sprite: {fileID: 21300000, guid: 1fb81beec21740169729eee6b90210d2, type: 3}
+    sprite: {fileID: 21300000, guid: 8b518793266444eaad846fa0e518ad94, type: 3}
+  - key: Hedorn Sigil Icon
+    spriteReference:
+      m_AssetGUID: a66942b32e094e59b2ff3c1db7e05fb5
+      m_SubObjectName: Hedorn Sigil Icon
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: a66942b32e094e59b2ff3c1db7e05fb5, type: 3}
+  - key: Hedorn Sigil Lines
+    spriteReference:
+      m_AssetGUID: 41fc34b9c9ce40b1b6da4b6a0f8f5b84
+      m_SubObjectName: Hedorn Sigil Lines
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 41fc34b9c9ce40b1b6da4b6a0f8f5b84, type: 3}
   - key: Last Minecart Icon
     spriteReference:
       m_AssetGUID: a6b3c24c34224720a1353106380fdbf4
@@ -4469,14 +4501,6 @@ MonoBehaviour:
         Culture=neutral, PublicKeyToken=null
       m_EditorAssetChanged: 1
     sprite: {fileID: 21300000, guid: a6b3c24c34224720a1353106380fdbf4, type: 3}
-  - key: Thunder Lance Icon
-    spriteReference:
-      m_AssetGUID: 2e0d725826bd48978392e0400d1b213b
-      m_SubObjectName: Thunder Lance Icon
-      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
-        Culture=neutral, PublicKeyToken=null
-      m_EditorAssetChanged: 1
-    sprite: {fileID: 21300000, guid: 2e0d725826bd48978392e0400d1b213b, type: 3}
   - key: Whale Fall Icon
     spriteReference:
       m_AssetGUID: f38c5aeff52e484797479554426d2135
@@ -4485,22 +4509,6 @@ MonoBehaviour:
         Culture=neutral, PublicKeyToken=null
       m_EditorAssetChanged: 1
     sprite: {fileID: 21300000, guid: f38c5aeff52e484797479554426d2135, type: 3}
-  - key: Crystal Axe Icon
-    spriteReference:
-      m_AssetGUID: 459ee810cd1544bca8f9ccbde92c0dd5
-      m_SubObjectName: Crystal Axe Icon
-      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
-        Culture=neutral, PublicKeyToken=null
-      m_EditorAssetChanged: 1
-    sprite: {fileID: 21300000, guid: 459ee810cd1544bca8f9ccbde92c0dd5, type: 3}
-  - key: Ember Wheel Icon
-    spriteReference:
-      m_AssetGUID: 1a0b51fb26004c17aeb918eb4970b8ba
-      m_SubObjectName: Ember Wheel Icon
-      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
-        Culture=neutral, PublicKeyToken=null
-      m_EditorAssetChanged: 1
-    sprite: {fileID: 21300000, guid: 1a0b51fb26004c17aeb918eb4970b8ba, type: 3}
   - key: Brick Slam Icon
     spriteReference:
       m_AssetGUID: dc07b36bb13a4e80be8acdef84416db2
@@ -20549,3 +20557,11 @@ MonoBehaviour:
         Culture=neutral, PublicKeyToken=null
       m_EditorAssetChanged: 1
     sprite: {fileID: -810753906, guid: d945776edbc2f744cb4790bad3e0f9f8, type: 3}
+  - key: Book Avatar engineer.Goat Professor
+    spriteReference:
+      m_AssetGUID: 59e75c4676f4b7f4088cca6117d53560
+      m_SubObjectName: Book Avatar engineer.Goat Professor
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 59e75c4676f4b7f4088cca6117d53560, type: 3}

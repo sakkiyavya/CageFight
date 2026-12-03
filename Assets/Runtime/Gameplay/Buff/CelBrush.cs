@@ -30,6 +30,15 @@ internal sealed class CelBrush
                 new Vector3(y.x*direction,y.y)*height,warp,phase,col);
         }
     }
+    internal void Plate(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color tint)
+    {
+        tint.a *= opacity;
+        mesh.TexturedQuad(W(a), W(b), W(c), W(d), 0, 1, 0, 1, tint);
+    }
+
+    internal void Chip(Vector2 center, Vector2 right, Vector2 up, Color tint) =>
+        Plate(center - right, center + up, center + right, center - up, tint);
+
     internal void Light(Vector2 p,float radius,Color tint,float alpha)
     {
         tint.a=alpha*opacity;

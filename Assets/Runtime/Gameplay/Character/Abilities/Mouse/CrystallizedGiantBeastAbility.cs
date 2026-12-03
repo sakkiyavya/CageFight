@@ -11,7 +11,7 @@ using UnityEngine;
 ///    第 4 秒恢复行动；上限被扣到 0 时不再晶化复活，走框架常规死亡流程
 ///    （死亡抛飞 → 对象池回收，技能脚本不直接销毁宿主）。
 /// 3. 每次攻击：自身获得 1 层精准 + 1 层创伤（自我创伤推动下一次晶化）。
-/// 4. 免疫配置的指定 Buff（如未来的“妄业之力”，把其实例拖入 immuneBuff 即可）。
+/// 4. 免疫妄业之力，以及额外配置的状态类型。
 /// 晶化期间显示水晶覆盖层视觉（呼吸效果，需配置 crystalSprite）。
 /// 实现死亡复活器与 Buff 免疫过滤（经 CharacterHealth 统一扩展点登记）。
 /// </summary>
@@ -50,7 +50,7 @@ public class CrystallizedGiantBeastAbility : BehaviourBase
     private float traumaDuration = 5f;          // 每层创伤持续秒。
 
     [Header("Buff 免疫")]
-    [SerializeField, Tooltip("免疫的 Buff 实例（如未来的妄业之力），把其实例拖入")]
+    [SerializeField, Tooltip("额外免疫的状态类型，可拖入该类型的任一实例")]
     private BuffBase immuneBuff;
 
     private static readonly Color CrystalColor = new Color(0.65f, 0.85f, 1f, 1f);
@@ -119,6 +119,11 @@ public class CrystallizedGiantBeastAbility : BehaviourBase
             crystalRoutine = null;
         }
 
+        if (baseSnapshotted)
+            _prop.maxHp = baseMaxHp;
+        baseSnapshotted = false;
+        totalDeathDeduct = 0;
+        totalKillBonus = 0;
         crystallizing = false;
         _prop.isDead = false;
         lastTarget = null;
@@ -280,12 +285,12 @@ public class CrystallizedGiantBeastAbility : BehaviourBase
 
     #region Buff 免疫（CharacterHealth 状态过滤器）
     /// <summary>
-    /// 免疫配置的 Buff 类型（如未来的“妄业之力”）。
+    /// 妄业之力不能接管晶化复活；额外免疫类型由预制体配置。
     /// </summary>
     private bool IsImmuneTo(BuffBase buff)
     {
-        return immuneBuff != null && buff != null &&
-               buff.GetType() == immuneBuff.GetType();
+        return buff is FalseLifeBuff ||
+               (immuneBuff != null && buff != null && buff.GetType() == immuneBuff.GetType());
     }
     #endregion
 

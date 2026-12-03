@@ -7,10 +7,9 @@ using UnityEngine;
 /// 叠加公式与“巨化”一致：层管理、无层数上限、加法叠加、每层独立计时与快照、逐层到期；
 /// 每层加入时把最大生命抬升对应数值，差值补齐为当前生命（临时生命），
 /// 该层消失（时限到期/取消）时同步扣回其临时生命。
-/// 被击破：当前生命降到基础最大生命及以下（临时生命全部被打光）时，全部层一起消失，
+/// 被击破：当前生命降到不含临时生命的数值及以下（临时生命全部被打光）时，全部层一起消失，
 /// 只还原最大生命，不再额外扣血。
-/// 拥有期间（任意层数激活）目标图像显示绿色渐变呼吸灯效果，与层数无关。无音效。
-/// 仅新增本脚本即可生效，不改动任何既有脚本。
+/// 每层以一道蓝绿色环绕流光显示。
 /// </summary>
 public class TransientAshBuff : BuffBase
 {
@@ -22,26 +21,11 @@ public class TransientAshBuff : BuffBase
     [SerializeField, Min(0.1f)]
     private float duration = 10f;           // 每层持续时间秒。
 
-    [Header("绿色呼吸灯表现")]
-    [SerializeField, Min(0f)]
-    private float breathSpeed = 2f;         // 呼吸频率（每秒周期数）。
-    [SerializeField, Min(0f)]
-    private float breathStrength = 0.3f;    // 呼吸强度（最大绿色混合比例）。
-    [SerializeField]
-    private Color breathColor = new Color(0.3f, 1f, 0.45f, 1f); // 呼吸目标绿色。
-
     public override float buffSustainTime => duration;
     public override bool isDeBuff => false;
 
     /// <summary>每层持续时间，供层管理器读取。</summary>
     public float Duration => duration;
-    /// <summary>呼吸频率，供层管理器读取。</summary>
-    public float BreathSpeed => breathSpeed;
-    /// <summary>呼吸强度，供层管理器读取。</summary>
-    public float BreathStrength => breathStrength;
-    /// <summary>呼吸目标绿色，供层管理器读取。</summary>
-    public Color BreathColor => breathColor;
-
     /// <summary>供运行时创建/配置实例时设置每层持续时间。</summary>
     public void SetDuration(float seconds)
     {
@@ -97,9 +81,9 @@ public class TransientAshBuff : BuffBase
 
 /// <summary>
 /// 目标身上的须臾之烬层管理器：无限叠加、每层独立到期，
-/// 每层快照临时生命并在消失时同步扣回；当前生命降至基础最大生命及以下时
+/// 每层快照临时生命并在消失时同步扣回；临时生命全部耗尽时
 /// （临时生命被击破）清除全部层并只还原最大生命；
-/// 同时驱动目标图像的绿色渐变呼吸灯表现（任意层激活即呼吸）。
+/// 剩余层数供环绕光效读取。
 /// </summary>
 internal class TransientAshState : MonoBehaviour
 {
@@ -107,12 +91,20 @@ internal class TransientAshState : MonoBehaviour
     private class Layer
     {
         public TransientAshBuff source; // 施加该层的实例，用于取消时匹配。
+        public float orbitPhase;
+        public float born;
         public int tempHp;              // 本层提供的临时生命（基础最大生命的百分比，施加瞬间快照）。
         public float expireTime;        // 本层到期时间。
     }
 
     private readonly List<Layer> layers = new List<Layer>();
 
+    private float nextOrbitPhase;
+    internal int LayerCount => layers.Count;
+    internal float OrbitPhase(int index) => layers[index].orbitPhase;
+    internal float Age(int index, float now) => now - layers[index].born;
+    internal float Remaining(int index, float now) => layers[index].expireTime - now;
+    private int hpWithoutAsh;
     private GameObjectProperty prop;
     private CharacterHealth health;
 
@@ -132,10 +124,8 @@ internal class TransientAshState : MonoBehaviour
 
         enabled = true;
 
-        bool isFirstLayer = layers.Count == 0;
-        if (isFirstLayer)
-        {
-        }
+        if (layers.Count == 0)
+            hpWithoutAsh = prop.currentHp;
 
         int tempHp = Mathf.Max(1, Mathf.RoundToInt(prop.BaseMaxHp * source.GetTotalPercent(prop)));
 
@@ -143,9 +133,12 @@ internal class TransientAshState : MonoBehaviour
         {
             source = source,
             tempHp = tempHp,
+            born = Time.time,
+            orbitPhase = nextOrbitPhase,
             expireTime = Time.time + source.Duration,
         });
 
+        nextOrbitPhase = Mathf.Repeat(nextOrbitPhase + 2.399963f, Mathf.PI * 2f);
         prop.AshHp += tempHp;
         health.SetHpKeepDeadState(prop.currentHp + tempHp);
         return true;
@@ -173,6 +166,9 @@ internal class TransientAshState : MonoBehaviour
         if (layers.Count == 0 || prop == null)
             return;
 
+        // 普通治疗填补了基础生命时，也更新临时生命的起点。
+        hpWithoutAsh = Mathf.Clamp(Mathf.Max(hpWithoutAsh, prop.currentHp - prop.AshHp), 0, prop.MaxHpWithoutAsh);
+
         // 倒序清理到期层；到期层扣回其临时生命。
         for (int i = layers.Count - 1; i >= 0; i--)
         {
@@ -180,11 +176,12 @@ internal class TransientAshState : MonoBehaviour
                 RemoveAt(i);
         }
 
-        // 被击破：当前生命降到基础最大生命及以下（临时生命全部被打光），
+        // 被击破：当前生命降到不含临时生命的数值及以下（临时生命全部被打光），
         // 清除全部层并只还原最大生命，不额外扣血。
-        if (layers.Count > 0 && prop.currentHp <= prop.MaxHpWithoutAsh)
+        if (layers.Count > 0 && prop.currentHp <= hpWithoutAsh)
         {
             foreach (var layer in layers) health.RemoveBuff(layer.source);
+            if (TryGetComponent<StatusEngravings>(out var marks)) marks.ShatterAsh(this);
             layers.Clear();
             prop.AshHp = 0;
             health.SetHpKeepDeadState(prop.currentHp);
@@ -202,7 +199,8 @@ internal class TransientAshState : MonoBehaviour
 
         // 重算剩余层提供的最大生命并扣回本层临时生命。
         prop.AshHp -= layer.tempHp;
-        health.SetHpKeepDeadState(prop.currentHp - layer.tempHp);
+        int remainingTempHp = Mathf.Max(0, prop.currentHp - hpWithoutAsh);
+        health.SetHpKeepDeadState(prop.currentHp - Mathf.Min(layer.tempHp, remainingTempHp));
 
         if (layers.Count == 0)
             enabled = false;
@@ -219,7 +217,7 @@ internal class TransientAshState : MonoBehaviour
     }
 
     /// <summary>
-    /// 还原基础最大生命（保留当前生命在有效范围内）、清空层并恢复所有渲染器原始颜色。
+    /// 还原基础最大生命（保留当前生命在有效范围内）并清空层。
     /// </summary>
     private void RestoreEverything()
     {

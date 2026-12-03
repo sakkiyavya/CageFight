@@ -25,6 +25,10 @@ MonoBehaviour:
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
+  hasEnemyMainBaseGridPosition: 0
+  enemyMainBaseGridPosition: {x: 0, y: 0}
+  hasPlayerSpawnGridPosition: 0
+  playerSpawnGridPosition: {x: 0, y: 0}
   prefabs:
   - Cat Base1
   - Cat Barracks1
@@ -40,7 +44,10 @@ MonoBehaviour:
   animatorControllers: []
   sprites: []
   useIncomeCurve: 1
-  guideDialogues: []
+  guideDialogues:
+  - avatarSpriteKey: Guide_8
+    text: "\u6765\u8BA9\u6211\u770B\u770B\u4F60\u80FD\u4E0D\u80FD\u5408\u683C\uFF01"
+    audioKey: 
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0

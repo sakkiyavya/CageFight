@@ -4,9 +4,6 @@ using UnityEngine;
 public class BOOMBro : BehaviourBase, IProjectileImpactHandler
 {
     [Header("攻击设置")]
-    [Range(0f, 90f)]
-    [SerializeField] private float spreadAngle = 30f;
-
     [SerializeField] private Transform shootPoint;
 
     [Header("自身击退")]
@@ -68,22 +65,6 @@ public class BOOMBro : BehaviourBase, IProjectileImpactHandler
 
         projectile.transform.position = start;
 
-        Vector2 direction =
-            (prop.target.transform.position - start)
-            .normalized;
-
-        float angle =
-            Random.Range(
-                -spreadAngle,
-                spreadAngle
-            );
-
-        direction =
-            Quaternion.Euler(0f, 0f, angle) *
-            direction;
-
-        projectile.transform.right = direction;
-
         DamageSource source =
             projectile.GetComponent<DamageSource>();
 
@@ -99,6 +80,16 @@ public class BOOMBro : BehaviourBase, IProjectileImpactHandler
 
             source.damage = damage;
             source.target = prop.target;
+
+            Collider2D hurtbox = prop.target.GetComponent<Collider2D>();
+            Vector3 landing = hurtbox && hurtbox.enabled ? hurtbox.bounds.center : prop.target.transform.position;
+            landing.z = start.z;
+            Vector3 direction = landing - start;
+            if (direction.sqrMagnitude > 0.0001f)
+                projectile.transform.right = direction;
+
+            if (projectile.TryGetComponent<BOOMBroProjectile>(out var ore))
+                ore.LaunchAt(landing);
         }
 
         prop.OnAtt?.Invoke();

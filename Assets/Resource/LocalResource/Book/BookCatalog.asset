@@ -30,6 +30,9 @@ MonoBehaviour:
   - dog
   entries:
   - id: Three hand
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u4E09\u53EA\u624B"
     categoryId: mouse
     raceId: mouse
@@ -47,6 +50,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u6BCF\u7B2C3\u6BB5\u8FDE\u51FB\uFF1A300%\u4F24\u5BB3\uFF0C\u5077\u53D6\u76EE\u68075%\u6700\u5927\u751F\u547D\u503C\u3002\u2014\u2014\n\u770B\u6211\u5E72\u4EC0\u4E48\uFF1F\u6211\u53EF\u6CA1\u4F5C\u5F0A\uFF01"
   - id: Scavenger
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u62FE\u8352\u9F20"
     categoryId: mouse
     raceId: mouse
@@ -64,6 +70,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u6709\u6548\u7684\u8FDC\u7A0B\u6253\u51FB\u3002\u2014\u2014\n\u4F18\u79C0\u7684\u6D41\u6D6A\u8005\u77E5\u9053\u5229\u7528\u4E00\u5207\u4F5C\u4E3A\u6B66\u5668"
   - id: Miner rat
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u77FF\u5DE5\u9F20"
     categoryId: mouse
     raceId: mouse
@@ -81,6 +90,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u653B\u51FB\u4F1A\u4EA7\u751F1\u91D1\u5E01\u3002\u2014\u2014\n\u5FEB\u9003\uFF01\u77FF\u5DE5\u5934\u6765\u5566\uFF01"
   - id: Daidai
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u5446\u5446"
     categoryId: mouse
     raceId: mouse
@@ -98,6 +110,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u5730\u4E0B\u77FF\u6D1E\u6700\u5446\u7684\u62F3\u51FB\u624B\u3002\u2014\u2014\n\u4E00\u62F3...\u4E24\u62F3...\u4E0B\u4E00\u62F3\uFF1F\u662F\u4E00\u62F3\uFF01"
   - id: Miaosuan
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u5999\u7B97"
     categoryId: mouse
     raceId: mouse
@@ -115,6 +130,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u653B\u51FB\u4E3A10\u53D1\u6563\u5C04\u3002\u2014\u2014\n\u4E09\u4E03\u4E8C\u5341\u4E00\uFF0C\u56DB\u4E03\u4E8C\u5341\u516B\uFF0C\u563F\u5440\uFF01"
   - id: Shenji
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u795E\u673A"
     categoryId: mouse
     raceId: mouse
@@ -132,6 +150,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u653B\u51FB\u65F6\u83B7\u5F97\u4E00\u5C42\u201C\u987B\u81FE\u4E4B\u70EC\u201D\u2014\u2014\n\u5B69\u5B50\uFF0C\u5366\u8C61\u663E\u793A\u4F60\u4E3A\u5927\u624D\uFF01"
   - id: Harm eyebrow
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u8D3C\u7709"
     categoryId: mouse
     raceId: mouse
@@ -149,6 +170,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u51FB\u8D25\u654C\u4EBA\u5373\u53EF\u83B7\u5F97100\u91D1\u5E01\u3002\u2014\u2014\n\u8FD9\u4E9B\u91D1\u5E01\u90FD\u662F\u6B63\u89C4\u6765\u6E90\uFF01\n"
   - id: Transparent
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u900F\u660E"
     categoryId: mouse
     raceId: mouse
@@ -166,6 +190,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u8131\u62181.5s\u540E\u9690\u8EAB\u3002\u2014\u2014\n.......\u6253\u4F60......."
   - id: Dice hand
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u9AB0\u624B"
     categoryId: mouse
     raceId: mouse
@@ -183,6 +210,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u968F\u673A1-6\u500D\u4F24\u30021-2\u500D+\"\u9893\u5E9F\"(3s)\uFF1B5-6\u500D+\"\u72C2\u66B4\"3s\u2014\u2014\n\u518D\u6765\u4E00\u628A\uFF0C\u6700\u540E\u4E00\u628A\uFF01"
   - id: Board friend
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u724C\u53CB"
     categoryId: mouse
     raceId: mouse
@@ -200,6 +230,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u653B\u51FB\u968F\u673A\u9644\u52A0\"\u5BD2\u51B7\"\"\u9ECF\u9ECF\"\"\u9893\u5E9F\"4s\uFF0C\u8FDE\u4E2D3\u6B21+100\u91D1\u5E01\u3002\u2014\u2014\n\u5F31\u5C0F\u7684\u9F20\u624D\u9700\u8981\u7B2C\u4E09\u53EA\u624B\u3002"
   - id: Miner head
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u77FF\u5DE5\u5934"
     categoryId: mouse
     raceId: mouse
@@ -217,6 +250,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u653B\u51FB\u4E3A\u629B\u5C04\u4E00\u4E2A\u77FF\u5DE5\u9F20\u3002\u2014\u2014\n\u5E72\u6D3B\uFF01\u5E72\u6D3B\uFF01"
   - id: BOOM brothers
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u7830\u7830\u5144\u5F1F"
     categoryId: mouse
     raceId: mouse
@@ -234,6 +270,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u653B\u51FB\u4E5F\u4F1A\u7ED9\u81EA\u5DF1\u51FB\u98DE\u3002\u2014\u2014\n\u540E\u4EF0\u8DF3\u6295."
   - id: Mouse eyes
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u9F20\u773C"
     categoryId: mouse
     raceId: mouse
@@ -251,6 +290,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u653B\u51FB\u83B7\u5F97\u4E00\u5C42\u201C\u7CBE\u51C6\u201D\uFF0C\u7BAD\u77E2\u53EF\u7A7F\u900F\u4E00\u6B21\u3002\u2014\u2014\n\u6211\u770B\u5230\u4F60\u4E86\u3002"
   - id: Invincible
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u4E0D\u8D25"
     categoryId: mouse
     raceId: mouse
@@ -268,6 +310,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u53D7\u5230\u7684\u6240\u6709dbuff\u5168\u90E8\u8F6C\u5316\u4E3A\u6124\u60123s\u3002\u2014\u2014\n\u6CA1\u4EBA\u53EF\u4EE5\u538B\u529B\u6211\uFF01"
   - id: Hege monster
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u5927\u536B-\u6234"
     categoryId: mouse
     raceId: mouse
@@ -285,6 +330,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u88AB\u51FB\u4E2D\u7684\u8D28\u91CF\u4F4E\u4E8E3\u7684\u76EE\u680720%\u83B7\u5F97\u4E00\u5C42\u201C\u754F\u60E7\u201D\u2014\u2014\n\u5F00\u996D\u4E86\u5417\uFF1F"
   - id: Jierui
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u6377\u745E"
     categoryId: mouse
     raceId: mouse
@@ -302,6 +350,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u653B\u51FB\u63D0\u5347\u6700\u5927\u751F\u547D\u503C\u3002\u79BB\u573A\u65F6\u53EC\u5524\u5976\u916A\uFF0C\u57FA\u4E8E\u81EA\u8EAB\u6700\u5927\u751F\u547D\u503C\u6CBB\u7597\u53CB\u65B9\u3002\u2014\u2014\n\u542C\u8BF4\u6709\u4E2A\u5510\u59C6\u5728\u627E\u6211\u3002"
   - id: Skunk
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u81ED\u9F2C"
     categoryId: mouse
     raceId: mouse
@@ -319,6 +370,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u88AB\u653B\u51FB\u8986\u76D6\u7684\u654C\u4EBA\u83B7\u5F97\u4E00\u5C42\u201C\u521B\u4F24\u201D\uFF080.5s\uFF09\u3002\u2014\u2014\n\u841D\u535C\uFF0C\u53E3\u7F69\u3002\n"
   - id: B-39
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: B-39
     categoryId: mouse
     raceId: mouse
@@ -336,6 +390,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u53D7\u5230\u7684\u6240\u6709dbuff\u8F6C\u5316\u4E3A\u201C\u62A4\u7532\u201D3s\u3002\u2014\u2014\n\u79D1\u6280\u6539\u53D8\u751F\u6D3B\u3002"
   - id: Boulder
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u5DE8\u77F3"
     categoryId: mouse
     raceId: mouse
@@ -353,6 +410,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u7ED9\u547D\u4E2D\u7684\u8D28\u91CF\u5C0F\u4E8E4\u7684\u5355\u4F4D50%\u7838\u62415s\u3002\u2014\u2014\n\u591F\u52B2\u513F\u3002"
   - id: Loser cannon
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u8F93\u8005\u5927\u70AE"
     categoryId: mouse
     raceId: mouse
@@ -370,6 +430,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u968F\u673A\u53D1\u5C04\u53EA\u670950%HP\u7684\u201C\u724C\u53CB\u201D\u201C\u9AB0\u624B\u201D\u201C\u4E09\u53EA\u624B\u201D\u3002\u2014\u2014\n\u4ECA\u65E5\u6211\u505A\u5E84\uFF01"
   - id: Fortress
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u5821\u5792"
     categoryId: mouse
     raceId: mouse
@@ -387,6 +450,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u5177\u6709\u8FD1\u6218\u523A\u4F24\u80FD\u529B\uFF0C\u4EC5\u4F1A\u653B\u51FB\u5EFA\u7B51\u3002"
   - id: DabaDoctorC1
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u5DF4\u5DF4\u535A\u58EBC1"
     categoryId: mouse
     raceId: mouse
@@ -403,7 +469,50 @@ MonoBehaviour:
     weightText: 1
     coinText: 30
     explainText: "\u4F7F\u547D\u4E2D\u7684\u6240\u6709\u5355\u4F4D\u83B7\u5F97\u4E00\u5C42\u201C\u6676\u5316\u201D\uFF083s\uFF09\u3002\u2014\u2014\n\u6B63\u5728\u7814\u7A76\u4F20\u9001\u67AA\u3002"
+  - id: BabaDoctor Y-7
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
+    displayName: BabaDoctor Y-7
+    categoryId: mouse
+    raceId: mouse
+    avatarSprite: {fileID: -182805030, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+    roleSprite: {fileID: 851484997, guid: 255d995f54973274194aa65b8caec08b, type: 3}
+    avatarSpriteKey: Enemy Troop UI_1
+    roleSpriteKey: BabaDoctor Y-7 AP_7
+    star: 7
+    prefabKey: BabaDoctor Y-7
+    repelText: 
+    quantityText: /
+    scopeText: /
+    timeText: /
+    weightText: 
+    coinText: 99999999
+    explainText: "\u5DF4\u5DF4\u535A\u58EB\u7684\u5F97\u610F\u4E4B\u4F5C"
+  - id: Y-3
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
+    displayName: Y-3
+    categoryId: mouse
+    raceId: mouse
+    avatarSprite: {fileID: -1502161318, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+    roleSprite: {fileID: 1237134191, guid: 4dadb88d6d9818e418658714d22d5d0d, type: 3}
+    avatarSpriteKey: Enemy Troop UI_0
+    roleSpriteKey: Y-3 AP_0
+    star: 7
+    prefabKey: Y-3
+    repelText: 5-10
+    quantityText: /
+    scopeText: /
+    timeText: /
+    weightText: 9
+    coinText: "\u672A\u77E5"
+    explainText: "Y\u7CFB\u5217\u7B2C\u4E09\u4EE3\uFF0C\u517C\u5177\u81EA\u52A8\u4FEE\u590D\u548C\u4E00\u5B9A\u653B\u51FB\u80FD\u529B\u3002"
   - id: Crystallized giant beast
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u6676\u5316\u5DE8\u517D"
     categoryId: mouse
     raceId: mouse
@@ -421,6 +530,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u9F20\u65CF\u5927\u672C\u8425\u5347\u5230 3 \u7EA7\u540E\u53EF\u53EC\u5524\uFF0C\u672C\u5C40\u53EA\u80FD\u9009\u62E9\u4E00\u4F4D\u82F1\u96C4\u3002\u6BCF\u6B21\u88AB\u51FB\u8D25\u90FD\u4F1A\u590D\u6D3B\uFF0C\u76F4\u5230\u751F\u547D\u503C\u4E0A\u9650\u88AB\u5F7B\u5E95\u6263\u9664\uFF01"
   - id: Cat apprentice
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u5B66\u5F92\u732B\u54AA"
     categoryId: cat
     raceId: cat
@@ -438,6 +550,9 @@ MonoBehaviour:
     coinText: 30
     explainText: "\u53EA\u662F\u4E00\u4E2A\u666E\u901A\u7684\u5B66\u5F92\u5C0F\u732B\u3002\u2014\u2014\n\u5B66\u65E0\u6B62\u5883\u3002"
   - id: Cat mom
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u732B\u5988"
     categoryId: cat
     raceId: cat
@@ -455,6 +570,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u547D\u4E2D\u76EE\u6807\u9644\u52A010%\u201C\u9893\u5E9F\u201D\uFF0C\u6301\u7EED3\u79D2\u3002\u653B\u51FB\u53EF\u6563\u5C04\u5E76\u7A7F\u900F\u2014\u2014\n\u73A9\u624B\u673A\u73A9\u7684\uFF01"
   - id: Cat son
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u732B\u5B50"
     categoryId: cat
     raceId: cat
@@ -472,6 +590,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u653B\u51FB\u670930%\u51E0\u7387\u843D\u7A7A\u3002\u6BCF\u6B21\u843D\u7A7A\u65F6\uFF0C\u81EA\u8EAB\u83B7\u5F97\u201C\u9893\u5E9F\u201D\u4E0E\u201C\u72C2\u66B4\u201D\uFF0C\u6301\u7EED4\u79D2\u3002\u2014\u2014\n\u4ECA\u5929\u4E0D\u662F\u5468\u4E09\u5BF9\u5427\u3002"
   - id: Cat Bonze
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u55B5\u50E7"
     categoryId: cat
     raceId: cat
@@ -490,6 +611,9 @@ MonoBehaviour:
     explainText: "\u653B\u51FB\u83B7\u5F973\u5C42\u201C\u62A4\u7532\u201D5s\u3002\u88AB\u653B\u51FB\u65F6\u6D88\u80171\u5C42\u2014\u2014\n\u4ED9\u4EBA\u629A\u6211\u9876
       \u7ED3\u53D1\u53D7\u957F\u751F\u3002"
   - id: Cat soldier
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u55B5\u5175"
     categoryId: cat
     raceId: cat
@@ -507,6 +631,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u79FB\u52A8\u65F6\u6BCF\u79D2\u6062\u590D8%\u6700\u5927HP/s\u2014\u2014\n\u4E00\u53EA\u52AA\u529B\u7684\u5C0F\u732B"
   - id: Cat Mix
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u732B\u54AA\u6DF7\u5B50"
     categoryId: cat
     raceId: cat
@@ -524,6 +651,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u9644\u8FD1\u82E5\u6709\u201D\u5B66\u5F92\u6DF7\u5B50\u201D\u79BB\u573A\uFF0C\u5219\u4F1A\u964D\u4F4E20%HP\u3002\u2014\u2014\n\u6BDB\u53D1\u9EC4\u9EC4\u7684\u732B\u54AA"
   - id: Iron Wall Guard
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u94C1\u58C1\u62A4\u536B"
     categoryId: cat
     raceId: cat
@@ -541,6 +671,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u6BCF\u79D2\u83B7\u5F97\u201C\u575A\u6BC5\u201D4s2\u5C42\u2014\u2014\n\u542C\u8BF4\u6709\u53EA\u9F20\u4E0D\u7528\u76FE\uFF0C\u7528\u65D7\uFF1F"
   - id: General Cat
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u55B5\u5C06"
     categoryId: cat
     raceId: cat
@@ -558,6 +691,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u6BCF\u6B21\u53D7\u5230\u4F24\u5BB3\uFF0C\u83B7\u5F97\u4E00\u5C42\u201C\u62A4\u7532\u201D3s\u2014\u2014\n\u5403\u996D\uFF0C\u7761\u89C9\uFF0C\u7BA1\u55B5\u5175"
   - id: Cat Dad
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u732B\u7238"
     categoryId: cat
     raceId: cat
@@ -575,6 +711,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u653B\u51FB\u670950%\u51E0\u7387\u672A\u547D\u4E2D\u3002\u6BCF\u6B21\u672A\u547D\u4E2D\u65F6\uFF0C\u83B7\u5F971\u5C42\u201C\u72C2\u66B4\u201D\uFF0C\u6301\u7EED4\u79D2\u3002\u2014\u2014\n\u7236\u7231\u5982\u5C71\u3002"
   - id: Cat addict
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u732B\u763E"
     categoryId: cat
     raceId: cat
@@ -592,6 +731,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u653B\u51FB\u4F7F\u654C\u65B9\u83B7\u5F97\u201C\u6D53\u7F29\u201D4s\uFF1B\u81EA\u8EAB\u83B7\u5F971\u5C42\u201C\u72C2\u66B4\u201D4s\u5E76\u6CBB\u75977%\u6700\u5927HP\u3002\u2014\u2014\n\u563F\uFF0C\u6765\u70B9\u996E\u6599\u5417\uFF1F"
   - id: Championship
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u8D5B\u51A0"
     categoryId: cat
     raceId: cat
@@ -609,6 +751,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u5F53\u654C\u65B9\u751F\u547D\u503C\u4F4E\u4E8E15%\u4E14\u8D28\u91CF\u4F4E\u4E8E4\u65F6\uFF0C\u8D4B\u4E88\u51762\u5C42\u201C\u5984\u4E1A\u4E4B\u529B\u201D\u5E76\u7ACB\u5373\u5904\u51B3\u2014\u2014\n\u542C\u8BF4\u662F\u54EA\u4E2A\u5B66\u9662\u7684\u73ED\u82B1\u3002"
   - id: Fat Cat
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u6708\u5DF4\u732B"
     categoryId: cat
     raceId: cat
@@ -626,6 +771,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u6BCF\u6B21\u653B\u51FB\u83B7\u5F97\u4E00\u5C42\u201C\u865A\u5047\u529B\u91CF\u201D4s\u2014\u2014\n\u98DF\u7269\u7684\u91CD\u91CF\u3002"
   - id: Fork apprentice
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u6B67\u8DEF\u5B66\u5F92"
     categoryId: cat
     raceId: cat
@@ -643,6 +791,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u6BCF\u79D2+1\u201C\u521B\u4F24\u201D\uFF08\u6700\u9AD85\u5C42\uFF09\u3002\u6BCF\u5C42\u589E\u4F2435%\u3002\u2014\u2014\n\u7981\u5FCC\u9B54\u6CD5..."
   - id: Water_breath_cat_38
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u6C34\u606F\u732B\u54AA"
     categoryId: cat
     raceId: cat
@@ -660,6 +811,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u547D\u4E2D\u654C\u4EBA\u65F6\uFF0C\u4F7F\u5176\u83B7\u5F971\u5C42\u201C\u5BD2\u51B7\u201D\uFF0C\u81EA\u8EAB\u83B7\u5F971\u5C42\u201C\u62A4\u7532\u201D\uFF0C\u6301\u7EED5\u79D2\u3002\u2014\u2014\n\u53CC\u5B50\u661F\uFF01"
   - id: Flame_cat_37
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u706B\u7130\u732B\u54AA"
     categoryId: cat
     raceId: cat
@@ -677,6 +831,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u547D\u4E2D\u654C\u4EBA\u4F7F\u5176\u83B7\u5F97\u4E00\u5C42\u201C\u521B\u4F24\u201D10s\u3002\u2014\u2014\n\u9B54\u6CD5\u5B66\u9662\u7684\u5929\u624D\u53CC\u5B50\u661F\uFF01"
   - id: Lightning Cat
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u6C38\u4FE1\u732B"
     categoryId: cat
     raceId: cat
@@ -694,6 +851,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u540C\u65F6\u653B\u51FB2\u4E2A\u4E14\u9020\u6210\u201D\u9EBB\u75F9\u201C\u2014\u2014\n\u201C\u6559\u4E66\u80B2\u4EBA\u201D"
   - id: Connect Master
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u8054\u7ED3\u6CD5\u5E08"
     categoryId: cat
     raceId: cat
@@ -711,6 +871,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u53EC\u5524\u9B54\u6CD5\u9635\u3002\u82E5\u573A\u4E0A6\u4E2A\u6CD5\u9635\u76F8\u4E92\u8FDE\u7ED3\uFF0C\u6E05\u9664\u6CD5\u9635\uFF0C\u9020\u6210200%\u4F24\u5BB3\u3002\u2014\u2014\n\u4EBA\u591A\u529B\u91CF\u5927\u3002"
   - id: Hungry
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u9965\u8F98"
     categoryId: cat
     raceId: cat
@@ -728,6 +891,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u9644\u8FD1\u53CB\u65B9+3\u5C42\u201C\u865A\u5047\u751F\u547D\u201D\u3002\u9644\u8FD1\u5355\u4F4D\u79BB\u573A\uFF1A\u81EA\u8EAB+1%\u6700\u5927HP\u548C\u653B\u51FB\u529B\u3002\u2014\u2014\n\u6709\u7528\u7684\u9B54\u6CD5\u5C31\u662F\u597D\u9B54\u6CD5\u3002"
   - id: Dark cat
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u9ED1\u6697\u732B\u54AA"
     categoryId: cat
     raceId: cat
@@ -745,6 +911,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u81F3\u591A\u653B3\u76EE\u6807\uFF0C\u56DE\u7B49\u91CFHP\u3002\u51FB\u6740+1\u201C\u5984\u4E1A\u4E4B\u529B\u201D\u3002\r\u2014\u2014\n\u5B66\u9662\u6D3E\u592A\u8FC2\u8150\u4E86\u3002"
   - id: Great Master mirror
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u5927\u6CD5\u5E08\u955C\u50CF"
     categoryId: cat
     raceId: cat
@@ -762,6 +931,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u53EC\u5524\u201C\u5965\u672F\u661F\u4E91\u201D\u2014\u2014\n\u521A\u6293\u56DE\u4E24\u65F7\u8BFE\u7684\u5B66\u751F"
   - id: Ruifa
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u745E\u6CD5"
     categoryId: cat
     raceId: cat
@@ -779,6 +951,9 @@ MonoBehaviour:
     coinText: 
     explainText: "\u53EC\u55241\u8840\u5206\u8EAB\u534F\u540C\u8FDB\u653B\uFF0C\u6BCF\u6B21\u6D88\u80171%HP\u3002\u2014\u2014\n\u80FD\u7FA4\u6BB4\uFF0C\u4F55\u5FC5\u5355\u6311\u5462\uFF1F"
   - id: Thunderstorm cat
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: "\u96F7\u9706\u54AA"
     categoryId: cat
     raceId: cat
@@ -795,75 +970,971 @@ MonoBehaviour:
     weightText: 
     coinText: 
     explainText: "\u8FDB\u5165\u96F7\u9706\u72B6\u6001\uFF1A+200%\u6700\u5927HP\u62A4\u76FE\uFF0C\u53D7\u51FB\u53CD\u4F24\u5BF9\u654C\u65B9+\u201C\u9EBB\u75F9\u201D\u3002\u76FE\u7834\u81EA\u8EAB\u201C\u9EBB\u75F9\u201D(3s)\u3002\u2014\u2014\n\u53EF\u522B\u6B3A\u8D1F\u6211\u8EAB\u9AD8\u3002"
-  - id: BabaDoctor Y-7
-    displayName: BabaDoctor Y-7
-    categoryId: mouse
-    raceId: mouse
-    avatarSprite: {fileID: -182805030, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
-    roleSprite: {fileID: 851484997, guid: 255d995f54973274194aa65b8caec08b, type: 3}
-    avatarSpriteKey: Enemy Troop UI_1
-    roleSpriteKey: BabaDoctor Y-7 AP_7
-    star: 7
-    prefabKey: BabaDoctor Y-7
-    repelText: 
-    quantityText: /
-    scopeText: /
-    timeText: /
-    weightText: 
-    coinText: 99999999
-    explainText: "\u5DF4\u5DF4\u535A\u58EB\u7684\u5F97\u610F\u4E4B\u4F5C"
-  - id: Y-3
-    displayName: Y-3
-    categoryId: mouse
-    raceId: mouse
-    avatarSprite: {fileID: -1502161318, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
-    roleSprite: {fileID: 1237134191, guid: 4dadb88d6d9818e418658714d22d5d0d, type: 3}
-    avatarSpriteKey: Enemy Troop UI_0
-    roleSpriteKey: Y-3 AP_0
-    star: 7
-    prefabKey: Y-3
-    repelText: 5-10
-    quantityText: /
-    scopeText: /
-    timeText: /
-    weightText: 9
-    coinText: "\u672A\u77E5"
-    explainText: "Y\u7CFB\u5217\u7B2C\u4E09\u4EE3\uFF0C\u517C\u5177\u81EA\u52A8\u4FEE\u590D\u548C\u4E00\u5B9A\u653B\u51FB\u80FD\u529B\u3002"
-  - id: BabaDoctor Believer
-    displayName: BabaDoctor Believer
-    categoryId: en
-    raceId: mouse
-    avatarSprite: {fileID: 708522151, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
-    roleSprite: {fileID: -1129629126, guid: 4ed0852f1778cea4596ca917f0b4838c, type: 3}
-    avatarSpriteKey: Enemy Troop UI_8
-    roleSpriteKey: BabaDoctor Believer_0
-    star: 2
-    prefabKey: BabaDoctor Believer
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
-    explainText: 
-  - id: Eternal follow
-    displayName: Eternal follow
-    categoryId: en
+  - id: Messenger of order
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
+    displayName: "\u79E9\u5E8F\u4FE1\u4F7F"
+    categoryId: cat
     raceId: cat
-    avatarSprite: {fileID: 1195787060, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
-    roleSprite: {fileID: 1098830404, guid: f99e9a6a31e9c75409fdfe042c8dcd4c, type: 3}
-    avatarSpriteKey: Enemy Troop UI_6
-    roleSpriteKey: Eternal follow AP_0
-    star: 2
-    prefabKey: Eternal follow
+    avatarSprite: {fileID: -1131455635, guid: 147ae3b2e0075d841afc689f3977ad99, type: 3}
+    roleSprite: {fileID: -1131455635, guid: 147ae3b2e0075d841afc689f3977ad99, type: 3}
+    avatarSpriteKey: Messenger of order AP_0
+    roleSpriteKey: Messenger of order AP_0
+    star: 7
+    prefabKey: Messenger of order
     repelText: 
     quantityText: 
     scopeText: 
     timeText: 
     weightText: 
     coinText: 
-    explainText: 
+    explainText: "\u732B\u65CF\u5927\u672C\u8425\u5347\u5230 3 \u7EA7\u540E\u53EF\u53EC\u5524\uFF0C\u6BCF\u5C40\u4E00\u6B21\u3002\u653B\u51FB\u65F6\u5E03\u4E0B\u4E24\u7247\u9886\u57DF\uFF1A\u653B\u51FB\u9886\u57DF\u60E9\u7F5A\u53D1\u8D77\u653B\u51FB\u7684\u654C\u4EBA\u5E76\u65BD\u52A0\u5BD2\u51B7\uFF0C\u79FB\u52A8\u9886\u57DF\u4F7F\u79FB\u52A8\u7684\u654C\u4EBA\u9EBB\u75F9\u3002"
+  - id: spell.brick_slam
+    cardKind: 2
+    detailText: "\u51B7\u5374  3 \u79D2\n\u6D88\u8017  25 \u91D1\u5E01\n\u98DE\u884C 
+      0.36 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u4E00\u677F\u7816"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: dc07b36bb13a4e80be8acdef84416db2, type: 3}
+    roleSprite: {fileID: 21300000, guid: dc07b36bb13a4e80be8acdef84416db2, type: 3}
+    avatarSpriteKey: Brick Slam Icon
+    roleSpriteKey: Brick Slam Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u677F\u7816\u843D\u5730\u788E\u88C2\uFF0C\u4E2D\u5FC3\u9020\u6210
+      18 \u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\uFF0C\u5468\u56F4\u9020\u6210
+      9 \u70B9\uFF0C\u5E76\u8F7B\u5FAE\u51FB\u9000\u8F7B\u578B\u654C\u4EBA\u3002"
+  - id: spell.Unstable ore Magic
+    cardKind: 2
+    detailText: "\u51B7\u5374  5 \u79D2\n\u6D88\u8017  100 \u91D1\u5E01\n\u98DE\u884C 
+      0.6 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u4E0D\u7A33\u5B9A\u77FF\u77F3"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 0d778cb7225e4c53ae7e72406ef69214, type: 3}
+    roleSprite: {fileID: 21300000, guid: 0d778cb7225e4c53ae7e72406ef69214, type: 3}
+    avatarSpriteKey: Ore Relic
+    roleSpriteKey: Ore Relic
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u6CBF\u629B\u7269\u7EBF\u63B7\u51FA\u77FF\u77F3\uFF0C\u843D\u5730\u65F6\u7206\u70B8\uFF0C\u5BF9\u5468\u56F4\u654C\u4EBA\u9020\u6210\u4F24\u5BB3\u4E0E\u51FB\u9000\u3002"
+  - id: status.TraumaDebuff
+    cardKind: 1
+    detailText: "\u6301\u7EED\u9020\u6210\u76F4\u63A5\u4F24\u5BB3\uFF0C\u5B58\u7EED\u5C42\u6570\u8D8A\u591A\uFF0C\u6BCF\u6B21\u7ED3\u7B97\u7684\u603B\u4F24\u5BB3\u8D8A\u9AD8\u3002"
+    statusPreview: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
+    displayName: "\u521B\u4F24"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
+    roleSprite: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5404\u5C42\u72EC\u7ACB\u5230\u671F\uFF0C\u4F24\u5BB3\u548C\u6301\u7EED\u65F6\u95F4\u7531\u65BD\u52A0\u8005\u51B3\u5B9A\u3002"
+  - id: status.CourageBuff
+    cardKind: 1
+    detailText: "\u6309\u6BD4\u4F8B\u51CF\u514D\u6700\u7EC8\u4F24\u5BB3\uFF0C\u57FA\u7840\u6BCF\u5C42\u51CF\u514D
+      3%\u3002"
+    statusPreview: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
+    displayName: "\u52C7\u6C14"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
+    roleSprite: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u591A\u5C42\u51CF\u514D\u76F8\u52A0\uFF0C\u6700\u9AD8\u53EF\u8FBE
+      100%\u3002"
+  - id: spell.hundred_years_ice
+    cardKind: 2
+    detailText: "\u51B7\u5374  8 \u79D2\n\u6D88\u8017  100 \u91D1\u5E01\n\u6301\u7EED 
+      5 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u5343\u5E74\u8001\u51B0"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 5710262c818b4300a0c58c99bfdbca13, type: 3}
+    roleSprite: {fileID: 21300000, guid: 5710262c818b4300a0c58c99bfdbca13, type: 3}
+    avatarSpriteKey: Ice Relic
+    roleSpriteKey: Ice Relic
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5728\u843D\u70B9\u91CA\u653E\u5BD2\u6C14\uFF0C\u6301\u7EED\u7ED9\u8303\u56F4\u5185\u654C\u4EBA\u65BD\u52A0\u5BD2\u51B7\uFF0C\u53E0\u6EE1\u5341\u5C42\u65F6\u51BB\u7ED3\u3002"
+  - id: status.SuckBloodBuff
+    cardKind: 1
+    detailText: "\u83B7\u5F97\u989D\u5916\u7684\u4F24\u5BB3\u5438\u8840\u6BD4\u4F8B\uFF0C\u6BCF\u5C42\u589E\u52A0
+      10%\u3002"
+    statusPreview: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
+    displayName: "\u5438\u8840"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
+    roleSprite: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5355\u5C42\u6301\u7EED 10 \u79D2\uFF0C\u56DE\u590D\u91CF\u968F\u4F24\u5BB3\u53D8\u5316\u3002"
+  - id: spell.Broom cat magic
+    cardKind: 2
+    detailText: "\u51B7\u5374  5 \u79D2\n\u6D88\u8017  100 \u91D1\u5E01\n\u65BD\u653E 
+      0.68 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u56DE\u65CB\u98CE\u5E1A"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 7a54416b58844d47bf4263f89e6aee43, type: 3}
+    roleSprite: {fileID: 21300000, guid: 7a54416b58844d47bf4263f89e6aee43, type: 3}
+    avatarSpriteKey: Broom Relic
+    roleSpriteKey: Broom Relic
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u98DE\u5E1A\u7ED5\u843D\u70B9\u8FDE\u626B\u4E09\u6B21\uFF0C\u6BCF\u6B21\u5BF9\u5468\u56F4\u654C\u4EBA\u9020\u6210\u9B54\u6CD5\u4F24\u5BB3\u5E76\u65BD\u52A0\u8F7B\u5FAE\u51FB\u9000\u3002"
+  - id: status.ResoluteBuff
+    cardKind: 1
+    detailText: "\u53D7\u5230\u4F24\u5BB3\u65F6\u6D88\u8017\u4E00\u5C42\uFF0C\u5C06\u8BE5\u6B21\u4F24\u5BB3\u964D\u81F3
+      1 \u70B9\uFF0C\u5E76\u62B5\u6321\u51FB\u9000\u3002"
+    statusPreview: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
+    displayName: "\u575A\u6BC5"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
+    roleSprite: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u6BCF\u4E00\u5C42\u63D0\u4F9B\u4E00\u6B21\u683C\u6321\u673A\u4F1A\u3002"
+  - id: spell.meteor_fall
+    cardKind: 2
+    detailText: "\u51B7\u5374  30 \u79D2\n\u6D88\u8017  250 \u91D1\u5E01\n\u98DE\u884C 
+      0.82 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u5929\u9668"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 4de2659e4ea347e2b361a46cc8185543, type: 3}
+    roleSprite: {fileID: 21300000, guid: 4de2659e4ea347e2b361a46cc8185543, type: 3}
+    avatarSpriteKey: Meteor Fall Icon
+    roleSpriteKey: Meteor Fall Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u9668\u77F3\u4ECE\u5DE6\u4E0A\u65B9\u659C\u7838\u843D\u70B9\uFF0C\u706B\u6D6A\u8D34\u5730\u6269\u6563\u3002\u4E2D\u5FC3\u654C\u4EBA\u53D7\u5230\u9AD8\u989D\u9B54\u6CD5\u4F24\u5BB3\uFF0C\u5916\u56F4\u654C\u4EBA\u53D7\u4F24\uFF0C\u8F7B\u578B\u654C\u4EBA\u88AB\u5411\u5916\u9707\u98DE\u3002"
+  - id: spell.last_minecart
+    cardKind: 2
+    detailText: "\u51B7\u5374  13 \u79D2\n\u6D88\u8017  100 \u91D1\u5E01\n\u98DE\u884C 
+      0.84 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u5931\u63A7\u7684\u672B\u73ED\u77FF\u8F66"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: a6b3c24c34224720a1353106380fdbf4, type: 3}
+    roleSprite: {fileID: 21300000, guid: a6b3c24c34224720a1353106380fdbf4, type: 3}
+    avatarSpriteKey: Last Minecart Icon
+    roleSpriteKey: Last Minecart Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u77FF\u8F66\u6CBF\u94FA\u597D\u7684\u8F68\u9053\u51B2\u5411\u843D\u70B9\uFF0C\u649E\u4F24\u6CBF\u9014\u654C\u4EBA\u5E76\u94F2\u8D77\u6700\u591A\u56DB\u540D\u8F7B\u578B\u654C\u4EBA\u3002\u6025\u505C\u540E\u629B\u51FA\u7D2B\u6C34\u6676\u548C\u4E58\u5458\uFF0C\u5BF9\u524D\u65B9\u6247\u5F62\u533A\u57DF\u9020\u6210\u9B54\u6CD5\u4F24\u5BB3\u3002"
+  - id: spell.magic_energy_sing
+    cardKind: 2
+    detailText: "\u51B7\u5374  12 \u79D2\n\u6D88\u8017  400 \u91D1\u5E01\n\u65BD\u653E 
+      0.68 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u5947\u5F02\u77FF\u77F3"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 518e22fb82f747279f762d9bbf4aa7a6, type: 3}
+    roleSprite: {fileID: 21300000, guid: 518e22fb82f747279f762d9bbf4aa7a6, type: 3}
+    avatarSpriteKey: Energy Relic
+    roleSpriteKey: Energy Relic
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5728\u843D\u70B9\u79EF\u805A\u80FD\u91CF\u540E\u7206\u53D1\uFF0C\u5BF9\u8303\u56F4\u5185\u654C\u4EBA\u9020\u6210\u9B54\u6CD5\u4F24\u5BB3\u4E0E\u51FB\u9000\u3002"
+  - id: status.FalseLifeBuff
+    cardKind: 1
+    detailText: "\u81F4\u547D\u4F24\u89E6\u53D1\u65F6\u6062\u590D\u90E8\u5206\u751F\u547D\uFF0C\u968F\u540E\u751F\u547D\u6301\u7EED\u6D41\u5931\u3002"
+    statusPreview: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
+    displayName: "\u5984\u4E1A\u4E4B\u529B"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
+    roleSprite: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u89E6\u53D1\u65F6\u7684\u5C42\u6570\u51B3\u5B9A\u751F\u547D\u6D41\u5931\u9636\u6BB5\u7684\u65F6\u957F\u3002"
+  - id: status.ColdDebuff
+    cardKind: 1
+    detailText: "\u964D\u4F4E\u79FB\u52A8\u901F\u5EA6\uFF0C\u53E0\u6EE1\u5341\u5C42\u65F6\u51BB\u7ED3\u76EE\u6807\u3002"
+    statusPreview: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
+    displayName: "\u5BD2\u51B7"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
+    roleSprite: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5C42\u6570\u4F4E\u4E8E\u51BB\u7ED3\u95E8\u69DB\u540E\u89E3\u9664\u51BB\u7ED3\u3002"
+  - id: status.GiantBuff
+    cardKind: 1
+    detailText: "\u4F53\u578B\u548C\u6700\u5927\u751F\u547D\u589E\u52A0\uFF0C\u540C\u65F6\u83B7\u5F97\u6297\u51FB\u9000\u80FD\u529B\u3002"
+    statusPreview: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
+    displayName: "\u5DE8\u5316"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
+    roleSprite: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u589E\u52A0\u7684\u751F\u547D\u4F1A\u968F\u5BF9\u5E94\u7684\u5DE8\u5316\u5C42\u4E00\u540C\u6D88\u9000\u3002"
+  - id: spell.huge_cheese_magic
+    cardKind: 2
+    detailText: "\u51B7\u5374  0.3 \u79D2\n\u6D88\u8017  100 \u91D1\u5E01\n\u65BD\u653E 
+      0.68 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u5DE8\u5316\u5976\u916A"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 2323f8edbbbd46a9965f07d2c1a252b8, type: 3}
+    roleSprite: {fileID: 21300000, guid: 2323f8edbbbd46a9965f07d2c1a252b8, type: 3}
+    avatarSpriteKey: Cheese Relic
+    roleSpriteKey: Cheese Relic
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u628A\u5DE8\u5316\u5976\u916A\u5206\u7ED9\u843D\u70B9\u9644\u8FD1\u7684\u53CB\u519B\uFF0C\u83B7\u5F97\u5DE8\u5316\u7684\u5355\u4F4D\u4F53\u578B\u53D8\u5927\uFF0C\u6700\u5927\u751F\u547D\u4E0E\u6297\u51FB\u9000\u80FD\u529B\u63D0\u5347\u3002"
+  - id: status.AngerBuff
+    cardKind: 1
+    detailText: "\u63D0\u9AD8\u8F93\u51FA\u4F24\u5BB3\u548C\u66B4\u51FB\u6982\u7387\uFF0C\u540C\u65F6\u589E\u52A0\u81EA\u8EAB\u627F\u53D7\u7684\u4F24\u5BB3\u3002"
+    statusPreview: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
+    displayName: "\u6124\u6012"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
+    roleSprite: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u6124\u6012\u7531\u8F6E\u5ED3\u5411\u5185\u67D3\u7EA2\u5E76\u663E\u51FA\u8840\u4E1D\u88C2\u7EB9\u3002\u5C42\u6570\u8D8A\u9AD8\uFF0C\u989C\u8272\u8D8A\u6DF1\u3002\u66B4\u51FB\u9020\u6210\u53CC\u500D\u4F24\u5BB3\uFF0C\u989D\u5916\u53D7\u4F24\u98CE\u9669\u4E5F\u968F\u5C42\u6570\u589E\u52A0\u3002"
+  - id: status.ArmorBuff
+    cardKind: 1
+    detailText: "\u6BCF\u5C42\u62A4\u7532\u62B5\u6D88\u56FA\u5B9A\u4F24\u5BB3\uFF0C\u57FA\u7840\u4E3A
+      10 \u70B9\u3002"
+    statusPreview: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
+    displayName: "\u62A4\u7532"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
+    roleSprite: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u591A\u5C42\u62A4\u7532\u76F8\u52A0\uFF0C\u5728\u6BD4\u4F8B\u4FEE\u6B63\u4E4B\u540E\u7ED3\u7B97\u3002"
+  - id: spell.shield_spell
+    cardKind: 2
+    detailText: "\u51B7\u5374  24 \u79D2\n\u6D88\u8017  150 \u91D1\u5E01\n\u6301\u7EED 
+      10 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u62A4\u76FE\u672F"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 16a2db51e5df4f9c82b0f04d4497d244, type: 3}
+    roleSprite: {fileID: 21300000, guid: 16a2db51e5df4f9c82b0f04d4497d244, type: 3}
+    avatarSpriteKey: Shield Icon
+    roleSpriteKey: Shield Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u62D6\u5230\u4E00\u540D\u53CB\u519B\u6216\u5DE5\u7A0B\u5E08\u8EAB\u4E0A\uFF0C\u4F7F\u5176\u65E0\u654C10\u79D2\u3002\u6301\u7EED\u671F\u95F4\u53EF\u62B5\u6321\u4EFB\u610F\u6B21\u6570\u7684\u653B\u51FB\u3002"
+  - id: spell.crowbar
+    cardKind: 2
+    detailText: "\u51B7\u5374  5 \u79D2\n\u6D88\u8017  100 \u91D1\u5E01\n\u98DE\u884C 
+      0.6 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u64AC\u68CD"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 1ebab16f4f304b17ab5b870c7722e8fc, type: 3}
+    roleSprite: {fileID: 21300000, guid: 1ebab16f4f304b17ab5b870c7722e8fc, type: 3}
+    avatarSpriteKey: Crowbar Relic
+    roleSpriteKey: Crowbar Relic
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u65CB\u8F6C\u7740\u63B7\u51FA\u64AC\u68CD\uFF0C\u51FB\u4E2D\u654C\u4EBA\u65F6\u9020\u6210\u4F24\u5BB3\u5E76\u5C06\u5176\u51FB\u9000\u3002"
+  - id: status.AttackHealBuff
+    cardKind: 1
+    detailText: "\u6BCF\u6B21\u653B\u51FB\u4E3A\u81EA\u8EAB\u6062\u590D\u751F\u547D\uFF0C\u6BCF\u5C42\u63D0\u4F9B
+      10 \u70B9\u56DE\u590D\u3002"
+    statusPreview: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
+    displayName: "\u653B\u51FB\u56DE\u8840"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
+    roleSprite: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5355\u5C42\u6301\u7EED 10 \u79D2\uFF0C\u53EF\u53E0\u52A0\u3002"
+  - id: spell.Omniscient magic
+    cardKind: 2
+    detailText: "\u51B7\u5374 18 \u79D2\n\u6D88\u8017 100 \u91D1\u5E01\n\u523B\u753B
+      2.5 \u79D2\n\u6301\u7EED 9 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u8D6B\u94CE\u6069 \xB7 \u8D64\u7089\u6CD5\u9635"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: a66942b32e094e59b2ff3c1db7e05fb5, type: 3}
+    roleSprite: {fileID: 21300000, guid: a66942b32e094e59b2ff3c1db7e05fb5, type: 3}
+    avatarSpriteKey: Hedorn Sigil Icon
+    roleSpriteKey: Hedorn Sigil Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5168\u77E5\u8005\u4E13\u5C5E\u3002\u6CD5\u9635\u81EA\u5185\u5411\u5916\u523B\u753B\u5E76\u8F6C\u52A8\uFF0C2.5
+      \u79D2\u663E\u5F62\uFF0C\u5171\u6301\u7EED 9 \u79D2\u3002\u8303\u56F4\u5185\u53CC\u65B9\u5175\u79CD\u5316\u4E3A\u9ED1\u7EA2\u3001\u773C\u6CDB\u7089\u706B\uFF0C\u5E76\u6BCF\u79D2\u83B7\u5F97\u4E00\u5C42\u6301\u7EED
+      3 \u79D2\u7684\u6124\u6012\u3002"
+  - id: spell.healing_circle
+    cardKind: 2
+    detailText: "\u51B7\u5374  16 \u79D2\n\u6D88\u8017  100 \u91D1\u5E01\n\u6301\u7EED 
+      3 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u6CBB\u7597\u4E4B\u73AF"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: f7e39c7a0c4f4266a0223f318a0f3a00, type: 3}
+    roleSprite: {fileID: 21300000, guid: f7e39c7a0c4f4266a0223f318a0f3a00, type: 3}
+    avatarSpriteKey: Healing Circle Icon
+    roleSpriteKey: Healing Circle Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u62D6\u5230\u5730\u9762\u751F\u6210\u6301\u7EED3\u79D2\u7684\u6CBB\u7597\u5708\u3002\u5708\u5185\u53D7\u4F24\u7684\u53CB\u519B\u6BCF\u79D2\u6062\u590D20\u70B9\u751F\u547D\uFF0C\u79BB\u5F00\u8303\u56F4\u4FBF\u505C\u6B62\u56DE\u8840\u3002"
+  - id: status.ConcentratedBuff
+    cardKind: 1
+    detailText: "\u4F53\u578B\u7F29\u5C0F\uFF0C\u653B\u51FB\u529B\u63D0\u5347\uFF0C\u57FA\u7840\u6BCF\u5C42\u53D8\u5316
+      7%\u3002"
+    statusPreview: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
+    displayName: "\u6D53\u7F29"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
+    roleSprite: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u591A\u5C42\u52A0\u6210\u76F8\u52A0\uFF0C\u9632\u5FA1\u9B54\u6CD5\u7B49\u7EA7\u5F71\u54CD\u5F3A\u5EA6\u3002"
+  - id: spell.fireball
+    cardKind: 2
+    detailText: "\u51B7\u5374  7 \u79D2\n\u6D88\u8017  70 \u91D1\u5E01\n\u98DE\u884C 
+      0.82 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u706B\u7403\u672F"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 9420c50ad8d94a1f831e77c964f5b60f, type: 3}
+    roleSprite: {fileID: 21300000, guid: 9420c50ad8d94a1f831e77c964f5b60f, type: 3}
+    avatarSpriteKey: Fireball Icon
+    roleSpriteKey: Fireball Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u62D6\u52A8\u7784\u51C6\u540E\u5C04\u51FA\u4E00\u9897\u5C0F\u706B\u7403\uFF0C\u5728\u78B0\u5230\u7B2C\u4E00\u4E2A\u654C\u5175\u65F6\u70B8\u5F00\uFF0C\u9020\u6210\u4E00\u6B21\u9B54\u6CD5\u4F24\u5BB3\u3002"
+  - id: status.RageBuff
+    cardKind: 1
+    detailText: "\u540C\u65F6\u52A0\u5FEB\u653B\u51FB\u548C\u79FB\u52A8\uFF0C\u57FA\u7840\u6BCF\u5C42\u63D0\u9AD8
+      6%\u3002"
+    statusPreview: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
+    displayName: "\u72C2\u66B4"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
+    roleSprite: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u6BCF\u5C42\u5355\u72EC\u8BA1\u65F6\uFF0C\u653B\u51FB\u9B54\u6CD5\u7B49\u7EA7\u4F1A\u63D0\u9AD8\u52A0\u6210\u3002"
+  - id: status.FearDebuff
+    cardKind: 1
+    detailText: "\u5355\u4F4D\u505C\u6B62\u7D22\u654C\u548C\u653B\u51FB\uFF0C\u5411\u968F\u673A\u65B9\u5411\u9003\u8DD1\u3002"
+    statusPreview: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
+    displayName: "\u754F\u60E7"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
+    roleSprite: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5C42\u6570\u72EC\u7ACB\u8BA1\u65F6\uFF0C\u6700\u540E\u4E00\u5C42\u7ED3\u675F\u540E\u6062\u590D\u884C\u52A8\u3002"
+  - id: status.BlindDebuff
+    cardKind: 1
+    detailText: "\u653B\u51FB\u53EF\u80FD\u843D\u7A7A\u3002\u672A\u547D\u4E2D\u65F6\uFF0C\u4F24\u5BB3\u548C\u51FB\u9000\u5747\u4E0D\u751F\u6548\u3002"
+    statusPreview: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
+    displayName: "\u76EE\u76F2"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
+    roleSprite: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u524D\u516B\u5C42\u9010\u5C42\u9012\u51CF\uFF0C\u5408\u8BA1\u6700\u9AD8
+      36% \u672A\u547D\u4E2D\u7387\u3002"
+  - id: status.PreciseBuff
+    cardKind: 1
+    detailText: "\u63D0\u9AD8\u653B\u51FB\u901F\u5EA6\uFF0C\u57FA\u7840\u6BCF\u5C42\u63D0\u9AD8
+      5%\u3002"
+    statusPreview: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
+    displayName: "\u7CBE\u51C6"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
+    roleSprite: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u6BCF\u5C42\u5355\u72EC\u8BA1\u65F6\uFF0C\u653B\u51FB\u9B54\u6CD5\u7B49\u7EA7\u4F1A\u63D0\u9AD8\u52A0\u6210\u3002"
+  - id: status.CrystallizationDebuff
+    cardKind: 1
+    detailText: "\u79FB\u52A8\u901F\u5EA6\u51CF\u534A\uFF0C\u6301\u7EED\u671F\u95F4\u989D\u5916\u5177\u6709\u5EFA\u7B51\u7C7B\u578B\u3002"
+    statusPreview: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
+    displayName: "\u7ED3\u6676"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
+    roleSprite: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u7ED3\u6676\u89E3\u9664\u540E\u6062\u590D\u539F\u672C\u7684\u5355\u4F4D\u7C7B\u578B\u3002"
+  - id: spell.Kende magic
+    cardKind: 2
+    detailText: "\u51B7\u5374 18 \u79D2\n\u6D88\u8017 100 \u91D1\u5E01\n\u523B\u753B
+      2.5 \u79D2\n\u6301\u7EED 9 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u5580\u6D1B\u5F25 \xB7 \u5012\u51A0\u6CD5\u9635"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 4ef3f0b53cc74fe5a934875a3220b483, type: 3}
+    roleSprite: {fileID: 21300000, guid: 4ef3f0b53cc74fe5a934875a3220b483, type: 3}
+    avatarSpriteKey: Kalomi Sigil Icon
+    roleSpriteKey: Kalomi Sigil Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u80AF\u5FB7\u4E13\u5C5E\u3002\u6CD5\u9635\u81EA\u5185\u5411\u5916\u523B\u753B\u5E76\u8F6C\u52A8\uFF0C2.5
+      \u79D2\u663E\u5F62\uFF0C\u5171\u6301\u7EED 9 \u79D2\u3002\u8303\u56F4\u5185\u654C\u65B9\u5175\u79CD\u5916\u5F62\u5931\u5E8F\uFF0C\u653B\u51FB\u989D\u5916\u6709
+      30% \u6982\u7387\u843D\u7A7A\u3002\u547D\u4E2D\u540E\uFF0C\u57FA\u7840\u4F24\u5BB3\u5728
+      1 \u5230\u539F\u503C\u7684\u4E24\u500D\u4E4B\u95F4\u968F\u673A\u53D6\u503C\u3002"
+  - id: spell.Limitless Current
+    cardKind: 2
+    detailText: "\u51B7\u5374 5 \u79D2\n\u6D88\u8017 100 \u91D1\u5E01\n\u6BCF\u5C42\u6301\u7EED 12 \u79D2\n\u6700\u591A\u53E0\u52A0 3 \u5C42\n\u6BCF\u5C42\u7535\u51FB\u95F4\u9694 1 \u79D2\n\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3 20"
+    statusPreview: {fileID: 0}
+    displayName: "\u6CD5\u529B\u65E0\u8FB9"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 83e62b1df824c46409451595ddd4a5dd, type: 3}
+    roleSprite: {fileID: 21300000, guid: 83e62b1df824c46409451595ddd4a5dd, type: 3}
+    avatarSpriteKey: Limitless Current Icon
+    roleSpriteKey: Limitless Current Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u6BCF\u6B21\u65BD\u6CD5\u90FD\u4F1A\u5927\u7B11\u5E76\u83B7\u5F97\u4E00\u5708\u96F7\u7535\u3002\u6BCF\u5C42\u72EC\u7ACB\u8BA1\u65F6\uFF0C\u6BCF\u79D2\u968F\u673A\u7535\u51FB 3.6 \u8303\u56F4\u5185\u4E00\u540D\u654C\u519B\uFF0C\u9020\u6210\u6CD5\u672F\u4F24\u5BB3\u548C 0.5 \u79D2\u9EBB\u75F9\uFF0C\u547D\u4E2D\u65F6\u6709 25% \u6982\u7387\u6B22\u547C\u3002\u6EE1\u5C42\u65F6\u518D\u65BD\u653E\u4F1A\u66FF\u6362\u6700\u65E9\u5230\u671F\u7684\u4E00\u5C42\u3002"
+  - id: spell.dancing_statue_magic
+    cardKind: 2
+    detailText: "\u51B7\u5374  8 \u79D2\n\u6D88\u8017  100 \u91D1\u5E01\n\u6301\u7EED 
+      5 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u821E\u52A8\u96D5\u50CF"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: ae46ef6dec41445cbeb9ba1c277a5275, type: 3}
+    roleSprite: {fileID: 21300000, guid: ae46ef6dec41445cbeb9ba1c277a5275, type: 3}
+    avatarSpriteKey: Statue Relic
+    roleSpriteKey: Statue Relic
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5728\u843D\u70B9\u53EC\u51FA\u821E\u52A8\u7684\u96D5\u50CF\uFF0C\u5468\u671F\u6027\u9EBB\u75F9\u9644\u8FD1\u654C\u4EBA\uFF0C\u6253\u65AD\u5176\u884C\u52A8\u3002"
+  - id: spell.entangling_roots
+    cardKind: 2
+    detailText: "\u51B7\u5374  24 \u79D2\n\u6D88\u8017  150 \u91D1\u5E01\n\u6301\u7EED 
+      10 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u8303\u56F4\u7F20\u7ED5\u672F"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: bb9263d8550b4ce381fc5e950ecb3cfc, type: 3}
+    roleSprite: {fileID: 21300000, guid: bb9263d8550b4ce381fc5e950ecb3cfc, type: 3}
+    avatarSpriteKey: Entangling Roots Icon
+    roleSpriteKey: Entangling Roots Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u62D6\u5230\u5730\u9762\uFF0C\u5B9A\u4F4F\u843D\u70B9\u8303\u56F4\u5185\u7684\u6240\u6709\u654C\u517510\u79D2\uFF0C\u6BCF\u79D2\u9020\u621012\u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\u3002\u88AB\u7F20\u7ED5\u7684\u654C\u5175\u4ECD\u80FD\u653B\u51FB\u3002"
+  - id: spell.Bababoyi magic
+    cardKind: 2
+    detailText: "\u51B7\u5374  10 \u79D2\n\u6D88\u8017  350 \u91D1\u5E01\n\u65BD\u653E 
+      0.68 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u843D\u94C6\u91CD\u9524"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 89126f99645342bbb2dbe00ffae4a6e9, type: 3}
+    roleSprite: {fileID: 21300000, guid: 89126f99645342bbb2dbe00ffae4a6e9, type: 3}
+    avatarSpriteKey: Rivet Relic
+    roleSpriteKey: Rivet Relic
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u91CD\u9524\u4ECE\u843D\u70B9\u4E0A\u65B9\u7838\u4E0B\uFF0C\u9020\u6210\u4E00\u6B21\u9B54\u6CD5\u4F24\u5BB3\u5E76\u5411\u5916\u51FB\u9000\u654C\u4EBA\u3002"
+  - id: status.FalsePowerBuff
+    cardKind: 1
+    detailText: "\u63D0\u9AD8\u653B\u51FB\u7684\u51FB\u9000\u5F3A\u5EA6\uFF0C\u57FA\u7840\u6BCF\u5C42\u589E\u52A0
+      1 \u70B9\u3002"
+    statusPreview: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
+    displayName: "\u865A\u5047\u529B\u91CF"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
+    roleSprite: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5404\u5C42\u72EC\u7ACB\u8BA1\u65F6\uFF0C\u653B\u51FB\u9B54\u6CD5\u7B49\u7EA7\u5F71\u54CD\u5F3A\u5EA6\u3002"
+  - id: status.PhantomNightmareBuff
+    cardKind: 1
+    detailText: "\u83B7\u5F97\u989D\u5916\u5438\u8840\uFF0C\u57FA\u7840\u6BCF\u5C42\u589E\u52A0
+      3%\u3002"
+    statusPreview: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
+    displayName: "\u865A\u9B47\u4E4B\u529B"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
+    roleSprite: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5404\u5C42\u52A0\u6210\u76F8\u52A0\uFF0C\u9632\u5FA1\u9B54\u6CD5\u7B49\u7EA7\u5F71\u54CD\u5F3A\u5EA6\u3002"
+  - id: spell.chain_lightning
+    cardKind: 2
+    detailText: "\u51B7\u5374  12 \u79D2\n\u6D88\u8017  120 \u91D1\u5E01\n\u98DE\u884C 
+      0.82 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u8FDE\u9501\u95EA\u7535"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: a50791b740854096841dd43500c838e1, type: 3}
+    roleSprite: {fileID: 21300000, guid: a50791b740854096841dd43500c838e1, type: 3}
+    avatarSpriteKey: Chain Lightning Icon
+    roleSpriteKey: Chain Lightning Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u62D6\u5230\u4E00\u540D\u654C\u5175\u8EAB\u4E0A\u677E\u624B\uFF0C\u843D\u96F7\u547D\u4E2D\u540E\u8DF3\u5411\u9644\u8FD1\u6700\u8FD1\u7684\u654C\u5175\u3002\u6700\u591A\u547D\u4E2D\u56DB\u540D\u654C\u5175\uFF0C\u6BCF\u8DF3\u4F24\u5BB3\u9012\u51CF\u3002"
+  - id: status.HeavyWoundDebuff
+    cardKind: 1
+    detailText: "\u653B\u901F\u4E0E\u79FB\u901F\u4E0B\u964D\uFF0C\u66F4\u5BB9\u6613\u88AB\u51FB\u9000\uFF0C\u53D7\u5230\u7684\u6CBB\u7597\u51CF\u534A\u3002"
+    statusPreview: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
+    displayName: "\u91CD\u4F24"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
+    roleSprite: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u751F\u547D\u4F4E\u4E8E 30% \u65F6\u4E5F\u4F1A\u89E6\u53D1\u3002"
+  - id: status.ThunderstormParalysisDebuff
+    cardKind: 1
+    detailText: "\u96F7\u66B4\u732B\u7ED3\u675F\u96F7\u9706\u6A21\u5F0F\u540E\u6682\u65F6\u65E0\u6CD5\u79FB\u52A8\u6216\u884C\u52A8\u3002"
+    statusPreview: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
+    displayName: "\u96F7\u66B4\u9EBB\u75F9"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
+    roleSprite: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u8BE5\u53D8\u4F53\u9ED8\u8BA4\u6301\u7EED 3 \u79D2\u3002"
+  - id: status.TransientAshBuff
+    cardKind: 1
+    detailText: "\u6682\u65F6\u63D0\u9AD8\u6700\u5927\u751F\u547D\uFF0C\u5E76\u7ACB\u5373\u8865\u4E0A\u65B0\u589E\u7684\u751F\u547D\u503C\u3002"
+    statusPreview: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
+    displayName: "\u987B\u81FE\u4E4B\u70EC"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
+    roleSprite: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u4E34\u65F6\u751F\u547D\u88AB\u6253\u5149\u65F6\uFF0C\u5269\u4F59\u5C42\u6570\u4E00\u8D77\u6D88\u5931\u3002"
+  - id: status.DecadentDebuff
+    cardKind: 1
+    detailText: "\u964D\u4F4E\u653B\u51FB\u529B\uFF0C\u8D8A\u9760\u540E\u7684\u5C42\u6570\u63D0\u4F9B\u7684\u989D\u5916\u524A\u5F31\u8D8A\u5C11\u3002"
+    statusPreview: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
+    displayName: "\u9893\u5E9F"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
+    roleSprite: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u5404\u5C42\u72EC\u7ACB\u8BA1\u65F6\uFF0C\u5230\u671F\u65F6\u91CD\u65B0\u8BA1\u7B97\u964D\u5E45\u3002"
+  - id: spell.strange_mine_magic
+    cardKind: 2
+    detailText: "\u51B7\u5374  15 \u79D2\n\u6D88\u8017  300 \u91D1\u5E01\n\u6301\u7EED 
+      5 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u9B54\u80FD\u6CD5\u672F"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 392895bbe9704d398f5a6c946be78a2e, type: 3}
+    roleSprite: {fileID: 21300000, guid: 392895bbe9704d398f5a6c946be78a2e, type: 3}
+    avatarSpriteKey: Mine Relic
+    roleSpriteKey: Mine Relic
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u77FF\u77F3\u6301\u7EED\u7ED9\u8303\u56F4\u5185\u7684\u654C\u4EBA\u53E0\u52A0\u521B\u4F24\uFF0C\u540E\u7EED\u6BCF\u6B21\u521B\u4F24\u7ED3\u7B97\u968F\u5B58\u7EED\u5C42\u6570\u589E\u52A0\u3002"
+  - id: spell.whale_fall
+    cardKind: 2
+    detailText: "\u51B7\u5374  15 \u79D2\n\u6D88\u8017  100 \u91D1\u5E01\n\u98DE\u884C 
+      0.84 \u79D2"
+    statusPreview: {fileID: 0}
+    displayName: "\u9CB8\u843D"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: f38c5aeff52e484797479554426d2135, type: 3}
+    roleSprite: {fileID: 21300000, guid: f38c5aeff52e484797479554426d2135, type: 3}
+    avatarSpriteKey: Whale Fall Icon
+    roleSpriteKey: Whale Fall Icon
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u6309\u4F4F\u5F15\u9CB8\uFF0C\u62D6\u52A8\u80CC\u9CCD\u7784\u51C6\u3002\u677E\u624B\u65F6\u94C1\u9AA8\u9CB8\u6CBF\u9014\u6311\u98DE\u8F7B\u578B\u654C\u4EBA\uFF0C\u9CB8\u5C3E\u968F\u540E\u91CD\u51FB\u843D\u70B9\u3002"
+  - id: status.ParalysisDebuff
+    cardKind: 1
+    detailText: "\u77ED\u6682\u5C01\u9501\u79FB\u52A8\u4E0E\u884C\u52A8\uFF0C\u6301\u7EED
+      0.5 \u79D2\u3002"
+    statusPreview: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
+    displayName: "\u9EBB\u75F9"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
+    roleSprite: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u63A7\u5236\u89E3\u9664\u540E\u6062\u590D\u884C\u52A8\u3002"
+  - id: status.StickyDebuff
+    cardKind: 1
+    detailText: "\u964D\u4F4E\u79FB\u52A8\u901F\u5EA6\u3002\u7B2C\u4E00\u5C42\u51CF\u901F
+      10%\uFF0C\u540E\u7EED\u6BCF\u5C42\u7684\u589E\u91CF\u9012\u51CF\u3002"
+    statusPreview: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
+    displayName: "\u9ECF\u9ECF"
+    categoryId: magic
+    raceId: 
+    avatarSprite: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
+    roleSprite: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u524D\u5341\u5C42\u63D0\u4F9B\u6709\u6548\u51CF\u901F\u3002"
   - id: Family follow
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: Family follow
     categoryId: en
     raceId: cat
@@ -881,12 +1952,15 @@ MonoBehaviour:
     coinText: 
     explainText: 
   - id: Mass-produce mouse
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
     displayName: Mass-produce mouse
     categoryId: en
-    raceId: 
-    avatarSprite: {fileID: -859916271, guid: ba753152b29afb148bc9a950f7117e8c, type: 3}
+    raceId: cat
+    avatarSprite: {fileID: -1876860874, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
     roleSprite: {fileID: -859916271, guid: ba753152b29afb148bc9a950f7117e8c, type: 3}
-    avatarSpriteKey: Mass-produce mouse_7
+    avatarSpriteKey: Enemy Troop UI_7
     roleSpriteKey: Mass-produce mouse_7
     star: 1
     prefabKey: Mass-produce mouse
@@ -897,647 +1971,172 @@ MonoBehaviour:
     weightText: 
     coinText: 
     explainText: 
-  - id: Messenger of order
-    displayName: "\u79E9\u5E8F\u4FE1\u4F7F"
-    categoryId: cat
-    raceId: cat
-    avatarSprite: {fileID: -1131455635, guid: 147ae3b2e0075d841afc689f3977ad99, type: 3}
-    roleSprite: {fileID: -1131455635, guid: 147ae3b2e0075d841afc689f3977ad99, type: 3}
-    avatarSpriteKey: Messenger of order AP_0
-    roleSpriteKey: Messenger of order AP_0
-    star: 7
-    prefabKey: Messenger of order
+  - id: BabaDoctor Believer
+    cardKind: 0
+    detailText: 
+    statusPreview: {fileID: 0}
+    displayName: BabaDoctor Believer
+    categoryId: en
+    raceId: mouse
+    avatarSprite: {fileID: 708522151, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+    roleSprite: {fileID: -1129629126, guid: 4ed0852f1778cea4596ca917f0b4838c, type: 3}
+    avatarSpriteKey: Enemy Troop UI_8
+    roleSpriteKey: BabaDoctor Believer_0
+    star: 2
+    prefabKey: BabaDoctor Believer
     repelText: 
     quantityText: 
     scopeText: 
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u732B\u65CF\u5927\u672C\u8425\u5347\u5230 3 \u7EA7\u540E\u53EF\u53EC\u5524\uFF0C\u6BCF\u5C40\u4E00\u6B21\u3002\u653B\u51FB\u65F6\u5E03\u4E0B\u4E24\u7247\u9886\u57DF\uFF1A\u653B\u51FB\u9886\u57DF\u60E9\u7F5A\u53D1\u8D77\u653B\u51FB\u7684\u654C\u4EBA\u5E76\u65BD\u52A0\u5BD2\u51B7\uFF0C\u79FB\u52A8\u9886\u57DF\u4F7F\u79FB\u52A8\u7684\u654C\u4EBA\u9EBB\u75F9\u3002"
-  - id: "spell.Bababoyi magic"
-    displayName: "落铆重锤"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  10 秒\n消耗  350 金币\n施放  0.68 秒"
-    explainText: "重锤从落点上方砸下，造成一次魔法伤害并向外击退敌人。"
-    avatarSpriteKey: "Rivet Relic"
-    roleSpriteKey: "Rivet Relic"
-    avatarSprite: {fileID: 21300000, guid: 89126f99645342bbb2dbe00ffae4a6e9, type: 3}
-    roleSprite: {fileID: 21300000, guid: 89126f99645342bbb2dbe00ffae4a6e9, type: 3}
+    explainText: 
+  - id: Eternal follow
+    cardKind: 0
+    detailText: 
     statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.brick_slam"
-    displayName: "一板砖"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  12 秒\n消耗  100 金币\n飞行  0.48 秒"
-    explainText: "将板砖砸向指定位置，中心目标承受更高的伤害，轻型敌人会被掀起。"
-    avatarSpriteKey: "Brick Slam Icon"
-    roleSpriteKey: "Brick Slam Icon"
-    avatarSprite: {fileID: 21300000, guid: dc07b36bb13a4e80be8acdef84416db2, type: 3}
-    roleSprite: {fileID: 21300000, guid: dc07b36bb13a4e80be8acdef84416db2, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.Broom cat magic"
-    displayName: "回旋风帚"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  5 秒\n消耗  100 金币\n施放  0.68 秒"
-    explainText: "飞帚绕落点连扫三次，每次对周围敌人造成魔法伤害并施加轻微击退。"
-    avatarSpriteKey: "Broom Relic"
-    roleSpriteKey: "Broom Relic"
-    avatarSprite: {fileID: 21300000, guid: 7a54416b58844d47bf4263f89e6aee43, type: 3}
-    roleSprite: {fileID: 21300000, guid: 7a54416b58844d47bf4263f89e6aee43, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.chain_lightning"
-    displayName: "连锁闪电"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  12 秒\n消耗  120 金币\n飞行  0.82 秒"
-    explainText: "拖到一名敌兵身上松手，落雷命中后跳向附近最近的敌兵。最多命中四名敌兵，每跳伤害递减。"
-    avatarSpriteKey: "Chain Lightning Icon"
-    roleSpriteKey: "Chain Lightning Icon"
-    avatarSprite: {fileID: 21300000, guid: a50791b740854096841dd43500c838e1, type: 3}
-    roleSprite: {fileID: 21300000, guid: a50791b740854096841dd43500c838e1, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.crowbar"
-    displayName: "撬棍"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  5 秒\n消耗  100 金币\n飞行  0.6 秒"
-    explainText: "旋转着掷出撬棍，击中敌人时造成伤害并将其击退。"
-    avatarSpriteKey: "Crowbar Relic"
-    roleSpriteKey: "Crowbar Relic"
-    avatarSprite: {fileID: 21300000, guid: 1ebab16f4f304b17ab5b870c7722e8fc, type: 3}
-    roleSprite: {fileID: 21300000, guid: 1ebab16f4f304b17ab5b870c7722e8fc, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.crystal_axe"
-    displayName: "晶髓巨斧"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  19 秒\n消耗  150 金币\n飞行  0.84 秒"
-    explainText: "巨斧横扫留痕，回挑掀飞，落斧引爆裂缝中的紫晶。带晶痕的敌人承受额外魔法伤害。"
-    avatarSpriteKey: "Crystal Axe Icon"
-    roleSpriteKey: "Crystal Axe Icon"
-    avatarSprite: {fileID: 21300000, guid: 459ee810cd1544bca8f9ccbde92c0dd5, type: 3}
-    roleSprite: {fileID: 21300000, guid: 459ee810cd1544bca8f9ccbde92c0dd5, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.dancing_statue_magic"
-    displayName: "舞动雕像"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  8 秒\n消耗  100 金币\n持续  5 秒"
-    explainText: "在落点召出舞动的雕像，周期性麻痹附近敌人，打断其行动。"
-    avatarSpriteKey: "Statue Relic"
-    roleSpriteKey: "Statue Relic"
-    avatarSprite: {fileID: 21300000, guid: ae46ef6dec41445cbeb9ba1c277a5275, type: 3}
-    roleSprite: {fileID: 21300000, guid: ae46ef6dec41445cbeb9ba1c277a5275, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.ember_wheel"
-    displayName: "赤金火轮"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  12 秒\n消耗  110 金币\n飞行  1.25 秒"
-    explainText: "召出贴地滚行的赤金火轮，沿途各造成一次魔法伤害，并撞开轻型敌人。"
-    avatarSpriteKey: "Ember Wheel Icon"
-    roleSpriteKey: "Ember Wheel Icon"
-    avatarSprite: {fileID: 21300000, guid: 1a0b51fb26004c17aeb918eb4970b8ba, type: 3}
-    roleSprite: {fileID: 21300000, guid: 1a0b51fb26004c17aeb918eb4970b8ba, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.entangling_roots"
-    displayName: "范围缠绕术"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  24 秒\n消耗  150 金币\n持续  10 秒"
-    explainText: "拖到地面，定住落点范围内的所有敌兵10秒，每秒造成12点基础魔法伤害。被缠绕的敌兵仍能攻击。"
-    avatarSpriteKey: "Entangling Roots Icon"
-    roleSpriteKey: "Entangling Roots Icon"
-    avatarSprite: {fileID: 21300000, guid: bb9263d8550b4ce381fc5e950ecb3cfc, type: 3}
-    roleSprite: {fileID: 21300000, guid: bb9263d8550b4ce381fc5e950ecb3cfc, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.fireball"
-    displayName: "火球术"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  7 秒\n消耗  70 金币\n飞行  0.82 秒"
-    explainText: "拖动瞄准后射出一颗小火球，在碰到第一个敌兵时炸开，造成一次魔法伤害。"
-    avatarSpriteKey: "Fireball Icon"
-    roleSpriteKey: "Fireball Icon"
-    avatarSprite: {fileID: 21300000, guid: 9420c50ad8d94a1f831e77c964f5b60f, type: 3}
-    roleSprite: {fileID: 21300000, guid: 9420c50ad8d94a1f831e77c964f5b60f, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.healing_circle"
-    displayName: "治疗之环"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  16 秒\n消耗  100 金币\n持续  3 秒"
-    explainText: "拖到地面生成持续3秒的治疗圈。圈内受伤的友军每秒恢复20点生命，离开范围便停止回血。"
-    avatarSpriteKey: "Healing Circle Icon"
-    roleSpriteKey: "Healing Circle Icon"
-    avatarSprite: {fileID: 21300000, guid: f7e39c7a0c4f4266a0223f318a0f3a00, type: 3}
-    roleSprite: {fileID: 21300000, guid: f7e39c7a0c4f4266a0223f318a0f3a00, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.huge_cheese_magic"
-    displayName: "巨化奶酪"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  0.3 秒\n消耗  100 金币\n施放  0.68 秒"
-    explainText: "把巨化奶酪分给落点附近的友军，获得巨化的单位体型变大，最大生命与抗击退能力提升。"
-    avatarSpriteKey: "Cheese Relic"
-    roleSpriteKey: "Cheese Relic"
-    avatarSprite: {fileID: 21300000, guid: 2323f8edbbbd46a9965f07d2c1a252b8, type: 3}
-    roleSprite: {fileID: 21300000, guid: 2323f8edbbbd46a9965f07d2c1a252b8, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.hundred_years_ice"
-    displayName: "千年老冰"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  8 秒\n消耗  100 金币\n持续  5 秒"
-    explainText: "在落点释放寒气，持续给范围内敌人施加寒冷，叠满十层时冻结。"
-    avatarSpriteKey: "Ice Relic"
-    roleSpriteKey: "Ice Relic"
-    avatarSprite: {fileID: 21300000, guid: 5710262c818b4300a0c58c99bfdbca13, type: 3}
-    roleSprite: {fileID: 21300000, guid: 5710262c818b4300a0c58c99bfdbca13, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.Kende magic"
-    displayName: "翻炉焰潮"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  5 秒\n消耗  100 金币\n施放  0.68 秒"
-    explainText: "炉盖弹开，接连喷出两股火浪，对落点周围的敌人造成魔法伤害。"
-    avatarSpriteKey: "Kende Relic"
-    roleSpriteKey: "Kende Relic"
-    avatarSprite: {fileID: 21300000, guid: 83f00276e93748a881e252cb816d17d7, type: 3}
-    roleSprite: {fileID: 21300000, guid: 83f00276e93748a881e252cb816d17d7, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.last_minecart"
-    displayName: "失控的末班矿车"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  13 秒\n消耗  100 金币\n飞行  0.84 秒"
-    explainText: "矿车沿铺好的轨道冲向落点，撞伤沿途敌人并铲起最多四名轻型敌人。急停后抛出紫水晶和乘员，对前方扇形区域造成魔法伤害。"
-    avatarSpriteKey: "Last Minecart Icon"
-    roleSpriteKey: "Last Minecart Icon"
-    avatarSprite: {fileID: 21300000, guid: a6b3c24c34224720a1353106380fdbf4, type: 3}
-    roleSprite: {fileID: 21300000, guid: a6b3c24c34224720a1353106380fdbf4, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.magic_energy_sing"
-    displayName: "奇异矿石"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  12 秒\n消耗  400 金币\n施放  0.68 秒"
-    explainText: "在落点积聚能量后爆发，对范围内敌人造成魔法伤害与击退。"
-    avatarSpriteKey: "Energy Relic"
-    roleSpriteKey: "Energy Relic"
-    avatarSprite: {fileID: 21300000, guid: 518e22fb82f747279f762d9bbf4aa7a6, type: 3}
-    roleSprite: {fileID: 21300000, guid: 518e22fb82f747279f762d9bbf4aa7a6, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.meteor_fall"
-    displayName: "天陨"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  30 秒\n消耗  250 金币\n飞行  0.82 秒"
-    explainText: "陨石从左上方斜砸落点，火浪贴地扩散。中心敌人受到高额魔法伤害，外围敌人受伤，轻型敌人被向外震飞。"
-    avatarSpriteKey: "Meteor Fall Icon"
-    roleSpriteKey: "Meteor Fall Icon"
-    avatarSprite: {fileID: 21300000, guid: 4de2659e4ea347e2b361a46cc8185543, type: 3}
-    roleSprite: {fileID: 21300000, guid: 4de2659e4ea347e2b361a46cc8185543, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.Omniscient magic"
-    displayName: "星盘裁光"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  5 秒\n消耗  100 金币\n施放  0.68 秒"
-    explainText: "星盘睁眼聚光，短暂蓄力后对落点范围内的敌人造成一次魔法重击。"
-    avatarSpriteKey: "Oracle Relic"
-    roleSpriteKey: "Oracle Relic"
-    avatarSprite: {fileID: 21300000, guid: 1fb81beec21740169729eee6b90210d2, type: 3}
-    roleSprite: {fileID: 21300000, guid: 1fb81beec21740169729eee6b90210d2, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.shield_spell"
-    displayName: "护盾术"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  24 秒\n消耗  150 金币\n持续  10 秒"
-    explainText: "拖到一名友军或工程师身上，使其无敌10秒。持续期间可抵挡任意次数的攻击。"
-    avatarSpriteKey: "Shield Icon"
-    roleSpriteKey: "Shield Icon"
-    avatarSprite: {fileID: 21300000, guid: 16a2db51e5df4f9c82b0f04d4497d244, type: 3}
-    roleSprite: {fileID: 21300000, guid: 16a2db51e5df4f9c82b0f04d4497d244, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.strange_mine_magic"
-    displayName: "魔能法术"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  15 秒\n消耗  300 金币\n持续  5 秒"
-    explainText: "矿石持续给范围内的敌人叠加创伤，后续每次创伤结算随存续层数增加。"
-    avatarSpriteKey: "Mine Relic"
-    roleSpriteKey: "Mine Relic"
-    avatarSprite: {fileID: 21300000, guid: 392895bbe9704d398f5a6c946be78a2e, type: 3}
-    roleSprite: {fileID: 21300000, guid: 392895bbe9704d398f5a6c946be78a2e, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.thunder_lance"
-    displayName: "天雷"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  9 秒\n消耗  100 金币\n飞行  0.84 秒"
-    explainText: "按住聚雷，拖动瞄准，松手向前刺出蓝白雷锋，对路径上的敌人造成一次魔法伤害。"
-    avatarSpriteKey: "Thunder Lance Icon"
-    roleSpriteKey: "Thunder Lance Icon"
-    avatarSprite: {fileID: 21300000, guid: 2e0d725826bd48978392e0400d1b213b, type: 3}
-    roleSprite: {fileID: 21300000, guid: 2e0d725826bd48978392e0400d1b213b, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.Unstable ore Magic"
-    displayName: "不稳定矿石"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  5 秒\n消耗  100 金币\n飞行  0.6 秒"
-    explainText: "沿抛物线掷出矿石，落地时爆炸，对周围敌人造成伤害与击退。"
-    avatarSpriteKey: "Ore Relic"
-    roleSpriteKey: "Ore Relic"
-    avatarSprite: {fileID: 21300000, guid: 0d778cb7225e4c53ae7e72406ef69214, type: 3}
-    roleSprite: {fileID: 21300000, guid: 0d778cb7225e4c53ae7e72406ef69214, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "spell.whale_fall"
-    displayName: "鲸落"
-    categoryId: magic
-    cardKind: 2
-    detailText: "冷却  15 秒\n消耗  100 金币\n飞行  0.84 秒"
-    explainText: "按住引鲸，拖动背鳍瞄准。松手时铁骨鲸沿途挑飞轻型敌人，鲸尾随后重击落点。"
-    avatarSpriteKey: "Whale Fall Icon"
-    roleSpriteKey: "Whale Fall Icon"
-    avatarSprite: {fileID: 21300000, guid: f38c5aeff52e484797479554426d2135, type: 3}
-    roleSprite: {fileID: 21300000, guid: f38c5aeff52e484797479554426d2135, type: 3}
-    statusPreview: {fileID: 0}
-    star: 1
-  - id: "status.ArmorBuff"
-    displayName: "护甲"
-    categoryId: magic
-    cardKind: 1
-    detailText: "每层护甲抵消固定伤害，基础为 10 点。"
-    explainText: "多层护甲相加，在比例修正之后结算。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
-    roleSprite: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
-    statusPreview: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
-    star: 1
-  - id: "status.RageBuff"
-    displayName: "狂暴"
-    categoryId: magic
-    cardKind: 1
-    detailText: "同时加快攻击和移动，基础每层提高 6%。"
-    explainText: "每层单独计时，攻击魔法等级会提高加成。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
-    roleSprite: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
-    statusPreview: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
-    star: 1
-  - id: "status.AngerBuff"
-    displayName: "愤怒"
-    categoryId: magic
-    cardKind: 1
-    detailText: "提高输出伤害和暴击概率，同时增加自身承受的伤害。"
-    explainText: "暴击造成双倍伤害，额外风险也会随层数增加。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
-    roleSprite: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
-    statusPreview: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
-    star: 1
-  - id: "status.PreciseBuff"
-    displayName: "精准"
-    categoryId: magic
-    cardKind: 1
-    detailText: "提高攻击速度，基础每层提高 5%。"
-    explainText: "每层单独计时，攻击魔法等级会提高加成。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
-    roleSprite: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
-    statusPreview: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
-    star: 1
-  - id: "status.GiantBuff"
-    displayName: "巨化"
-    categoryId: magic
-    cardKind: 1
-    detailText: "体型和最大生命增加，同时获得抗击退能力。"
-    explainText: "增加的生命会随对应的巨化层一同消退。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
-    roleSprite: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
-    statusPreview: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
-    star: 1
-  - id: "status.ConcentratedBuff"
-    displayName: "浓缩"
-    categoryId: magic
-    cardKind: 1
-    detailText: "体型缩小，攻击力提升，基础每层变化 7%。"
-    explainText: "多层加成相加，防御魔法等级影响强度。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
-    roleSprite: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
-    statusPreview: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
-    star: 1
-  - id: "status.CourageBuff"
-    displayName: "勇气"
-    categoryId: magic
-    cardKind: 1
-    detailText: "按比例减免最终伤害，基础每层减免 3%。"
-    explainText: "多层减免相加，最高可达 100%。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
-    roleSprite: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
-    statusPreview: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
-    star: 1
-  - id: "status.ResoluteBuff"
-    displayName: "坚毅"
-    categoryId: magic
-    cardKind: 1
-    detailText: "受到伤害时消耗一层，将该次伤害降至 1 点，并抵挡击退。"
-    explainText: "每一层提供一次格挡机会。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
-    roleSprite: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
-    statusPreview: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
-    star: 1
-  - id: "status.TransientAshBuff"
-    displayName: "须臾之烬"
-    categoryId: magic
-    cardKind: 1
-    detailText: "暂时提高最大生命，并立即补上新增的生命值。"
-    explainText: "临时生命被打光时，剩余层数一起消失。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
-    roleSprite: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
-    statusPreview: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
-    star: 1
-  - id: "status.FalseLifeBuff"
-    displayName: "妄业之力"
-    categoryId: magic
-    cardKind: 1
-    detailText: "致命伤触发时恢复部分生命，随后生命持续流失。"
-    explainText: "触发时的层数决定生命流失阶段的时长。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
-    roleSprite: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
-    statusPreview: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
-    star: 1
-  - id: "status.FalsePowerBuff"
-    displayName: "虚假力量"
-    categoryId: magic
-    cardKind: 1
-    detailText: "提高攻击的击退强度，基础每层增加 1 点。"
-    explainText: "各层独立计时，攻击魔法等级影响强度。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
-    roleSprite: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
-    statusPreview: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
-    star: 1
-  - id: "status.PhantomNightmareBuff"
-    displayName: "虚魇之力"
-    categoryId: magic
-    cardKind: 1
-    detailText: "获得额外吸血，基础每层增加 3%。"
-    explainText: "各层加成相加，防御魔法等级影响强度。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
-    roleSprite: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
-    statusPreview: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
-    star: 1
-  - id: "status.AttackHealBuff"
-    displayName: "攻击回血"
-    categoryId: magic
-    cardKind: 1
-    detailText: "每次攻击为自身恢复生命，每层提供 10 点回复。"
-    explainText: "单层持续 10 秒，可叠加。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
-    roleSprite: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
-    statusPreview: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
-    star: 1
-  - id: "status.SuckBloodBuff"
-    displayName: "吸血"
-    categoryId: magic
-    cardKind: 1
-    detailText: "获得额外的伤害吸血比例，每层增加 10%。"
-    explainText: "单层持续 10 秒，回复量随伤害变化。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
-    roleSprite: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
-    statusPreview: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
-    star: 1
-  - id: "status.BlindDebuff"
-    displayName: "目盲"
-    categoryId: magic
-    cardKind: 1
-    detailText: "攻击可能落空。未命中时，伤害和击退均不生效。"
-    explainText: "前八层逐层递减，合计最高 36% 未命中率。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
-    roleSprite: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
-    statusPreview: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
-    star: 1
-  - id: "status.FearDebuff"
-    displayName: "畏惧"
-    categoryId: magic
-    cardKind: 1
-    detailText: "单位停止索敌和攻击，向随机方向逃跑。"
-    explainText: "层数独立计时，最后一层结束后恢复行动。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
-    roleSprite: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
-    statusPreview: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
-    star: 1
-  - id: "status.StickyDebuff"
-    displayName: "黏黏"
-    categoryId: magic
-    cardKind: 1
-    detailText: "降低移动速度。第一层减速 10%，后续每层的增量递减。"
-    explainText: "前十层提供有效减速。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
-    roleSprite: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
-    statusPreview: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
-    star: 1
-  - id: "status.ColdDebuff"
-    displayName: "寒冷"
-    categoryId: magic
-    cardKind: 1
-    detailText: "降低移动速度，叠满十层时冻结目标。"
-    explainText: "层数低于冻结门槛后解除冻结。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
-    roleSprite: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
-    statusPreview: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
-    star: 1
-  - id: "status.DecadentDebuff"
-    displayName: "颓废"
-    categoryId: magic
-    cardKind: 1
-    detailText: "降低攻击力，越靠后的层数提供的额外削弱越少。"
-    explainText: "各层独立计时，到期时重新计算降幅。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
-    roleSprite: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
-    statusPreview: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
-    star: 1
-  - id: "status.HeavyWoundDebuff"
-    displayName: "重伤"
-    categoryId: magic
-    cardKind: 1
-    detailText: "攻速与移速下降，更容易被击退，受到的治疗减半。"
-    explainText: "生命低于 30% 时也会触发。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
-    roleSprite: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
-    statusPreview: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
-    star: 1
-  - id: "status.CrystallizationDebuff"
-    displayName: "结晶"
-    categoryId: magic
-    cardKind: 1
-    detailText: "移动速度减半，持续期间额外具有建筑类型。"
-    explainText: "结晶解除后恢复原本的单位类型。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
-    roleSprite: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
-    statusPreview: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
-    star: 1
-  - id: "status.TraumaDebuff"
-    displayName: "创伤"
-    categoryId: magic
-    cardKind: 1
-    detailText: "持续造成直接伤害，存续层数越多，每次结算的总伤害越高。"
-    explainText: "各层独立到期，伤害和持续时间由施加者决定。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
-    roleSprite: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
-    statusPreview: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
-    star: 1
-  - id: "status.ParalysisDebuff"
-    displayName: "麻痹"
-    categoryId: magic
-    cardKind: 1
-    detailText: "短暂封锁移动与行动，持续 0.5 秒。"
-    explainText: "控制解除后恢复行动。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
-    roleSprite: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
-    statusPreview: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
-    star: 1
-  - id: "status.ThunderstormParalysisDebuff"
-    displayName: "雷暴麻痹"
-    categoryId: magic
-    cardKind: 1
-    detailText: "雷暴猫结束雷霆模式后暂时无法移动或行动。"
-    explainText: "该变体默认持续 3 秒。"
-    avatarSpriteKey: ""
-    roleSpriteKey: ""
-    avatarSprite: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
-    roleSprite: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
-    statusPreview: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
-    star: 1
-  - id: "engineer.Bababoyi"
-    displayName: "巴巴博伊"
-    categoryId: engineer
+    displayName: Eternal follow
+    categoryId: en
+    raceId: cat
+    avatarSprite: {fileID: 1195787060, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+    roleSprite: {fileID: 1098830404, guid: f99e9a6a31e9c75409fdfe042c8dcd4c, type: 3}
+    avatarSpriteKey: Enemy Troop UI_6
+    roleSpriteKey: Eternal follow AP_0
+    star: 2
+    prefabKey: Eternal follow
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: 
+  - id: engineer.Omniscient
     cardKind: 3
-    detailText: "视野距离  5\n移动速度  4.4\n生命  一般\n专属法术  落铆重锤"
-    explainText: "用落铆重锤轰击落点，把聚在一起的敌人震开。"
-    avatarSpriteKey: "Bababoyi AP_20"
-    roleSpriteKey: "Bababoyi AP_20"
-    avatarSprite: {fileID: 2028627102, guid: a643b23fd43be784a93bc53d0637c908, type: 3}
+    detailText: "\u89C6\u91CE\u8DDD\u79BB  5\n\u79FB\u52A8\u901F\u5EA6  4.4\n\u751F\u547D 
+      \u4E00\u822C\n\u4E13\u5C5E\u6CD5\u672F  \u661F\u76D8\u88C1\u5149"
+    statusPreview: {fileID: 0}
+    displayName: "\u5168\u77E5\u8005"
+    categoryId: engineer
+    raceId: 
+    avatarSprite: {fileID: -926260184, guid: 08abb64235a072245b74fcb82e61b27e, type: 3}
+    roleSprite: {fileID: 0}
+    avatarSpriteKey: Engineer Troop UI_3
+    roleSpriteKey: Omniscient_15
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u64CD\u7EB5\u661F\u76D8\u77ED\u6682\u805A\u5149\uFF0C\u5BF9\u843D\u70B9\u8303\u56F4\u5185\u7684\u654C\u4EBA\u6253\u51FA\u4E00\u6B21\u9B54\u6CD5\u91CD\u51FB\u3002"
+  - id: engineer.Bababoyi
+    cardKind: 3
+    detailText: "\u89C6\u91CE\u8DDD\u79BB  5\n\u79FB\u52A8\u901F\u5EA6  4.4\n\u751F\u547D 
+      \u4E00\u822C\n\u4E13\u5C5E\u6CD5\u672F  \u843D\u94C6\u91CD\u9524"
+    statusPreview: {fileID: 0}
+    displayName: "\u5DF4\u5DF4\u535A\u4F0A"
+    categoryId: engineer
+    raceId: 
+    avatarSprite: {fileID: 1959044665, guid: 08abb64235a072245b74fcb82e61b27e, type: 3}
     roleSprite: {fileID: 2028627102, guid: a643b23fd43be784a93bc53d0637c908, type: 3}
-    statusPreview: {fileID: 0}
+    avatarSpriteKey: Engineer Troop UI_1
+    roleSpriteKey: Bababoyi AP_20
     star: 1
-  - id: "engineer.Broom cat"
-    displayName: "扫帚猫"
-    categoryId: engineer
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u7528\u843D\u94C6\u91CD\u9524\u8F70\u51FB\u843D\u70B9\uFF0C\u628A\u805A\u5728\u4E00\u8D77\u7684\u654C\u4EBA\u9707\u5F00\u3002"
+  - id: engineer.Broom cat
     cardKind: 3
-    detailText: "视野距离  5\n移动速度  4.4\n生命  一般\n专属法术  回旋风帚"
-    explainText: "用飞帚围绕落点接连扫击，给前线的友军腾出空间。"
-    avatarSpriteKey: "Broom cat_0"
-    roleSpriteKey: "Broom cat_0"
-    avatarSprite: {fileID: 1564761150, guid: cab86a7b246644f4ca9c71c84bd0e9da, type: 3}
+    detailText: "\u89C6\u91CE\u8DDD\u79BB  5\n\u79FB\u52A8\u901F\u5EA6  4.4\n\u751F\u547D 
+      \u4E00\u822C\n\u4E13\u5C5E\u6CD5\u672F  \u56DE\u65CB\u98CE\u5E1A"
+    statusPreview: {fileID: 0}
+    displayName: "\u626B\u5E1A\u732B"
+    categoryId: engineer
+    raceId: 
+    avatarSprite: {fileID: 157773237, guid: 08abb64235a072245b74fcb82e61b27e, type: 3}
     roleSprite: {fileID: 1564761150, guid: cab86a7b246644f4ca9c71c84bd0e9da, type: 3}
-    statusPreview: {fileID: 0}
+    avatarSpriteKey: Engineer Troop UI_2
+    roleSpriteKey: Broom cat_0
     star: 1
-  - id: "engineer.Kende"
-    displayName: "肯德"
-    categoryId: engineer
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u7528\u98DE\u5E1A\u56F4\u7ED5\u843D\u70B9\u63A5\u8FDE\u626B\u51FB\uFF0C\u7ED9\u524D\u7EBF\u7684\u53CB\u519B\u817E\u51FA\u7A7A\u95F4\u3002"
+  - id: engineer.Kende
     cardKind: 3
-    detailText: "视野距离  5\n移动速度  4.4\n生命  一般\n专属法术  翻炉焰潮"
-    explainText: "翻开炉盖，连续喷出两股火浪，烧伤聚在落点周围的敌人。"
-    avatarSpriteKey: "Kende_16"
-    roleSpriteKey: "Kende_16"
-    avatarSprite: {fileID: 0}
+    detailText: "\u89C6\u91CE\u8DDD\u79BB  5\n\u79FB\u52A8\u901F\u5EA6  4.4\n\u751F\u547D 
+      \u4E00\u822C\n\u4E13\u5C5E\u6CD5\u672F  \u7FFB\u7089\u7130\u6F6E"
+    statusPreview: {fileID: 0}
+    displayName: "\u80AF\u5FB7"
+    categoryId: engineer
+    raceId: 
+    avatarSprite: {fileID: 578219502, guid: 08abb64235a072245b74fcb82e61b27e, type: 3}
     roleSprite: {fileID: 0}
-    statusPreview: {fileID: 0}
+    avatarSpriteKey: Engineer Troop UI_4
+    roleSpriteKey: Kende_16
     star: 1
-  - id: "engineer.mouse_engineer_1"
-    displayName: "鼠工程师"
-    categoryId: engineer
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u7FFB\u5F00\u7089\u76D6\uFF0C\u8FDE\u7EED\u55B7\u51FA\u4E24\u80A1\u706B\u6D6A\uFF0C\u70E7\u4F24\u805A\u5728\u843D\u70B9\u5468\u56F4\u7684\u654C\u4EBA\u3002"
+  - id: engineer.Goat Professor
     cardKind: 3
-    detailText: "视野距离  5\n移动速度  4.4\n生命  一般\n专属法术  撬棍"
-    explainText: "随身携带一把撬棍。可以在前线投掷撬棍击退敌人，也能靠近受损的友方建筑进行维修。"
-    avatarSpriteKey: "Mouse engineer-free_0"
-    roleSpriteKey: "Mouse engineer-free_0"
-    avatarSprite: {fileID: -2102368743, guid: 538599a2a69a2cf4685e82e376c3bfbb, type: 3}
+    detailText: "\u89C6\u91CE\u8DDD\u79BB 5\n\u79FB\u52A8\u901F\u5EA6 4.4\n\u4E13\u5C5E\u6CD5\u672F
+      \u6CD5\u529B\u65E0\u8FB9"
+    statusPreview: {fileID: 0}
+    displayName: "\u7F8A\u53EB\u517D"
+    categoryId: engineer
+    raceId: goat
+    avatarSprite: {fileID: 21300000, guid: 59e75c4676f4b7f4088cca6117d53560, type: 3}
+    roleSprite: {fileID: 21300000, guid: 9bac7beb26e4b8c4ebea43686a4e10ed, type: 3}
+    avatarSpriteKey: Book Avatar engineer.Goat Professor
+    roleSpriteKey: Goat Professor Portrait
+    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u9876\u7740\u4E00\u5BF9\u88AB\u96F7\u5288\u6B6A\u7684\u7F8A\u89D2\uFF0C\u628A\u94DC\u7EBF\u5708\u7ED1\u5728\u8155\u4E0A\u5145\u5F53\u653E\u7535\u88C5\u7F6E\u3002"
+  - id: engineer.mouse_engineer_1
+    cardKind: 3
+    detailText: "\u89C6\u91CE\u8DDD\u79BB  5\n\u79FB\u52A8\u901F\u5EA6  4.4\n\u751F\u547D 
+      \u4E00\u822C\n\u4E13\u5C5E\u6CD5\u672F  \u64AC\u68CD"
+    statusPreview: {fileID: 0}
+    displayName: "\u9F20\u5DE5\u7A0B\u5E08"
+    categoryId: engineer
+    raceId: 
+    avatarSprite: {fileID: -671429887, guid: 08abb64235a072245b74fcb82e61b27e, type: 3}
     roleSprite: {fileID: -2102368743, guid: 538599a2a69a2cf4685e82e376c3bfbb, type: 3}
-    statusPreview: {fileID: 0}
+    avatarSpriteKey: Engineer Troop UI_0
+    roleSpriteKey: Mouse engineer-free_0
     star: 1
-  - id: "engineer.Omniscient"
-    displayName: "全知者"
-    categoryId: engineer
-    cardKind: 3
-    detailText: "视野距离  5\n移动速度  4.4\n生命  一般\n专属法术  星盘裁光"
-    explainText: "操纵星盘短暂聚光，对落点范围内的敌人打出一次魔法重击。"
-    avatarSpriteKey: "Omniscient_15"
-    roleSpriteKey: "Omniscient_15"
-    avatarSprite: {fileID: 0}
-    roleSprite: {fileID: 0}
-    statusPreview: {fileID: 0}
-    star: 1
+    prefabKey: 
+    repelText: 
+    quantityText: 
+    scopeText: 
+    timeText: 
+    weightText: 
+    coinText: 
+    explainText: "\u968F\u8EAB\u643A\u5E26\u4E00\u628A\u64AC\u68CD\u3002\u53EF\u4EE5\u5728\u524D\u7EBF\u6295\u63B7\u64AC\u68CD\u51FB\u9000\u654C\u4EBA\uFF0C\u4E5F\u80FD\u9760\u8FD1\u53D7\u635F\u7684\u53CB\u65B9\u5EFA\u7B51\u8FDB\u884C\u7EF4\u4FEE\u3002"
   - id: Great Dark Mage
     cardKind: 0
     detailText: 

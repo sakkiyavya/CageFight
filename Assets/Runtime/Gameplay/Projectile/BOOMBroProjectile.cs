@@ -32,8 +32,7 @@ public class BOOMBroProjectile : InterceptableFlight
     private Rigidbody2D body;
     private Collider2D[] projectileColliders;
 
-    private readonly Collider2D[] hitBuffer =
-        new Collider2D[32];
+    private readonly List<Collider2D> hits = new List<Collider2D>(32);
 
     private readonly HashSet<Component> damagedTargets =
         new HashSet<Component>();
@@ -42,6 +41,7 @@ public class BOOMBroProjectile : InterceptableFlight
     private Vector3 launchPoint;
     private Vector3 targetPoint;
     private float arcHeight, flightDuration, flightElapsed;
+    private bool lobbed;
     private bool initialized;
     private bool exploding;
     private bool damageDealt;
@@ -73,6 +73,7 @@ public class BOOMBroProjectile : InterceptableFlight
         base.OnEnable();
         CancelFallbackRelease();
         initialized = false;
+        lobbed = false;
         exploding = false;
         damageDealt = false;
         deflected = false;
@@ -92,7 +93,10 @@ public class BOOMBroProjectile : InterceptableFlight
         }
 
         if (animator != null)
+        {
+            animator.speed = 1f;
             animator.enabled = false;
+        }
 
         foreach (Collider2D col in projectileColliders)
             col.enabled = true;
@@ -179,6 +183,20 @@ public class BOOMBroProjectile : InterceptableFlight
             transform.position +
             direction * distance;
 
+        StartFlight(targetPoint);
+    }
+
+    // The attack animation locks the landing point before flight starts.
+    public void LaunchAt(Vector3 landing)
+    {
+        lobbed = true;
+        StartFlight(landing);
+    }
+
+    private void StartFlight(Vector3 landing)
+    {
+        targetPoint = landing;
+        float distance = Vector2.Distance(transform.position, landing);
         initialized = true;
         launchPoint = transform.position;
         flightElapsed = 0f;
@@ -190,7 +208,7 @@ public class BOOMBroProjectile : InterceptableFlight
     private void OnTriggerEnter2D(
         Collider2D other)
     {
-        if (!canBeIntercepted || exploding)
+        if (!initialized || lobbed || !canBeIntercepted || exploding)
             return;
 
         ICollide target =
@@ -229,6 +247,7 @@ public class BOOMBroProjectile : InterceptableFlight
         }
 
         animator.enabled = true;
+        if (lobbed) animator.speed = 4f; // Shorten the fuse, retaining the authored damage frame.
 
         if (!string.IsNullOrEmpty(
                 explosionStateName))
@@ -250,6 +269,7 @@ public class BOOMBroProjectile : InterceptableFlight
             return;
 
         damageDealt = true;
+        if (lobbed && animator) animator.speed = 1f;
         if (attackVisual) attackVisual.Detonate();
 
         /*
@@ -261,20 +281,14 @@ public class BOOMBroProjectile : InterceptableFlight
 
         damagedTargets.Clear();
 
-        int count =
-            Physics2D.OverlapCircleNonAlloc(
-                transform.position,
-                explosionRadius,
-                hitBuffer,
-                targetLayers
-            );
+        var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
+        filter.SetLayerMask(targetLayers);
+        Physics2D.OverlapCircle(transform.position, explosionRadius, filter, hits);
 
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < hits.Count; i++)
         {
-            Collider2D hit = hitBuffer[i];
-
-            ICollide target =
-                hit.GetComponent<ICollide>();
+            Collider2D hit = hits[i];
+            ICollide target = hit.GetComponentInParent<ICollide>();
 
             Component component =
                 target as Component;
@@ -298,7 +312,7 @@ public class BOOMBroProjectile : InterceptableFlight
             Damage damage =
                 damageSource.damage;
 
-            damage.target = hit.gameObject;
+            damage.target = component.gameObject;
 
             damage.collideDir =
                 transform.position.x <
@@ -311,7 +325,7 @@ public class BOOMBroProjectile : InterceptableFlight
             // 弹幕命中通知：被命中的目标实现 IProjectileImpactHandler 时回调
             // （如 General Cat 每次受到弹幕攻击获得一层护甲）。
             IProjectileImpactHandler impact =
-                hit.GetComponent<IProjectileImpactHandler>();
+                component.GetComponent<IProjectileImpactHandler>();
 
             impact?.OnProjectileDamageTriggered(
                 hit.transform.position);

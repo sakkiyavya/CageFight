@@ -931,6 +931,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
         candidate.ownedTroopIds = candidate.ownedTroopIds ?? new List<string>();
         candidate.ownedEngineerIds = candidate.ownedEngineerIds ?? new List<string>();
         candidate.ownedSpellIds = candidate.ownedSpellIds ?? new List<string>();
+        RemoveRetiredSpells(candidate);
 
         if (candidate.defenseMagicLevel < 0)
         {
@@ -1059,7 +1060,23 @@ public sealed class UserGlobalInfo : MonoBehaviour
         data.ownedTroopIds = data.ownedTroopIds ?? new List<string>();
         data.ownedEngineerIds = data.ownedEngineerIds ?? new List<string>();
         data.ownedSpellIds = data.ownedSpellIds ?? new List<string>();
+        RemoveRetiredSpells(data);
     }
+
+    private static void RemoveRetiredSpells(UserGlobalInfoData save)
+    {
+        if (IsRetiredSpell(save.selectedSpellSlot1Id)) save.selectedSpellSlot1Id = string.Empty;
+        if (IsRetiredSpell(save.selectedSpellSlot2Id)) save.selectedSpellSlot2Id = string.Empty;
+        save.ownedSpellIds.RemoveAll(IsRetiredSpell);
+        save.bookOwnedIds?.RemoveAll(IsRetiredSpellCard);
+        save.bookUnlockedIds?.RemoveAll(IsRetiredSpellCard);
+    }
+
+    private static bool IsRetiredSpell(string id) =>
+        id == "ember_wheel" || id == "thunder_lance" || id == "crystal_axe";
+
+    private static bool IsRetiredSpellCard(string id) =>
+        id != null && id.StartsWith("spell.", StringComparison.Ordinal) && IsRetiredSpell(id.Substring(6));
 
     private static string NormalizeLoadoutId(string value) => (value ?? string.Empty).Trim();
 

@@ -139,6 +139,7 @@ GameObject:
   - component: {fileID: 2573887725089417631}
   - component: {fileID: 8195572148922356951}
   - component: {fileID: 8195572148922356952}
+  - component: {fileID: 9134029071382110083}
   m_Layer: 0
   m_Name: Y-3
   m_TagString: Untagged
@@ -146,6 +147,24 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &9134029071382110083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7113941320237578518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ee3d80012d240a888d7548efa3309f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  droneSprite: {fileID: 21300000, guid: 922908925c19411493b8ad514653ebbb, type: 3}
+  mouseProjectile: {fileID: 5031488575358677918, guid: 40464e939c2dd8347ac3ed4377bbfd0f, type: 3}
+  hoverOffset: {x: -2.45, y: 2.3}
+  shotInterval: 5
+  supportInterval: 10
+  healFraction: 0.015
 --- !u!4 &480243748494480107
 Transform:
   m_ObjectHideFlags: 0

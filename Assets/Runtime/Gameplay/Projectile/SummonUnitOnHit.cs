@@ -18,6 +18,7 @@ public class SummonUnitOnHit : MonoBehaviour
 
     private DamageSource damageSource;
     private bool hasSummoned;
+    private bool useConfirmedContact;
 
     private void Awake()
     {
@@ -33,11 +34,20 @@ public class SummonUnitOnHit : MonoBehaviour
     private void OnDisable()
     {
         if (requireDamagingHit) damageSource.DamagingHit -= SummonAtHit;
+        if (useConfirmedContact) damageSource.HitConfirmed -= SummonAtHit;
+        useConfirmedContact = false;
+    }
+
+    internal void SummonOnConfirmedContact()
+    {
+        if (requireDamagingHit || useConfirmedContact) return;
+        useConfirmedContact = true;
+        damageSource.HitConfirmed += SummonAtHit;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (requireDamagingHit || hasSummoned || unitPrefabs == null || unitPrefabs.Length == 0)
+        if (requireDamagingHit || useConfirmedContact || hasSummoned || unitPrefabs == null || unitPrefabs.Length == 0)
             return;
 
         CharacterHealth targetHealth =
@@ -88,7 +98,7 @@ public class SummonUnitOnHit : MonoBehaviour
         if (unitProp)
         {
             unitProp.side = damageSource.damage.side;
-            if (requireDamagingHit)
+            if (requireDamagingHit || useConfirmedContact)
             {
                 unitProp.isFacingLeft = transform.right.x < 0f;
                 unitProp.ApplyFacingToScale();

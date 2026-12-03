@@ -45,11 +45,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01b36b33aac87314eaeddf42bfaf102d, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  radius: 2.2
-  centerRadius: 0.95
-  centerDamage: 65
-  edgeDamage: 35
-  launchForce: 2.8
+  radius: 0.85
+  centerRadius: 0.35
+  centerDamage: 18
+  edgeDamage: 9
+  launchForce: 0.6
+  launchArcHeight: 0.28
+  launchDuration: 0.18
 --- !u!114 &11400001
 MonoBehaviour:
   m_ObjectHideFlags: 0

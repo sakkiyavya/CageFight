@@ -334,7 +334,7 @@ MonoBehaviour:
   blockHits: 0
   repelTakenMultiplier: 1
   healTakenMultiplier: 1
-  missChance: 0
+  _statusMissChance: 0
   baseMissChance: 0
   barSustainTime: 2
   buildTime: 3

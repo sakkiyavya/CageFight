@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98659304213c8dc4d8cc24a2779e7a17, type: 3}
+  m_Name: Limitless Current
+  m_EditorClassIdentifier: 
+  id: Limitless Current
+  displayName: "\u6CD5\u529B\u65E0\u8FB9"
+  iconKey: Limitless Current Icon
+  cooldown: 5
+  description: "\u6BCF\u6B21\u65BD\u653E\u83B7\u5F97\u4E00\u5C42\u6301\u7EED 12 \u79D2\u7684\u5145\u7535\uFF0C\u6700\u591A 3 \u5C42\u3002\u6BCF\u5C42\u72EC\u7ACB\u8BA1\u65F6\u5E76\u751F\u6210\u4E00\u5708\u96F7\u7535\uFF0C\u6BCF\u79D2\u968F\u673A\u7535\u51FB 3.6 \u8303\u56F4\u5185\u4E00\u540D\u654C\u519B\uFF0C\u9020\u6210 20 \u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\u548C 0.5 \u79D2\u9EBB\u75F9\uFF0C\u547D\u4E2D\u65F6\u6709 25% \u6982\u7387\u6B22\u547C\u3002\u6EE1\u5C42\u65F6\u518D\u65BD\u653E\u4F1A\u66FF\u6362\u6700\u65E9\u5230\u671F\u7684\u4E00\u5C42\u3002"
+  goldCost: 100
+  castPrefabKey: Limitless Current Spell
+  deliveryType: 1
+  directCastTime: 0.01
+  releaseMode: 1
+  spawnOffset: {x: 0, y: 0, z: 0}
+  faceEngineerDirection: 0
+  dragAim: 0
+  aimFromGround: 1
+  maxDistance: 3.6
+  arcHeight: 2
+  flightTime: 0.6
+  showWarningCircle: 0
+  warningCircleKey: Bullet3 AP_0
+  warningCircleScale: 1
+  editorIcon: {fileID: 21300000, guid: 83e62b1df824c46409451595ddd4a5dd, type: 3}
+  editorCastPrefab: {fileID: 5780580468871174287, guid: 52b3a3fc825a6934fad89e7009ed5b93, type: 3}
+  editorWarningCircle: {fileID: -2115857798, guid: 93d9e498acde7284088fdab505a71dad, type: 3}

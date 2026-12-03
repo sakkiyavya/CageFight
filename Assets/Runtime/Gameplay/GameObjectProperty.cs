@@ -68,7 +68,15 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     public int blockHits = 0;                                      // 剩余格挡次数（坚毅 Buff 管理，受伤时伤害变 1 且免疫击退并消耗一层）。
     public float repelTakenMultiplier = 1f;                        // 受到击退的倍率（重伤 Buff 管理，默认 1，受伤结算时乘算）。
     public float healTakenMultiplier = 1f;                        // 受到治疗的倍率（重伤 Buff 管理，默认 1，治疗结算时乘算）。
-    public float missChance = 0f;                                 // 未命中率 0~1（当前值，含基础值与目盲 Buff 叠加，攻击结算时掷骰落空）。
+    [FormerlySerializedAs("missChance"), SerializeField] private float _statusMissChance;
+    internal bool CrownConfused { get; set; }
+    internal float DarkActionRate { get; set; } = 1f;
+    internal bool IsDarkTimeStopped { get; set; }
+    public float missChance
+    {
+        get => CrownConfused ? 1f - (1f - Mathf.Clamp01(_statusMissChance)) * .7f : _statusMissChance;
+        set => _statusMissChance = value;
+    }
     public float baseMissChance = 0f;                             // 基础未命中率（静态配置，如 Cat dad 50%；运行时重置回此值，目盲 Buff 叠加时保底）。
 
     [Header("额外属性")]
@@ -147,8 +155,6 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         ResetRuntimeState();
     }
 
-    internal float DarkActionRate { get; set; } = 1f;
-    internal bool IsDarkTimeStopped { get; set; }
     internal int SpawnVersion { get; private set; }
     internal ShieldSpell ActiveShield { get; set; }
     internal EntanglingRootsSpell RootSpell { get; set; }
@@ -432,6 +438,13 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
                 source.ClearFrom(this);
             statuses.Remove(source);
         }
+    }
+
+    internal void CleanseDebuffs()
+    {
+        ClearStatusLayers(currentDebuff);
+        // Low HP can also apply heavy wound without a registered buff source.
+        GetComponent<HeavyWoundState>()?.ResetStatus();
     }
 
     #region 内部辅助

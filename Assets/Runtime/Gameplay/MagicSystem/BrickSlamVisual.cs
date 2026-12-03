@@ -4,19 +4,28 @@ using static SpellVfxMesh;
 public sealed class BrickSlamVisual : MonoBehaviour, IGroundImpactVisual
 {
     public float AftermathDuration => SettleTime;
-    internal const float SettleTime = .77f;
-    const float BrickWidth = 4.2f;
+    internal const float SettleTime = .54f;
+    const float BrickWidth = 1.15f;
     const float PaintedWidth = .76f;
     static readonly Vector2 ContactOffset = new Vector2(.32f, -.35f);
     static readonly Color Dust = new Color(.88f, .72f, .47f);
     static readonly Color Dirt = new Color(.32f, .21f, .13f);
+
+    // Shared jagged seams tile the intact brick at the instant of impact.
+    static readonly Vector2[] CutPoints = {
+        new Vector2(0, 0), new Vector2(.31f, 0), new Vector2(.66f, 0), new Vector2(1, 0),
+        new Vector2(0, .47f), new Vector2(.38f, .57f), new Vector2(.59f, .42f), new Vector2(1, .53f),
+        new Vector2(0, 1), new Vector2(.28f, 1), new Vector2(.73f, 1), new Vector2(1, 1)
+    };
+    readonly Vector3[] cutPositions = new Vector3[CutPoints.Length];
+    readonly Vector2[] cutUV = new Vector2[CutPoints.Length];
 
     [SerializeField] Sprite brickSprite, dustSprite;
     [SerializeField] Material spriteMaterial, effectMaterial;
     [SerializeField] AudioClip impactSound;
 
     SpriteRenderer brick, leftDust, rightDust;
-    SpellVfxMesh marks, debris;
+    SpellVfxMesh marks, debris, fragments;
 
     void Awake()
     {
@@ -25,6 +34,13 @@ public sealed class BrickSlamVisual : MonoBehaviour, IGroundImpactVisual
         rightDust = MakeSprite("Right dust", dustSprite, 7);
         marks = new SpellVfxMesh(transform, effectMaterial, brick, -7);
         debris = new SpellVfxMesh(transform, effectMaterial, brick, 2);
+        fragments = new SpellVfxMesh(transform, spriteMaterial, brick, 3, initialCapacity: 36, indexBudget: 36);
+        var properties = new MaterialPropertyBlock();
+        properties.SetTexture("_MainTex", brickSprite.texture);
+        fragments.SetProperties(properties);
+        Vector4 uv = UnityEngine.Sprites.DataUtility.GetOuterUV(brickSprite);
+        for (int i = 0; i < CutPoints.Length; i++)
+            cutUV[i] = new Vector2(Mathf.Lerp(uv.x, uv.z, CutPoints[i].x), Mathf.Lerp(uv.y, uv.w, CutPoints[i].y));
     }
 
     SpriteRenderer MakeSprite(string label, Sprite sprite, int order)
@@ -43,7 +59,7 @@ public sealed class BrickSlamVisual : MonoBehaviour, IGroundImpactVisual
     {
         Vector3 ground = transform.position;
         float fall = t * t;
-        Vector3 corner = ground + new Vector3(-direction * 3.3f * (1f - t), 3.7f * (1f - fall));
+        Vector3 corner = ground + new Vector3(-direction * 1.65f * (1f - t), 1.95f * (1f - fall));
         float angle = Mathf.Lerp(148f, -31f, Mathf.SmoothStep(0f, 1f, t));
         PlaceBrick(corner, angle, direction, Mathf.Clamp01(t * 10f));
 
@@ -55,8 +71,8 @@ public sealed class BrickSlamVisual : MonoBehaviour, IGroundImpactVisual
         Vector3 trailing = new Vector3(-direction, .73f).normalized;
         for (int i = 0; i < 3; i++)
         {
-            Vector3 head = brick.transform.position + trailing * (.9f + i * .2f) + Vector3.up * (i * .25f);
-            debris.Strip(head, head + trailing * (.45f + i * .27f), .036f, 0f,
+            Vector3 head = brick.transform.position + trailing * (.34f + i * .06f) + Vector3.up * ((i - 1) * .1f);
+            debris.Strip(head, head + trailing * (.20f + i * .08f), .022f, 0f,
                 Alpha(Dirt, .68f * t), Color.clear);
         }
         debris.Submit();
@@ -65,13 +81,14 @@ public sealed class BrickSlamVisual : MonoBehaviour, IGroundImpactVisual
     public void Land(float age, int direction, float radius)
     {
         Vector3 ground = transform.position;
-        float settle = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.07f, .29f, age));
-        float fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.36f, SettleTime, age));
-        PlaceBrick(ground, Mathf.Lerp(-31f, -17f, settle), direction, fade);
+        if (brick.enabled || age == 0f)
+            CaptureImpactPose(ground, direction);
+        float fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.31f, SettleTime, age));
+        DrawFragments(age, direction, fade);
 
         float spread = Mathf.Clamp01(age / .44f);
         float travel = 1f - (1f - spread) * (1f - spread);
-        float dustAlpha = (1f - Mathf.InverseLerp(.08f, .49f, age)) * .9f;
+        float dustAlpha = (1f - Mathf.InverseLerp(.08f, .37f, age)) * .60f;
         PlaceDust(leftDust, ground, -1, radius, travel, dustAlpha);
         PlaceDust(rightDust, ground, 1, radius, travel, dustAlpha);
 
@@ -85,16 +102,53 @@ public sealed class BrickSlamVisual : MonoBehaviour, IGroundImpactVisual
 
         debris.Begin();
         float air = Mathf.Clamp01(.08f + age / .45f);
-        for (int i = 0; i < 9; i++)
+        for (int i = 0; i < 6; i++)
         {
             int outward = i % 2 == 0 ? 1 : -1;
             float reach = radius * (.36f + .14f * (i % 5));
             Vector3 chip = ground + new Vector3(outward * reach * air,
-                4f * air * (1f - air) * (.28f + (i % 4) * .17f));
-            debris.Crystal(chip, Dir(i * 2.4f + air * 5.5f), .13f + i % 3 * .04f, .06f,
+                4f * air * (1f - air) * (.16f + (i % 4) * .08f));
+            debris.Crystal(chip, Dir(i * 2.4f + air * 5.5f), .05f + i % 3 * .02f, .034f,
                 Alpha(Dirt, 1f - air * air));
         }
         debris.Submit();
+    }
+
+    void CaptureImpactPose(Vector3 ground, int direction)
+    {
+        PlaceBrick(ground, -31f, direction, 1f);
+        Bounds bounds = brickSprite.bounds;
+        for (int i = 0; i < CutPoints.Length; i++)
+        {
+            Vector2 p = CutPoints[i];
+            cutPositions[i] = brick.transform.TransformPoint(new Vector3(
+                direction * Mathf.Lerp(bounds.min.x, bounds.max.x, p.x),
+                Mathf.Lerp(bounds.min.y, bounds.max.y, p.y)));
+        }
+        brick.enabled = false;
+    }
+
+    void DrawFragments(float age, int direction, float fade)
+    {
+        float t = Mathf.Clamp01(age / .38f);
+        float travel = t * (2f - t);
+        fragments.Begin();
+        for (int row = 0; row < 2; row++)
+        {
+            for (int col = 0; col < 3; col++)
+            {
+                int a = row * 4 + col, b = a + 4, c = b + 1, d = a + 1;
+                Vector3 pivot = (cutPositions[a] + cutPositions[b] + cutPositions[c] + cutPositions[d]) * .25f;
+                float outward = direction * ((col - 1) * .57f + (row == 0 ? -.10f : .18f));
+                float hop = 4f * t * (1f - t) * (.24f + row * .21f + col * .04f);
+                Vector3 center = pivot + new Vector3(outward * travel, hop - (pivot.y - transform.position.y) * t * t);
+                Quaternion spin = Quaternion.Euler(0f, 0f, (outward * -120f + direction * 20f) * travel);
+                fragments.TexturedQuad(center + spin * (cutPositions[a] - pivot), center + spin * (cutPositions[b] - pivot),
+                    center + spin * (cutPositions[c] - pivot), center + spin * (cutPositions[d] - pivot),
+                    cutUV[a], cutUV[b], cutUV[c], cutUV[d], Alpha(Color.white, fade));
+            }
+        }
+        fragments.Submit();
     }
 
     void PlaceBrick(Vector3 corner, float angle, int direction, float alpha)
@@ -123,7 +177,7 @@ public sealed class BrickSlamVisual : MonoBehaviour, IGroundImpactVisual
     public void PlayImpact()
     {
         if (impactSound && AudioManager.Instance)
-            AudioManager.Instance.PlayEffectClip(impactSound, 32, transform, .86f);
+            AudioManager.Instance.PlayEffectClip(impactSound, 32, transform, .65f);
     }
 
     public void Hide()
@@ -131,11 +185,13 @@ public sealed class BrickSlamVisual : MonoBehaviour, IGroundImpactVisual
         brick.enabled = leftDust.enabled = rightDust.enabled = false;
         marks.Hide();
         debris.Hide();
+        fragments.Hide();
     }
 
     void OnDestroy()
     {
         marks?.Dispose();
         debris?.Dispose();
+        fragments?.Dispose();
     }
 }

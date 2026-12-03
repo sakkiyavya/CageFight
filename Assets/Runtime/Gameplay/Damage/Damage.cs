@@ -133,7 +133,17 @@ public static class DamageComputor
             multiplier *= 2f;
         }
 
-        f.finalDamage = Mathf.Max(0, Mathf.RoundToInt(f.initialDamage * multiplier));
+        int attack = f.initialDamage;
+        if (attack > 0 && sourceProp != null && sourceProp != targetProp && sourceProp.CrownConfused)
+        {
+            int upper = (int)Math.Min(int.MaxValue, 2L * attack);
+            int rolledAttack = UnityEngine.Random.Range(0, upper) + 1;
+            f.finalDamage = (int)Math.Clamp(Math.Round(rolledAttack * (double)multiplier), 0d, int.MaxValue);
+        }
+        else
+        {
+            f.finalDamage = Mathf.Max(0, Mathf.RoundToInt(attack * multiplier));
+        }
 
         // 目标免伤（护甲 Buff 提供）：在全部乘算修正后直接扣除，最低为 0。
         if (targetProp != null && targetProp.armor > 0)

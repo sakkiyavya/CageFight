@@ -32,6 +32,21 @@ internal sealed class StatusEngravings : MonoBehaviour
     float nextDraw;
     bool wounded;
     StatusMotion motion;
+    BlindState blind;
+    TransientAshState ash;
+    readonly float[] brokenAshPhases = new float[8];
+    int brokenAshCount;
+    float ashBreakEnd;
+
+    internal void ShatterAsh(TransientAshState state)
+    {
+        brokenAshCount = Mathf.Min(brokenAshPhases.Length, state.LayerCount);
+        for (int i = 0; i < brokenAshCount; i++)
+            brokenAshPhases[i] = state.OrbitPhase(i);
+        ashBreakEnd = Time.time + StatusMotion.AshBreakDuration;
+        cues[(int)Mark.Ash].release = ashBreakEnd;
+        nextDraw = 0f;
+    }
     Vector3 lastPosition;
     float lag;
     void OnEnable()
@@ -96,6 +111,8 @@ internal sealed class StatusEngravings : MonoBehaviour
         Mark mark = Identify(source);
         if (mark == Mark.None) return;
         var fx = On(p);
+        if (mark == Mark.Blind && !fx.blind) fx.blind = p.GetComponent<BlindState>();
+        if (mark == Mark.Ash && !fx.ash) fx.ash = p.GetComponent<TransientAshState>();
         for (int i = 0; i < fx.sources.Count; i++)
             if (fx.sources[i].buff == source) { fx.Hit(mark); return; }
         fx.sources.Add(new Source { buff = source, mark = mark });
@@ -110,7 +127,8 @@ internal sealed class StatusEngravings : MonoBehaviour
             if (sources[i].buff != source) continue;
             int key = (int)sources[i].mark;
             sources.RemoveAt(i);
-            if (--cues[key].sources == 0) cues[key].release = Time.time + .18f;
+            if (--cues[key].sources == 0)
+                cues[key].release = key == (int)Mark.Ash ? ashBreakEnd : Time.time + .18f;
             nextDraw = 0;
             break;
         }
@@ -161,6 +179,12 @@ internal sealed class StatusEngravings : MonoBehaviour
             Mark mark = (Mark)i;
             float age = now-cue.hit;
             float score = Mathf.Max(0f, 1f-age/.6f)*4f + (mark == Mark.Blind || mark == Mark.Fear ? 2f : 0f);
+            // Persistent stack indicators remain readable while other statuses pulse.
+            if (mark == Mark.Blind || mark == Mark.Ash)
+            {
+                if (mark == Mark.Blind && cue.sources == 0) continue;
+                score += 10f;
+            }
             if (cue.sources == 0) score -= .5f;
             for (int slot = 0; slot < visible.Length; slot++)
             {
@@ -180,7 +204,7 @@ internal sealed class StatusEngravings : MonoBehaviour
         mesh.SetSorting(body.sortingLayerID, body.sortingOrder+4);
         Bounds b = hitBox && hitBox.enabled ? hitBox.bounds : body.bounds;
         float h = Mathf.Clamp(b.size.y, .3f, 8f);
-        mesh.Begin();
+        mesh.Begin(ash ? ash.LayerCount * StatusMotion.AshIndicesPerTrail : 0);
         if (motion == null) motion = new StatusMotion(mesh);
         float dx=(transform.position.x-lastPosition.x)/Mathf.Max(.1f,h);
         lastPosition=transform.position;
@@ -191,6 +215,16 @@ internal sealed class StatusEngravings : MonoBehaviour
             Cue cue = cues[(int)mark];
             float opacity = cue.sources > 0 ? 1f : Mathf.Clamp01((cue.release - now) / .18f);
             float contactAge = cue.hasImpact ? now - cue.impact : float.PositiveInfinity;
+            if (mark == Mark.Blind && blind)
+            {
+                motion.DrawBlind(b, h, blind.LayerCount);
+                continue;
+            }
+            if (mark == Mark.Ash && ash)
+            {
+                motion.DrawAsh(b, h, now, ash, brokenAshPhases, brokenAshCount, ashBreakEnd);
+                continue;
+            }
             motion.Draw(mark, now - cue.hit, now, opacity, b, h, owner.isFacingLeft ? -1f : 1f, lag, contactAge);
         }
         mesh.Submit();
@@ -201,6 +235,8 @@ internal sealed class StatusEngravings : MonoBehaviour
         mesh?.Hide();
         if(owner){owner.OnHitted-=TookHit;owner.OnAtt-=Struck;}
         lag = 0;
+        ashBreakEnd = 0f;
+        brokenAshCount = 0;
         sources.Clear();
         System.Array.Clear(cues,0,cues.Length);
         nextDraw = 0f;

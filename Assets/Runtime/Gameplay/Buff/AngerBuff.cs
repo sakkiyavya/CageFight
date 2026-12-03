@@ -6,7 +6,7 @@ using UnityEngine;
 /// 每层：增伤 +6%、受伤增加 +6%、造成 200% 伤害的概率 +6%；
 /// 受“目标单位攻击魔法等级”影响（敌方取关卡配置、玩家取玩家成长）——每一级额外 +0.6%。
 /// 可无限叠加：每层独立计时、独立快照加成，总效果为各层比例相加。
-/// 首次施加播放 Violent 音效，叠加不触发；拥有期间目标图像显示红色渐变呼吸。
+/// 首次施加可播放配置的音效；愤怒层数驱动全身从轮廓向内蔓延的红色和血丝裂纹。
 /// 增伤/受伤/暴击经 GameObjectProperty 新增的战斗修正字段接入 DamageComputor。
 /// </summary>
 public class AngerBuff : BuffBase
@@ -18,16 +18,6 @@ public class AngerBuff : BuffBase
     private float levelPercent = 0.006f;    // 每级局外攻击魔法等级额外加成比例（0.6%）。
     [SerializeField, Min(0.1f)]
     private float duration = 10f;           // 每层持续时间秒。
-
-    [Header("红色渐变呼吸表现")]
-    [SerializeField, Min(0f)]
-    private float breathSpeed = 1.2f;       // 呼吸频率（每秒周期数，放缓避免闪烁感）。
-    [SerializeField, Range(0f, 1f)]
-    private float breathMinAlpha = 0.15f;   // 律动透明度下限。
-    [SerializeField, Range(0f, 1f)]
-    private float breathMaxAlpha = 0.4f;    // 律动透明度上限。
-    [SerializeField]
-    private Color breathColor = new Color(1f, 0.18f, 0.1f, 1f); // 呼吸目标红色（从上往下透明→显示的渐变律动）。
 
     [Header("获得音效（仅首次施加触发，叠加不触发）")]
     [SerializeField, ResourceKey(typeof(AudioClip))]
@@ -48,14 +38,6 @@ public class AngerBuff : BuffBase
     {
         duration = Mathf.Max(0.1f, seconds);
     }
-    /// <summary>呼吸频率，供层管理器读取。</summary>
-    public float BreathSpeed => breathSpeed;
-    /// <summary>律动透明度下限，供层管理器读取。</summary>
-    public float BreathMinAlpha => breathMinAlpha;
-    /// <summary>律动透明度上限，供层管理器读取。</summary>
-    public float BreathMaxAlpha => breathMaxAlpha;
-    /// <summary>呼吸目标红色，供层管理器读取。</summary>
-    public Color BreathColor => breathColor;
     /// <summary>获得音效资源键，供层管理器读取。</summary>
     public string BuffSoundKey => buffSoundKey;
     /// <summary>获得音效音量，供层管理器读取。</summary>
@@ -112,7 +94,7 @@ public class AngerBuff : BuffBase
 
 /// <summary>
 /// 目标身上的愤怒层管理器：无限叠加、每层独立到期，总加成按各层比例相加，
-/// 同时写入增伤/受伤/暴击修正字段，并驱动橙红渐变呼吸；获得音效仅在首层播放。
+/// 同时写入战斗修正和愤怒材质的层数；获得音效仅在首层播放。
 /// </summary>
 internal class AngerState : MonoBehaviour
 {
@@ -160,7 +142,7 @@ internal class AngerState : MonoBehaviour
     }
 
     /// <summary>
-    /// 无限叠加一层愤怒；首个层加入时快照基础修正字段与呼吸、音效参数。
+    /// 无限叠加一层愤怒；首个层加入时快照基础战斗修正与音效参数。
     /// 获得音效仅在首层施加时播放，后续叠加不触发。
     /// </summary>
     public bool AddLayer(AngerBuff source)
@@ -250,6 +232,7 @@ internal class AngerState : MonoBehaviour
         prop.AngerDamageBonus = total;
         prop.damageTakenMultiplier = baseDamageTakenMultiplier * (1f + total);
         prop.critChance = Mathf.Clamp01(baseCritChance + total);
+        DemonUnitVisual.SetAnger(prop, layers.Count);
     }
 
     /// <summary>
@@ -293,7 +276,7 @@ internal class AngerState : MonoBehaviour
     }
 
     /// <summary>
-    /// 还原基础增伤/受伤/暴击修正与渲染器颜色，并清空层列表。
+    /// 还原基础战斗修正和愤怒材质的层数，并清空层列表。
     /// </summary>
     private void RestoreEverything()
     {
@@ -304,6 +287,7 @@ internal class AngerState : MonoBehaviour
             prop.critChance = baseCritChance;
         }
 
+        DemonUnitVisual.SetAnger(prop, 0);
         layers.Clear();
     }
 }

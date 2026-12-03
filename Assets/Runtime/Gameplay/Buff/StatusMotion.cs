@@ -2,7 +2,7 @@ using UnityEngine;
 using Mark=StatusEngravings.Mark;
 
 // Motifs are drawn in body space. Skill logic supplies reapplication, hit and release times.
-internal sealed class StatusMotion
+internal sealed partial class StatusMotion
 {
     readonly CelBrush pen;
     static Vector2 V(float x,float y)=>new Vector2(x,y);
@@ -33,7 +33,6 @@ internal sealed class StatusMotion
         case Mark.Armor:Metal(false);break;
         case Mark.Courage:Lift(false);break;
         case Mark.Guard:Metal(true);break;
-        case Mark.Ash:Ash();break;
         case Mark.Heal:Lift(true);break;
         case Mark.Blood:Siphon(false);break;
         case Mark.Nightmare:Siphon(true);break;
@@ -41,8 +40,7 @@ internal sealed class StatusMotion
         case Mark.BorrowedLife:Souls();break;
         case Mark.Resin:Tar();break;
         case Mark.Decay:Decay();break;
-        case Mark.Blind:Smoke(true);break;
-        case Mark.Fear:Smoke(false);break;
+        case Mark.Fear:Fear();break;
         case Mark.Wound:Scar(false);break;
         case Mark.Trauma:Scar(true);break;
         case Mark.Crystal:Amethyst();break;
@@ -146,14 +144,38 @@ internal sealed class StatusMotion
         }
         if(heal){pen.Light(meet,.20f*hot,mint,.40f*hot);pen.Flash(meet,.245f*hot,.86f,mint,paper,hot);}
     }
-    void Ash()
+    internal void DrawBlind(Bounds bounds, float height, int layers)
     {
-        for(int i=0;i<8;i++){
-            float p=Loop(t*(.46f+.37f*R(i))+R(i+8));Vector2 at=V((R(i+3)-.5f)*.38f+Sin(p*5+i)*.13f,.11f+.91f*p);
-            pen.Dart(at,V(-.045f+Sin(p*7+i)*.039f,.085f),-.024f,.021f*(1-.6f*p),i%3==0?mint:green,Env(p));
+        if (layers <= 0) return;
+        int outlines = Mathf.Min(layers, 8);
+        float size = Mathf.Clamp(height, 1.15f, 2.3f);
+        float clearance = (.18f + .027f * outlines) * size;
+        pen.Place(new Vector3(bounds.center.x, bounds.max.y + clearance, bounds.center.z), size, 1f);
+        for (int i = outlines; i > 0; i--)
+        {
+            Color line = Color.Lerp(violet, orchid, (i - 1) / 7f);
+            EyeContour(.225f + i * .032f, .15f + i * .030f, .010f, line);
         }
-        pen.Roll(V(-.045f,.12f),.20f,t*1.9f,3.85f,.024f,green,.86f,.40f);
+        EyeContour(.225f, .15f, .027f, charcoal);
+        EyeContour(.225f, .15f, .014f, paper);
+        pen.Light(Vector2.zero, .072f, violet, 1f);
+        Cross(.031f, charcoal);
+        Cross(.017f, ice);
     }
+
+    void EyeContour(float width, float arch, float stroke, Color tint)
+    {
+        Vector2 left = V(-width, 0), right = V(width, 0);
+        pen.Stroke(left, V(-width * .4f, arch), V(width * .4f, arch), right, stroke, tint);
+        pen.Stroke(left, V(-width * .4f, -arch), V(width * .4f, -arch), right, stroke, tint);
+    }
+
+    void Cross(float width, Color tint)
+    {
+        pen.Dart(V(-.095f, -.095f), V(.19f, .19f), 0f, width, tint);
+        pen.Dart(V(-.095f, .095f), V(.19f, -.19f), 0f, width, tint);
+    }
+
     void Siphon(bool phantom)
     {
         if(phantom){
@@ -210,25 +232,17 @@ internal sealed class StatusMotion
             pen.Dart(at,v,.041f*Sin(p*6+i),.018f,i%3==0?ochre:dusk,Env(p));
         }
     }
-    void Smoke(bool blind)
+    void Fear()
     {
-        if(blind){
-            float hand=.025f*Sin(t*3);
-            pen.Stroke(V(-.25f,.73f),V(-.06f,.86f+hand),V(.14f,.70f),V(.28f,.82f),.047f,charcoal,.95f,.45f,0,1,18);
-            pen.Stroke(V(-.23f,.76f),V(-.05f,.87f+hand),V(.14f,.72f),V(.25f,.82f),.017f,plum,.95f,.31f);
-        }
-        if(!blind){
-            float q=Loop(t*.93f);
-            pen.Stroke(V(-.085f,.57f),V(-.28f,.51f),V(-.38f,.87f),V(-.62f,.72f),
-                .033f,plum,.82f,.40f,Sat(q*1.47f-.46f),Sat(q*1.67f+.09f),18);
-        }
-        for(int i=0;i<(blind?3:4);i++){
-            float p=Loop(t*(blind?.68f:.72f)+R(i+9)),side=i%2==0?-1:1;
-            Vector2 at=blind?V(side*(.10f+.23f*p),.73f+.08f*p):
-                V(side*(.13f+.33f*p),.47f+.35f*p);
-            float r=(blind?.22f:.34f)*(.44f+.78f*Sin(p*Mathf.PI));
-            pen.Cel(p<.60f?2:3,at,r*side,r*(blind?.52f:.84f),side*(p-.45f)*.7f,
-                .27f,p*5f,blind?charcoal:plum,blind?plum:violet,orchid,Env(p)*.94f);
+        float q=Loop(t*.93f);
+        pen.Stroke(V(-.085f,.57f),V(-.28f,.51f),V(-.38f,.87f),V(-.62f,.72f),
+            .033f,plum,.82f,.40f,Sat(q*1.47f-.46f),Sat(q*1.67f+.09f),18);
+        for(int i=0;i<4;i++){
+            float p=Loop(t*.72f+R(i+9)),side=i%2==0?-1:1;
+            Vector2 at=V(side*(.13f+.33f*p),.47f+.35f*p);
+            float r=.34f*(.44f+.78f*Sin(p*Mathf.PI));
+            pen.Cel(p<.60f?2:3,at,r*side,r*.84f,side*(p-.45f)*.7f,
+                .27f,p*5f,plum,violet,orchid,Env(p)*.94f);
         }
     }
     void Scar(bool magic)

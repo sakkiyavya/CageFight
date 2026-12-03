@@ -17,13 +17,23 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: ee0cf2a38133702499cc6566effc20f3
   m_SerializeEntries:
+  - m_GUID: 02e5fcb71ad539a4cb37c564beed7079
+    m_Address: Goat Professor
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 52b3a3fc825a6934fad89e7009ed5b93
+    m_Address: Limitless Current Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 755ee2db2a6141d18b967a760f391164
-    m_Address: Astral Dial Spell
+    m_Address: Hedorn Furnace Sigil Spell
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 707f884b2d054c6694c986aaf552cafb
-    m_Address: Ember Furnace Spell
+    m_Address: Kalomi Crown Sigil Spell
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -42,18 +52,8 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 9ed0e5af1992444198898f6521ad141b
-    m_Address: Thunder Lance Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8c2d9356298947a5a6e983b7f464bdb7
     m_Address: Whale Fall Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: a411b6e7439a441fa6bef447b0c1e7d3
-    m_Address: Crystal Axe Spell
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -89,11 +89,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b81791eec1374e2d8bfffab7c4683fee
     m_Address: Fireball Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 9c92447b78f5435c9b8dbf71ca8167ef
-    m_Address: Ember Wheel Spell
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

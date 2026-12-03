@@ -24,6 +24,7 @@ GameObject:
   - component: {fileID: -5854287516452823887}
   - component: {fileID: 4756322374290506947}
   - component: {fileID: -1782058552485003033}
+  - component: {fileID: 3367101958102551045}
   - component: {fileID: 5072606882492296507}
   m_Layer: 0
   m_Name: Shenji
@@ -521,15 +522,21 @@ MonoBehaviour:
   m_GameObject: {fileID: 7266906212118702642}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 62298949e4a6dd54795ad7850effb3e9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  shieldHpPercent: 0.1
-  shieldDuration: 10
-  shieldVisualPrefabKey: UnitVisualFollower
-  shieldSpriteKey: State1 AP_6
-  shieldSize: 3
-  shieldOffset: {x: 0, y: 1.5, z: 0}
+  m_Script: {fileID: 11500000, guid: 2bd6568ace894a7fa3d71eb1b9ca8e64, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &3367101958102551045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7266906212118702642}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 972c1f6a9c9fd62488439d65eafb8408, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &8299024849191135013
 GameObject:
   m_ObjectHideFlags: 0

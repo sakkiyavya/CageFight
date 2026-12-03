@@ -6,7 +6,8 @@ using UnityEngine.Rendering;
 internal sealed class SpellVfxMesh
 {
     const int DefaultIndexBudget = 1800;
-    readonly int indexBudget;
+    readonly int baseIndexBudget;
+    int indexBudget;
     readonly List<Vector3> vertices;
     readonly List<Color32> colors;
     readonly List<Vector2> uv;
@@ -19,7 +20,7 @@ internal sealed class SpellVfxMesh
 
     public SpellVfxMesh(Transform parent, Material material, SpriteRenderer reference, int orderOffset = 1, Vector2? solidTexel = null, int initialCapacity = DefaultIndexBudget, int indexBudget = DefaultIndexBudget)
     {
-        this.indexBudget = indexBudget;
+        this.indexBudget = baseIndexBudget = indexBudget;
         vertices = new List<Vector3>(initialCapacity);
         colors = new List<Color32>(initialCapacity);
         uv = new List<Vector2>(initialCapacity);
@@ -41,8 +42,9 @@ internal sealed class SpellVfxMesh
         Hide();
     }
 
-    public void Begin()
+    public void Begin(int extraIndexBudget = 0)
     {
+        indexBudget = baseIndexBudget + extraIndexBudget;
         toLocal = node.worldToLocalMatrix;
         vertices.Clear();
         colors.Clear();
@@ -54,6 +56,7 @@ internal sealed class SpellVfxMesh
     {
         if (vertices.Count == 0) { Hide(); return; }
         mesh.Clear();
+        if (vertices.Count > ushort.MaxValue) mesh.indexFormat = IndexFormat.UInt32;
         mesh.SetVertices(vertices);
         mesh.SetColors(colors);
         mesh.SetUVs(0, uv);
@@ -93,12 +96,19 @@ internal sealed class SpellVfxMesh
     public void TexturedQuad(Vector3 lowerLeft, Vector3 upperLeft, Vector3 upperRight, Vector3 lowerRight,
         float u0, float u1, float v0, float v1, Color tint, float? lowerRightV = null)
     {
+        TexturedQuad(lowerLeft, upperLeft, upperRight, lowerRight, new Vector2(u0, v0),
+            new Vector2(u0, v1), new Vector2(u1, v1), new Vector2(u1, lowerRightV ?? v0), tint);
+    }
+
+    public void TexturedQuad(Vector3 lowerLeft, Vector3 upperLeft, Vector3 upperRight, Vector3 lowerRight,
+        Vector2 lowerLeftUV, Vector2 upperLeftUV, Vector2 upperRightUV, Vector2 lowerRightUV, Color tint)
+    {
         if (indices.Count + 6 > indexBudget || tint.a <= 0f) return;
         int first = vertices.Count;
         Vertex(lowerLeft, tint); Vertex(upperLeft, tint);
         Vertex(upperRight, tint); Vertex(lowerRight, tint);
-        uv[first] = new Vector2(u0, v0); uv[first + 1] = new Vector2(u0, v1);
-        uv[first + 2] = new Vector2(u1, v1); uv[first + 3] = new Vector2(u1, lowerRightV ?? v0);
+        uv[first] = lowerLeftUV; uv[first + 1] = upperLeftUV;
+        uv[first + 2] = upperRightUV; uv[first + 3] = lowerRightUV;
         Face(first, first + 1, first + 2);
         Face(first, first + 2, first + 3);
     }
