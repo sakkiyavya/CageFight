@@ -66,6 +66,8 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
 
     public Texture2D PreviewTexture(int index)
     {
+        if (index == EngineerWeaponEquipment.ShardFanIndex && fan.openTexture) return fan.openTexture;
+        if (index == EngineerWeaponEquipment.PneumaticFistIndex && pneumaticFist.closedTexture) return pneumaticFist.closedTexture;
         if (index != EngineerWeaponEquipment.SteamRotaryCannonIndex) return BodyTexture(index);
         if (!rotaryWorkbenchArt)
             rotaryWorkbenchArt = Resources.Load<Texture2D>("FairyGUI/EngineerWeapons/SteamRotaryCannonWorkbench");

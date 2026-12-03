@@ -10,6 +10,8 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
     public string tabTitle = "礼包";
     public string adventureTitle = "冒险礼包";
     public const string VideoRowId = "video";
+    public const int GoldVideoSupplyAmount = 100;
+    public const int DiamondVideoSupplyAmount = 5;
     public const string AdventureRowId = "adventure";
     public List<Section> sections = new List<Section>();
 
@@ -33,7 +35,10 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         [InspectorName("武器自选礼包")] WeaponChoice = 5,
         [InspectorName("普通自选礼包")] StandardChoice = 6,
         [InspectorName("金条多多")] GoldBars = 7,
-        [InspectorName("钻石多多")] Diamonds = 8
+        [InspectorName("钻石多多")] Diamonds = 8,
+        [InspectorName("鼠匠工具箱")] MouseToolbox = 9,
+        [InspectorName("矿灯补给")] MinerLantern = 10,
+        [InspectorName("猫卫军需")] CatGuardCache = 11
     }
 
     public enum Payment
@@ -64,6 +69,24 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
             if (preset.artwork == artwork)
                 return preset.sprite;
         return null;
+    }
+
+    public readonly struct Reward
+    {
+        public readonly int Gold, Diamonds;
+        public readonly ShopProductDefinition Product;
+        public readonly int WeaponIndex;
+
+        private Reward(int gold, int diamonds, ShopProductDefinition product, int weaponIndex)
+        { Gold = gold; Diamonds = diamonds; Product = product; WeaponIndex = weaponIndex; }
+
+        internal static Reward GoldBars(int amount) => new Reward(amount, 0, null, -1);
+        internal static Reward Gems(int amount) => new Reward(0, amount, null, -1);
+        internal static Reward Item(ShopProductDefinition product) => new Reward(0, 0, product, -1);
+        internal static Reward Weapon(int index) => new Reward(0, 0, null, index);
+
+        public string Label => Gold > 0 ? $"金条 ×{Gold:N0}" : Diamonds > 0 ? $"钻石 ×{Diamonds:N0}" :
+            Product != null ? Offer.ProductName(Product) : EngineerWeaponEquipment.Names[WeaponIndex];
     }
 
     [Serializable]
@@ -99,9 +122,11 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
             _ => false
         };
 
+        public bool ChooseOne => artwork == Artwork.DarkChoice || artwork == Artwork.WeaponChoice || artwork == Artwork.StandardChoice;
         public bool HasItems => (productIds?.Count ?? 0) + (weaponIndices?.Count ?? 0) > 0;
         public int Price => payment == Payment.Gold ? goldPrice : payment == Payment.Diamond ? diamondPrice : 0;
-        public string PriceText => payment == Payment.Video ? (string.IsNullOrWhiteSpace(videoAdUnitId) ? "视频暂未开放" : "看视频领取") : Price == 0 ? "仅展示" :
+        public string VideoPlacement => RewardedAdSettings.Resolve(videoAdUnitId);
+        public string PriceText => payment == Payment.Video ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : "看视频领取") : Price == 0 ? "仅展示" :
             $"{Price:N0} {(payment == Payment.Gold ? "金币" : "钻石")}";
 
         public bool HasValidItems()
@@ -120,7 +145,7 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public bool IsValid => !string.IsNullOrWhiteSpace(title) && Enum.IsDefined(typeof(Payment), payment) &&
             Price >= 0 &&
             goldBars >= 0 && diamonds >= 0 && (goldBars > 0 || diamonds > 0 || HasItems) && HasValidItems() && HasValidUnlockCondition;
-        public bool CanPurchase => IsValid && (payment == Payment.Video ? !string.IsNullOrWhiteSpace(videoAdUnitId) : Price > 0);
+        public bool CanPurchase => IsValid && (payment == Payment.Video ? !string.IsNullOrWhiteSpace(VideoPlacement) : Price > 0);
 
         public static string ProductName(ShopProductDefinition product)
         {
@@ -148,22 +173,25 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
             }
         }
 
+        public IEnumerable<Reward> Rewards()
+        {
+            if (goldBars > 0) yield return Reward.GoldBars(goldBars);
+            if (diamonds > 0) yield return Reward.Gems(diamonds);
+            if (productIds != null)
+                foreach (var id in productIds)
+                    if (ShopProductCatalog.TryGetProduct(id, out var product)) yield return Reward.Item(product);
+            if (weaponIndices != null)
+                foreach (int index in weaponIndices)
+                    if (EngineerWeaponEquipment.IsUniversal(index)) yield return Reward.Weapon(index);
+        }
+
         public string RewardText
         {
             get
             {
-                string gold = goldBars > 0 ? $"金条 ×{goldBars:N0}" : string.Empty;
-                string gem = diamonds > 0 ? $"钻石 ×{diamonds:N0}" : string.Empty;
                 var parts = new List<string>();
-                if (gold.Length > 0) parts.Add(gold);
-                if (gem.Length > 0) parts.Add(gem);
-                if (productIds != null)
-                    foreach (var id in productIds)
-                        if (ShopProductCatalog.TryGetProduct(id, out var product)) parts.Add(ProductName(product));
-                if (weaponIndices != null)
-                    foreach (int index in weaponIndices)
-                        if (EngineerWeaponEquipment.IsUniversal(index)) parts.Add(EngineerWeaponEquipment.Names[index]);
-                return string.Join(" · ", parts);
+                foreach (var reward in Rewards()) parts.Add(reward.Label);
+                return (ChooseOne ? "任选一项\n" : "") + string.Join(" · ", parts);
             }
         }
     }

@@ -12,11 +12,6 @@ public sealed class RewardedDiamondButton : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        var info = UserGlobalInfo.Instance;
-        if (info == null) return;
-        var persistence = info.GetComponent<UserGlobalInfoPersistence>();
-        if (persistence != null && !persistence.IsLoaded) return;
-        DouyinRewardedVideoAd.Show(adUnitId, () =>
-            ShopSecondaryDialogs.GrantCurrency(info, 0, RewardAmount));
+        ShopSecondaryDialogs.ConfirmCurrencyVideo(this, adUnitId, true, RewardAmount);
     }
 }

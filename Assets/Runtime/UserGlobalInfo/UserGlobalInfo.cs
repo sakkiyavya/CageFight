@@ -346,7 +346,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     public bool OwnsGiftWeapon(int index) => Data.ownedEngineerWeaponIndices?.Contains(index) == true;
 
-    internal string GiftPurchaseIssue(ShopGiftPackCatalog.Offer offer)
+    internal string GiftPurchaseIssue(ShopGiftPackCatalog.Offer offer, ShopGiftPackCatalog.Reward? choice = null)
     {
         if (offer == null || !offer.visible || !offer.CanPurchase) return "礼包不可购买";
         var hint = offer.GetUnlockHint(this);
@@ -356,8 +356,30 @@ public sealed class UserGlobalInfo : MonoBehaviour
         int gemCost = offer.payment == ShopGiftPackCatalog.Payment.Diamond ? offer.Price : 0;
         if (GoldBarCount < goldCost) return "金币不足";
         if (DiamondCount < gemCost) return "钻石不足";
+        if (offer.ChooseOne)
+        {
+            foreach (var reward in offer.Rewards())
+            {
+                if (choice.HasValue && !reward.Equals(choice.Value)) continue;
+                string issue = GiftOptionIssue(offer, reward);
+                if (choice.HasValue || issue == null) return issue;
+            }
+            return choice.HasValue ? "所选奖励已变更" : "当前没有可领取的奖励";
+        }
+        if (choice.HasValue) return "此礼包无需选择";
         if ((long)GoldBarCount - goldCost + offer.goldBars > int.MaxValue ||
             (long)DiamondCount - gemCost + offer.diamonds > int.MaxValue) return "资源已达上限";
+        return null;
+    }
+
+    internal string GiftOptionIssue(ShopGiftPackCatalog.Offer offer, ShopGiftPackCatalog.Reward reward)
+    {
+        if (reward.Product != null && IsProductOwned(reward.Product.kind, reward.Product.contentId) ||
+            reward.WeaponIndex >= 0 && OwnsGiftWeapon(reward.WeaponIndex)) return "已拥有";
+        if (reward.Gold > 0 && (long)GoldBarCount + reward.Gold -
+            (offer.payment == ShopGiftPackCatalog.Payment.Gold ? offer.Price : 0) > int.MaxValue) return "金条已达上限";
+        if (reward.Diamonds > 0 && (long)DiamondCount + reward.Diamonds -
+            (offer.payment == ShopGiftPackCatalog.Payment.Diamond ? offer.Price : 0) > int.MaxValue) return "钻石已达上限";
         return null;
     }
 
@@ -373,32 +395,38 @@ public sealed class UserGlobalInfo : MonoBehaviour
         return true;
     }
 
-    internal bool TryPurchaseGiftPack(ShopGiftPackCatalog.Offer offer, bool videoCompleted = false, List<string> grantedItems = null)
+    internal bool TryPurchaseGiftPack(ShopGiftPackCatalog.Offer offer, bool videoCompleted,
+        List<ShopGiftPackCatalog.Reward> granted, ShopGiftPackCatalog.Reward? choice = null)
     {
-        if (GiftPurchaseIssue(offer) != null || (offer.payment == ShopGiftPackCatalog.Payment.Video) != videoCompleted)
+        if (offer == null || offer.ChooseOne != choice.HasValue || GiftPurchaseIssue(offer, choice) != null ||
+            (offer.payment == ShopGiftPackCatalog.Payment.Video) != videoCompleted)
             return false;
         var profile = Data;
         if (offer.payment == ShopGiftPackCatalog.Payment.Gold) profile.goldBarCount -= offer.Price;
         if (offer.payment == ShopGiftPackCatalog.Payment.Diamond) profile.diamondCount -= offer.Price;
-        profile.goldBarCount += offer.goldBars;
-        profile.diamondCount += offer.diamonds;
-        if (offer.productIds != null)
-            foreach (string id in offer.productIds)
+        foreach (var reward in offer.Rewards())
+        {
+            if (choice.HasValue && !reward.Equals(choice.Value)) continue;
+            if (reward.Product != null)
             {
-                ShopProductCatalog.TryGetProduct(id, out var product);
+                var product = reward.Product;
                 var owned = EnsureOwnedIds(product.kind);
                 if (owned.Contains(product.contentId)) continue;
                 owned.Add(product.contentId);
-                grantedItems?.Add(ShopGiftPackCatalog.Offer.ProductName(product));
             }
-        if (offer.weaponIndices != null)
-            foreach (int index in offer.weaponIndices)
+            else if (reward.WeaponIndex >= 0)
             {
                 if (profile.ownedEngineerWeaponIndices == null) profile.ownedEngineerWeaponIndices = new List<int>();
-                if (OwnsGiftWeapon(index)) continue;
-                profile.ownedEngineerWeaponIndices.Add(index);
-                grantedItems?.Add(EngineerWeaponEquipment.Names[index]);
+                if (OwnsGiftWeapon(reward.WeaponIndex)) continue;
+                profile.ownedEngineerWeaponIndices.Add(reward.WeaponIndex);
             }
+            else
+            {
+                profile.goldBarCount += reward.Gold;
+                profile.diamondCount += reward.Diamonds;
+            }
+            granted?.Add(reward);
+        }
         Changed?.Invoke();
         return true;
     }

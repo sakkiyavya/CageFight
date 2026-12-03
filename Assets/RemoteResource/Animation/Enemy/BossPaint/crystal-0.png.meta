@@ -1,0 +1,620 @@
+fileFormatVersion: 2
+guid: 1ef0c0df0d575034bdad5f7fa62f334f
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 90
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 1
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: crystal_000
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 526
+        width: 143
+        height: 96
+      alignment: 9
+      pivot: {x: 0.48251748, y: 0.08333333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f663afba447f5d55b43b4b80f85c6db7
+      internalID: 21300001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_001
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 501
+        width: 162
+        height: 121
+      alignment: 9
+      pivot: {x: 0.48148148, y: 0.08264463}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a58ab7335e11588b8f7a22078f6d0775
+      internalID: 21300002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_002
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 484
+        width: 181
+        height: 138
+      alignment: 9
+      pivot: {x: 0.48066298, y: 0.07971014}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cc370890b7f5a07a44484b31685d5e4
+      internalID: 21300003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_003
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 471
+        width: 200
+        height: 151
+      alignment: 9
+      pivot: {x: 0.48000000, y: 0.07947020}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfe15042307353d592ab53458476d606
+      internalID: 21300004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_004
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 459
+        width: 219
+        height: 163
+      alignment: 9
+      pivot: {x: 0.47945205, y: 0.07975460}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cf9166062e3504cb67f26d5ba956750
+      internalID: 21300005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_005
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 450
+        width: 238
+        height: 172
+      alignment: 9
+      pivot: {x: 0.47899160, y: 0.08139535}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef597206bf3559e8ad261fcd71fb2eef
+      internalID: 21300006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_006
+      rect:
+        serializedVersion: 2
+        x: 1169
+        y: 442
+        width: 257
+        height: 180
+      alignment: 9
+      pivot: {x: 0.47859922, y: 0.07777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9feb2cf4e575c1ca12672ed9eb82a43
+      internalID: 21300007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_007
+      rect:
+        serializedVersion: 2
+        x: 1430
+        y: 432
+        width: 276
+        height: 190
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.10000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15113deff0045798bde8f7171fe1a117
+      internalID: 21300008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_008
+      rect:
+        serializedVersion: 2
+        x: 1710
+        y: 420
+        width: 284
+        height: 202
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.12871287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcefec928fee5e1fb1040853445fc48b
+      internalID: 21300009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_009
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 204
+        width: 284
+        height: 212
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.15566038}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3aa414aaf9a2568591d6ece4b13f0672
+      internalID: 21300010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_010
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 208
+        width: 284
+        height: 208
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.12980769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 893c99fe41a153c19d1ce72b45d1b4e2
+      internalID: 21300011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_011
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 202
+        width: 284
+        height: 214
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.14953271}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51ac8dd96ae759fca1f5a3f5909d743f
+      internalID: 21300012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_012
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 198
+        width: 284
+        height: 218
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.16513761}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ab214e1b196593881c80cdf309771dd
+      internalID: 21300013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_013
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 205
+        width: 284
+        height: 211
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.14691943}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85c4ce0e06ca51f6b6255568f2410949
+      internalID: 21300014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_014
+      rect:
+        serializedVersion: 2
+        x: 1442
+        y: 208
+        width: 284
+        height: 208
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.14423077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81d35078ad8054de9327ca5197d5e951
+      internalID: 21300015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_015
+      rect:
+        serializedVersion: 2
+        x: 1730
+        y: 227
+        width: 284
+        height: 189
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.07936508}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 165b85edd23a51b58f0ee457644c933e
+      internalID: 21300016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_016
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 10
+        width: 284
+        height: 184
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.08695652}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8950897fc8a591f9c1505b83b0d2003
+      internalID: 21300017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_017
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 7
+        width: 284
+        height: 187
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.13368984}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 124f8d174ecc5806b7d223363b25b384
+      internalID: 21300018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_018
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 5
+        width: 284
+        height: 189
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.18518519}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec63ad8601055e039e8261aa61ccc991
+      internalID: 21300019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_019
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 17
+        width: 284
+        height: 177
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.18644068}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9fed51187fb57198e58e188ef37b41b
+      internalID: 21300020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_020
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 49
+        width: 284
+        height: 145
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.08275862}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7390793e6565a8c98645b8f4f568f50
+      internalID: 21300021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_021
+      rect:
+        serializedVersion: 2
+        x: 1442
+        y: 64
+        width: 284
+        height: 130
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a1c477ef9d35d0fac11a47b6cfe8dbe
+      internalID: 21300022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crystal_022
+      rect:
+        serializedVersion: 2
+        x: 1730
+        y: 83
+        width: 284
+        height: 111
+      alignment: 9
+      pivot: {x: 0.47887324, y: 0.08108108}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b164e20eca125cdb93d54bef7caac141
+      internalID: 21300023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      crystal_000: 21300001
+      crystal_001: 21300002
+      crystal_002: 21300003
+      crystal_003: 21300004
+      crystal_004: 21300005
+      crystal_005: 21300006
+      crystal_006: 21300007
+      crystal_007: 21300008
+      crystal_008: 21300009
+      crystal_009: 21300010
+      crystal_010: 21300011
+      crystal_011: 21300012
+      crystal_012: 21300013
+      crystal_013: 21300014
+      crystal_014: 21300015
+      crystal_015: 21300016
+      crystal_016: 21300017
+      crystal_017: 21300018
+      crystal_018: 21300019
+      crystal_019: 21300020
+      crystal_020: 21300021
+      crystal_021: 21300022
+      crystal_022: 21300023
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

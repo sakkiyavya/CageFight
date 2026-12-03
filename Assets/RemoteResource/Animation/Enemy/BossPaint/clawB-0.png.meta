@@ -1,0 +1,466 @@
+fileFormatVersion: 2
+guid: 8997be85495e5786b6b82b2c0c474e10
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 1
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: clawB_000
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 380
+        width: 87
+        height: 42
+      alignment: 9
+      pivot: {x: 0.98850575, y: 0.02380952}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dfb90f276f750c9ae7c40eaede1f025
+      internalID: 21300001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_001
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 383
+        width: 85
+        height: 39
+      alignment: 9
+      pivot: {x: 0.98823529, y: 0.02564103}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1af97f81f7cd5693ae0e3ebcc3f7c039
+      internalID: 21300002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_002
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 379
+        width: 114
+        height: 43
+      alignment: 9
+      pivot: {x: 0.72807018, y: 0.13953488}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d80bcf9b8db5cb1bc26760e426d581f
+      internalID: 21300003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_003
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 336
+        width: 207
+        height: 86
+      alignment: 9
+      pivot: {x: 0.39130435, y: 0.09302326}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6db3cfb83f095b93ac6dbfab29134adf
+      internalID: 21300004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_004
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 278
+        width: 279
+        height: 144
+      alignment: 9
+      pivot: {x: 0.24731183, y: 0.04861111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb5f6f2e8f68598fb05ef79d324acb9e
+      internalID: 21300005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_005
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 229
+        width: 311
+        height: 193
+      alignment: 9
+      pivot: {x: 0.18006431, y: 0.03108808}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5814e2e4390c5ee38b38fd3a136ab64a
+      internalID: 21300006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_006
+      rect:
+        serializedVersion: 2
+        x: 1109
+        y: 217
+        width: 296
+        height: 205
+      alignment: 9
+      pivot: {x: 0.09459459, y: 0.01463415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 876b4ee7fcaa518e8bbd6ff28511ac1f
+      internalID: 21300007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_007
+      rect:
+        serializedVersion: 2
+        x: 1409
+        y: 219
+        width: 268
+        height: 203
+      alignment: 9
+      pivot: {x: 0.00000000, y: 0.00492611}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b9a67cedd21571699dcae3ca09d468c
+      internalID: 21300008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_008
+      rect:
+        serializedVersion: 2
+        x: 1681
+        y: 219
+        width: 268
+        height: 203
+      alignment: 9
+      pivot: {x: 0.00000000, y: 0.00492611}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae9cdc4fd801520394395275c94a1d94
+      internalID: 21300009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_009
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 10
+        width: 268
+        height: 203
+      alignment: 9
+      pivot: {x: 0.00000000, y: 0.00492611}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a01d1ed8147450408cb9eab93002931d
+      internalID: 21300010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_010
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 10
+        width: 268
+        height: 203
+      alignment: 9
+      pivot: {x: 0.00000000, y: 0.00492611}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9b57acaf29050b6a418b0d8a2b45bc3
+      internalID: 21300011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_011
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 10
+        width: 269
+        height: 203
+      alignment: 9
+      pivot: {x: 0.00000000, y: 0.00492611}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d9fd0fdefa0594083c414411a8692cc
+      internalID: 21300012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_012
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 10
+        width: 270
+        height: 203
+      alignment: 9
+      pivot: {x: 0.00000000, y: 0.00492611}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 142302ccd04350b3a5b19b61fcc83413
+      internalID: 21300013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_013
+      rect:
+        serializedVersion: 2
+        x: 1093
+        y: 9
+        width: 272
+        height: 204
+      alignment: 9
+      pivot: {x: 0.00000000, y: 0.00490196}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 862d0cbb4c255e56a5f768c2c0f2b1a1
+      internalID: 21300014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_014
+      rect:
+        serializedVersion: 2
+        x: 1369
+        y: 7
+        width: 271
+        height: 206
+      alignment: 9
+      pivot: {x: 0.00000000, y: 0.00485437}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4844937e8b775813b4acb7fde1309ee2
+      internalID: 21300015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: clawB_015
+      rect:
+        serializedVersion: 2
+        x: 1644
+        y: 5
+        width: 267
+        height: 208
+      alignment: 9
+      pivot: {x: 0.00000000, y: 0.00480769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b63fba5be7f5c439fb146067da4b6b7
+      internalID: 21300016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      clawB_000: 21300001
+      clawB_001: 21300002
+      clawB_002: 21300003
+      clawB_003: 21300004
+      clawB_004: 21300005
+      clawB_005: 21300006
+      clawB_006: 21300007
+      clawB_007: 21300008
+      clawB_008: 21300009
+      clawB_009: 21300010
+      clawB_010: 21300011
+      clawB_011: 21300012
+      clawB_012: 21300013
+      clawB_013: 21300014
+      clawB_014: 21300015
+      clawB_015: 21300016
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

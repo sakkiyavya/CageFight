@@ -58,12 +58,12 @@ MonoBehaviour:
     requiredStageId: 0
     requiredStageNumber: 0
   - visible: 0
-    title: "\u65B0\u793C\u5305"
+    title: "\u732B\u54AA\u6697\u9ED1\u5305"
     description: 
-    artwork: 0
+    artwork: 4
     image: {fileID: 0}
     rowId: 
-    payment: 0
+    payment: 2
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
@@ -73,9 +73,9 @@ MonoBehaviour:
     diamonds: 0
     unlockCondition: 2
     requiredVideoCount: 1
-    requiredChapterId: 0
-    requiredStageId: 0
-    requiredStageNumber: 0
+    requiredChapterId: 1
+    requiredStageId: 10
+    requiredStageNumber: 10
   artworkPresets:
   - artwork: 4
     sprite: {fileID: 21300000, guid: eb45395599744cc9b34d92990c348b81, type: 3}
@@ -87,3 +87,17 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 204765c7427f476e9fd82af1f10f04c3, type: 3}
   - artwork: 8
     sprite: {fileID: 21300000, guid: 34d0d01b2a074750b2b228a4a30e38d3, type: 3}
+  - artwork: 0
+    sprite: {fileID: 21300000, guid: 833fceb296d74686b6ec4fd03e1bfd4f, type: 3}
+  - artwork: 1
+    sprite: {fileID: 21300000, guid: 6b160c2dee4848afa1002ab4bce4fb9c, type: 3}
+  - artwork: 2
+    sprite: {fileID: 21300000, guid: bd5902968f6e42b9ae3f94b394730d0e, type: 3}
+  - artwork: 3
+    sprite: {fileID: 21300000, guid: 73761da364354b7abf6e72235035e78b, type: 3}
+  - artwork: 9
+    sprite: {fileID: 21300000, guid: f613db2d7de1458a8820e1a03c085343, type: 3}
+  - artwork: 10
+    sprite: {fileID: 21300000, guid: b822966e090f43de94f4fde5789bc284, type: 3}
+  - artwork: 11
+    sprite: {fileID: 21300000, guid: 67337e2ce13b47ec8abe1bf45f107b8e, type: 3}

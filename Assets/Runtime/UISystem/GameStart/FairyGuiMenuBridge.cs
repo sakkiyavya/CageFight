@@ -224,6 +224,8 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         var catalogFade = panel.GetChild("CatalogFade");
         var preview = panel.GetChild("WeaponPreview").asLoader;
         var weaponShadow = panel.GetChild("WeaponShadow");
+        var description = panel.GetChild("WeaponDescription").asTextField;
+        description.autoSize = AutoSizeType.Shrink;
         var equip = panel.GetChild("EquipWeapon").asButton;
         ApplyWeaponEquipPlate(equip);
         int optionCount = 1 + EngineerWeaponEquipment.Names.Length - EngineerWeaponEquipment.EchoBellIndex;
@@ -258,25 +260,21 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
                 SetLoadoutMarker(options[i].asCom, "Equipped", index == user.EquippedEngineerWeaponIndex);
             }
             int art = ArtIndex(selected);
-            SetLoadoutArt(preview, _engineerIdle.WorkbenchIcon(art));
-            if (preview.texture == null && art >= 0)
-                preview.url = "ui://cgshop01engweapon" + art;
+            var artSize = _engineerIdle.SetWorkbenchArt(preview, art);
             if (weaponShadow != null)
             {
-                var texture = preview.texture;
-                weaponShadow.visible = texture != null && texture.width > 0 && texture.height > 0;
+                weaponShadow.visible = artSize.x > 0f && artSize.y > 0f;
                 if (weaponShadow.visible)
                 {
-                    float scale = Mathf.Min(preview.width / texture.width, preview.height / texture.height);
-                    weaponShadow.width = Mathf.Clamp(texture.width * scale * .76f, 55f, 262f);
+                    weaponShadow.width = Mathf.Clamp(artSize.x * .76f, 55f, 262f);
                     weaponShadow.x = preview.x + (preview.width - weaponShadow.width) * .5f;
-                    weaponShadow.y = preview.y + (preview.height + texture.height * scale) * .5f -
+                    weaponShadow.y = preview.y + (preview.height + artSize.y) * .5f -
                         weaponShadow.height * .72f;
                 }
             }
             Text(panel, "WeaponName", WeaponName(selected));
             Text(panel, "WeaponType", selected == 0 ? "初始武器" : "通用武器");
-            Text(panel, "WeaponDescription", EngineerWeaponEquipment.Description(selected));
+            description.text = EngineerWeaponEquipment.Description(selected);
             bool equipped = user.EquippedEngineerWeaponIndex == selected;
             equip.title = equipped ? "已装备" : "装备武器";
             equip.touchable = !equipped;
@@ -291,9 +289,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             if (button.GetChild("Equipped") is GTextField equippedLabel)
                 equippedLabel.text = "✓ 已装备";
             var icon = button.GetChild("icon").asLoader;
-            SetLoadoutArt(icon, _engineerIdle.WorkbenchIcon(ArtIndex(option)));
-            if (icon.texture == null)
-                icon.url = ArtIndex(option) < 0 ? null : "ui://cgshop01engweapon" + ArtIndex(option);
+            _engineerIdle.SetWorkbenchArt(icon, ArtIndex(option));
             button.onClick.Set(() => { selected = option; RefreshSelection(); });
         }
 
@@ -1036,9 +1032,9 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     }
     void RewardedAd(bool diamond)
     {
-        var info=UserGlobalInfo.Instance;if(info==null)return;var persistence=info.GetComponent<UserGlobalInfoPersistence>();if(persistence!=null&&!persistence.IsLoaded)return;var data=_services.Data;
-        DouyinRewardedVideoAd.Show(diamond?data.diamondAdUnitId:data.goldAdUnitId,()=>
-            ShopSecondaryDialogs.GrantCurrency(info, diamond ? 0 : data.goldAdReward, diamond ? data.diamondAdReward : 0));
+        var data = _services.Data;
+        ShopSecondaryDialogs.ConfirmCurrencyVideo(this, diamond ? data.diamondAdUnitId : data.goldAdUnitId,
+            diamond, diamond ? data.diamondAdReward : data.goldAdReward);
     }
     void Notice(string message, float duration = 1.5f)
     {if(_notice==null){_notice=new GTextField{name="MenuNotice",touchable=false,autoSize=AutoSizeType.None,align=AlignType.Center,verticalAlign=VertAlignType.Middle};_notice.SetXY(660,65);_notice.SetSize(600,60);var format=_notice.textFormat;format.font="Noto Sans SC Medium";format.size=30;format.color=new Color(1,.3f,.2f);_notice.textFormat=format;_view.AddChild(_notice);}_notice.text=message;_notice.visible=true;_noticeUntil=Time.unscaledTime+duration;}

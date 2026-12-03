@@ -713,12 +713,24 @@ public class CharacterHealth : MonoBehaviour, ICollide
     {
         _deathStartPosition = transform.position;
         _deathStartRotation = transform.rotation;
+        if (!victoryPresentation && TryGetComponent<BossPaintPresentation>(out var paint))
+        {
+            paint.BeginDeath();
+            _deathEffectCoroutine = StartCoroutine(PaintedBossDeath(paint.DeathTime));
+            return paint.DeathTime;
+        }
         bool knockedBack = useRepelPath && _prop.isRepel && _prop.repelInitialized && Mathf.Abs(_prop.repelDistance) > .001f;
         float repelDuration = knockedBack ? _prop.repelDuration : 0f;
         float flightDuration = victoryPresentation ? 1f : Mathf.Lerp(.86f, 1.22f, (float)DropVariation.NextDouble());
         int direction = knockedBack ? (int)Mathf.Sign(_prop.repelDistance) : GetDeathDirection(damage);
         _deathEffectCoroutine = StartCoroutine(DeathEffectCoroutine(direction, repelDuration, flightDuration, victoryPresentation));
         return repelDuration + flightDuration;
+    }
+
+    private IEnumerator PaintedBossDeath(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+        ReleaseAfterDeath();
     }
 
     private IEnumerator DeathEffectCoroutine(int direction, float repelDuration, float flightDuration, bool victoryPresentation)

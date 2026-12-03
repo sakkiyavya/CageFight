@@ -1,0 +1,554 @@
+fileFormatVersion: 2
+guid: a64599b1543150e3996422ad10b7a1cc
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 61
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 1
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Overload_000
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1027
+        width: 527
+        height: 299
+      alignment: 9
+      pivot: {x: 0.99810247, y: 0.00334448}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4d2a5daae1b5446a5c0f21ae1687f8c
+      internalID: 21300001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_001
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 1034
+        width: 517
+        height: 292
+      alignment: 9
+      pivot: {x: 0.99806576, y: 0.00342466}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8219c5fc54b532e806f68567643f960
+      internalID: 21300002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_002
+      rect:
+        serializedVersion: 2
+        x: 1054
+        y: 1049
+        width: 458
+        height: 277
+      alignment: 9
+      pivot: {x: 0.99781659, y: 0.00361011}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b796cd32a3a750809866362d42eda276
+      internalID: 21300003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_003
+      rect:
+        serializedVersion: 2
+        x: 1516
+        y: 1076
+        width: 357
+        height: 250
+      alignment: 9
+      pivot: {x: 0.99719888, y: 0.00400000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9eeb6379d6459d6b2c9256704c40cd6
+      internalID: 21300004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_004
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 807
+        width: 238
+        height: 216
+      alignment: 9
+      pivot: {x: 0.99579832, y: 0.00462963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f1d1f6d65015d35b87bf3a61155e781
+      internalID: 21300005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_005
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 833
+        width: 160
+        height: 190
+      alignment: 9
+      pivot: {x: 0.70625000, y: 0.00526316}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a05ea4784ef5e0687c4f57150c10211
+      internalID: 21300006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_006
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 868
+        width: 150
+        height: 155
+      alignment: 9
+      pivot: {x: 0.00666667, y: 0.01935484}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69a3310cecb15fe99d0aa257c07eb5cf
+      internalID: 21300007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_007
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 788
+        width: 311
+        height: 235
+      alignment: 9
+      pivot: {x: 0.00000000, y: 0.31489362}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ecd9fce4a0d75e6bba060955594a6244
+      internalID: 21300008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_008
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 779
+        width: 329
+        height: 244
+      alignment: 9
+      pivot: {x: 0.03343465, y: 0.27049180}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0ebea8463285f63b3e484423462e161
+      internalID: 21300009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_009
+      rect:
+        serializedVersion: 2
+        x: 1210
+        y: 753
+        width: 389
+        height: 270
+      alignment: 9
+      pivot: {x: 0.04370180, y: 0.32222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 044a24b490cf5bbc97df49ea7cf8e948
+      internalID: 21300010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_010
+      rect:
+        serializedVersion: 2
+        x: 1603
+        y: 759
+        width: 405
+        height: 264
+      alignment: 9
+      pivot: {x: 0.04691358, y: 0.30303030}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9811be3d04685ebca7a6556bf9deb17f
+      internalID: 21300011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_011
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 490
+        width: 422
+        height: 259
+      alignment: 9
+      pivot: {x: 0.05213270, y: 0.28571429}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e252490ea175804981c55931325e5ae
+      internalID: 21300012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_012
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 495
+        width: 436
+        height: 254
+      alignment: 9
+      pivot: {x: 0.05963303, y: 0.27165354}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ee00415030851cbb3dcfac515adc724
+      internalID: 21300013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_013
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 499
+        width: 443
+        height: 250
+      alignment: 9
+      pivot: {x: 0.06546275, y: 0.25600000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1de13b799c445c2e99fdbce5b71abd56
+      internalID: 21300014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_014
+      rect:
+        serializedVersion: 2
+        x: 1315
+        y: 502
+        width: 445
+        height: 247
+      alignment: 9
+      pivot: {x: 0.06966292, y: 0.24696356}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f13c799e1825813a290976ac23590d7
+      internalID: 21300015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_015
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 241
+        width: 445
+        height: 245
+      alignment: 9
+      pivot: {x: 0.06966292, y: 0.24081633}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccbdc6c260795b23b39f03cee55b07ad
+      internalID: 21300016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_016
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 243
+        width: 448
+        height: 243
+      alignment: 9
+      pivot: {x: 0.07589286, y: 0.23868313}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2970f6e1922e58cbac770d5a2a019bb5
+      internalID: 21300017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_017
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 243
+        width: 453
+        height: 243
+      alignment: 9
+      pivot: {x: 0.08609272, y: 0.23868313}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92f76e86bd605c60bf35eaa0ef8a5cee
+      internalID: 21300018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_018
+      rect:
+        serializedVersion: 2
+        x: 1360
+        y: 250
+        width: 450
+        height: 236
+      alignment: 9
+      pivot: {x: 0.09111111, y: 0.23728814}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0585fc46b01259c8bbfa648ed4e9a9d6
+      internalID: 21300019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Overload_019
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 5
+        width: 451
+        height: 232
+      alignment: 9
+      pivot: {x: 0.10199557, y: 0.24137931}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e98bb3f8c6505fde8184c9f88615181e
+      internalID: 21300020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Overload_000: 21300001
+      Overload_001: 21300002
+      Overload_002: 21300003
+      Overload_003: 21300004
+      Overload_004: 21300005
+      Overload_005: 21300006
+      Overload_006: 21300007
+      Overload_007: 21300008
+      Overload_008: 21300009
+      Overload_009: 21300010
+      Overload_010: 21300011
+      Overload_011: 21300012
+      Overload_012: 21300013
+      Overload_013: 21300014
+      Overload_014: 21300015
+      Overload_015: 21300016
+      Overload_016: 21300017
+      Overload_017: 21300018
+      Overload_018: 21300019
+      Overload_019: 21300020
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

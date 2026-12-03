@@ -34,15 +34,49 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     }
 
     internal static void Confirm(object source, string title, string details, Action apply,
-        string currency = null, int cost = 0, bool affordable = true, NTexture item = null, bool purchase = false, bool gift = false)
+        string currency = null, int cost = 0, bool affordable = true, NTexture item = null, bool purchase = false, bool gift = false,
+        string videoAction = null)
+    {
+        QueueConfirmation(source, ui => ui.OpenConfirm(title, details, apply, currency, cost, affordable, item, purchase, gift, videoAction));
+    }
+
+    private static void QueueConfirmation(object source, Action<ShopSecondaryDialogs> open)
     {
         var ui = Get();
         ui.SyncFlow();
         if (ui.modal != null || ui.confirmation != null) return;
         ui.owner = source;
-        ui.confirmation = () => ui.OpenConfirm(title, details, apply, currency, cost, affordable, item, purchase, gift);
+        ui.confirmation = () => open(ui);
         ui.pendingUntil = Time.realtimeSinceStartup + 20f;
         FairyGuiPackageLoader.EnsureReady(Package);
+    }
+
+    internal static void ConfirmCurrencyVideo(MonoBehaviour source, string legacyPlacement, bool diamond, int amount,
+        object dialogOwner = null, Func<bool> isVisible = null)
+    {
+        object owner = dialogOwner ?? source;
+        bool CanShow() => source && (isVisible == null || isVisible());
+        var info = UserGlobalInfo.Instance;
+        if (!CanShow() || !info) return;
+        var persistence = info.GetComponent<UserGlobalInfoPersistence>();
+        if (persistence != null && !persistence.IsLoaded) return;
+        string placement = RewardedAdSettings.Resolve(legacyPlacement);
+        if (string.IsNullOrWhiteSpace(placement) || amount <= 0)
+        {
+            Confirm(owner, "视频补给暂未开放", "请稍后再来。", null);
+            return;
+        }
+
+        string currency = diamond ? "钻石" : "金条";
+        Confirm(owner, "观看视频领取" + currency, $"完整观看一次可领取 {amount:N0} {currency}。", () =>
+        {
+            if (!CanShow() || info != UserGlobalInfo.Instance) return;
+            DouyinRewardedVideoAd.ShowWithResult(placement, completed =>
+            {
+                if (completed) GrantCurrency(info, diamond ? 0 : amount, diamond ? amount : 0);
+                else if (CanShow() && info == UserGlobalInfo.Instance) Confirm(owner, "本次未领取", "请稍后重试并完整观看视频。", null);
+            });
+        }, videoAction: "看广告领取");
     }
 
     internal static void CurrencyReward(int gold, int diamond)
@@ -53,12 +87,15 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         if (items.Count > 0) Enqueue(items.ToArray());
     }
 
-    internal static void GiftReward(ShopGiftPackCatalog.Offer offer, List<string> granted, NTexture art)
+    internal static void GiftReward(List<ShopGiftPackCatalog.Reward> granted, NTexture art)
     {
         var items = new List<RewardItem>();
-        if (offer.goldBars > 0) items.Add(new RewardItem(offer.goldBars.ToString("N0"), Gold, null));
-        if (offer.diamonds > 0) items.Add(new RewardItem(offer.diamonds.ToString("N0"), Diamond, null));
-        foreach (var name in granted) items.Add(new RewardItem(name, null, art));
+        foreach (var reward in granted)
+        {
+            if (reward.Gold > 0) items.Add(new RewardItem(reward.Gold.ToString("N0"), Gold, null));
+            else if (reward.Diamonds > 0) items.Add(new RewardItem(reward.Diamonds.ToString("N0"), Diamond, null));
+            else items.Add(new RewardItem(reward.Label, null, art));
+        }
         for (int i = 0; i < items.Count; i += 3)
             Enqueue(items.GetRange(i, Math.Min(3, items.Count - i)).ToArray());
     }
@@ -146,7 +183,7 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     }
 
     private void OpenConfirm(string title, string details, Action apply, string currency,
-        int cost, bool affordable, NTexture item, bool purchase, bool gift)
+        int cost, bool affordable, NTexture item, bool purchase, bool gift, string videoAction)
     {
         var panel = Create("PurchaseConfirmPanel");
         if (panel == null) { Close(); return; }
@@ -180,7 +217,28 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         SetText(panel, "Price", cost.ToString("N0"));
         if (currency != null && panel.GetChild("CurrencyIcon") is GImage money)
             money.texture = UIPackage.GetItemAssetByURL(currency) as NTexture;
-        if (!purchase && confirm.asCom?.GetChild("Artwork") is GImage artwork
+        if (videoAction != null && confirm.asCom != null)
+        {
+            var plate = confirm.asCom.GetChild("Artwork")?.asImage;
+            if (plate != null)
+            {
+                plate.texture = UIPackage.GetItemAssetByURL("ui://cgshop01rcbuy") as NTexture;
+                plate.SetXY(-9, -8);
+                plate.SetSize(170, 56);
+            }
+            var caption = new GTextField { name = "VideoAction", touchable = false, singleLine = true,
+                autoSize = AutoSizeType.Shrink, align = AlignType.Center, verticalAlign = VertAlignType.Middle };
+            var format = caption.textFormat;
+            format.font = "Noto Sans SC Medium";
+            format.size = 22;
+            format.bold = true;
+            format.color = new Color32(65, 35, 8, 255);
+            caption.textFormat = format;
+            caption.SetSize(confirm.width, confirm.height);
+            caption.text = videoAction;
+            confirm.asCom.AddChild(caption);
+        }
+        else if (!purchase && confirm.asCom?.GetChild("Artwork") is GImage artwork
             && UIPackage.GetItemAssetByURL("ui://cgshop01scokart") is NTexture confirmTexture)
         {
             artwork.texture = confirmTexture;
@@ -192,6 +250,85 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         confirm.touchable = affordable;
         if (!affordable) confirm.alpha = .5f;
         confirm.onClick.Add(() => { Close(); if (affordable) apply?.Invoke(); });
+        Show(panel);
+    }
+
+    internal static void ChooseGift(object source, ShopGiftPackCatalog.Offer offer, UserGlobalInfo info,
+        Action<ShopGiftPackCatalog.Reward> select)
+    {
+        QueueConfirmation(source, ui => ui.OpenGiftChoices(offer, info, select));
+    }
+
+    private void OpenGiftChoices(ShopGiftPackCatalog.Offer offer, UserGlobalInfo info, Action<ShopGiftPackCatalog.Reward> select)
+    {
+        var panel = Create("PurchaseConfirmPanel");
+        if (panel == null || !info) { panel?.Dispose(); Close(); return; }
+        panel.GetTransition("UiEnter")?.SetAutoPlay(false, 1, 0);
+        for (int i = 0; i < panel.numChildren; i++)
+        {
+            var child = panel.GetChildAt(i);
+            child.visible = child.name == "Title" || child.name == "Background" || child.name == "Cancel";
+        }
+        var options = new List<ShopGiftPackCatalog.Reward>(offer.Rewards());
+        int page = 0;
+        const int perPage = 3;
+        int pages = (options.Count + perPage - 1) / perPage;
+        GButton AddButton(string name, int x, int y, int width, int height)
+        {
+            var button = UIPackage.CreateObjectFromURL("ui://cgshop01bundleaction").asButton;
+            button.name = name;
+            button.SetXY(x, y);
+            button.SetSize(width, height);
+            var plate = button.GetChild("ButtonArt");
+            plate.SetXY(0, -4);
+            plate.SetSize(width, height + 8);
+            var caption = button.GetChild("title").asTextField;
+            caption.SetXY(8, 0);
+            caption.SetSize(width - 16, height);
+            caption.autoSize = AutoSizeType.Shrink;
+            panel.AddChild(button);
+            return button;
+        }
+        var rows = new GButton[perPage];
+        for (int i = 0; i < rows.Length; i++)
+        {
+            int slot = i;
+            var row = rows[i] = AddButton("Choice" + i, 74, 93 + i * 54, 332, 48);
+            row.onClick.Add(() =>
+            {
+                var reward = options[page * perPage + slot];
+                Close();
+                select(reward);
+            });
+        }
+        var cancel = panel.GetChild("Cancel");
+        cancel.x = pages > 1 ? 44 : (panel.width - cancel.width) / 2;
+        cancel.onClick.Add(Close);
+        var prev = AddButton("Previous", 224, 265, 94, 43);
+        var next = AddButton("Next", 322, 265, 94, 43);
+        prev.title = "上一页";
+        next.title = "下一页";
+        prev.visible = next.visible = pages > 1;
+        void RefreshPage()
+        {
+            SetText(panel, "Title", pages > 1 ? $"任选一项（{page + 1}/{pages}）" : "任选一项奖励");
+            prev.enabled = page > 0;
+            next.enabled = page + 1 < pages;
+            for (int i = 0; i < rows.Length; i++)
+            {
+                int index = page * perPage + i;
+                var row = rows[i];
+                row.visible = index < options.Count;
+                if (!row.visible) continue;
+                var reward = options[index];
+                string issue = info.GiftOptionIssue(offer, reward);
+                row.enabled = issue == null;
+                row.title = issue == null ? reward.Label : $"{reward.Label}（{issue}）";
+            }
+        }
+        prev.onClick.Add(() => { page--; RefreshPage(); });
+        next.onClick.Add(() => { page++; RefreshPage(); });
+        RefreshPage();
         Show(panel);
     }
 

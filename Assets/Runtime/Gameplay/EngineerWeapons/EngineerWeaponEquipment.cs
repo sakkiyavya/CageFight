@@ -42,7 +42,7 @@ public static class EngineerWeaponEquipment
         _ => "使用当前工程师的初始武器。"
     };
 
-    public const float DefaultBaseDamage = 10f;
+    public const float DefaultBaseDamage = 4f;
     public const int DamageBonusPercentPerLevel = 10;
 
     public static long DamageBonusPercent(int level) =>

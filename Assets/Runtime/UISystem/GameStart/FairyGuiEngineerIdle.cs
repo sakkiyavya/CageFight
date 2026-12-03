@@ -234,10 +234,76 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
         }
     }
 
-    public NTexture WorkbenchIcon(int index)
+    public Vector2 SetWorkbenchArt(GLoader loader, int index)
     {
         var art = UniversalEngineerWeaponSettings.Current.PreviewTexture(index);
-        return art ? ConfigurableIcon(art) : WeaponIcon(index);
+        var body = art ? ConfigurableIcon(art) : WeaponIcon(index);
+        string assemblyName = loader.name + "Assembly";
+        loader.parent.GetChild(assemblyName)?.Dispose();
+        loader.visible = true;
+        if (loader.texture != body) loader.texture = body;
+        if (body == null && index >= 0)
+            loader.url = "ui://cgshop01engweapon" + index;
+        body = loader.texture;
+        if (body == null) return Vector2.zero;
+
+        NTexture attachment;
+        switch (index)
+        {
+            case 0: attachment = WeaponTexture("ReturningWrench"); break;
+            case 1: attachment = WeaponTexture("RivetBarrel"); break;
+            case 2: attachment = WeaponTexture("BroomChimes"); break;
+            case EngineerWeaponEquipment.StormOrbIndex:
+                var shell = UniversalEngineerWeaponSettings.Current.stormOrb.shellTexture;
+                attachment = shell ? ConfigurableIcon(shell) : null;
+                break;
+            default: attachment = null; break;
+        }
+
+        var size = new Vector2(body.width, body.height);
+        if (attachment != null)
+        {
+            var assembly = new GComponent { name = assemblyName, touchable = false };
+            loader.parent.AddChildAt(assembly, loader.parent.GetChildIndex(loader) + 1);
+            loader.visible = false;
+            // Centres and widths use one body-width as a unit, in the docked pose.
+            Rect bounds = default;
+            void Layer(string name, NTexture texture, float x, float y, float width, float angle = 0f)
+            {
+                var image = new GImage { name = name, texture = texture, touchable = false };
+                image.SetSize(width, width * texture.height / texture.width);
+                image.SetPivot(.5f, .5f, true);
+                image.SetXY(x, y);
+                image.rotation = angle;
+                assembly.AddChild(image);
+                var rect = image.displayObject.GetBounds(assembly.displayObject);
+                bounds = FairyGUI.Utils.ToolSet.Union(ref bounds, ref rect);
+            }
+
+            Layer("Body", body, 0f, 0f, 100f);
+            switch (index)
+            {
+                case 0: Layer("ReturningWrench", attachment, 38f, 0f, 81f, -90f); break;
+                case 1: Layer("RivetBarrel", attachment, 72f, 0f, 108f); break;
+                case 2: Layer("BroomChimes", attachment, 5f, 26f, 46f); break;
+                case EngineerWeaponEquipment.StormOrbIndex:
+                    for (int i = 0; i < UniversalEngineerWeaponSettings.StormOrb.ShellCount; i++)
+                    {
+                        UniversalEngineerWeaponSettings.StormOrb.ShellPose(0f, i, out var radial, out float angle);
+                        float radius = 100f * UniversalEngineerWeaponSettings.StormOrb.ShellOrbitRatio;
+                        Layer("StormOrbShell" + i, attachment, radial.x * radius, -radial.y * radius,
+                            100f * UniversalEngineerWeaponSettings.StormOrb.ShellWidthRatio, -angle);
+                    }
+                    break;
+            }
+            size = bounds.size;
+            foreach (var layer in assembly.GetChildren()) layer.xy -= bounds.position;
+            assembly.size = size;
+            float fit = Mathf.Min(loader.width / size.x, loader.height / size.y);
+            assembly.SetScale(fit, fit);
+            assembly.xy = loader.xy + (loader.size - size * fit) * .5f;
+        }
+        return size * Mathf.Min(loader.width / size.x, loader.height / size.y);
     }
 
     public NTexture WeaponIcon(int index)

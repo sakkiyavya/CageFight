@@ -197,9 +197,9 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         if (!CanRequestDouble)
             return;
 
-        string placement = string.IsNullOrWhiteSpace(adUnitId)
-            ? FairyGuiMenuServices.Ensure().Data?.victoryRewardAdUnitId
-            : adUnitId;
+        string placement = RewardedAdSettings.Resolve(adUnitId);
+        if (string.IsNullOrWhiteSpace(placement))
+            placement = RewardedAdSettings.Resolve(FairyGuiMenuServices.Ensure().Data?.victoryRewardAdUnitId);
         if (string.IsNullOrWhiteSpace(placement))
         {
             _adRetryCaption = "暂不可用";
@@ -251,7 +251,7 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
     private void UpdateLegacyDoubleOffer()
     {
         if (_legacyDoubleCaption != null)
-            _legacyDoubleCaption.text = _adPending ? "加载中…" : _adRetryCaption ?? "翻倍领取";
+            _legacyDoubleCaption.text = _adPending ? "加载中…" : _adRetryCaption ?? "看广告翻倍领取";
         gameObject.SetActive(_showRewardPopup && ShowDoubleOffer);
     }
 }

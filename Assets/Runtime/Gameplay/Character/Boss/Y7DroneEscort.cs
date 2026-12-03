@@ -51,10 +51,13 @@ public sealed class Y7DroneEscort : MonoBehaviour
     private Transform formation;
     private bool guarding;
     private float angle;
+    private BossPaintPresentation paint;
+    private float deathAge;
 
     private void Awake()
     {
         owner = GetComponent<GameObjectProperty>();
+        paint = GetComponent<BossPaintPresentation>();
         health = GetComponent<CharacterHealth>();
         attacks = GetComponent<BossAttackBehaviour>();
         animator = GetComponent<Animator>();
@@ -71,6 +74,7 @@ public sealed class Y7DroneEscort : MonoBehaviour
     {
         guarding = false;
         angle = 0f;
+        deathAge = 0f;
         if (formation) ResetCycles();
     }
 
@@ -126,6 +130,7 @@ public sealed class Y7DroneEscort : MonoBehaviour
             d.flashUntil = float.NegativeInfinity;
             d.target = null;
             d.body.flipX = false;
+            d.body.color = Color.white;
             d.body.transform.localRotation = Quaternion.identity;
             d.glow.enabled = false;
             d.shot.Hide();
@@ -137,7 +142,21 @@ public sealed class Y7DroneEscort : MonoBehaviour
     {
         if (owner.isDead || owner.currentHp <= 0)
         {
-            if (formation) formation.gameObject.SetActive(false);
+            if (formation && paint)
+            {
+                deathAge += Time.deltaTime;
+                for (int i=0;i<drones.Length;i++)
+                {
+                    var d=drones[i];
+                    d.shot.Hide(); d.repair.Hide(); d.glow.enabled=false;
+                    Vector3 p=d.body.transform.localPosition;
+                    p.y=Mathf.Max(.3f,p.y-Time.deltaTime*(3f+15f*deathAge));
+                    d.body.transform.localPosition=p;
+                    d.body.transform.Rotate(0,0,(i%2==0?1:-1)*105f*Time.deltaTime);
+                    d.body.color=Color.Lerp(Color.white,new Color(.26f,.24f,.25f),deathAge);
+                }
+            }
+            else if (formation) formation.gameObject.SetActive(false);
             return;
         }
         if (!formation) BuildFormation();
@@ -227,7 +246,9 @@ public sealed class Y7DroneEscort : MonoBehaviour
         if (receiver.IsFriendly(damage)) return;
         d.flashUntil = Time.time + BeamDuration;
         d.contact = aim;
+        if(paint) paint.DroneContact(aim,false);
         receiver.OnCollide(damage);
+        if(paint && target && !target.isDead) BossPaintRecoil.Strike(target.gameObject,damage.collideDir<0,.26f,paint.SortingOrder);
     }
 
     private void UpdateGuard(Drone d, Vector3 center, float dt)
@@ -241,6 +262,7 @@ public sealed class Y7DroneEscort : MonoBehaviour
 
         d.flashUntil = Time.time + BeamDuration;
         health.Heal(Mathf.RoundToInt(owner.maxHp * .003f));
+        if(paint) paint.DroneContact(d.contact,true);
     }
 
     private void SetCharge(Drone d, float t)
@@ -249,7 +271,13 @@ public sealed class Y7DroneEscort : MonoBehaviour
         if (!d.glow.enabled) return;
         d.glow.color = new Color(1f, .04f + .23f * t, .10f, t);
         float size = droneSprite.bounds.size.y * Mathf.Lerp(.075f, .20f, t);
-        var bounds = laserSprite.bounds.size;
+        if (paint && paint.Charge)
+        {
+            d.glow.sprite=paint.Charge;
+            d.glow.color=new Color(1,1,1,t);
+            size*=2f;
+        }
+        var bounds = d.glow.sprite.bounds.size;
         d.glow.transform.localScale = new Vector3(size / bounds.x, size / bounds.y, 1f);
     }
 
@@ -264,6 +292,21 @@ public sealed class Y7DroneEscort : MonoBehaviour
         beam.core.sortingOrder = halo.sortingOrder + 1;
         halo.transform.localPosition = (a + b) * .5f;
         halo.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+        if (paint)
+        {
+            float remaining=Mathf.Clamp01((until-Time.time)/BeamDuration);
+            Sprite ink=paint.Beam(guarding, color==Green, remaining<.30f);
+            if (ink)
+            {
+                halo.sprite=ink;
+                beam.core.enabled=false;
+                float pressure=Mathf.Min(1f,(1f-remaining)*15f+.16f)*Mathf.Min(1f,remaining*4f);
+                halo.transform.localScale=new Vector3(delta.magnitude/ink.bounds.size.x,
+                    BeamWidth*(guarding ? .72f : 1.55f)*pressure/ink.bounds.size.y,1);
+                halo.color=new Color(1,1,1,Mathf.Clamp01(remaining*5));
+                return;
+            }
+        }
         var bounds = laserSprite.bounds.size;
         halo.transform.localScale = new Vector3(delta.magnitude / bounds.x, BeamWidth / bounds.y, 1f);
         var coreColor = Color.Lerp(color, Color.white, .74f);

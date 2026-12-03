@@ -67,6 +67,7 @@ public sealed class BossAttackBehaviour : BehaviourBase
     private float _activeAnimationTime;
     private bool _enteredAttackState;
     private string _lastFailReason;
+    private BossPaintPresentation _paint;
 
     internal bool IsExecutingAttack => _activeSlot != null;
 
@@ -98,6 +99,7 @@ public sealed class BossAttackBehaviour : BehaviourBase
     public override void Init(GameObject self, GameObjectProperty prop, CharacterHealth health)
     {
         _prop = prop;
+        _paint = self.GetComponent<BossPaintPresentation>();
         _animator = self.GetComponent<Animator>();
         _body = self.GetComponent<CharacterBase>();
         _blackboard = self.GetComponent<BossBlackboard>();
@@ -235,6 +237,7 @@ public sealed class BossAttackBehaviour : BehaviourBase
     private void StartAttack(AttackSlot slot, GameObjectProperty prop)
     {
         _activeSlot = slot;
+        if (_paint) _paint.Begin(slot.attackName, slot.stateHash, slot.clipDuration);
         _activeAnimationTime = 0f;
         _enteredAttackState = false;
         slot.lastCastTime = Time.time;
@@ -258,6 +261,7 @@ public sealed class BossAttackBehaviour : BehaviourBase
     {
         AttackSlot slot = _activeSlot;
         _activeSlot = null;
+        if (_paint) _paint.Finish();
         if (slot == null)
             return;
 
@@ -382,6 +386,7 @@ public sealed class BossAttackBehaviour : BehaviourBase
         if (summoned != null)
             summoned.SetCreator(gameObject);
 
+        if (_paint) _paint.Fired(slot.attackName, ds);
         _prop.OnAtt?.Invoke();
     }
 }

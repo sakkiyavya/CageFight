@@ -92,7 +92,6 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         }
 
         DisposeRecruitmentIcons();
-        DisposeCounterProps();
         foreach (var icon in _extraWeaponIcons.Values) icon.Dispose();
         _extraWeaponIcons.Clear();
         foreach (var texture in _giftTextures.Values) texture.Dispose();
@@ -125,7 +124,6 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         {
             FitShopBackground();
             PositionResponsiveContent();
-            UpdateCounterProps();
         }
 
     }
@@ -168,7 +166,6 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     {
         CloseRecruitDialog();
         if (_giftPage != null) ShopSecondaryDialogs.CloseOwnedBy(_giftPage);
-        ResetCounterProps();
         _shopVisible = false;
         if (_shopView != null&&_shopView.parent!=null)
             FairyGuiMotion.Close(_shopView,()=>{if(!_shopVisible){_shopView.RemoveFromParent();FairyGuiCameraVisibility.Refresh();}});
@@ -225,7 +222,6 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             BindEngineerWeaponShop();
             BindSpellPage();
             BindRecruitment();
-            BindCounterProps();
             BindGiftPacks();
             FairyGuiMotion.Install(_shopView);
             return true;

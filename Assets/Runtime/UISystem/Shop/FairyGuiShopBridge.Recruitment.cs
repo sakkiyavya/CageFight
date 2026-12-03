@@ -105,11 +105,13 @@ public sealed partial class FairyGuiShopBridge
             : batch != null && batch.offers.Count == 0 ? "暂无可招募兵种" : "";
         if (recruitRefresh != null)
         {
-            bool enabled = !recruitAdInProgress && DailyRecruitment.CanRefresh(user, batch)
-                && !string.IsNullOrWhiteSpace(ShopProductCatalog.RecruitRefreshAdUnitId);
+            bool configured = !string.IsNullOrWhiteSpace(ShopProductCatalog.RecruitRefreshAdUnitId);
+            bool enabled = configured && !recruitAdInProgress && DailyRecruitment.CanRefresh(user, batch);
             recruitRefresh.touchable = enabled;
             recruitRefresh.alpha = enabled ? 1f : .65f;
-            if (recruitRefreshText != null) recruitRefreshText.text = enabled ? $"看视频 · {left} 次" : "";
+            if (recruitRefreshText != null)
+                recruitRefreshText.text = !configured ? "视频暂未开放" : recruitAdInProgress ? "广告加载中…" :
+                    enabled ? $"看视频 · {left} 次" : left == 0 ? "今日次数已用完" : "暂不可刷新";
         }
     }
 
@@ -157,7 +159,7 @@ public sealed partial class FairyGuiShopBridge
         var batch = displayedRecruitBatch;
         if (user != displayedRecruitUser || batch != DailyRecruitment.Get(user)
             || !DailyRecruitment.CanRefresh(user, batch)) { RefreshRecruitment(); return; }
-        ShopSecondaryDialogs.Confirm(this, "看视频换一批", "完整观看后更换招募名单。", () => StartRecruitRefresh(user, batch));
+        ShopSecondaryDialogs.Confirm(this, "看视频换一批", "完整观看后更换招募名单。", () => StartRecruitRefresh(user, batch), videoAction: "看广告刷新");
     }
 
     private void StartRecruitRefresh(UserGlobalInfo user, DailyRecruitmentState batch)

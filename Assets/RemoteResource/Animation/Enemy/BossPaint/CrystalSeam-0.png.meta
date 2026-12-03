@@ -1,0 +1,576 @@
+fileFormatVersion: 2
+guid: 2cade64085585c9390c10c7120c7bcf5
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 93
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 1
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: CrystalSeam_000
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1739
+        width: 21
+        height: 15
+      alignment: 9
+      pivot: {x: 0.57142857, y: 1.00000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0353b6f244250b4b38ab356539cc697
+      internalID: 21300001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_001
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 1731
+        width: 108
+        height: 23
+      alignment: 9
+      pivot: {x: 0.49074074, y: 0.86956522}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76b3bee2d88859e6a8786395b853c481
+      internalID: 21300002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_002
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 1715
+        width: 130
+        height: 39
+      alignment: 9
+      pivot: {x: 0.55384615, y: 0.53846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bb83e081dbb5e91b9a943c3e32035b3
+      internalID: 21300003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_003
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 1677
+        width: 172
+        height: 77
+      alignment: 9
+      pivot: {x: 0.58720930, y: 0.33766234}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d310ed12b3c852d28d9c9015dd4d0a46
+      internalID: 21300004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_004
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 1637
+        width: 247
+        height: 117
+      alignment: 9
+      pivot: {x: 0.60728745, y: 0.32478632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 833d053b0e515783baad6aab26d01517
+      internalID: 21300005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_005
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 1629
+        width: 278
+        height: 125
+      alignment: 9
+      pivot: {x: 0.56474820, y: 0.32000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10629b10a6195fa6b0b218178cdb5837
+      internalID: 21300006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_006
+      rect:
+        serializedVersion: 2
+        x: 982
+        y: 1614
+        width: 345
+        height: 140
+      alignment: 9
+      pivot: {x: 0.57101449, y: 0.39285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9df01fbd4e2f554290e7786221c15e9b
+      internalID: 21300007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_007
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 1604
+        width: 405
+        height: 150
+      alignment: 9
+      pivot: {x: 0.59259259, y: 0.40666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ae8a372dc8c56609baf7300c71aaca4
+      internalID: 21300008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_008
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1440
+        width: 414
+        height: 160
+      alignment: 9
+      pivot: {x: 0.60144928, y: 0.40625000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87239cb4a2e45b3dbc26baa0f74ca84a
+      internalID: 21300009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_009
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 1421
+        width: 471
+        height: 179
+      alignment: 9
+      pivot: {x: 0.64968153, y: 0.46927374}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59d3b6240a7a5344b135dc5ab0716d6d
+      internalID: 21300010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_010
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 1388
+        width: 500
+        height: 212
+      alignment: 9
+      pivot: {x: 0.67000000, y: 0.41509434}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27c68242eedd5cc7b5616a402deda77a
+      internalID: 21300011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_011
+      rect:
+        serializedVersion: 2
+        x: 1399
+        y: 1347
+        width: 521
+        height: 253
+      alignment: 9
+      pivot: {x: 0.68330134, y: 0.41501976}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5514f118950353029de517c5b25258ca
+      internalID: 21300012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_012
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1080
+        width: 563
+        height: 263
+      alignment: 9
+      pivot: {x: 0.70692718, y: 0.43726236}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f504b741b91a5e4dae5818d319747171
+      internalID: 21300013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_013
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 1059
+        width: 597
+        height: 284
+      alignment: 9
+      pivot: {x: 0.72361809, y: 0.47887324}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 261c5f930da55accb83b5832279af6e5
+      internalID: 21300014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_014
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 1028
+        width: 650
+        height: 315
+      alignment: 9
+      pivot: {x: 0.74615385, y: 0.53015873}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6ac913d446853ae9e6dba1c84e8807e
+      internalID: 21300015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_015
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 697
+        width: 669
+        height: 327
+      alignment: 9
+      pivot: {x: 0.75336323, y: 0.54740061}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe99dcda4c9b5af98cf91f2a521215d0
+      internalID: 21300016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_016
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 697
+        width: 672
+        height: 327
+      alignment: 9
+      pivot: {x: 0.75446429, y: 0.54740061}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c1d804e0fba5fd2aafe15d02e40a76b
+      internalID: 21300017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_017
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 366
+        width: 769
+        height: 327
+      alignment: 9
+      pivot: {x: 0.78543563, y: 0.54740061}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a42fdb30fff5eccbb094f0a0ca2c181
+      internalID: 21300018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_018
+      rect:
+        serializedVersion: 2
+        x: 775
+        y: 350
+        width: 792
+        height: 343
+      alignment: 9
+      pivot: {x: 0.79166667, y: 0.52186589}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0fbb18e66865fbf955a177287ce6fa4
+      internalID: 21300019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_019
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 3
+        width: 797
+        height: 343
+      alignment: 9
+      pivot: {x: 0.79297365, y: 0.52186589}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4163e15e1025ad482c6b1eee656d0f3
+      internalID: 21300020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CrystalSeam_020
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 3
+        width: 804
+        height: 343
+      alignment: 9
+      pivot: {x: 0.79477612, y: 0.52186589}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c675388ccce5e548b7625c6f6d5e148
+      internalID: 21300021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      CrystalSeam_000: 21300001
+      CrystalSeam_001: 21300002
+      CrystalSeam_002: 21300003
+      CrystalSeam_003: 21300004
+      CrystalSeam_004: 21300005
+      CrystalSeam_005: 21300006
+      CrystalSeam_006: 21300007
+      CrystalSeam_007: 21300008
+      CrystalSeam_008: 21300009
+      CrystalSeam_009: 21300010
+      CrystalSeam_010: 21300011
+      CrystalSeam_011: 21300012
+      CrystalSeam_012: 21300013
+      CrystalSeam_013: 21300014
+      CrystalSeam_014: 21300015
+      CrystalSeam_015: 21300016
+      CrystalSeam_016: 21300017
+      CrystalSeam_017: 21300018
+      CrystalSeam_018: 21300019
+      CrystalSeam_019: 21300020
+      CrystalSeam_020: 21300021
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -23,7 +23,7 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
 
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
     private TTRewardedVideoAd _rewardedVideoAd;
-    private AdLoadDelegate _loadHandler;
+    private UserGlobalInfo _requestProfile;
     private AdErrorDelegate _errorHandler;
     private RewardedAdClosedDelegate _closeHandler;
     private ulong _requestId;
@@ -45,7 +45,8 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
 
     public static void ShowWithResult(string adUnitId, Action<bool> onResult)
     {
-        if (string.IsNullOrWhiteSpace(adUnitId))
+        adUnitId = RewardedAdSettings.Resolve(adUnitId);
+        if (string.IsNullOrEmpty(adUnitId))
         {
             Debug.LogWarning("[DouyinRewardedVideoAd] 广告位 ID 不能为空，未展示广告。");
             onResult?.Invoke(false);
@@ -85,14 +86,11 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
 
     private void OnDestroy()
     {
-#if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
-        _requestInProgress = false;
-        _onResult = null;
-        ReleaseAd();
-#endif
-
         if (_instance == this)
             _instance = null;
+#if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
+        FinishRequest(false);
+#endif
     }
 
     private void ShowInternal(string adUnitId, Action<bool> onResult)
@@ -127,6 +125,7 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
 
         _requestInProgress = true;
         _onResult = onResult;
+        _requestProfile = profile;
         ulong requestId = ++_requestId;
 
         try
@@ -139,17 +138,15 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
                 ProgressTip = false,
             });
 
-            _loadHandler = () => { if (_requestId == requestId) HandleAdLoaded(); };
             _errorHandler = (code, message) => { if (_requestId == requestId) HandleAdError(code, message); };
             _closeHandler = (ended, count) => { if (_requestId == requestId) FinishRequest(ended); };
-            _rewardedVideoAd.OnLoad += _loadHandler;
             _rewardedVideoAd.OnError += _errorHandler;
             _rewardedVideoAd.OnClose += _closeHandler;
-            _rewardedVideoAd.Load();
+            _rewardedVideoAd.Show();
         }
         catch (Exception exception)
         {
-            Debug.LogWarning($"[DouyinRewardedVideoAd] 创建广告失败：{exception.Message}", this);
+            Debug.LogWarning($"[DouyinRewardedVideoAd] 创建或展示广告失败：{exception.Message}", this);
             if (_requestId == requestId) FinishRequest(false);
         }
 #else
@@ -161,27 +158,10 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
     }
 
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
-    private void HandleAdLoaded()
-    {
-        if (!_requestInProgress || _rewardedVideoAd == null)
-            return;
-
-        ulong requestId = _requestId;
-        try
-        {
-            _rewardedVideoAd.Show();
-        }
-        catch (Exception exception)
-        {
-            Debug.LogWarning($"[DouyinRewardedVideoAd] 展示广告失败：{exception.Message}", this);
-            if (_requestId == requestId) FinishRequest(false);
-        }
-    }
-
     private void HandleAdError(int errorCode, string errorMessage)
     {
         Debug.LogWarning(
-            $"[DouyinRewardedVideoAd] 广告加载失败 ({errorCode})：{errorMessage}",
+            $"[DouyinRewardedVideoAd] 广告请求失败 ({errorCode})：{errorMessage}",
             this);
         FinishRequest(false);
     }
@@ -190,13 +170,15 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
     {
         if (!_requestInProgress) return;
         var result = _onResult;
+        var owner = _requestProfile;
+        _requestProfile = null;
         _requestInProgress = false;
         _onResult = null;
         try { ReleaseAd(); }
         finally
         {
             var profile = UserGlobalInfo.Instance;
-            bool grant = completed && profile != null;
+            bool grant = completed && profile && owner == profile;
             try
             {
                 if (grant) profile.RecordRewardedVideoCompletion();
@@ -210,11 +192,18 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
         if (_rewardedVideoAd == null)
             return;
 
-        _rewardedVideoAd.OnLoad -= _loadHandler;
-        _rewardedVideoAd.OnError -= _errorHandler;
-        _rewardedVideoAd.OnClose -= _closeHandler;
-        _rewardedVideoAd.Destroy();
+        var ad = _rewardedVideoAd;
         _rewardedVideoAd = null;
+        try
+        {
+            ad.OnError -= _errorHandler;
+            ad.OnClose -= _closeHandler;
+            ad.Destroy();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"[DouyinRewardedVideoAd] 释放广告失败：{exception.Message}", this);
+        }
     }
 #endif
 }
