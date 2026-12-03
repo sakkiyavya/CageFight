@@ -58,7 +58,8 @@ public sealed class BossPaintProjectile : MonoBehaviour
             var victim = damageSource.damage.target;
             if (firstOnly && victim)
                 at.y = victim.transform.position.y;
-            source.Contact(slot, at, left, victim);
+            bool hitLeft = damageSource.RepelsAwayFromAttacker ? damageSource.damage.collideDir < 0 : left;
+            source.Contact(slot, at, hitLeft, victim);
         }
         contacted = true;
     }

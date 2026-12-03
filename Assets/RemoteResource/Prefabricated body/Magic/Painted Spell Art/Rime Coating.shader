@@ -5,6 +5,7 @@ Shader "CageFight/Rime Coating"
         [PerRendererData] _MainTex ("Unit sprite", 2D) = "white" {}
         _Foot ("Foot and inverse height", Vector) = (0,0,1,0)
         _Cover ("Frost height", Float) = 0
+        [PerRendererData] _ExcludeFootShadow ("Exclude painted foot shadow", Float) = 0
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
         [HideInInspector] _RendererColor ("Renderer color", Color) = (1,1,1,1)
         [HideInInspector] _Flip ("Flip", Vector) = (1,1,1,1)
@@ -25,6 +26,7 @@ Shader "CageFight/Rime Coating"
             #include "UnitySprites.cginc"
             float4 _Foot;
             float _Cover;
+            float _ExcludeFootShadow;
             struct Interpolators { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float2 body : TEXCOORD1; };
             Interpolators vert(appdata_t v)
             {
@@ -68,6 +70,9 @@ Shader "CageFight/Rime Coating"
                 fixed3 ice=lerp(fixed3(.18,.46,.53),fixed3(.76,.94,.92),
                     saturate(.24+.37*lum+.61*veins+pearl+.29*front));
                 float a=sprite.a*fill*saturate(_Cover*8.)*saturate(.44+.37*veins+.20*pearl+.17*front);
+                // Y-3's black contact shadow is opaque in the sprite, just like its feet.
+                float ink=1.-smoothstep(.035,.11,max(sprite.r,max(sprite.g,sprite.b)));
+                a*=1.-_ExcludeFootShadow*ink*(1.-smoothstep(.18,.30,p.y));
                 return fixed4(ice*a,a);
             }
             ENDCG

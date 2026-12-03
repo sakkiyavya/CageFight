@@ -5,6 +5,8 @@ using UnityEngine;
 [RequireComponent(typeof(GameObjectProperty))]
 public class CharacterBase : MonoBehaviour
 {
+    [SerializeField, Tooltip("按照角色中心镜像左右攻击格，适用于占据多格的近战攻击。")]
+    private bool mirrorAttackRange;
     private GameObjectProperty _prop;                                                                 // 提供占地、朝向和攻击范围的角色属性。
     private Vector2Int lastOccupyBasePos = new Vector2Int(int.MinValue, int.MinValue);                // 最近登记占用矩形的左下坐标。
     private Vector2Int lastOccupySpace = new Vector2Int(int.MinValue, int.MinValue);                  // 最近登记的占地尺寸。
@@ -145,7 +147,7 @@ public class CharacterBase : MonoBehaviour
         if (_prop == null) _prop = GetComponent<GameObjectProperty>();
         if (_prop == null) return;
 
-        RectInt range = AttackCells(GetBasePos(), _prop.occupySpace, _prop.atkRange, _prop.isFacingLeft);
+        RectInt range = AttackCellsAt(transform.position, _prop.occupySpace, _prop.atkRange, _prop.isFacingLeft);
         _prop.atkRangeMin = range.min;
         _prop.atkRangeMax = range.max - Vector2Int.one;
     }
@@ -155,6 +157,18 @@ public class CharacterBase : MonoBehaviour
         int x = faceLeft ? baseCell.x - range.x + 1 : baseCell.x;
         int y = baseCell.y + Mathf.CeilToInt((footprint.y - range.y) * .5f);
         return new RectInt(x, y, range.x, range.y);
+    }
+
+    internal RectInt AttackCellsAt(Vector2 position, Vector2Int footprint, Vector2Int range, bool faceLeft)
+    {
+        Vector2Int anchor = OccupiedCells(footprint, position).min;
+        if (mirrorAttackRange && faceLeft)
+        {
+            // Mirror the rounding used for the right-facing left edge, including between grid centres.
+            int rightExclusive = Mathf.CeilToInt(position.x + footprint.x * .5f - .5f);
+            anchor.x = rightExclusive - 1;
+        }
+        return AttackCells(anchor, footprint, range, faceLeft);
     }
     #endregion
 

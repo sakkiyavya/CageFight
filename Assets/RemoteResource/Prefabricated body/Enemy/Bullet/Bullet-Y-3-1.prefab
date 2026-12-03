@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7289116679741046643}
   - component: {fileID: 2838254568306217547}
   - component: {fileID: 6530686403625183726}
+  - component: {fileID: 3412987361549213891}
   m_Layer: 6
   m_Name: Bullet-Y-3-1
   m_TagString: Untagged
@@ -136,6 +137,19 @@ MonoBehaviour:
   collideTimes: 10
   hasSubProjectile: 0
   resolveAimOncePerSwing: 0
+  repelAwayFromAttacker: 1
+--- !u!114 &3412987361549213891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3318457984587800421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d26d567a59f4cab861ffc2106fd494a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!114 &6530686403625183726
 MonoBehaviour:
   m_ObjectHideFlags: 0

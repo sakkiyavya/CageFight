@@ -18,6 +18,9 @@ public class DamageSource : MonoBehaviour
     public int collideTimes = 5;                            // 每次启用后允许命中的敌方目标次数。
     public bool hasSubProjectile = false;                   // 是否由子投射物自行处理命中，跳过当前触发器逻辑。
     [SerializeField] private bool resolveAimOncePerSwing;
+    [SerializeField, Tooltip("按攻击者的位置向外击退，适用于从爪尖等偏移位置生成的近战攻击。")]
+    private bool repelAwayFromAttacker;
+    internal bool RepelsAwayFromAttacker => repelAwayFromAttacker;
     private AttackAim _swingAim;
     float _remainTime = 0f;                                 // 当前启用周期的剩余存活时间。
     int _remainCollideTime = 0;                             // 当前启用周期的剩余命中次数。
@@ -70,7 +73,15 @@ public class DamageSource : MonoBehaviour
         if(c.IsFriendly(damage))
             return;
 
-        damage.collideDir = transform.position.x < collision.transform.position.x? 1 : -1;
+        if (repelAwayFromAttacker && damage.source)
+        {
+            float offset = hitObject.transform.position.x - damage.source.transform.position.x;
+            if (Mathf.Abs(offset) < .001f)
+                offset = transform.right.x;
+            damage.collideDir = offset < 0f ? -1 : 1;
+        }
+        else
+            damage.collideDir = transform.position.x < collision.transform.position.x ? 1 : -1;
         damage.target = hitObject;
         Damage impactDamage = damage;
         if (resolveAimOncePerSwing)

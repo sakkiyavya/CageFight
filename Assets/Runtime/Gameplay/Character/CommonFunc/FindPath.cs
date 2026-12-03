@@ -4,6 +4,7 @@ public class FindPath : BehaviourBase
 {
     private GameObject lastTarget;
     private bool usesBossAim;
+    private CharacterBase body;
     private float nextPathReview;
 
     private void OnEnable()
@@ -15,6 +16,7 @@ public class FindPath : BehaviourBase
     public override void Init(GameObject self, GameObjectProperty prop, CharacterHealth health)
     {
         var ai = self.GetComponent<CharacterAI>();
+        body = self.GetComponent<CharacterBase>();
         usesBossAim = ai && ai.Behaviours != null && ai.Behaviours.Exists(behaviour => behaviour is BossAttackBehaviour);
     }
 
@@ -86,7 +88,10 @@ public class FindPath : BehaviourBase
         RectInt targetCells, float targetX)
     {
         if (range.x <= 0 || range.y <= 0) return targetCells.Contains(cell);
-        RectInt occupied = CharacterBase.OccupiedCells(footprint, new Vector2(cell.x + .5f, cell.y + .5f));
+        Vector2 position = new Vector2(cell.x + .5f, cell.y + .5f);
+        if (usesBossAim && body)
+            return body.AttackCellsAt(position, footprint, range, targetX < position.x).Overlaps(targetCells);
+        RectInt occupied = CharacterBase.OccupiedCells(footprint, position);
         bool faceLeft = usesBossAim ? targetX < cell.x + .5f : targetCells.xMin < occupied.xMin;
         return CharacterBase.AttackCells(occupied.min, footprint, range, faceLeft).Overlaps(targetCells);
     }

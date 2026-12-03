@@ -6,6 +6,9 @@ public sealed class IceCoatingVisual : MonoBehaviour
     static readonly int MainTexture = Shader.PropertyToID("_MainTex");
     static readonly int Foot = Shader.PropertyToID("_Foot");
     static readonly int Cover = Shader.PropertyToID("_Cover");
+    static readonly int ExcludeFootShadow = Shader.PropertyToID("_ExcludeFootShadow");
+    [SerializeField, Tooltip("Keep the black ground shadow painted into this unit's sprites free of frost.")]
+    bool excludePaintedFootShadow;
     SpriteRenderer body, coating;
     BoxCollider2D hitBox;
     GameObjectProperty owner;
@@ -28,6 +31,7 @@ public sealed class IceCoatingVisual : MonoBehaviour
         coating.sharedMaterial = frost;
         coating.enabled = false;
         properties = new MaterialPropertyBlock();
+        properties.SetFloat(ExcludeFootShadow, excludePaintedFootShadow ? 1f : 0f);
     }
 
     public void SetState(int iceLayers, bool frozen)

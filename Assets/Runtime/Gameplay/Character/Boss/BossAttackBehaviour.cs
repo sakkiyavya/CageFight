@@ -367,7 +367,10 @@ public sealed class BossAttackBehaviour : BehaviourBase
         projectile.transform.right = _prop.isFacingLeft ? Vector3.left : Vector3.right;
 
         if (projectile.TryGetComponent(out BossAttackArea attackArea))
+        {
+            if (_body) _body.UpdateAtkRange();
             attackArea.FitToAttackCells(_prop.atkRangeMin, _prop.atkRangeMax);
+        }
 
         DamageSource ds = projectile.GetComponent<DamageSource>();
         if (ds != null)
