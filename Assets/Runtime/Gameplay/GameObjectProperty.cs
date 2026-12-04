@@ -17,10 +17,10 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
 
     [Header("基础属性")]
     [FormerlySerializedAs("maxHp"), SerializeField] private int baseMaxHp = 100;
-    public int maxHp { get => MaxHpWithoutAsh + AshHp; set => baseMaxHp = value; }
+    public int maxHp { get => (int)Math.Min(int.MaxValue, (long)MaxHpWithoutAsh + AshHp); set => baseMaxHp = value; }
     internal int BaseMaxHp => baseMaxHp;
     internal int MaxHpWithoutAsh => baseMaxHp <= 0 ? 0 : Mathf.Max(1,
-        Mathf.RoundToInt(baseMaxHp * (1f + GiantHealth) * GlobalRuleManager.HealthMultiplier(side)));
+        LevelScale.RoundStat(baseMaxHp * (1f + GiantHealth) * GlobalRuleManager.HealthMultiplier(side)));
     public int defense = 10;                                       // 物理防御力。
     public int magicDefense = 5;                                   // 魔法防御力。
 
@@ -31,8 +31,8 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     {
         get
         {
-            int attack = Mathf.Max(0, Mathf.RoundToInt(baseAtk * (1f + ConcentratedAttack)) - Mathf.RoundToInt(baseAtk * DecadentAttack));
-            return Mathf.RoundToInt(attack * GlobalRuleManager.AttackMultiplier(side, objectType));
+            int attack = Mathf.Max(0, LevelScale.RoundStat(baseAtk * (1f + ConcentratedAttack)) - LevelScale.RoundStat(baseAtk * DecadentAttack));
+            return LevelScale.RoundStat(attack * GlobalRuleManager.AttackMultiplier(side, objectType));
         }
         set => baseAtk = value;
     }
@@ -50,7 +50,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     [FormerlySerializedAs("magicAtk"), SerializeField] private int baseMagicAtk = 5;
     public int magicAtk
     {
-        get => Mathf.RoundToInt(baseMagicAtk * GlobalRuleManager.AttackMultiplier(side, objectType));
+        get => LevelScale.RoundStat(baseMagicAtk * GlobalRuleManager.AttackMultiplier(side, objectType));
         set => baseMagicAtk = value;
     }
     public float repel = 1;                                        // 攻击命中时施加的击退强度。
@@ -463,7 +463,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     }
 
     /// <summary>
-    /// 按等级缩放生命/攻击/魔攻（1.1^(等级-1)；从基准值计算，可重复调用不叠加）。
+    /// 按等级从基准值缩放生命/攻击/魔攻，可重复调用。
     /// 防御/攻速/击退/移速不缩放。供兵种单位出生时按所属兵营等级调用。
     /// 生命经 CharacterHealth 受控 API 写入（规范禁止业务直写 maxHp/currentHp）；
     /// 攻击/魔攻无受控入口，按项目现状直写（与 BuildUP 写 prop.atk 一致）。
@@ -471,7 +471,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     public void ApplyLevelScale(int level)
     {
         float scale = LevelScale.Pow(level);
-        int newMaxHp = Mathf.Max(1, Mathf.RoundToInt(_levelBaseMaxHp * scale));
+        int newMaxHp = LevelScale.ScaleStat(_levelBaseMaxHp, scale);
 
         CharacterHealth characterHealth = GetComponent<CharacterHealth>();
         if (characterHealth != null)
@@ -485,8 +485,8 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
             currentHp = Mathf.Max(0, maxHp);
         }
 
-        atk = Mathf.Max(1, Mathf.RoundToInt(_levelBaseAtk * scale));
-        magicAtk = Mathf.Max(1, Mathf.RoundToInt(_levelBaseMagicAtk * scale));
+        atk = LevelScale.ScaleStat(_levelBaseAtk, scale);
+        magicAtk = LevelScale.ScaleStat(_levelBaseMagicAtk, scale);
     }
 
     void RecordData(GameObjectPropertyData d)
@@ -530,17 +530,34 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
 }
 
 /// <summary>
-/// 等级缩放工具：生命/攻击/魔攻按 1.1^(等级-1) 缩放；等级 ≤1 不缩放。
+/// 前 20 级每级乘 1.1，之后每级增加 20 级数值的 5%。
 /// </summary>
 public static class LevelScale
 {
-    public const float PerLevel = 1.1f;
+    public static int TotalLevel(int barracks, int darkBarracks, int sentryTower) =>
+        Mathf.Max(1, Mathf.Min(barracks, Mathf.Min(darkBarracks, sentryTower)));
 
-    /// <summary>等级缩放系数：1.1^(等级-1)。</summary>
+    public const float PerLevel = 1.1f;
+    private const int LinearStartLevel = 20;
+    private static readonly float ScaleAt20 = Mathf.Pow(PerLevel, LinearStartLevel - 1);
+
     public static float Pow(int level)
     {
-        return Mathf.Pow(PerLevel, Mathf.Max(0, level - 1));
+        if (level <= 1) return 1f;
+        if (level < LinearStartLevel) return Mathf.Pow(PerLevel, level - 1);
+        return ScaleAt20 * (1f + 0.05f * (level - LinearStartLevel));
     }
+
+    public static int ScaleStat(int baseValue, float scale)
+    {
+        return Mathf.Max(1, RoundStat(baseValue * scale));
+    }
+
+    internal static int RoundStat(float value) =>
+        value >= int.MaxValue ? int.MaxValue : Mathf.RoundToInt(value);
+
+    internal static int WithBonus(int level, int bonus) =>
+        (int)Math.Max(1L, Math.Min(int.MaxValue, (long)level + bonus));
 }
 
 /// <summary>

@@ -66,7 +66,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
         stats.side = commander.TeamId;
         stats.attackMagicLevel = commander.EngineerSpellLevel;
         stats.defenseMagicLevel = Mathf.Max(1, stage.enemyDefenseMagicLevel + GlobalRuleManager.EnemyLevelBonus);
-        ai.Controller.AssignControl(ai, Mathf.Max(1, loadout.engineerLevel) + GlobalRuleManager.EnemyLevelBonus);
+        ai.Controller.AssignControl(ai, LevelScale.WithBonus(stage.EnemyTotalLevel, GlobalRuleManager.EnemyLevelBonus));
         Vector3 spawn = new Vector3(Mathf.Max(0, team.homeGridPosition.x - 1), team.homeGridPosition.y + .5f, 0f);
         ai.Controller.PlaceAtSpawn(spawn, Quaternion.identity);
         EngineerWeaponEquipment.Apply(ai.Controller, loadout.weaponIndex);

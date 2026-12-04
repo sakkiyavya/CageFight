@@ -22,7 +22,13 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public string title;
     }
 
-    public List<Offer> offers = new List<Offer>();
+    public List<Offer> offers = new List<Offer>
+    {
+        new Offer { title = "金条补给", artwork = Artwork.GoldBars, rowId = VideoRowId,
+            payment = Payment.Video, goldBars = GoldVideoSupplyAmount },
+        new Offer { title = "钻石补给", artwork = Artwork.Diamonds, rowId = VideoRowId,
+            payment = Payment.Video, goldBars = 0, diamonds = DiamondVideoSupplyAmount }
+    };
     [SerializeField] private ArtworkPreset[] artworkPresets = Array.Empty<ArtworkPreset>();
 
     public enum Artwork
@@ -156,6 +162,18 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
             return product.contentId;
         }
 
+        public string UnlockConditionText(UserGlobalInfo info)
+        {
+            if (!HasValidUnlockCondition) return "解锁条件未配置";
+            if (unlockCondition == UnlockCondition.StageReached) return $"达到第{requiredChapterId}章第{requiredStageNumber}关解锁";
+            if (unlockCondition == UnlockCondition.RewardedVideos)
+            {
+                int watched = Mathf.Min(info != null ? info.RewardedVideoCompletedCount : 0, requiredVideoCount);
+                return $"观看视频 {watched}/{requiredVideoCount} 次解锁";
+            }
+            return "无需解锁";
+        }
+
         public string GetUnlockHint(UserGlobalInfo info)
         {
             if (!HasValidUnlockCondition) return "解锁条件未配置";
@@ -163,11 +181,11 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
             {
                 case UnlockCondition.RewardedVideos:
                     int watched = info != null ? info.RewardedVideoCompletedCount : 0;
-                    return watched >= requiredVideoCount ? null : $"看视频 {watched}/{requiredVideoCount}";
+                    return watched >= requiredVideoCount ? null : UnlockConditionText(info);
                 case UnlockCondition.StageReached:
                     bool chapterOpen = requiredChapterId != StageProgression.CatChapter || StageProgression.IsCatCampaignOpen(info);
                     return info != null && chapterOpen && StageProgression.IsNormalUnlocked(info, requiredStageId)
-                        ? null : $"打到第{requiredChapterId}章第{requiredStageNumber}关";
+                        ? null : UnlockConditionText(info);
                 default:
                     return null;
             }

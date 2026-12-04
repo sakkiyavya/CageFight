@@ -24,6 +24,8 @@ public sealed class WorkshopPrices : ScriptableObject
     {
         [Min(0)] public int baseCost = DefaultBase;
         public List<LevelPrice> overrides = new List<LevelPrice>();
+        [Tooltip("从指定的当前等级起使用固定费用，直到下一档。单级定价优先。")]
+        public List<LevelPrice> tiers = new List<LevelPrice>();
 
         public int IndexOf(int level)
         {
@@ -33,8 +35,17 @@ public sealed class WorkshopPrices : ScriptableObject
         public long Cost(int level)
         {
             int index = IndexOf(level);
-            return index < 0 ? (long)Mathf.Max(0, baseCost) * Mathf.Max(1, level)
-                : Mathf.Max(0, overrides[index].cost);
+            if (index >= 0) return Mathf.Max(0, overrides[index].cost);
+
+            long price = (long)Mathf.Max(0, baseCost) * Mathf.Max(1, level);
+            int highestStart = -1;
+            foreach (LevelPrice tier in tiers)
+            {
+                if (tier.level > level || tier.level <= highestStart) continue;
+                highestStart = tier.level;
+                price = Mathf.Max(0, tier.cost);
+            }
+            return price;
         }
     }
 

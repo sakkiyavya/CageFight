@@ -7,7 +7,7 @@ using UnityEngine;
 public static class EngineerSpellCaster
 {
     /// <summary>
-    /// 直接伤害型法术按玩家总等级缩放伤害：1.1^(总等级-1)，
+    /// 直接伤害型法术使用玩家总等级的属性倍率，
     /// 总等级 = 兵营/黑暗兵营/哨塔三级中的最低值。无全局信息时原值返回。
     /// </summary>
     public static int ScaleDirectSpellDamage(int baseDamage) => ScaleDirectSpellDamage(1, baseDamage);
@@ -17,7 +17,7 @@ public static class EngineerSpellCaster
         if (TeamRules.IsEnemySide(side))
         {
             int level = TeamCommander.GetForSide(side)?.EngineerSpellLevel ?? 1;
-            return Mathf.Max(1, Mathf.RoundToInt(baseDamage * LevelScale.Pow(level)));
+            return LevelScale.ScaleStat(baseDamage, LevelScale.Pow(level));
         }
         UserGlobalInfo info = UserGlobalInfo.Instance;
         return info != null

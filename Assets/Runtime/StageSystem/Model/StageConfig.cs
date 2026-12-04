@@ -80,7 +80,7 @@ public sealed class EnemyEngineerConfig
 {
     public EngineerDefinition character;
     [Min(0)] public float spawnDelay;
-    [Min(1), Tooltip("工程师生命按角色基础生命 × 1.1^(等级−1) 计算。")] public int engineerLevel = 1;
+    [HideInInspector] public int engineerLevel = 1; // 保留旧关卡的序列化数据。
     public int weaponIndex;
     [Min(1)] public int weaponLevel = 1;
     public bool useInnateSpell = true;
@@ -268,14 +268,16 @@ public class StageConfig : ScriptableObject
     [Min(0)] public int playerStartGold = 0;
 
     [Header("本关敌方等级")]
-    [Tooltip("敌方普通兵营等级：决定该兵营血量与其训练兵种的生命/攻击/魔攻（1.1^(等级-1) 缩放）")]
+    [Tooltip("敌方普通兵营等级决定兵营血量与其训练兵种的生命、攻击和魔攻。前 20 级每级乘 1.1，此后每级增加 20 级数值的 5%。")]
     [Min(1)] public int enemyBarracksLevel = 1;
 
     [Tooltip("敌方黑暗兵营等级：同普通兵营，作用于黑暗兵营及其训练兵种")]
     [Min(1)] public int enemyDarkBarracksLevel = 1;
 
-    [Tooltip("敌方哨塔等级：只影响哨塔的血量与伤害")]
+    [Tooltip("决定敌方哨塔的血量与伤害，并与两种兵营等级共同决定敌方总等级。")]
     [Min(1)] public int enemySentryTowerLevel = 1;
+
+    public int EnemyTotalLevel => LevelScale.TotalLevel(enemyBarracksLevel, enemyDarkBarracksLevel, enemySentryTowerLevel);
 
     [Tooltip("敌方防御魔法等级 = 敌方防御类 Buff 的等级")]
     [Min(1)] public int enemyDefenseMagicLevel = 1;

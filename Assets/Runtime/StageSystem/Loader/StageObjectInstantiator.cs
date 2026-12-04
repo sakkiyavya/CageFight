@@ -173,9 +173,9 @@ public static class StageObjectInstantiator
                 int bonusLevel = GlobalRuleManager.IsEnabled(GlobalRuleId.Strengthen2)
                     ? GlobalRuleManager.Strengthen2BonusLevel
                     : 0;
-                property.barracksLevel = Mathf.Max(1, UserGlobalInfo.Instance.BarracksLevel + bonusLevel);
-                property.darkBarracksLevel = Mathf.Max(1, UserGlobalInfo.Instance.DarkBarracksLevel + bonusLevel);
-                property.sentryTowerLevel = Mathf.Max(1, UserGlobalInfo.Instance.SentryTowerLevel + bonusLevel);
+                property.barracksLevel = LevelScale.WithBonus(UserGlobalInfo.Instance.BarracksLevel, bonusLevel);
+                property.darkBarracksLevel = LevelScale.WithBonus(UserGlobalInfo.Instance.DarkBarracksLevel, bonusLevel);
+                property.sentryTowerLevel = LevelScale.WithBonus(UserGlobalInfo.Instance.SentryTowerLevel, bonusLevel);
             }
         }
 
@@ -230,7 +230,7 @@ public static class StageObjectInstantiator
     /// <summary>
     /// 为敌方对象（偶数队）注入本关敌方等级：
     /// 建筑 → 哨塔用哨塔等级、兵营用兵营/黑暗兵营等级（经 BuildUP.RefreshLevelScale 缩放统计）；
-    /// 单位 → 按兵营等级缩放生命/攻击/魔攻（1.1^(L-1)）；
+    /// 单位 → 按兵营等级缩放生命/攻击/魔攻；
     /// 所有敌方对象 → 防御/攻击魔法等级注入 Buff 等级上下文。奇数队（友方）不处理。
     /// 敌方 AI 建造/产出的对象也复用本入口（先设好 side 再调用）。
     /// </summary>

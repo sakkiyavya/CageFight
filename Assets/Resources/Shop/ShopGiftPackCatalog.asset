@@ -76,6 +76,44 @@ MonoBehaviour:
     requiredChapterId: 1
     requiredStageId: 10
     requiredStageNumber: 10
+  - visible: 1
+    title: "\u91D1\u6761\u8865\u7ED9"
+    description: 
+    artwork: 7
+    image: {fileID: 0}
+    rowId: video
+    payment: 2
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds: []
+    weaponIndices: 
+    goldBars: 100
+    diamonds: 0
+    unlockCondition: 0
+    requiredVideoCount: 1
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
+  - visible: 1
+    title: "\u94BB\u77F3\u8865\u7ED9"
+    description: 
+    artwork: 8
+    image: {fileID: 0}
+    rowId: video
+    payment: 2
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds: []
+    weaponIndices: 
+    goldBars: 0
+    diamonds: 25
+    unlockCondition: 0
+    requiredVideoCount: 1
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
   artworkPresets:
   - artwork: 4
     sprite: {fileID: 21300000, guid: eb45395599744cc9b34d92990c348b81, type: 3}

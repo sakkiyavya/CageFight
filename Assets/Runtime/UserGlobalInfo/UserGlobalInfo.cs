@@ -68,7 +68,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     /// <summary>总等级：三个建筑等级（兵营/黑暗兵营/哨塔）中的最低值（至少 1）。</summary>
     public int TotalLevel =>
-        Mathf.Max(1, Mathf.Min(BarracksLevel, Mathf.Min(DarkBarracksLevel, SentryTowerLevel)));
+        LevelScale.TotalLevel(BarracksLevel, DarkBarracksLevel, SentryTowerLevel);
 
     public float Volume => Data.volume;
     public bool ShowDamage => Data.showDamage;
@@ -464,12 +464,12 @@ public sealed class UserGlobalInfo : MonoBehaviour
     }
 
     /// <summary>
-    /// 按总等级缩放直接伤害：1.1^(总等级-1)（与建筑/兵种等级缩放同一规则）。
+    /// 按总等级缩放直接伤害，使用建筑和兵种共用的等级倍率。
     /// 总等级 = 三个建筑等级中的最低值；等级 1 时原值返回。
     /// </summary>
     public int ScaleDamageByTotalLevel(int baseDamage)
     {
-        return Mathf.Max(1, Mathf.RoundToInt(baseDamage * LevelScale.Pow(TotalLevel)));
+        return LevelScale.ScaleStat(baseDamage, LevelScale.Pow(TotalLevel));
     }
 
     public bool SetBrassKeyCount(int value)

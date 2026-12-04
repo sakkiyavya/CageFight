@@ -73,8 +73,15 @@ public static class UpgradeLevelRules
         if (info == null || level == int.MaxValue || price > int.MaxValue) return;
         bool magic = item == WorkshopUpgrade.AttackMagic || item == WorkshopUpgrade.DefenseMagic;
         bool affordable = price <= (magic ? info.DiamondCount : info.GoldBarCount);
+        string details = $"{name}  Lv.{level} → Lv.{level + 1}";
+        int nextTotal = LevelScale.TotalLevel(
+            item == WorkshopUpgrade.Barracks ? level + 1 : info.BarracksLevel,
+            item == WorkshopUpgrade.DarkBarracks ? level + 1 : info.DarkBarracksLevel,
+            item == WorkshopUpgrade.Sentry ? level + 1 : info.SentryTowerLevel);
+        if (nextTotal > info.TotalLevel)
+            details += $"\n总等级 {nextTotal}：工程师生命上限和法术伤害提升";
         ShopSecondaryDialogs.Confirm(source, affordable ? "确认升级" : (magic ? "钻石不足" : "金条不足"),
-            $"{name}  Lv.{level} → Lv.{level + 1}",
+            details,
             () => completed(info == UserGlobalInfo.Instance && info.TryWorkshopUpgrade(item, level, price)),
             magic ? ShopSecondaryDialogs.Diamond : ShopSecondaryDialogs.Gold, (int)price, affordable);
     }

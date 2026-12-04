@@ -177,7 +177,7 @@ public class BuildingHealth : MonoBehaviour, ICollide
         if (prop == null)
             return;
 
-        hp = Mathf.RoundToInt(prop.maxHp * Mathf.Clamp01(percent));
+        hp = LevelScale.RoundStat(prop.maxHp * Mathf.Clamp01(percent));
         ApplyBarVisual();
         ShowBarTemporarily();
     }

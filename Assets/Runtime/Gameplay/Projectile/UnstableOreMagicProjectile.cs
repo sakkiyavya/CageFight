@@ -8,8 +8,7 @@ using UnityEngine;
 /// - 落地：隐藏弹幕素材，播放爆炸动画（复用 "Unstable ore" 动画，事件链：
 ///   PlayExplosionAudio → DealExplosionDamage → FinishExplosion），
 ///   对落点半径内敌方造成直伤与击退（经 DamageComputor 完整结算）。
-/// - 等级跟随预留：伤害 = baseDamage + GetLevelBonus()（接缝当前返回 0，
-///   未来在此接入“总等级”换算的加成伤害）。
+/// - 使用玩家总等级缩放爆炸伤害。
 /// 实现 IEngineerAimedSpellInstance，由 EngineerSpellCaster 以对象池方式生成并初始化。
 /// </summary>
 [RequireComponent(typeof(Animator))]
@@ -216,7 +215,8 @@ public sealed class UnstableOreMagicProjectile : InterceptableFlight, IEngineerA
             d.side = casterSide;
             d.source = casterObject;
             d.target = hit.gameObject;
-            d.initialDamage = Mathf.Max(1, baseDamage + GetLevelBonus());
+            var info = UserGlobalInfo.Instance;
+            d.initialDamage = info != null ? info.ScaleDamageByTotalLevel(baseDamage) : Mathf.Max(1, baseDamage);
             d.finalDamage = 0;
             d.type = damageType;
             d.repel = repel;
@@ -256,19 +256,6 @@ public sealed class UnstableOreMagicProjectile : InterceptableFlight, IEngineerA
     }
 
     #region 内部辅助
-    /// <summary>
-    /// 等级跟随接缝：按玩家总等级（三个建筑等级中的最低值）换算加成伤害，
-    /// 总伤害 = baseDamage × 1.1^(总等级-1)。
-    /// </summary>
-    private int GetLevelBonus()
-    {
-        UserGlobalInfo info = UserGlobalInfo.Instance;
-        if (info == null)
-            return 0;
-
-        return Mathf.Max(0, Mathf.RoundToInt(baseDamage * (LevelScale.Pow(info.TotalLevel) - 1f)));
-    }
-
     private bool IsPooled()
     {
         GameObjectPool pool = GameObjectPool.Instance;

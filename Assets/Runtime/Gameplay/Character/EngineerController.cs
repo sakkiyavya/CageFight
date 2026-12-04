@@ -138,12 +138,11 @@ public class EngineerController : MonoBehaviour, ICollide
 
     internal EnemyEngineerAI EnemyAI { get; private set; }
 
-    internal void AssignControl(EnemyEngineerAI enemy, int level = 1)
+    internal void AssignControl(EnemyEngineerAI enemy, int level)
     {
         EnemyAI = enemy;
-        Level = enemy ? Mathf.Max(1, level) : 1;
-        float scaled = maxHp * LevelScale.Pow(Level);
-        leveledMaxHp = scaled >= int.MaxValue ? int.MaxValue : Mathf.Max(1, Mathf.RoundToInt(scaled));
+        Level = Mathf.Max(1, level);
+        leveledMaxHp = LevelScale.ScaleStat(maxHp, LevelScale.Pow(Level));
         if (CurrentHp != MaxHp)
         {
             CurrentHp = MaxHp;

@@ -35,7 +35,7 @@ public sealed class EngineerSpellDirectEffect : MonoBehaviour, IEngineerDirectSp
         transform.position = target;
         source.damage.side = caster.Side;
         source.damage.source = caster.gameObject;
-        source.damage.initialDamage = EngineerSpellCaster.ScaleDirectSpellDamage(caster.Side, damage);   // 总等级跟随：1.1^(总等级-1)。
+        source.damage.initialDamage = EngineerSpellCaster.ScaleDirectSpellDamage(caster.Side, damage);
         source.damage.finalDamage = 0;
         source.damage.target = null;
         source.damage.type = damageType;

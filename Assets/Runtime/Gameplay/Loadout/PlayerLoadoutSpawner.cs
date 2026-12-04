@@ -31,8 +31,13 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
     public bool SpawnSelectedEngineer(StageConfig stage = null)
     {
         if (spawnedEngineer && spawnedEngineer.activeInHierarchy) return true;
+        int totalLevel = UserGlobalInfo.Instance ? UserGlobalInfo.Instance.TotalLevel : 1;
         var active = EngineerController.Active;
-        if (doNotSpawnIfEngineerExists && active && active.isActiveAndEnabled) return true;
+        if (doNotSpawnIfEngineerExists && active && active.isActiveAndEnabled)
+        {
+            if (active.Level != totalLevel) active.AssignControl(null, totalLevel);
+            return true;
+        }
         if (!loadout || !loadout.TryGetSelectedEngineer(out EngineerDefinition engineer))
         {
             Debug.LogError("[PlayerLoadoutSpawner] 未能解析当前工程师。", this);
@@ -89,7 +94,7 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
             spawnRot = Quaternion.identity;
         }
 
-        controller.AssignControl(null);
+        controller.AssignControl(null, totalLevel);
         controller.PlaceAtSpawn(spawnPos, spawnRot, useStageSpawn);
 
         // 等级上下文注入：出战单位按玩家成长等级结算 Buff 等级（队伍固定为 1）。

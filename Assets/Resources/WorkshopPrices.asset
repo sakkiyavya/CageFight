@@ -14,19 +14,161 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   barracks:
     baseCost: 100
-    overrides: []
+    overrides:
+    - level: 1
+      cost: 30
+    - level: 2
+      cost: 45
+    - level: 3
+      cost: 65
+    - level: 4
+      cost: 90
+    - level: 5
+      cost: 130
+    - level: 6
+      cost: 180
+    - level: 7
+      cost: 250
+    - level: 8
+      cost: 340
+    tiers:
+    - level: 9
+      cost: 360
+    - level: 15
+      cost: 400
+    - level: 20
+      cost: 450
   darkBarracks:
     baseCost: 100
-    overrides: []
+    overrides:
+    - level: 1
+      cost: 40
+    - level: 2
+      cost: 60
+    - level: 3
+      cost: 90
+    - level: 4
+      cost: 130
+    - level: 5
+      cost: 190
+    - level: 6
+      cost: 270
+    - level: 7
+      cost: 375
+    - level: 8
+      cost: 505
+    tiers:
+    - level: 9
+      cost: 530
+    - level: 15
+      cost: 580
+    - level: 20
+      cost: 650
   sentry:
     baseCost: 100
-    overrides: []
+    overrides:
+    - level: 1
+      cost: 35
+    - level: 2
+      cost: 50
+    - level: 3
+      cost: 80
+    - level: 4
+      cost: 115
+    - level: 5
+      cost: 165
+    - level: 6
+      cost: 235
+    - level: 7
+      cost: 325
+    - level: 8
+      cost: 440
+    tiers:
+    - level: 9
+      cost: 460
+    - level: 15
+      cost: 500
+    - level: 20
+      cost: 550
   weapon:
     baseCost: 100
-    overrides: []
+    overrides:
+    - level: 1
+      cost: 55
+    - level: 2
+      cost: 85
+    - level: 3
+      cost: 130
+    - level: 4
+      cost: 195
+    - level: 5
+      cost: 285
+    - level: 6
+      cost: 405
+    - level: 7
+      cost: 560
+    - level: 8
+      cost: 750
+    tiers:
+    - level: 9
+      cost: 800
+    - level: 15
+      cost: 900
+    - level: 20
+      cost: 1000
   attackMagic:
     baseCost: 100
-    overrides: []
+    overrides:
+    - level: 0
+      cost: 0
+    - level: 1
+      cost: 35
+    - level: 2
+      cost: 60
+    - level: 3
+      cost: 90
+    - level: 4
+      cost: 140
+    - level: 5
+      cost: 205
+    - level: 6
+      cost: 285
+    - level: 7
+      cost: 390
+    - level: 8
+      cost: 520
+    tiers:
+    - level: 9
+      cost: 530
+    - level: 15
+      cost: 540
+    - level: 20
+      cost: 550
   defenseMagic:
     baseCost: 100
-    overrides: []
+    overrides:
+    - level: 0
+      cost: 0
+    - level: 1
+      cost: 30
+    - level: 2
+      cost: 50
+    - level: 3
+      cost: 75
+    - level: 4
+      cost: 115
+    - level: 5
+      cost: 165
+    - level: 6
+      cost: 235
+    - level: 7
+      cost: 320
+    - level: 8
+      cost: 425
+    tiers:
+    - level: 9
+      cost: 430
+    - level: 15
+      cost: 440
+    - level: 20
+      cost: 450

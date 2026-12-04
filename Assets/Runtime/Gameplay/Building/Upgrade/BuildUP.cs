@@ -429,14 +429,14 @@ public class BuildUP : MonoBehaviour
         level = Mathf.Clamp(level, 0, levels.Length - 1);
         LevelData data = levels[level];
 
-        // 建筑等级缩放（1.1^(L-1)，只乘生命/攻击/魔攻）与局内升级独立叠加：
+        // 建筑的局外等级倍率与局内升级独立叠加：
         // 哨塔按哨塔等级、兵营按兵营等级（黑暗兵营由注入方写入 barracksLevel 字段）。
         float scale = LevelScale.Pow(ResolveBuildingScaleLevel());
 
         // 经建筑生命框架受控 API 应用升级后的最大生命（业务不得直写 maxHp）。
         if (health)
-            health.SetMaxHp(Mathf.Max(1, Mathf.RoundToInt(data.maxHp * scale)));
-        prop.atk = Mathf.Max(1, Mathf.RoundToInt(data.attack * scale));
+            health.SetMaxHp(LevelScale.ScaleStat(data.maxHp, scale));
+        prop.atk = LevelScale.ScaleStat(data.attack, scale);
         prop.atkRange = data.attackRange;
 
         if (body && data.sprite)

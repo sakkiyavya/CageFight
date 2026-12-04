@@ -403,7 +403,7 @@ public class BuildingPlace : MonoBehaviour
 
         if (building.GetComponent<BuildingTowerAI>() != null)
         {
-            prop.sentryTowerLevel = info != null ? Mathf.Max(1, info.SentryTowerLevel + bonusLevel) : 1;
+            prop.sentryTowerLevel = info != null ? LevelScale.WithBonus(info.SentryTowerLevel, bonusLevel) : 1;
         }
         else
         {
@@ -413,7 +413,7 @@ public class BuildingPlace : MonoBehaviour
                 int level = training.IsDarkBarracks
                     ? (info != null ? info.DarkBarracksLevel : 1)
                     : (info != null ? info.BarracksLevel : 1);
-                prop.barracksLevel = Mathf.Max(1, level + bonusLevel);
+                prop.barracksLevel = LevelScale.WithBonus(level, bonusLevel);
             }
         }
 

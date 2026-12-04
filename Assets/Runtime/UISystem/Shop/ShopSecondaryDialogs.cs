@@ -199,6 +199,11 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
             panel.GetTransition("UiEnter")?.SetAutoPlay(false, 1, 0);
             detailLabel.SetXY(48, currency == null ? 136 : 151);
             detailLabel.SetSize(384, 52);
+            if (details != null && details.Contains("\n"))
+            {
+                detailLabel.singleLine = false;
+                detailLabel.autoSize = AutoSizeType.Shrink;
+            }
         }
         if (gift && panel.GetChild("ItemName") is GTextField giftContents)
         {

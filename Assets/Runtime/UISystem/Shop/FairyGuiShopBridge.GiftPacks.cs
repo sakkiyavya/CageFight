@@ -5,8 +5,8 @@ using UnityEngine;
 public sealed partial class FairyGuiShopBridge
 {
     private readonly Dictionary<Sprite, NTexture> _giftTextures = new Dictionary<Sprite, NTexture>();
-    private readonly List<(ShopGiftPackCatalog.Offer Offer, GButton Button)> _giftActions =
-        new List<(ShopGiftPackCatalog.Offer, GButton)>();
+    private readonly List<(ShopGiftPackCatalog.Offer Offer, GButton Button, GTextField Condition)> _giftActions =
+        new List<(ShopGiftPackCatalog.Offer, GButton, GTextField)>();
     private GComponent _giftPage;
 
     private void BindGiftPacks()
@@ -29,8 +29,8 @@ public sealed partial class FairyGuiShopBridge
             else ShopSecondaryDialogs.CloseOwnedBy(page);
         }
 
-        BindVideoSupplies(page, () => _shopVisible && IsGiftTabSelected());
         if (catalog) LayoutGiftRows(catalog, page, IsGiftTabSelected);
+        else BindVideoSupplies(page, () => _shopVisible && IsGiftTabSelected());
         categoryTabs.onChanged.Add(OnGiftTabChanged);
         homeTabs.onChanged.Add(OnGiftTabChanged);
     }
@@ -63,21 +63,7 @@ public sealed partial class FairyGuiShopBridge
         var heading = page.GetChild("AdventureHeading")?.asTextField;
         var template = adventure?.GetChild("BundleStarter");
         if (video == null || template == null || tag == null || heading == null) return;
-        var artBounds = template.asCom.GetChild("Centerpiece");
-        void SetSupplyArt(string cardName, string prefix, ShopGiftPackCatalog.Artwork preset)
-        {
-            var card = video.GetChild(cardName)?.asCom;
-            var texture = GiftTexture(catalog.ResolveArtwork(preset, null));
-            if (card == null || artBounds == null || texture == null) return;
-            foreach (string suffix in new[] { "Left", "Right", "Front" })
-            {
-                var layer = card.GetChild(prefix + suffix);
-                if (layer != null) layer.visible = false;
-            }
-            AddGiftArtwork(card, artBounds, texture, 1);
-        }
-        SetSupplyArt("BundleGoldVideo", "GoldStack", ShopGiftPackCatalog.Artwork.GoldBars);
-        SetSupplyArt("BundleDiamondVideo", "Gem", ShopGiftPackCatalog.Artwork.Diamonds);
+        video.RemoveChildren(0, -1, true);
 
         var byRow = new Dictionary<string, List<ShopGiftPackCatalog.Offer>>();
         foreach (var offer in catalog.offers)
@@ -103,7 +89,12 @@ public sealed partial class FairyGuiShopBridge
                 {
                     var label = action.GetChild("title")?.asTextField;
                     if (label != null) label.autoSize = AutoSizeType.Shrink;
-                    _giftActions.Add((offer, action));
+                    var condition = RecruitLabel(card, 13, 173, 254, 36, 21, true);
+                    condition.name = "UnlockCondition";
+                    condition.singleLine = true;
+                    condition.autoSize = AutoSizeType.Shrink;
+                    condition.text = offer.UnlockConditionText(_subscribedUserInfo);
+                    _giftActions.Add((offer, action, condition));
                     action.onClick.Add(() => ConfirmGiftPack(offer, isSelected));
                 }
                 card.SetXY(row.numChildren * (card.width + 22), 0);
@@ -147,9 +138,14 @@ public sealed partial class FairyGuiShopBridge
                 line++;
             }
 
+        bool hasVideoOffers = byRow.ContainsKey(ShopGiftPackCatalog.VideoRowId);
         foreach (var name in new[] { "VideoTag", "VideoHeading", "VideoRow" })
-            page.GetChild(name).y += (line - 1) * spacing;
-        Fill(video, ShopGiftPackCatalog.VideoRowId);
+        {
+            var child = page.GetChild(name);
+            if (hasVideoOffers) child.y += (line - 1) * spacing;
+            else page.RemoveChild(child, true);
+        }
+        if (hasVideoOffers) Fill(video, ShopGiftPackCatalog.VideoRowId);
         if (!catalog.showAdventure || !byRow.ContainsKey(ShopGiftPackCatalog.AdventureRowId))
         {
             page.RemoveChild(tag, true);
@@ -163,11 +159,12 @@ public sealed partial class FairyGuiShopBridge
     {
         var info = _subscribedUserInfo;
         bool loading = info == null || (_shopUserPersistence != null && !_shopUserPersistence.IsLoaded);
-        foreach (var (offer, button) in _giftActions)
+        foreach (var (offer, button, condition) in _giftActions)
         {
             string hint = offer.GetUnlockHint(info);
             bool claimed = !loading && info.OwnsAllGiftRewards(offer);
-            button.title = hint ?? (claimed ? "已拥有" : offer.PriceText);
+            condition.text = offer.UnlockConditionText(info);
+            button.title = hint != null ? "未解锁" : claimed ? "已拥有" : offer.PriceText;
             button.enabled = hint == null && offer.CanPurchase && !loading && !claimed;
         }
     }
@@ -185,6 +182,8 @@ public sealed partial class FairyGuiShopBridge
         var art = card.GetChild("Centerpiece");
         var texture = GiftTexture(artwork);
         if (art == null) return;
+        art.SetXY(14, 5);
+        art.SetSize(252, 166);
         if (texture != null)
         {
             AddGiftArtwork(card, art, texture, card.GetChildIndex(art));
@@ -199,6 +198,8 @@ public sealed partial class FairyGuiShopBridge
             if (sourceArt != null)
             {
                 sourceCard.RemoveChild(sourceArt, false);
+                sourceArt.SetXY(art.x, art.y);
+                sourceArt.SetSize(art.width, art.height);
                 card.AddChildAt(sourceArt, card.GetChildIndex(art));
                 card.RemoveChild(art, true);
             }
