@@ -14,7 +14,7 @@ public class ProjectileDirector : InterceptableFlight
     private bool hasSetDirection;
     private bool deflected;
 
-    private void Awake()
+    protected void Awake()
     {
         damageSource = GetComponent<DamageSource>();
     }
@@ -27,7 +27,7 @@ public class ProjectileDirector : InterceptableFlight
         moveDirection = transform.right;
     }
 
-    private void Update()
+    protected void Update()
     {
         Move();
     }
@@ -59,7 +59,8 @@ public class ProjectileDirector : InterceptableFlight
         }
 
         Vector3 from = transform.position;
-        Vector3 to = from + moveDirection * speed * Time.deltaTime;
+        float step = speed * Time.deltaTime;
+        Vector3 to = deflected ? from + moveDirection * step : FlightStep(from, ref moveDirection, step);
         if (!deflected && HoverWorkshopWeapon.TryIntercept(damageSource, from, to, out var contact, out var redirect))
         {
             if (redirect == Vector2.zero)
@@ -75,4 +76,7 @@ public class ProjectileDirector : InterceptableFlight
         }
         transform.position = to;
     }
+
+    protected virtual Vector3 FlightStep(Vector3 from, ref Vector3 direction, float step) =>
+        from + direction * step;
 }

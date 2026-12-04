@@ -6,9 +6,23 @@ public abstract class InterceptableFlight : MonoBehaviour
 {
     private static readonly HashSet<InterceptableFlight> flights = new HashSet<InterceptableFlight>();
     protected abstract int? FlightSide { get; }
+    internal virtual bool IsInFlight => FlightSide.HasValue;
+    internal int FlightVersion { get; private set; }
 
-    protected virtual void OnEnable() => flights.Add(this);
+    protected virtual void OnEnable()
+    {
+        FlightVersion++;
+        flights.Add(this);
+    }
     protected virtual void OnDisable() => flights.Remove(this);
+
+    /// <summary>复用调用方的缓冲区，使屏障可以在回收弹幕前遍历稳定快照。</summary>
+    internal static void CollectAirborne(List<InterceptableFlight> result)
+    {
+        result.Clear();
+        foreach (var flight in flights)
+            if (flight && flight.IsInFlight) result.Add(flight);
+    }
 
     internal static bool TryIntercept(int defender, Vector2 center, float radius, Vector2 muzzle, out Vector3 contact)
     {

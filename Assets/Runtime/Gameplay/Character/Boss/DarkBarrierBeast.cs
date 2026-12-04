@@ -127,8 +127,8 @@ public sealed class DarkBarrierBeast : MonoBehaviour
         if (!ConsumeImpact(Attack)) return;
         if (_clawSound && AudioManager.Instance)
             AudioManager.Instance.PlayEffectClip(_clawSound, 32u, transform, .92f);
-        if (HasTarget() && CanReach(_target.transform.position, AttackReach))
-            _encounter.OnBeastClaw(_stats, _target);
+        var primary = HasTarget() && CanReach(_target.transform.position, AttackReach) ? _target : null;
+        _encounter.OnBeastClaw(_stats, primary);
     }
 
     /// <summary>重击动画的释放帧，以蓄力符文标记的位置为爆点。</summary>

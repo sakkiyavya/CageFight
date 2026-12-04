@@ -6,7 +6,8 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public class BOOMBroProjectile : InterceptableFlight
 {
-    protected override int? FlightSide => canBeIntercepted && !exploding && damageSource && damageSource.damage.source ? damageSource.damage.side : (int?)null;
+    internal override bool IsInFlight => !exploding && damageSource && damageSource.damage.source;
+    protected override int? FlightSide => canBeIntercepted && IsInFlight ? damageSource.damage.side : (int?)null;
 
     [Header("飞行")]
     [SerializeField] private Sprite flightSprite;

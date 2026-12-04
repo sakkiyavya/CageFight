@@ -226,7 +226,7 @@ public class CharacterAI : MonoBehaviour
         if (_prop == null || (_health && _health.IsReforming) || _prop.MinecartCarrier || CollapseWinch ||
             (!attackPrefabOverride && string.IsNullOrEmpty(_prop.atkObj))) return;
 
-        GameObject atkPrefab = attackPrefabOverride ? attackPrefabOverride : ResourceManager.Instance.GetGameObject(_prop.atkObj);
+        GameObject atkPrefab = ResolveAttackPrefab();
         if (atkPrefab == null)
         {
             // 弹幕未缓存（如运行时召唤单位的弹幕不在关卡预载清单内）：补发预载，
@@ -235,6 +235,17 @@ public class CharacterAI : MonoBehaviour
             return;
         }
 
+        LaunchAttack(atkPrefab, _prop.target, _prop.atk, _prop.repel);
+        _prop.OnAtt?.Invoke();
+    }
+
+    internal GameObject ResolveAttackPrefab() => attackPrefabOverride ? attackPrefabOverride :
+        ResourceManager.Instance && !string.IsNullOrEmpty(_prop.atkObj) ? ResourceManager.Instance.GetGameObject(_prop.atkObj) : null;
+
+    /// <summary>通过同一个发射入口创建攻击物，供具有多个攻击通道的角色重用。</summary>
+    internal void LaunchAttack(GameObject atkPrefab, GameObject target, int attack, float repel, float muzzleOffset = 0f)
+    {
+        if (!atkPrefab || !GameObjectPool.Instance) return;
         GameObject projectile = GameObjectPool.Instance.Get(atkPrefab);                 // 从对象池取得的投射物实例。
         if (projectile != null)
         {
@@ -243,17 +254,18 @@ public class CharacterAI : MonoBehaviour
                 projectile.transform.position = shootPoint.transform.position;
             else
                 projectile.transform.position = transform.position;
+            projectile.transform.position += Vector3.up * muzzleOffset;
 
             projectile.transform.right = _prop.isFacingLeft ? Vector3.left : Vector3.right;
             DamageSource ds = projectile.GetComponent<DamageSource>();                  // 接收本次攻击数据的伤害源组件。
             if (ds != null)
             {
-                ds.damage.initialDamage = _prop.atk;
+                ds.damage.initialDamage = attack;
                 ds.damage.source = gameObject;
                 ds.damage.side = _prop.side;
-                ds.damage.repel = _prop.repel;
+                ds.damage.repel = repel;
                 // ds.damage.target = _prop.target;
-                ds.target = _prop.target;
+                ds.target = target;
                 ds.damage.type = DamageType.normal;
                 if (ds is FollowerProjectile follower) follower.BindShooter(_prop);
             }
@@ -290,9 +302,6 @@ public class CharacterAI : MonoBehaviour
                 }
             }
         }
-
-        _prop.OnAtt?.Invoke();
-
     }
 
     /// <summary>

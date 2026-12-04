@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class Y3ResolutePassive : MonoBehaviour
 {
     [SerializeField, Min(.05f), Tooltip("获得下一批坚毅的间隔（秒）")]
-    private float interval = 1f;
+    private float interval = 1.5f;
     [SerializeField, Min(1), Tooltip("每次获得的层数")]
     private int layersPerTick = 2;
     [SerializeField, Min(.05f), Tooltip("每层坚毅持续秒数")]

@@ -273,7 +273,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 0
   side: 2
-  baseMaxHp: 50000
+  baseMaxHp: 40000
   defense: 10
   magicDefense: 0
   isRemoteAtk: 0
@@ -498,7 +498,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 97cef8b0df60f7e49b23a6060b2d817e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  interval: 1
+  interval: 1.5
   layersPerTick: 2
   layerDuration: 3
 --- !u!82 &170140498905315168
