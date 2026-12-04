@@ -112,5 +112,8 @@ public class SummonUnitOnHit : MonoBehaviour
 
         if (health != null)
             health.SetPercentHp(summonedHpPercent);
+
+        if (unitProp != null && TeamRules.IsEnemySide(unitProp.side))
+            BookProgress.MarkEncountered(prefab.name);
     }
 }

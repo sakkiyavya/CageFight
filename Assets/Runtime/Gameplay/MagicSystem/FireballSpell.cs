@@ -12,7 +12,7 @@ public sealed class FireballSpell : MonoBehaviour, IEngineerAimedSpellInstance, 
     {
         Vector3 origin = engineer.SpellPosition;
         if (((Vector2)(aim - origin)).sqrMagnitude <= .0025f) aim = origin;
-        return SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.MaxDistance, .65f);
+        return SpellWarningFootprint.LimitAim(origin, aim, engineer.FacingDirection, spell.CastRangeFor(engineer), .65f);
     }
 
     enum Phase { Idle, Flight, Impact, Fade }

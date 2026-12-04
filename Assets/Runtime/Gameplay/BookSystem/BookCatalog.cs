@@ -104,6 +104,15 @@ public sealed class BookCatalog : ScriptableObject
         return result;
     }
 
+    public string GetEngineerDescription(string engineerId)
+    {
+        string entryId = "engineer." + engineerId;
+        foreach (BookEntry entry in entries)
+            if (entry != null && entry.cardKind == BookCardKind.Engineer && entry.id == entryId)
+                return entry.explainText;
+        return string.Empty;
+    }
+
     /// <summary>按单位预制体键取条目（“遇见”解锁判定用）。</summary>
     public BookEntry GetEntryByPrefabKey(string prefabKey)
     {

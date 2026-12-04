@@ -23,6 +23,7 @@ public class EngineerController : MonoBehaviour, ICollide
     [Min(1)] public int maxHp = 100;
     [Min(0.1f)] public float antiRepel = 1f;
     [Min(0.1f)] public float cameraViewSize = 5f;
+    [Tooltip("法术基础射程的倍率，1 为标准射程。"), Min(0.1f)] public float castRangeMultiplier = 1f;
 
     [Header("濒死击飞")]
     [Min(0f)] public float defeatFlyDistance = 5f;
@@ -92,7 +93,10 @@ public class EngineerController : MonoBehaviour, ICollide
             return SpellPosition;
         }
     }
-    public bool IsStunned => Time.time < stunnedUntil || (property && property.IsDarkTimeStopped);
+    private UnitFreezeLock paralysisLock;
+    public bool IsStunned => Time.time < stunnedUntil || (property && property.IsDarkTimeStopped) ||
+                             (paralysisLock && paralysisLock.IsLocked);
+    internal void TrackParalysis(UnitFreezeLock control) => paralysisLock = control;
     internal bool WaitingForSelfHeal => CurrentHp < MaxHp && Time.timeAsDouble < selfHealFromTime;
 
     public event Action<int, int> OnHealthChanged;
@@ -234,7 +238,7 @@ public class EngineerController : MonoBehaviour, ICollide
         FacingDirection = input.normalized;
         if (Mathf.Abs(input.x) > .01f) sprite.flipX = input.x < 0f;
 
-        Vector3 next = transform.position + (Vector3)input * (moveSpeed * property.DarkActionRate * Time.deltaTime);
+        Vector3 next = transform.position + (Vector3)input * (moveSpeed * (1f + property.RageSpeed) * property.DarkActionRate * Time.deltaTime);
         transform.position = ClampToMap(next);
     }
 
@@ -302,6 +306,15 @@ public class EngineerController : MonoBehaviour, ICollide
             ? SpawnPoint
             : transform.position + towardSpawn.normalized * defeatFlyDistance);
         StartForcedMove(destination, defeatFlyTime, () => defeated = false);
+    }
+
+    internal bool TryStartGroundPull(Vector3 destination, float duration)
+    {
+        if (defeated || forcedMoveRoutine != null || property.RootSpell || property.IsDarkTimeStopped) return false;
+        Vector3 end = ClampToMap(destination);
+        if ((end - transform.position).sqrMagnitude < .0025f) return false;
+        StartForcedMove(end, duration);
+        return true;
     }
 
     void StartForcedMove(Vector3 destination, float duration, Action done = null)

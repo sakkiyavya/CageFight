@@ -58,7 +58,7 @@ public sealed class DemonSigilSpell : MonoBehaviour, IEngineerDirectSpellInstanc
     public Vector3 GetLandingPoint(EngineerController caster, SpellDefinition spell, Vector3 aim)
     {
         return SpellWarningFootprint.MapPoint(SpellWarningFootprint.LimitAim(
-            caster.transform.position, aim, caster.FacingDirection, spell.MaxDistance));
+            caster.transform.position, aim, caster.FacingDirection, spell.CastRangeFor(caster)));
     }
 
     public void Initialize(EngineerController caster, SpellDefinition definition, Vector3 target)

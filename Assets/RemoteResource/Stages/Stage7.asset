@@ -26,13 +26,19 @@ MonoBehaviour:
   - Bullet-Miner rat
   - BabaDoctor Y-7
   - Bullet-BabaDoctor Y-7
+  - Bullet-Mass
   audios:
+  - Mass Produce Attack
+  - Y7 Reactor Charge
+  - Y7 Cockpit Taunt
   - Miner rat1
   textures: []
   animationClips: []
   animatorControllers:
+  - Mass-produce mouse AC
   - Miner rat AC
   sprites:
+  - Mass-produce mouse_7
   - Miner rat-move_0
   useIncomeCurve: 1
   guideDialogues:

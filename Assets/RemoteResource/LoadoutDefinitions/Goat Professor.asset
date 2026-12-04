@@ -17,11 +17,35 @@ MonoBehaviour:
   iconKey: Goat Professor Portrait
   prefabKey: Goat Professor
   innateSpellId: Limitless Current
-  portraitFrameKey: Goat Professor Portrait
-  idlePortraitFrameKeys: []
-  idlePortraitFrameRate: 6
+  portraitFrameKey: Book Avatar engineer.Goat Professor
+  idlePortraitFrameKeys:
+  - Goat Professor Idle 01
+  - Goat Professor Idle 02
+  - Goat Professor Idle 03
+  - Goat Professor Idle 04
+  - Goat Professor Idle 05
+  - Goat Professor Idle 06
+  - Goat Professor Idle 07
+  - Goat Professor Idle 08
+  - Goat Professor Idle 09
+  - Goat Professor Idle 10
+  - Goat Professor Idle 11
+  - Goat Professor Idle 12
+  idlePortraitFrameRate: 6.6
   editorIcon: {fileID: 21300000, guid: 9bac7beb26e4b8c4ebea43686a4e10ed, type: 3}
   editorPrefab: {fileID: 6825308647981307255, guid: 02e5fcb71ad539a4cb37c564beed7079, type: 3}
   editorInnateSpell: {fileID: 11400000, guid: 68cc2b5bcc5f19146b98ee11bd0775e3, type: 2}
-  editorIdlePortraitFrames: []
-  editorPortraitFrame: {fileID: 21300000, guid: 9bac7beb26e4b8c4ebea43686a4e10ed, type: 3}
+  editorIdlePortraitFrames:
+  - {fileID: 953632321, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  - {fileID: -491205736, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  - {fileID: -228534323, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  - {fileID: -1900101022, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  - {fileID: -1178076052, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  - {fileID: -1924862440, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  - {fileID: -1413351865, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  - {fileID: 1811560655, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  - {fileID: 815720638, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  - {fileID: 2053026579, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  - {fileID: -652961800, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  - {fileID: 1833198192, guid: 27b30745e0fd5fc429640bf22e879ffc, type: 3}
+  editorPortraitFrame: {fileID: 21300000, guid: 59e75c4676f4b7f4088cca6117d53560, type: 3}

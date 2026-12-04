@@ -427,6 +427,18 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         var tabs = _shopShell?.GetChild("HomeTabBar")?.asCom;
         _engineerShop = tabs?.GetChild("EngineerShopPage")?.asCom;
         if (_engineerShop == null) return;
+        var catalog = FairyGuiMenuServices.Ensure().Data?.bookCatalog;
+        for (int i = 0; catalog && i < EngineerShopIds.Length; i++)
+        {
+            string description = catalog.GetEngineerDescription(EngineerShopIds[i]);
+            if (string.IsNullOrWhiteSpace(description)) continue;
+            if (_engineerShop.GetChild("Role" + i) is GTextField role) role.text = "工程师特点";
+            if (_engineerShop.GetChild("Ability" + i) is GTextField ability)
+            {
+                ability.autoSize = AutoSizeType.Shrink;
+                ability.text = description;
+            }
+        }
         _engineerSelection = _engineerShop.GetController("Engineers");
         _engineerUnlock = _engineerShop.GetChild("UnlockEngineer")?.asButton;
         _engineerPrice = _engineerShop.GetChild("Price")?.asTextField;
@@ -826,7 +838,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         builder.Append("冷却：").Append(spell.Cooldown.ToString("0.#")).Append(" 秒\n");
         builder.Append(spell.GoldCost <= 0 ? "施放消耗：无\n" : "施放消耗：" + spell.GoldCost + " 金币\n");
         if (spell.DragAim)
-            builder.Append("拖拽瞄准：").Append(spell.MaxDistance.ToString("0.#")).Append(" 米\n");
+            builder.Append("基础施法距离：").Append(spell.MaxDistance.ToString("0.#")).Append(" 米\n");
         return builder.ToString().TrimEnd('\n');
     }
 

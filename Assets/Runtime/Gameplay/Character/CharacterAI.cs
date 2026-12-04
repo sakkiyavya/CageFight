@@ -7,6 +7,7 @@ public class CharacterAI : MonoBehaviour
     internal bool IsInPortalPassage { get; set; }
     public List<BehaviourBase> Behaviours = new List<BehaviourBase>();                  // 按优先顺序执行的 AI 行为组件。
     [SerializeField] private Transform shootPoint;                                       // 投射物生成位置；未配置时自动查找 ShootPoint 子节点。
+    [SerializeField] private GameObject attackPrefabOverride;                            // 和召唤物一起加载的专属攻击预制体。
     private GameObjectProperty _prop;                                                   // 角色运行时属性和 AI 状态。
     private CharacterHealth _health;                                                    // 角色生命组件。
     private BossAttackBehaviour _bossAttack;
@@ -118,6 +119,7 @@ public class CharacterAI : MonoBehaviour
         {
             _prop.isRepel = false;
             _prop.repelInitialized = false;
+            _prop.IsGroundPulled = false;
         }
     }
 
@@ -156,7 +158,7 @@ public class CharacterAI : MonoBehaviour
     /// </summary>
     void Update()
     {
-        if (_prop.isDead || IsInPortalPassage || MainBaseHeroSummoning.IsSelectionPending)
+        if (_prop.isDead || IsInPortalPassage || (_health && _health.IsReforming) || MainBaseHeroSummoning.IsSelectionPending)
             return;
 
         if (_prop.MinecartCarrier || (CollapseWinch && !_prop.isRepel))
@@ -167,8 +169,16 @@ public class CharacterAI : MonoBehaviour
             return;
         }
 
-        if(_prop.isRepel)
+        if (_prop.isRepel)
+        {
+            bool pulling = _prop.IsGroundPulled;
             Repel();
+            if (pulling)
+            {
+                ConfineToMap();
+                return;
+            }
+        }
         AIBehaviour();
         UpdateAttackLatch();
         ConfineToMap();
@@ -213,9 +223,10 @@ public class CharacterAI : MonoBehaviour
     /// </summary>
     public void ShootProjectile()
     {
-        if (_prop == null || _prop.MinecartCarrier || CollapseWinch || string.IsNullOrEmpty(_prop.atkObj)) return;
+        if (_prop == null || (_health && _health.IsReforming) || _prop.MinecartCarrier || CollapseWinch ||
+            (!attackPrefabOverride && string.IsNullOrEmpty(_prop.atkObj))) return;
 
-        GameObject atkPrefab = ResourceManager.Instance.GetGameObject(_prop.atkObj);    // 当前角色配置的攻击预制体。
+        GameObject atkPrefab = attackPrefabOverride ? attackPrefabOverride : ResourceManager.Instance.GetGameObject(_prop.atkObj);
         if (atkPrefab == null)
         {
             // 弹幕未缓存（如运行时召唤单位的弹幕不在关卡预载清单内）：补发预载，
@@ -244,6 +255,7 @@ public class CharacterAI : MonoBehaviour
                 // ds.damage.target = _prop.target;
                 ds.target = _prop.target;
                 ds.damage.type = DamageType.normal;
+                if (ds is FollowerProjectile follower) follower.BindShooter(_prop);
             }
 
             // 近战类攻击物（无追踪组件、无刚体自驱、非召唤单位）：直接放到目标身上并转向朝敌，

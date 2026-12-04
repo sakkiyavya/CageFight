@@ -13,18 +13,19 @@ MonoBehaviour:
   m_Name: Broom cat magic
   m_EditorClassIdentifier: 
   id: Broom cat magic
-  displayName: 回旋风帚
+  displayName: 顺风疾行阵
   iconKey: Broom Relic
-  cooldown: 5
-  description: 飞帚绕落点连扫三次，每次对周围敌人造成魔法伤害并施加轻微击退。
+  cooldown: 15
+  description: 从扫帚猫脚下向左或向右展开顺风疾行阵，脚下位于起始边的中点。横向拖得越远，法阵越长、越窄，面积始终为 15 平方格。友方单位在阵内获得一层狂暴，离阵即失去该层。法阵持续 9 秒。
   goldCost: 100
   castPrefabKey: Gale Broom Spell
   deliveryType: 1
   directCastTime: 0.68
   releaseMode: 0
   spawnOffset: {x: 0, y: 0, z: 0}
-  faceEngineerDirection: 1
+  faceEngineerDirection: 0
   dragAim: 1
+  aimFromGround: 1
   maxDistance: 8
   arcHeight: 2
   flightTime: 0.6

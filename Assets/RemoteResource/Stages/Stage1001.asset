@@ -22,7 +22,11 @@ MonoBehaviour:
   - {fileID: -1175045800, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
-  friendlyMainBaseGridPosition: {x: 0, y: 3}
+  friendlyMainBaseGridPosition: {x: 2, y: 3}
+  hasEnemyMainBaseGridPosition: 1
+  enemyMainBaseGridPosition: {x: 90, y: 3}
+  hasPlayerSpawnGridPosition: 0
+  playerSpawnGridPosition: {x: 0, y: 0}
   prefabs:
   - Cat Base1
   - Cat Barracks1
@@ -42,6 +46,7 @@ MonoBehaviour:
   - avatarSpriteKey: Guide_8
     text: "\u54DF\uFF0C\u6765\u65B0\u5730\u65B9\u4E86\uFF1F"
     audioKey: 
+  battleGuideDialogues: []
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0

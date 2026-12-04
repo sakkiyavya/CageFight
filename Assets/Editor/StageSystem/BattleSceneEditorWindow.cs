@@ -113,10 +113,9 @@ public sealed class BattleSceneEditorWindow : EditorWindow
         EditorGUI.BeginChangeCheck();
         var nextSize = EditorGUILayout.Vector2IntField("章节网格（宽 × 高）", size.vector2IntValue);
         if (EditorGUI.EndChangeCheck())
-        {
             size.vector2IntValue = new Vector2Int(Mathf.Max(1, nextSize.x), Mathf.Max(1, nextSize.y));
-            serialized.ApplyModifiedProperties();
-        }
+        EditorGUILayout.PropertyField(serialized.FindProperty("horizontalMargin"), new GUIContent("左右镜头留白（每侧格数）"));
+        serialized.ApplyModifiedProperties();
     }
 
     private void DrawStageSettings()
@@ -179,7 +178,7 @@ public sealed class BattleSceneEditorWindow : EditorWindow
         EditorGUILayout.LabelField(tool < 0 ? "战场预览" : "在网格上点选或拖动  ·  " + PointLabels[tool], EditorStyles.boldLabel);
         Rect canvas = GUILayoutUtility.GetRect(0, 224, GUILayout.ExpandWidth(true));
         EditorGUI.DrawRect(canvas, new Color(.10f, .12f, .14f));
-        float cellSize = Mathf.Min((canvas.width - 28f) / size.x, 150f / size.y);
+        float cellSize = Mathf.Min((canvas.width - 28f) / (size.x + 2f * settings.HorizontalMargin), 150f / size.y);
         if (cellSize <= 0f) return;
 
         var grid = new Rect(canvas.center.x - size.x * cellSize * .5f, canvas.yMax - 28f - size.y * cellSize,
@@ -187,7 +186,9 @@ public sealed class BattleSceneEditorWindow : EditorWindow
         if (Event.current.type == EventType.Repaint)
         {
             if (backdrop) GUI.DrawTexture(new Rect(canvas.x, canvas.y, canvas.width, grid.yMax - canvas.y), backdrop, ScaleMode.ScaleAndCrop);
-            if (road) GUI.DrawTexture(grid, road, ScaleMode.StretchToFill);
+            float margin = settings.HorizontalMargin * cellSize;
+            Rect ground = Rect.MinMaxRect(grid.xMin - margin, grid.yMin, grid.xMax + margin, grid.yMax);
+            if (road) GUI.DrawTexture(ground, road, ScaleMode.StretchToFill);
             EditorGUI.DrawRect(grid, new Color(.06f, .08f, .1f, .27f));
             DrawGridLines(grid, size, cellSize);
         }
@@ -200,7 +201,7 @@ public sealed class BattleSceneEditorWindow : EditorWindow
             if (stage.hasPlayerSpawnGridPosition) DrawMarker(grid, cellSize, size, stage.playerSpawnGridPosition, Point.Respawn);
             HandleMapInput(grid, size, cellSize);
         }
-        GUI.Label(new Rect(canvas.x + 8, canvas.yMax - 23, canvas.width - 16, 20), size.x + " × " + size.y + " 格");
+        GUI.Label(new Rect(canvas.x + 8, canvas.yMax - 23, canvas.width - 16, 20), $"可用网格 {size.x} × {size.y}　｜　左右各留 {settings.HorizontalMargin:0.##} 格镜头空间");
     }
 
     private static void DrawGridLines(Rect grid, Vector2Int size, float step)

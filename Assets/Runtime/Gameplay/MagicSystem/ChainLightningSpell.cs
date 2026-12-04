@@ -76,7 +76,7 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
     public GameObjectProperty FindAimTarget(EngineerController engineer, SpellDefinition definition, Vector3 point)
     {
         Vector3 origin = definition.AimFromGround ? engineer.transform.position : engineer.SpellPosition;
-        return FindTarget(point, AimTolerance, engineer.Side, true, origin, definition.MaxDistance);
+        return FindTarget(point, AimTolerance, engineer.Side, true, origin, definition.CastRangeFor(engineer));
     }
 
     public bool BeginOnUnit(EngineerController engineer, GameObjectProperty first, int spawnVersion)

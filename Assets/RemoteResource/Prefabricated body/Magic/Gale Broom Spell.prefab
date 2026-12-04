@@ -42,16 +42,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 100000}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d9e84b2b122a4abb9bc15d9d3069737d, type: 3}
+  m_Script: {fileID: 11500000, guid: 85ac457a32514f3e9bbdf751e97e8291, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  radius: 2.8
-  damagePerStrike: 10
-  knockback: 0.65
-  strikeTimes:
-  - 0.18
-  - 0.52
-  - 0.86
+  floorArt: {fileID: 21300000, guid: d76a66377efa43d6b153fb3619cb5846, type: 3}
+  floorMaterial: {fileID: 2100000, guid: 2b84385944aa4cb694f7fa529b76a45b, type: 2}
 --- !u!114 &11403571
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -61,14 +56,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 100000}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3c62bc882d24ad3a29647be847af79b, type: 3}
+  m_Script: {fileID: 11500000, guid: 757e0a2c678cddf41bfed84b0b4ab573, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  motif: 8
-  resting: {fileID: 21300000, guid: 7a54416b58844d47bf4263f89e6aee43, type: 3}
-  energized: {fileID: 21300000, guid: 393e48d243874465bd89edc6a2b070eb, type: 3}
-  fragment: {fileID: 21300000, guid: c26d70b01b27424abbe227f31762ce03, type: 3}
-  legacyBody: {fileID: 0}
-  inkMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
-  accent: {fileID: 8300000, guid: 29dabbe9c6cf4999bd318338f8bc304d, type: 3}
-  size: 2.55
+  duration: 10

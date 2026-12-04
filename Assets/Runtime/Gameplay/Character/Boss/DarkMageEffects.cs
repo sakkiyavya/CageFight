@@ -12,6 +12,10 @@ public sealed class DarkMageEffects : MonoBehaviour
     [SerializeField] private SpriteRenderer _impactCharge;
     [SerializeField] private SpriteRenderer _impactWave;
     [SerializeField] private AudioClip _clockSound;
+    [SerializeField] private AudioClip _clockBurstSound;
+    [SerializeField] private AudioClip _boltSound;
+    [SerializeField] private AudioClip _flashSound;
+    [SerializeField] private AudioClip _ritualSound;
 
     private const float ClockRimCoverage = .90f;
     private static readonly int HeavyAttack = Animator.StringToHash("HeavyAttack");
@@ -56,13 +60,18 @@ public sealed class DarkMageEffects : MonoBehaviour
         _flashOrigin = origin;
         _flashDirection = direction;
         _flashRange = length;
+        PlaySound(_flashSound, 24u, .86f);
     }
+
+    internal void PlayBoltSound(int volleyIndex) =>
+        PlaySound(_boltSound, 38u, .65f, 1f + .05f * volleyIndex);
 
     /// <summary>渐亮并持续旋转的召唤刻纹。</summary>
     public void ShowRitual(float duration)
     {
         _ritualDuration = duration;
         _ritualStart = Time.time;
+        PlaySound(_ritualSound, 36u, .68f);
     }
 
     /// <summary>播放扩张、冻结收缩和碎圈扭转。</summary>
@@ -73,8 +82,16 @@ public sealed class DarkMageEffects : MonoBehaviour
         _clockPreparation = preparation;
         _clockHold = hold;
         _clockStart = Time.time;
-        if (_clockSound && AudioManager.Instance)
-            AudioManager.Instance.PlayEffectClip(_clockSound, 30u, transform, .92f);
+        if (_clockSound && preparation > 0f)
+            PlaySound(_clockSound, 30u, .92f, _clockSound.length / preparation);
+    }
+
+    internal void PlayClockBurst() => PlaySound(_clockBurstSound, 24u, .95f);
+
+    private void PlaySound(AudioClip clip, uint priority, float volume, float pitch = 1f)
+    {
+        if (clip && AudioManager.Instance)
+            AudioManager.Instance.PlayEffectClip(clip, priority, transform, volume, pitch);
     }
 
     /// <summary>在结界兽锁定的落点显示随重击动画增亮的符文。</summary>

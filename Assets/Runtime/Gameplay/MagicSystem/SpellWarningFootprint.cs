@@ -73,7 +73,7 @@ public static class SpellWarningFootprint
         Vector3 origin = executorOrPrefab && executorOrPrefab.TryGetComponent<HeldEngineerSpell>(out var held)
             ? held.AimOrigin(caster)
             : spell.AimFromGround ? caster.transform.position : caster.SpellPosition;
-        return LimitAim(origin, aim, caster.FacingDirection, spell.MaxDistance);
+        return LimitAim(origin, aim, caster.FacingDirection, spell.CastRangeFor(caster));
     }
 
     internal static Vector3 LimitAim(Vector3 origin, Vector3 aim, Vector2 facing, float range,

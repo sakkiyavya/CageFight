@@ -46,6 +46,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
     private CharacterHealth _companionHealth;
     private float _resummonAt;
     private bool _defeated, _clockAvailable, _hadUntargetable, _wardActive;
+    private bool _clockBurstPending;
     private float _ritualStart, _clockStart, _nextClockScan;
     private Vector2 _clockOrigin;
 
@@ -174,6 +175,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         source.target = _owner.target;
         bullet.transform.position = _muzzle ? _muzzle.position : transform.position;
         bullet.transform.right = Aim(transform.position);
+        if (_effects) _effects.PlayBoltSound(volleyIndex);
         if (_visuals)
         {
             if (!bullet.TryGetComponent(out DarkMageBoltTrail trail)) trail = bullet.AddComponent<DarkMageBoltTrail>();
@@ -185,6 +187,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
     public void BeginClockSeal()
     {
         if (!CanAct || !_clockStop || _clockStart >= 0f) return;
+        _clockBurstPending = true;
         _clockStart = Time.time;
         _nextClockScan = _clockStart + _clockPreparation;
         _clockOrigin = transform.position;
@@ -206,6 +209,12 @@ public sealed class DarkMageEncounter : MonoBehaviour
             return;
         }
         if (now < _nextClockScan) return;
+
+        if (_clockBurstPending)
+        {
+            _clockBurstPending = false;
+            if (_effects) _effects.PlayClockBurst();
+        }
 
         _nextClockScan = now + .075f;
         _clockStop.AbsoluteEnd = end;

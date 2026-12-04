@@ -650,7 +650,11 @@ MonoBehaviour:
   _impact: {fileID: 4271124716487645136}
   _impactCharge: {fileID: 1942392956454561865}
   _impactWave: {fileID: 1195860737056352889}
-  _clockSound: {fileID: 8300000, guid: 01ae59918aefb6744b4d936fcc092e50, type: 3}
+  _clockSound: {fileID: 8300000, guid: 369a977c179b4fb4b76f2a43dc1102ed, type: 3}
+  _clockBurstSound: {fileID: 8300000, guid: 240b655c5bc44ca9a96f61209586764d, type: 3}
+  _boltSound: {fileID: 8300000, guid: aa6b4f5ba73b47999b80c27c67ed93c6, type: 3}
+  _flashSound: {fileID: 8300000, guid: 647534da88cb3294bb119b612d9b956a, type: 3}
+  _ritualSound: {fileID: 8300000, guid: 2083c24695f614b4489708a4a094dbc3, type: 3}
 --- !u!1 &2086428919593898091
 GameObject:
   m_ObjectHideFlags: 0

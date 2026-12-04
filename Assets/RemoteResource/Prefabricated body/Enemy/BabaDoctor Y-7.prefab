@@ -400,7 +400,7 @@ AudioSource:
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
-  Priority: 128
+  Priority: 24
   DopplerLevel: 1
   MinDistance: 1
   MaxDistance: 500
@@ -502,8 +502,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 972515694213711429aaf209215c4968, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  audioKey1: 
-  audioKey2: 
+  audioKey1: Y7 Reactor Charge
+  audioKey2: Y7 Cockpit Taunt
   audioKey3: 
   audioKey4: 
   audioKey5: 
@@ -1045,7 +1045,7 @@ MonoBehaviour:
   - {fileID: 21300019, guid: a64599b1543150e3996422ad10b7a1cc, type: 3}
   - {fileID: 21300020, guid: a64599b1543150e3996422ad10b7a1cc, type: 3}
   chargeSound: {fileID: 8300000, guid: 7ee92c33e2bd575e8308ede7dd9d96af, type: 3}
-  strikeSound: {fileID: 8300000, guid: 18e955962497564793e039728e6441bc, type: 3}
-  heavySound: {fileID: 8300000, guid: 461acf9a795652c08c10ecbea56b3d9f, type: 3}
-  shotSound: {fileID: 8300000, guid: 95318bfae0765007b6d94bd1f2221c1a, type: 3}
+  strikeSound: {fileID: 8300000, guid: 2cc5eea4a541f3a42aa39c184f614543, type: 3}
+  heavySound: {fileID: 8300000, guid: 14ff79b0191698b4b99fd6d5c1f8d0ee, type: 3}
+  shotSound: {fileID: 8300000, guid: 57e8f7762c16dfd4fb4b85d507e46fc4, type: 3}
   breakSound: {fileID: 8300000, guid: 12463719cdf05ba2b5643cf0688d17ce, type: 3}

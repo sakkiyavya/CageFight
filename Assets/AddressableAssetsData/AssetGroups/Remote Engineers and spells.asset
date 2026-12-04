@@ -22,76 +22,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 52b3a3fc825a6934fad89e7009ed5b93
-    m_Address: Limitless Current Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 755ee2db2a6141d18b967a760f391164
-    m_Address: Hedorn Furnace Sigil Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 707f884b2d054c6694c986aaf552cafb
-    m_Address: Kalomi Crown Sigil Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: fab76b5ace06499bbe2c7fe277786a61
-    m_Address: Gale Broom Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d93032db680945cf84cdb2aba8877d87
-    m_Address: Rivet Press Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e91a53891077472f8e7b6a1d0f1eb854
-    m_Address: Last Minecart Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 8c2d9356298947a5a6e983b7f464bdb7
-    m_Address: Whale Fall Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: b08263a0e42448918fa9dac0deff20fd
-    m_Address: Brick Slam Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 4b879efb7cd84944a3bad02dee1fbc08
-    m_Address: Meteor Fall Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 1272f2d1ad2c4ba192e77f17db449a54
-    m_Address: Chain Lightning Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 4631f40497c34888b98b85a2e2194981
-    m_Address: Healing Circle Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 6caf744323cb4712a62ab85554a782af
-    m_Address: Entangling Roots Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: dac87bb4d83f4df5801fda097f736197
-    m_Address: Shield Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: b81791eec1374e2d8bfffab7c4683fee
-    m_Address: Fireball Spell
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 04afbe487c72cb74b98e12aa192c5b51
     m_Address: Raise the pay magic
     m_ReadOnly: 0
@@ -102,8 +32,23 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0bfc34df628bb1445a54cae2ea912a94
+    m_Address: Dark Magic Monster Atlas
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1272f2d1ad2c4ba192e77f17db449a54
+    m_Address: Chain Lightning Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1e5ef6042975fbe46b44871f4ac8bd79
     m_Address: Omniscient
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 27b30745e0fd5fc429640bf22e879ffc
+    m_Address: Goat Professor Idle Sheet
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -129,6 +74,21 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4507f8f42bffd8e43a5e0025bc5a9cc3
     m_Address: Warning
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4631f40497c34888b98b85a2e2194981
+    m_Address: Healing Circle Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4b879efb7cd84944a3bad02dee1fbc08
+    m_Address: Meteor Fall Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 52b3a3fc825a6934fad89e7009ed5b93
+    m_Address: Limitless Current Spell
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -162,8 +122,28 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6caf744323cb4712a62ab85554a782af
+    m_Address: Entangling Roots Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 707f884b2d054c6694c986aaf552cafb
+    m_Address: Kalomi Crown Sigil Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 755ee2db2a6141d18b967a760f391164
+    m_Address: Hedorn Furnace Sigil Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 76d977a02e50b3247b482bb6fec94782
     m_Address: Crowbar Magic
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8c2d9356298947a5a6e983b7f464bdb7
+    m_Address: Whale Fall Spell
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -182,6 +162,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9ed0e5af1992444198898f6521ad141b
+    m_Address: Thunder Lance Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a2e30763628f02941a3592ce0e4a2d44
+    m_Address: Dark Magic Monster
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a643b23fd43be784a93bc53d0637c908
     m_Address: Bababoyi AP
     m_ReadOnly: 0
@@ -197,6 +187,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b08263a0e42448918fa9dac0deff20fd
+    m_Address: Brick Slam Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b090a4d5bb1dc7c4aa641c380077aaaa
     m_Address: Kende-free
     m_ReadOnly: 0
@@ -204,6 +199,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b17b2242a2754004892cc9c58e3ea62e
     m_Address: Kende
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6a2140c90022d645ac32f765a5bbbe0
+    m_Address: Dark Drain Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b81791eec1374e2d8bfffab7c4683fee
+    m_Address: Fireball Spell
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -227,13 +232,28 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d93032db680945cf84cdb2aba8877d87
+    m_Address: Gravity Drill Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d945776edbc2f744cb4790bad3e0f9f8
     m_Address: Kende
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dac87bb4d83f4df5801fda097f736197
+    m_Address: Shield Spell
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dca6e91c8d431e0439e5a2490487ee81
     m_Address: Strange mine
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e91a53891077472f8e7b6a1d0f1eb854
+    m_Address: Last Minecart Spell
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -254,6 +274,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f7239a3b083f7b04ca1f788e1998a2f5
     m_Address: Bababoyi-free
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fab76b5ace06499bbe2c7fe277786a61
+    m_Address: Gale Broom Spell
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

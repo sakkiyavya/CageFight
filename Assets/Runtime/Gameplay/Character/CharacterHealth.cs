@@ -15,6 +15,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     }
 
     public int HP => _prop != null ? _prop.currentHp : 0;                                               // 当前生命值的安全只读访问器。
+    internal bool IsReforming { get; set; }
     // IStageComponent removed; data handled by GameObjectProperty
     private CharacterHealth _effectReceiver;
 
@@ -22,7 +23,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     internal void SetEffectReceiver(CharacterHealth receiver) => _effectReceiver = receiver == this ? null : receiver;
 
     internal CharacterHealth EffectReceiver => _effectReceiver && _effectReceiver.isActiveAndEnabled &&
-        _effectReceiver._prop && !_effectReceiver._prop.isDead ? _effectReceiver : null;
+        _effectReceiver._prop && !_effectReceiver._prop.isDead && !_effectReceiver.IsReforming ? _effectReceiver : null;
 
     /// <summary>单位死亡时触发，参数为死亡单位；供死亡表现、掉落等扩展订阅。</summary>
     public event Action<GameObject> Died;
@@ -30,6 +31,8 @@ public class CharacterHealth : MonoBehaviour, ICollide
     public GameObject HpBarBottom;                                                                      // 血条背景对象。
     [Tooltip("勾选后血条常显、不自动隐藏（Boss 血条用）")]
     public bool alwaysShowBar = false;                                                                  // 血条是否常显。
+    [SerializeField, Tooltip("死亡后由同一物体上的演出组件负责动画与回收。")]
+    private bool customDeathPresentation;
     private float hitFlashDuration = 0.3f;                                                              // 受击红色闪烁持续时间。
     private float jellyDuration = 0.6f;                                                                 // 受击果冻形变持续时间。
     private float jellyFrequency = 2f;                                                                  // 受击形变的振荡频率。
@@ -145,7 +148,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// <returns>经过伤害计算器处理后的伤害结果；角色已死亡时原样返回。</returns>
     public Damage OnCollide(Damage damage)
     {
-        if (_prop.isDead) return damage;
+        if (_prop.isDead || IsReforming) return damage;
         if (EffectReceiver is CharacterHealth receiver)
         {
             damage.target = receiver.gameObject;
@@ -176,7 +179,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// <returns>目标存活且施加成功时返回 <see langword="true"/>。</returns>
     public bool ApplyBuff(BuffBase buff, Damage damage)
     {
-        if (buff == null || _prop == null || _prop.isDead)
+        if (buff == null || _prop == null || _prop.isDead || IsReforming)
             return false;
 
         if (buff.isDeBuff && EffectReceiver is CharacterHealth receiver)
@@ -323,7 +326,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
             hideTime = -1f;
         }
 
-        if (_deathEffectCoroutine == null && _prop != null && _prop.maxHp > 0 &&
+        if (_deathEffectCoroutine == null && _prop != null && !_prop.isDead && _prop.maxHp > 0 &&
             _prop.currentHp <= _prop.maxHp * 0.3f)
         {
             // 只查一次：重伤状态随单位生命周期常驻，缓存引用即可。
@@ -366,6 +369,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// <returns>写入最终伤害值后的计算结果。</returns>
     public Damage TakeDamage(Damage damage)
     {
+        if (IsReforming) return damage;
         if (!_prop.isDead && EffectReceiver is CharacterHealth receiver)
         {
             damage.target = receiver.gameObject;
@@ -444,7 +448,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     // Area spells with their own feedback can display it only when health actually increases.
     internal int Heal(int value, bool showStandardFeedback)
     {
-        if (_prop.isDead)
+        if (_prop.isDead || IsReforming)
             return 0;
 
         int previousHp = _prop.currentHp;
@@ -511,7 +515,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
             RestoreOriginalColors();
             RestoreHitTransform();
         }
-        StartDeathDrop(damage, useRepelPath);
+        if (!customDeathPresentation) StartDeathDrop(damage, useRepelPath);
     }
 
     /// <summary>
@@ -559,6 +563,23 @@ public class CharacterHealth : MonoBehaviour, ICollide
         _prop.maxHp = Mathf.Max(0, value);
         _prop.currentHp = Mathf.Clamp(_prop.currentHp, 0, _prop.maxHp);
         ApplyBarVisual();
+    }
+
+    internal void TransferMaxHpTo(CharacterHealth recipient, int amount)
+    {
+        if (!recipient || recipient == this || recipient.IsReforming || recipient._prop.isDead)
+            return;
+
+        int available = Mathf.Min(_prop.MaxHpWithoutAsh - 1, int.MaxValue - recipient._prop.maxHp);
+        int transferred = Mathf.Min(amount, available);
+        if (transferred <= 0) return;
+
+        _prop.MaxHpTransfer -= transferred;
+        recipient._prop.MaxHpTransfer += transferred;
+        SetHpKeepDeadState(HP);
+        recipient.SetHpKeepDeadState(recipient.HP);
+        SetHpbar();
+        recipient.SetHpbar();
     }
 
     /// <summary>

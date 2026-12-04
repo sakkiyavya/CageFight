@@ -7,6 +7,7 @@ public class ProjectileDirector : InterceptableFlight
 
     [Min(0.1f)]
     public float speed = 1.0f;
+    [SerializeField] private float targetHeight;
 
     private DamageSource damageSource;
     private Vector3 moveDirection = Vector3.right;
@@ -41,7 +42,7 @@ public class ProjectileDirector : InterceptableFlight
             if (damageSource.target != null)
             {
                 Vector3 direction =
-                    damageSource.target.transform.position - transform.position;
+                    damageSource.target.transform.position + Vector3.up * targetHeight - transform.position;
 
                 if (direction.sqrMagnitude > 0.001f)
                     moveDirection = direction.normalized;

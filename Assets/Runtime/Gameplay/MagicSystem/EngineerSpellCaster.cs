@@ -33,7 +33,7 @@ public static class EngineerSpellCaster
         if (!definition || !caster) return false;
         Vector3 start = definition.AimFromGround ? caster.transform.position : caster.SpellPosition;
         Vector3 target = start +
-            (Vector3)caster.FacingDirection * definition.MaxDistance;
+            (Vector3)caster.FacingDirection * definition.CastRangeFor(caster);
         return Cast(definition, caster, target);
     }
 
@@ -97,7 +97,7 @@ public static class EngineerSpellCaster
 
     internal static GameObject SpawnLocked(GameObject prefab, EngineerController caster,
         SpellDefinition definition, Vector3 target, Vector3 position, Quaternion rotation,
-        GameObjectProperty unit, int spawnVersion)
+        GameObjectProperty unit, int spawnVersion, SpellRangeGeometry area)
     {
         var pool = GameObjectPool.Instance;
         if (!pool || !prefab) return null;
@@ -108,6 +108,11 @@ public static class EngineerSpellCaster
         lockedCaster = caster;
         try
         {
+            if (instance.TryGetComponent<ILockedAreaSpell>(out var field))
+            {
+                field.Initialize(caster, area);
+                return instance;
+            }
             if (instance.TryGetComponent<ISpellUnitTarget>(out var selected))
             {
                 if (selected.BeginOnUnit(caster, unit, spawnVersion)) return instance;
@@ -168,4 +173,10 @@ public interface IEngineerTargetedSpellInstance
 public interface IEngineerDirectSpellInstance
 {
     void Initialize(EngineerController caster, SpellDefinition definition, Vector3 target);
+}
+
+// A field receives the exact drag footprint recorded at release, including its orientation.
+public interface ILockedAreaSpell : IEngineerDirectSpellInstance
+{
+    void Initialize(EngineerController caster, SpellRangeGeometry area);
 }

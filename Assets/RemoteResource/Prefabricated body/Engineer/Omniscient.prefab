@@ -249,10 +249,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 090cf18db13074e4c85806ec24eb75a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 4.4
-  maxHp: 2000
+  moveSpeed: 4.25
+  maxHp: 1800
   antiRepel: 3
-  cameraViewSize: 5
+  cameraViewSize: 6
+  castRangeMultiplier: 1.2
   defeatFlyDistance: 5
   defeatFlyTime: 0.35
   defeatStunTime: 3

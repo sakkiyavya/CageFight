@@ -301,6 +301,8 @@ MonoBehaviour:
   _moveSpeed: 7
   _attackCooldown: 1.9
   _heavyCooldown: 5.8
+  _clawSound: {fileID: 8300000, guid: 36e5d9ab12cc4d8d8412f99be9ab74e6, type: 3}
+  _heavySound: {fileID: 8300000, guid: 93ea7d94752f4c3fbecb9bf4e926a73e, type: 3}
 --- !u!114 &8185053950643614214
 MonoBehaviour:
   m_ObjectHideFlags: 0
