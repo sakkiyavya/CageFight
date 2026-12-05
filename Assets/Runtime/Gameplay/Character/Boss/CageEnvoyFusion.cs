@@ -23,6 +23,7 @@ public sealed class CageEnvoyFusion : BehaviourBase
     private CharacterHealth _health;
     private int _count;
     private float _flashAt;
+    private float _surgeUntil;
     internal int InheritedCount => _count;
     internal int SpawnVersion => _unit.SpawnVersion;
 
@@ -34,10 +35,11 @@ public sealed class CageEnvoyFusion : BehaviourBase
         internal Sprite Portrait;
         internal RuntimeAnimatorController Controller;
         internal bool HasAttackBool;
+        internal bool IsRemote, ContactStrike, WeaponReady;
         internal Vector3 Origin;
         internal Vector2Int Range;
         internal int Attack, MaxHp, Shots, Remaining;
-        internal float Repel, Cycle, Gap, Next;
+        internal float Repel, Cycle, Gap, Next, FlightReach;
     }
 
     private void Awake()
@@ -107,6 +109,7 @@ public sealed class CageEnvoyFusion : BehaviourBase
             Portrait = art ? art.sprite : null,
             Controller = animator ? animator.runtimeAnimatorController : null,
             HasAttackBool = attackBool,
+            IsRemote = donor.isRemoteAtk,
             Origin = donor.transform.position + Vector3.up * .85f,
             Range = new Vector2Int(Mathf.Clamp(donor.atkRange.x, 1, 12), Mathf.Clamp(donor.atkRange.y, 1, 5)),
             Attack = Mathf.Clamp(Mathf.RoundToInt(40f + 1.10f * donor.atk), 55, 410),
@@ -127,17 +130,15 @@ public sealed class CageEnvoyFusion : BehaviourBase
         transform.SetPositionAndRotation(position, Quaternion.identity);
 
         _count = Mathf.Clamp(sampleCount, 0, MaxSouls);
-        int maxHp = 5500;
+        int maxHp = 7600;
         Vector2Int reach = new Vector2Int(2, 2);
         Array.Copy(samples, _souls, _count);
 
         for (int i = 0; i < _count; i++)
         {
             ref Soul soul = ref _souls[i];
-            maxHp += Mathf.RoundToInt(soul.MaxHp * .85f);
-            if (!soul.Prefab && ResourceManager.Instance && !string.IsNullOrEmpty(soul.PrefabKey))
-                soul.Prefab = ResourceManager.Instance.GetGameObject(soul.PrefabKey);
-            if (!soul.Prefab) soul.Range = Vector2Int.Min(soul.Range, new Vector2Int(3, 2));
+            maxHp += soul.MaxHp;
+            ResolveSoulWeapon(ref soul);
             reach = Vector2Int.Max(reach, soul.Range);
             soul.Next = Time.time + .38f;
             soul.Remaining = soul.Shots;
@@ -156,6 +157,7 @@ public sealed class CageEnvoyFusion : BehaviourBase
         _health.SetMaxHp(maxHp);
         _health.RestoreFullHp();
         _flashAt = Time.time;
+        _surgeUntil = Time.time + 5f;
         BookProgress.MarkEncountered("Cage Envoy Fusion");
     }
 
@@ -169,13 +171,12 @@ public sealed class CageEnvoyFusion : BehaviourBase
         }
 
         bool left = target.transform.position.x < transform.position.x;
-        var origin = CharacterBase.OccupiedCells(prop);
-        var destination = CharacterBase.OccupiedCells(target);
+        Vector2 offset = target.transform.position - transform.position;
         bool inRange = false;
         for (int i = 0; i < _count; i++)
         {
             ref Soul soul = ref _souls[i];
-            if (!AttackArea(origin, soul.Range, left).Overlaps(destination)) continue;
+            if (!AttackReaches(offset, target.occupySpace, soul)) continue;
             inRange = true;
             if (Time.time < soul.Next) continue;
             if (prop.isFacingLeft != left)
@@ -183,17 +184,20 @@ public sealed class CageEnvoyFusion : BehaviourBase
                 prop.isFacingLeft = left;
                 prop.ApplyFacingToScale();
             }
+            ResolveSoulWeapon(ref soul);
             if (soul.Prefab)
-                _ai.LaunchAttack(soul.Prefab, target.gameObject, soul.Attack, soul.Repel, i * .28f);
+                _ai.LaunchAttack(soul.Prefab, target.gameObject, soul.Attack, soul.Repel, i * .17f,
+                    ImpactPoint(target), soul.ContactStrike);
             else
                 CageEnvoyEncounter.Hit(prop, target, soul.Attack, DamageType.normal);
             _flashAt = Time.time;
             _attackUntil[i] = Time.time + Mathf.Min(.60f, soul.Cycle * .54f);
-            if (--soul.Remaining > 0) soul.Next = Time.time + soul.Gap;
+            float tempo = Time.time < _surgeUntil ? .74f : 1f;
+            if (--soul.Remaining > 0) soul.Next = Time.time + soul.Gap * tempo;
             else
             {
                 soul.Remaining = soul.Shots;
-                soul.Next = Time.time + soul.Cycle;
+                soul.Next = Time.time + soul.Cycle * tempo;
             }
         }
 
@@ -206,20 +210,48 @@ public sealed class CageEnvoyFusion : BehaviourBase
         return inRange;
     }
 
-    internal bool CanAttackFrom(Vector2 position, RectInt target, float targetX)
+    internal bool CanAttackFrom(Vector2 position, Vector2 target, Vector2Int targetSize)
     {
-        var origin = CharacterBase.OccupiedCells(_unit.occupySpace, position);
+        Vector2 offset = target - position;
         for (int i = 0; i < _count; i++)
-            if (AttackArea(origin, _souls[i].Range, targetX < position.x).Overlaps(target)) return true;
+            if (AttackReaches(offset, targetSize, _souls[i])) return true;
         return false;
     }
 
-    private static RectInt AttackArea(RectInt origin, Vector2Int range, bool left)
+    private static void ResolveSoulWeapon(ref Soul soul)
     {
-        // Measure each borrowed attack from the front of the larger fusion footprint.
-        int height = Mathf.Max(origin.height, range.y);
-        return new RectInt(left ? origin.xMin - range.x : origin.xMin,
-            origin.yMin + Mathf.FloorToInt((origin.height - height) * .5f), origin.width + range.x, height);
+        if (soul.WeaponReady) return;
+        if (!soul.Prefab && ResourceManager.Instance && !string.IsNullOrEmpty(soul.PrefabKey))
+            soul.Prefab = ResourceManager.Instance.GetGameObject(soul.PrefabKey);
+        if (!soul.Prefab) return;
+        soul.WeaponReady = true;
+        if (!soul.Prefab.TryGetComponent(out DamageSource damage)) return;
+        if (soul.Prefab.TryGetComponent(out ProjectileDirector director))
+            soul.FlightReach = director.speed * damage.sustainTime;
+        soul.ContactStrike = !soul.IsRemote && !damage.hasSubProjectile &&
+            !soul.Prefab.TryGetComponent(out InterceptableFlight _) &&
+            !soul.Prefab.TryGetComponent(out ISummonedUnit _) &&
+            (!soul.Prefab.TryGetComponent(out Rigidbody2D body) || body.bodyType != RigidbodyType2D.Dynamic);
+    }
+
+    private static Vector2Int EffectiveRange(in Soul soul) => soul.Prefab ? soul.Range :
+        Vector2Int.Min(soul.Range, new Vector2Int(3, 2));
+
+    private static Vector3 ImpactPoint(GameObjectProperty target)
+    {
+        var hitbox = target.GetComponent<Collider2D>();
+        return hitbox && hitbox.enabled ? hitbox.bounds.center : target.transform.position + Vector3.up * .45f;
+    }
+
+    private bool AttackReaches(Vector2 offset, Vector2Int targetSize, in Soul soul)
+    {
+        Vector2Int range = EffectiveRange(soul);
+        float horizontal = (_unit.occupySpace.x + targetSize.x) * .5f + range.x;
+        float vertical = (Mathf.Max(_unit.occupySpace.y, range.y) + targetSize.y) * .5f;
+        if (Mathf.Abs(offset.x) > horizontal || Mathf.Abs(offset.y) > vertical) return false;
+        if (soul.FlightReach <= 0f) return true;
+        float flightReach = soul.FlightReach + .55f;
+        return offset.sqrMagnitude <= flightReach * flightReach;
     }
 
     private void LateUpdate()

@@ -5,6 +5,7 @@ Shader "CageFight/Cage Envoy Soul Fusion"
         [PerRendererData] _MainTex ("Soul sprite", 2D) = "white" {}
         [PerRendererData] _SoulBounds ("Sprite UV bounds", Vector) = (0,0,1,1)
         [PerRendererData] _SoulState ("Layer, opacity, attack", Vector) = (0,1,0,0)
+        [PerRendererData] _WaveWarp ("Wave distortion", Float) = 0
         _Color ("Tint", Color) = (1,1,1,1)
         [HideInInspector] _RendererColor ("Renderer Color", Color) = (1,1,1,1)
         [HideInInspector] _Flip ("Flip", Vector) = (1,1,1,1)
@@ -23,6 +24,7 @@ Shader "CageFight/Cage Envoy Soul Fusion"
             #pragma multi_compile _ ETC1_EXTERNAL_ALPHA
             #include "UnitySprites.cginc"
             float4 _SoulBounds, _SoulState;
+            float _WaveWarp;
             float4 _MainTex_TexelSize;
 
             v2f Vertex(appdata_t input)
@@ -31,6 +33,7 @@ Shader "CageFight/Cage Envoy Soul Fusion"
                 float height = saturate(input.vertex.y * .48);
                 input.vertex.x += sin(phase + input.vertex.y * 5.0) * .16 * height * height;
                 input.vertex.y += cos(phase + input.vertex.x * 3.0) * .068 * height;
+                input.vertex.y += _WaveWarp * sin(_Time.y * 17.0 + input.vertex.x * 4.5) * (.07 + height * .22);
                 return SpriteVert(input);
             }
 
@@ -41,6 +44,9 @@ Shader "CageFight/Cage Envoy Soul Fusion"
                 float phase = _Time.y * 5.0 + _SoulState.x * 1.9;
                 float wavering = sin(q.y * 17.0 + phase) * sin(q.x * 8.0 - phase * .6);
                 float2 shifted = i.texcoord + span * float2(wavering * .017, sin(q.x * 13.0 + phase) * .011);
+                float ripple = sin(q.x * 28.0 + q.y * 17.0 + _Time.y * 16.0);
+                float2 inset = saturate(q * (1.0 - q) * 12.0);
+                shifted += span * _WaveWarp * float2(.025 * ripple, .053 * sin(q.x * 18.0 + _Time.y * 12.0)) * inset;
                 float2 minimum = _SoulBounds.xy + _MainTex_TexelSize.xy * .5;
                 float2 maximum = _SoulBounds.zw - _MainTex_TexelSize.xy * .5;
                 half4 source = SampleSpriteTexture(clamp(shifted, minimum, maximum));
@@ -52,6 +58,7 @@ Shader "CageFight/Cage Envoy Soul Fusion"
                 ink = lerp(ink, source.rgb, .21);
                 half edge = max(0., blur.a - source.a);
                 ink += half3(.25, .50, .83) * (edge * .95 + _SoulState.z * .26);
+                ink += _WaveWarp * half3(.10, .32, .56) * saturate(ripple) * value;
                 return half4(ink * a * i.color.rgb, a);
             }
             ENDCG

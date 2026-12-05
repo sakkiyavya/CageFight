@@ -2,14 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Hungry（饥饿）机制：
+/// Hungry（饥辘）机制：
 /// 1. 妄业之力光环：附近 auraRange 格（默认 3）内的友方单位保持 auraLayers 层（默认 3）
 ///    “妄业之力”（FalseLifeBuff）。层数低于上限时自动补满；单位离开光环范围时，
-///    移除由本光环施加的全部层。只对从未触发过妄业之力复活
+///    移除由本光环施加的全部层。饥辘彼此免受这项光环，普通友方同时只接受一个饥辘的光环。
+///    只对从未触发过妄业之力复活
 ///    （FalseLifeState.HasRevivedOnce == false）的单位有效：一旦某单位触发过一次
 ///    妄业之力复活，本光环在该单位的本轮生命周期内不再给它加持，直至其死亡重生
 ///    （对象池重新启用）后重置。
-/// 2. 吞噬离场：附近 watchRange 格（默认 4）内的任意单位离场（死亡/回收）时，
+/// 2. 吞噬离场：附近 watchRange 格（默认 4）内除饥辘以外的单位离场（死亡/回收）时，
 ///    本角色最大生命与攻击各增长 growPercentPerDeath（默认 1%）。增长基于入场时的
 ///    基础值线性累计、无上限；成长只在本轮生命周期内有效，Hungry 死亡重生或
 ///    场景切换时恢复基础值（对象池复用安全）。
@@ -30,6 +31,7 @@ public class Hungry : BehaviourBase
     [SerializeField] private bool includeBuildings = false;              // 离场增长是否计入建筑。
 
     private static readonly Collider2D[] hits = new Collider2D[64];                  // 复用的扫描缓冲区。
+    private static readonly Dictionary<GameObjectProperty, Hungry> auraOwners = new Dictionary<GameObjectProperty, Hungry>();
 
     private GameObjectProperty _prop;                                                // 本角色核心属性。
     private CharacterHealth _health;                                                 // 本角色生命组件（刷新血条）。
@@ -56,6 +58,7 @@ public class Hungry : BehaviourBase
 
     private void OnEnable()
     {
+        if (_health) _health.Died += OnDied;
         _auraTimer = 0f;
         _buffed.Clear();
         _inRange.Clear();
@@ -68,12 +71,8 @@ public class Hungry : BehaviourBase
     private void OnDisable()
     {
         // 死亡/场景切换时撤掉光环层并恢复被吞噬增长的基础值，保证对象池复用安全。
-        for (int i = 0; i < _buffed.Count; i++)
-        {
-            if (_buffed[i] != null)
-                CancelAuraLayers(_buffed[i]);
-        }
-        _buffed.Clear();
+        if (_health) _health.Died -= OnDied;
+        ReleaseAuras();
         _watched.Clear();
 
         if (_prop != null && _baseCached)
@@ -83,6 +82,14 @@ public class Hungry : BehaviourBase
         }
         _baseCached = false;
         _growPercent = 0f;
+    }
+
+    private void OnDied(GameObject _) => ReleaseAuras();
+
+    private void ReleaseAuras()
+    {
+        foreach (var target in _buffed) ReleaseAura(target);
+        _buffed.Clear();
     }
 
     /// <summary>经 CharacterAI 调度初始化：依赖已在 Awake 缓存，此处仅兜底补齐。</summary>
@@ -126,7 +133,7 @@ public class Hungry : BehaviourBase
                 continue;
 
             GameObjectProperty target = hit.GetComponentInParent<GameObjectProperty>();
-            if (!IsEligibleAuraTarget(target) || _inRange.Contains(target))
+            if (!CanMaintainAura(target) || _inRange.Contains(target))
                 continue;
 
             _inRange.Add(target);
@@ -136,10 +143,9 @@ public class Hungry : BehaviourBase
         for (int i = _buffed.Count - 1; i >= 0; i--)
         {
             GameObjectProperty target = _buffed[i];
-            if (target == null || !_inRange.Contains(target))
+            if (!target || !_inRange.Contains(target))
             {
-                if (target != null)
-                    CancelAuraLayers(target);
+                ReleaseAura(target);
                 _buffed.RemoveAt(i);
             }
         }
@@ -148,28 +154,39 @@ public class Hungry : BehaviourBase
         for (int i = 0; i < _inRange.Count; i++)
         {
             GameObjectProperty target = _inRange[i];
-            CharacterHealth targetHealth = target.GetComponent<CharacterHealth>();
-            if (targetHealth == null)
-                continue;
+            if (!ClaimAura(target)) continue;
+            if (!_buffed.Contains(target)) _buffed.Add(target);
 
+            CharacterHealth targetHealth = target.GetComponent<CharacterHealth>();
             FalseLifeState state = target.GetComponent<FalseLifeState>();
             int layers = state != null ? state.CountLayers(_falseLife) : 0;
             for (int add = layers; add < auraLayers; add++)
                 targetHealth.ApplyBuff(_falseLife);
         }
-
-        // 本轮范围内友方成为下一轮对比基准。
-        _buffed.Clear();
-        for (int i = 0; i < _inRange.Count; i++)
-            _buffed.Add(_inRange[i]);
     }
+
+    private bool ClaimAura(GameObjectProperty target)
+    {
+        if (auraOwners.TryGetValue(target, out var current) && current != this)
+        {
+            if (current && current.isActiveAndEnabled && !current._prop.isDead && current.CanMaintainAura(target))
+                return false;
+            if (current) current.ReleaseAura(target);
+        }
+
+        auraOwners[target] = this;
+        return true;
+    }
+
+    private bool CanMaintainAura(GameObjectProperty target) => IsEligibleAuraTarget(target) &&
+        ((Vector2)(transform.position - target.transform.position)).sqrMagnitude <= auraRange * auraRange;
 
     /// <summary>
     /// 光环适用条件：同阵营、未死亡、具备生命组件、且从未触发过妄业之力复活。
     /// </summary>
     private bool IsEligibleAuraTarget(GameObjectProperty target)
     {
-        if (target == null || target == _prop || target.isDead)
+        if (target == null || target == _prop || target.isDead || target.TryGetComponent(out Hungry _))
             return false;
         if (target.side != _prop.side)
             return false;
@@ -183,13 +200,11 @@ public class Hungry : BehaviourBase
     /// <summary>
     /// 移除本光环实例施加在目标上的全部妄业之力层。
     /// </summary>
-    private void CancelAuraLayers(GameObjectProperty target)
+    private void ReleaseAura(GameObjectProperty target)
     {
-        if (target == null)
-            return;
-
-        int guard = 0;
-        while (guard++ < auraLayers + 4 && _falseLife.CancelBuff(target)) { }
+        if (ReferenceEquals(target, null)) return;
+        if (auraOwners.TryGetValue(target, out var owner) && owner == this) auraOwners.Remove(target);
+        if (target) _falseLife.ClearFrom(target);
     }
     #endregion
 
@@ -244,7 +259,7 @@ public class Hungry : BehaviourBase
                 continue;
 
             GameObjectProperty target = hit.GetComponentInParent<GameObjectProperty>();
-            if (target == null || target == _prop || target.isDead)
+            if (target == null || target == _prop || target.isDead || target.TryGetComponent(out Hungry _))
                 continue;
 
             bool isCharacter = (target.objectType & GameObjectType.Character) != 0;

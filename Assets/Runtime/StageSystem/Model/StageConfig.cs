@@ -134,7 +134,7 @@ public class EnemyTeamConfig
     [Header("阵地")]
     [Tooltip("阵地锚点网格坐标（敌方基地/核心区位置；回防统计与建筑计划围绕它）")]
     public Vector2Int homeGridPosition = new Vector2Int(60, 3);
-    [Tooltip("建筑槽位：AI 按列表顺序逐格建造（回防态优先哨塔槽，其余状态优先兵营槽）")]
+    [Tooltip("建筑槽位：AI 先选目标兵种，再按顺序尝试对应建筑的槽位；回防时可补哨塔。")]
     public List<EnemyBuildSlot> buildSlots = new List<EnemyBuildSlot>();
     [Tooltip("勾选后每局随机打乱槽位建造顺序（增加变化性）")]
     public bool randomizeBuildOrder = true;

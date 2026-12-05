@@ -8,19 +8,21 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
 {
     internal const string CollapseFlag = "EnvoyCollapseReady";
     internal const string HarvestFlag = "EnvoyHarvestReady";
+    internal const string UndertowFlag = "EnvoyUndertowReady";
     private const string BossKey = "Cage Envoy";
-    private const float PullLength = 10.5f;
-    private const float PullHalfWidth = 1.05f;
-    private const float PullDuration = 2.35f;
     private const float CollapseWindup = 1.05f;
     private const float RitualDuration = 4f;
     private const float CollapseAftershock = .62f;
+    private const float SummonAftershock = 1.15f;
     private static readonly Vector2 CollapseRadii = new Vector2(4.1f, 2.35f);
+    private static readonly Vector2 SummonRadii = new Vector2(4.4f, 2.15f);
     private static readonly int PullSpeed = Animator.StringToHash("PullSpeed");
 
     [SerializeField, ResourceKey(typeof(GameObject))] private string _barrierKey = "Cage Envoy Barrier";
     [SerializeField, ResourceKey(typeof(GameObject))] private string _fusionKey = "Cage Envoy Fusion";
-    [SerializeField] private SpriteRenderer _pullArt;
+    [SerializeField] private Sprite _riftSprite;
+    [SerializeField] private Sprite _waveSprite;
+    [SerializeField] private Material _waveDistortion;
     [SerializeField] private SpriteRenderer _collapseArt;
     [SerializeField] private SpriteRenderer _cageArt;
     [SerializeField] private LineRenderer[] _soulTrails;
@@ -38,12 +40,14 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
     private Animator _animator;
     private SpriteRenderer _hpFill;
     private SpriteRenderer _hpFrame;
+    private SpriteRenderer _rift;
     private CageEnvoyBarrier _wall;
     private CageEnvoyFusion _fusion;
     private CageEnvoyVfx _effects;
-    private int _fusionVersion, _soulCount, _pullDirection;
-    private Vector3 _pullOrigin, _collapseOrigin, _cagePosition, _summonPosition;
-    private float _pullStart, _nextPull, _collapseStart, _ritualStart;
+    private CageEnvoyUndertow _undertow;
+    private int _fusionVersion, _soulCount;
+    private Vector3 _collapseOrigin, _cagePosition, _summonPosition;
+    private float _collapseStart, _ritualStart;
     private float _nextHarvestScan;
     private float _summonFlash;
     private bool _collapseHit, _enraged, _harvestDone;
@@ -60,6 +64,14 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
         var body = GetComponent<SpriteRenderer>();
         Material material = _soulTrails.Length > 0 ? _soulTrails[0].sharedMaterial : body.sharedMaterial;
         _effects = new CageEnvoyVfx(transform, material, body.sortingLayerID, 14);
+        _undertow = new CageEnvoyUndertow(_unit, _waveSprite, body, _waveDistortion, material);
+        _rift = new GameObject("Soul mirror rift").AddComponent<SpriteRenderer>();
+        _rift.transform.SetParent(transform, false);
+        _rift.sortingLayerID = body.sortingLayerID;
+        _rift.sortingOrder = 1;
+        _rift.sharedMaterial = body.sharedMaterial;
+        _rift.sprite = _riftSprite;
+        _rift.enabled = false;
         for (int i = 0; i < _soulEchoes.Length; i++)
         {
             var echo = new GameObject("Departing soul").AddComponent<SpriteRenderer>();
@@ -74,7 +86,7 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
 
     private void OnEnable()
     {
-        _pullStart = _collapseStart = _ritualStart = -1f;
+        _collapseStart = _ritualStart = -1f;
         _summonFlash = float.NegativeInfinity;
         _enraged = false;
         _harvestDone = false;
@@ -82,6 +94,7 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
         _attacks.SetCooldownOverride("Pull", null);
         _blackboard.SetFlag(CollapseFlag, true);
         _blackboard.SetFlag(HarvestFlag, false);
+        _blackboard.SetFlag(UndertowFlag, true);
         _health.RegisterBuffFilter(BlocksControl);
         _health.Died += OnDied;
         BookProgress.MarkEncountered(BossKey);
@@ -96,14 +109,19 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
 
     private static bool BlocksControl(BuffBase buff) => buff is ColdDebuff || buff is ParalysisDebuff;
 
-    private void OnDestroy() => _effects?.Dispose();
+    private void OnDestroy()
+    {
+        _effects?.Dispose();
+        _undertow?.Dispose();
+    }
 
     private void OnDied(GameObject _) => ClearEffects();
 
     private void ClearEffects()
     {
         _effects?.Clear();
-        if (_pullArt) _pullArt.enabled = false;
+        _undertow?.Clear();
+        if (_rift) _rift.enabled = false;
         if (_collapseArt) _collapseArt.enabled = false;
         ClearRitual();
         if (GameObjectPool.Instance)
@@ -114,7 +132,7 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
         }
         _wall = null;
         _fusion = null;
-        _pullStart = _collapseStart = -1f;
+        _collapseStart = -1f;
         _candidates.Clear();
         _engineers.Clear();
         _donors.Clear();
@@ -129,15 +147,18 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
         if (_enraged != enraged)
         {
             _enraged = enraged;
-            _attacks.SetCooldownOverride("Pull", enraged ? 3.25f : (float?)null);
+            _attacks.SetCooldownOverride("Pull", enraged ? 6f : (float?)null);
         }
         if (_animator && _animator.GetFloat(PullSpeed) != (enraged ? 1.55f : 1f))
             _animator.SetFloat(PullSpeed, enraged ? 1.55f : 1f);
-        UpdatePull();
+        if (_undertow.Active)
+        {
+            _undertow.Tick(_effects, _enraged);
+            if (!_undertow.Active) _blackboard.SetFlag(UndertowFlag, true);
+        }
         UpdateCollapse();
         UpdateRitual();
-        _effects.Burst(_summonPosition + Vector3.up * 1.2f, Time.time - _summonFlash, .62f,
-            new Vector2(3.2f, 2.6f), CageEnvoyVfx.Violet, 26);
+        UpdateSummonAftershock();
         _effects.Draw();
         if (!_harvestDone && _ritualStart < 0f && _health.GetHpPercent() <= .50f && Time.time >= _nextHarvestScan)
         {
@@ -148,64 +169,15 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
         }
     }
 
-    /// <summary>在杖端前方固定矩形，连续将范围内兵种向笼使拖动。</summary>
+    /// <summary>动画释放点启动六秒的连续浪潮。</summary>
     public void BeginPull()
     {
-        if (_unit.isDead) return;
-        _pullDirection = _unit.isFacingLeft ? -1 : 1;
-        _pullOrigin = transform.position + Vector3.right * (_pullDirection * .85f);
-        _pullStart = _nextPull = Time.time;
-        PlaceArt(_pullArt, _pullOrigin + Vector3.right * (_pullDirection * PullLength * .5f),
-            new Vector2(PullLength, PullHalfWidth * 2f), _pullDirection < 0, 1f);
+        if (_unit.isDead || _undertow.Active) return;
+        _undertow.Begin();
+        _blackboard.SetFlag(UndertowFlag, false);
     }
 
-    private void UpdatePull()
-    {
-        if (_pullStart < 0f) return;
-        float age = Time.time - _pullStart;
-        if (age >= PullDuration)
-        {
-            _pullStart = -1f;
-            if (_pullArt) _pullArt.enabled = false;
-            return;
-        }
-        float fade = Mathf.Clamp01((PullDuration - age) * 4f);
-        PlaceArt(_pullArt, _pullOrigin + Vector3.right * (_pullDirection * PullLength * .5f),
-            new Vector2(PullLength, PullHalfWidth * 2f), _pullDirection < 0, .36f * fade);
-        for (int i = 0; i < 23; i++)
-        {
-            float speed = _enraged ? .96f : .72f;
-            float lane = Mathf.Repeat(i * .618f, 1f) * 2f - 1f;
-            float depth = 1f - Mathf.Repeat(i * .271f + age * speed, 1f);
-            Vector2 head = (Vector2)_pullOrigin + new Vector2(_pullDirection * depth * PullLength,
-                lane * PullHalfWidth * (.58f + depth * .40f));
-            Vector2 tail = head + new Vector2(_pullDirection * Mathf.Min(.4f + depth, (1f - depth) * PullLength), lane * .13f);
-            _effects.Stroke(head, tail, i % 4 == 0 ? .095f : .042f,
-                i % 4 == 0 ? CageEnvoyVfx.White : CageEnvoyVfx.Ice, fade * (.4f + .4f * Mathf.Sin(Mathf.PI * depth)));
-        }
-        _effects.Orbit((Vector2)_pullOrigin + Vector2.up * 1.55f, new Vector2(.31f, .59f), age * 9f, 7,
-            CageEnvoyVfx.Ice, .8f * fade, .08f);
-        if (Time.time < _nextPull) return;
-        _nextPull += _enraged ? .235f : .34f;
-        if (_nextPull <= Time.time) _nextPull = Time.time + .1f;
-        Vector2 start = _pullOrigin;
-        Vector2 end = start + Vector2.right * (_pullDirection * PullLength);
-        var lateral = Vector2.up * PullHalfWidth;
-        CollectUnits(_unit.side, Vector2.Min(start, end) - lateral, Vector2.Max(start, end) + lateral, _candidates, _engineers);
-        foreach (var candidate in _candidates)
-        {
-            if (!TryGetHostile(_unit.side, candidate, out var target)) continue;
-            Vector3 offset = target.transform.position - _pullOrigin;
-            float along = offset.x * _pullDirection;
-            if (along < 0f || along > PullLength || Mathf.Abs(offset.y) > PullHalfWidth) continue;
-            Hit(_unit, target, Mathf.Max(1, Mathf.RoundToInt(_unit.atk * .20f)), DamageType.magic);
-            Vector3 stop = transform.position + Vector3.right * (_pullDirection * 1.2f);
-            if (!target.isDead && along > .65f)
-                TryMove(target, Vector3.MoveTowards(target.transform.position, stop, _enraged ? 1.35f : 1.05f), .20f);
-        }
-    }
-
-    /// <summary>从面前释放一面独立移动的囚门，飞行期间拦截弹幕并推开敌人。</summary>
+    /// <summary>从面前放出移动魔法屏障，拦截弹幕并推开敌人。</summary>
     public void SendBarrier()
     {
         if (_unit.isDead || !ResourceManager.Instance || !GameObjectPool.Instance) return;
@@ -353,12 +325,15 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
                 _fusion.Assemble(_unit, _summonPosition, _soulSamples, _soulCount);
                 _fusionVersion = _fusion.SpawnVersion;
                 _summonFlash = Time.time;
+                EruptFromRift();
             }
             ClearRitual();
             return;
         }
 
         float progress = age / RitualDuration;
+        float open = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.22f, .83f, progress));
+        float charge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.37f, 1f, progress));
         float pulse = .89f + .115f * Mathf.Sin(age * (8f + progress * 6f));
         PlaceArt(_cageArt, _cagePosition, new Vector2(1.62f, 3.08f) * (pulse + .21f * progress), false, .94f);
         float flare = .54f + .32f * progress;
@@ -368,6 +343,11 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
             CageEnvoyVfx.Ice, flare, .059f);
         _effects.Orbit(_summonPosition, new Vector2(2f, .88f) * (pulse + progress * .2f), age * 3.6f, 16,
             CageEnvoyVfx.Ice, .35f + progress * .44f, .071f);
+        if (open > 0f)
+        {
+            ShowRift(open, .30f + .56f * open, age);
+            DrawRiftCharge(age, charge, open);
+        }
         for (int i = 0; i < _soulTrails.Length; i++)
         {
             var trail = _soulTrails[i];
@@ -396,6 +376,85 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
     private Vector3 SoulRoute(Vector3 origin, int lane, float progress, float age) =>
         Vector3.Lerp(origin, _cagePosition, progress) + Vector3.up *
         (Mathf.Sin(progress * Mathf.PI) * (.46f + lane * .27f + Mathf.Sin(progress * 27f - age * 19f) * .25f));
+
+    private void ShowRift(float scale, float alpha, float time)
+    {
+        PlaceArt(_rift, _summonPosition + Vector3.up * 2.1f, new Vector2(4.1f, 5.15f) * scale, false, alpha);
+        _rift.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(time * 4f) * 6f);
+    }
+
+    private void DrawRiftCharge(float age, float charge, float opening)
+    {
+        Vector2 center = (Vector2)_summonPosition + Vector2.up * 2.1f;
+        _effects.Orbit(center, new Vector2(1.7f, 2.38f) * opening, age * 6f, 20,
+            CageEnvoyVfx.Violet, .68f * opening, .11f);
+        _effects.Orbit(_summonPosition, new Vector2(3.9f, 1.65f) * (.56f + .44f * charge), -age * 2.8f, 21,
+            CageEnvoyVfx.Ice, .81f * opening, .091f);
+        for (int i = 0; i < 16; i++)
+        {
+            float travel = Mathf.Repeat(age * (.42f + charge * .64f) + i * .618f, 1f);
+            Vector2 direction = Vector2.Scale(CageEnvoyVfx.Unit(i * 2.4f - age * 1.27f), new Vector2(2.7f, 2.8f));
+            Vector2 head = center + direction * ((1f - travel) * opening);
+            _effects.Stroke(head, head + direction * .22f, .073f + charge * .077f,
+                i % 3 == 0 ? CageEnvoyVfx.White : CageEnvoyVfx.Ice, Mathf.Sin(travel * Mathf.PI) * opening);
+        }
+        for (int beam = 0; beam < 3; beam++)
+        {
+            Vector2 start = _cagePosition;
+            for (int link = 1; link <= 7; link++)
+            {
+                float t = link / 7f;
+                Vector2 end = Vector2.Lerp(_cagePosition, center, t) + Vector2.up *
+                    (Mathf.Sin(t * 29f - age * 26f + beam * 2.1f) * Mathf.Sin(Mathf.PI * t) * (.28f + charge * .30f));
+                Color tint = beam == 1 ? CageEnvoyVfx.White : CageEnvoyVfx.Violet;
+                float light = (.66f + charge * .26f) * opening;
+                _effects.Beam(start, end, .14f + .15f * charge, tint, light * .73f, .85f);
+                _effects.Stroke(start, end, .035f + .023f * charge, tint, light, .86f);
+                start = end;
+            }
+        }
+    }
+
+    private void EruptFromRift()
+    {
+        Vector2 center = _summonPosition;
+        CollectUnits(_unit.side, center - SummonRadii, center + SummonRadii, _candidates, _engineers);
+        foreach (var candidate in _candidates)
+        {
+            if (!TryGetHostile(_unit.side, candidate, out var target)) continue;
+            Vector2 offset = (Vector2)target.transform.position - center;
+            if ((offset / SummonRadii).sqrMagnitude > 1f) continue;
+            Hit(_unit, target, Mathf.RoundToInt(_unit.atk * 2.55f), DamageType.magic);
+            if (!target.isDead)
+            {
+                Vector2 outward = offset.sqrMagnitude > .01f ? offset.normalized : (Vector2)Facing();
+                TryMove(target, target.transform.position + (Vector3)outward * 2.3f, .35f);
+            }
+        }
+    }
+
+    private void UpdateSummonAftershock()
+    {
+        float age = Time.time - _summonFlash;
+        if (age >= SummonAftershock)
+        {
+            if (_ritualStart < 0f) _rift.enabled = false;
+            return;
+        }
+        float decay = 1f - age / SummonAftershock;
+        ShowRift(1f + age * .21f, decay * .93f, age);
+        _effects.Burst(_summonPosition, age, SummonAftershock, SummonRadii, CageEnvoyVfx.Ice, 31);
+        _effects.Burst(_summonPosition + Vector3.up * 2.05f, age - .07f, .82f,
+            new Vector2(3.12f, 2.85f), CageEnvoyVfx.Violet, 24);
+        for (int i = 0; i < 13; i++)
+        {
+            float x = ((i * .618f) % 1f - .5f) * (1.3f + age * 3f);
+            Vector2 stem = (Vector2)_summonPosition + new Vector2(x, 0f);
+            float reach = (2.9f + i % 4 * .57f) * Mathf.Sqrt(decay);
+            _effects.Beam(stem, stem + new Vector2(.32f * Mathf.Sign(x), reach), .12f + .21f * decay,
+                i % 3 == 0 ? CageEnvoyVfx.White : CageEnvoyVfx.Ice, decay * .94f, .04f);
+        }
+    }
 
     private void ClearRitual()
     {

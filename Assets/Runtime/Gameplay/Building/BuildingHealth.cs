@@ -67,6 +67,12 @@ public class BuildingHealth : MonoBehaviour, ICollide
     public GameObject HpBarUp;                                                // 通过横向缩放显示剩余生命的前景条。
     public GameObject HpBarBottom;                                            // 血条背景对象。
 
+    [SerializeField, Tooltip("按预制体尺寸显示血条，并在当前建筑立绘上方居中。")]
+    private bool anchorBarAboveBuilding;
+    private SpriteRenderer _barFrameRenderer;
+    private Vector3 _fullFillScale;
+    private Vector3 _fillOffsetFromFrame;
+
     // ICollide implementation retained
     #region 阵营判定
     /// <summary>
@@ -156,13 +162,15 @@ public class BuildingHealth : MonoBehaviour, ICollide
     /// <summary>
     /// 达到预定隐藏时间时关闭血条并清除计时状态。
     /// </summary>
-    private void Update()
+    private void LateUpdate()
     {
         if (hideTime >= 0f && Time.time >= hideTime)
         {
             SetBarActive(false);
             hideTime = -1f;
         }
+        if (anchorBarAboveBuilding && _barFrameRenderer && HpBarBottom.activeSelf)
+            AlignBarAboveBuilding();
     }
     #endregion
 
@@ -696,6 +704,21 @@ public class BuildingHealth : MonoBehaviour, ICollide
         if (prop == null)
             return;
 
+        if (anchorBarAboveBuilding && HpBarBottom)
+        {
+            // BuildUP.Awake 可能先调用 SetMaxHp，必须在第一次写入缩放前保存满血布局。
+            if (!_barFrameRenderer)
+            {
+                _barFrameRenderer = HpBarBottom.GetComponent<SpriteRenderer>();
+                _fullFillScale = HpBarUp.transform.localScale;
+                _fillOffsetFromFrame = HpBarUp.transform.localPosition - HpBarBottom.transform.localPosition;
+            }
+            float fraction = prop.maxHp > 0 ? Mathf.Clamp01((float)hp / prop.maxHp) : 0f;
+            HpBarUp.transform.localScale = new Vector3(_fullFillScale.x * fraction, _fullFillScale.y, _fullFillScale.z);
+            AlignBarAboveBuilding();
+            return;
+        }
+
         // 原尺寸规则：血条贴图重心在左中间，前景条 X 轴直接取血量比例（满血 = 1 = 贴图原尺寸）。
         // 血条常挂在建筑节点下，该节点可能带整体缩放：按父级累计缩放取绝对值补偿，
         // 让血条始终以贴图原尺寸渲染，不随建筑缩放被压短。
@@ -710,6 +733,23 @@ public class BuildingHealth : MonoBehaviour, ICollide
 
         if (HpBarBottom != null)
             HpBarBottom.transform.localScale = new Vector3(invX, invY, 1f);
+    }
+
+    private void AlignBarAboveBuilding()
+    {
+        if (!_bodyRenderer || !_bodyRenderer.sprite || !_barFrameRenderer || !_barFrameRenderer.sprite)
+            return;
+
+        // 两层血条都是建筑的直接子物体。用本地边界对齐，保持升级缩放和受击晃动同步。
+        Bounds body = _bodyRenderer.localBounds;
+        Bounds frame = _barFrameRenderer.localBounds;
+        Transform frameTransform = _barFrameRenderer.transform;
+        const float roofGap = 0.12f;
+        Vector3 position = frameTransform.localPosition;
+        position.x = body.center.x - frame.center.x * frameTransform.localScale.x;
+        position.y = body.max.y + roofGap - frame.min.y * frameTransform.localScale.y;
+        frameTransform.localPosition = position;
+        HpBarUp.transform.localPosition = position + _fillOffsetFromFrame;
     }
 
     /// <summary>

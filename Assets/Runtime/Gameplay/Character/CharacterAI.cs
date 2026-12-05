@@ -243,7 +243,8 @@ public class CharacterAI : MonoBehaviour
         ResourceManager.Instance && !string.IsNullOrEmpty(_prop.atkObj) ? ResourceManager.Instance.GetGameObject(_prop.atkObj) : null;
 
     /// <summary>通过同一个发射入口创建攻击物，供具有多个攻击通道的角色重用。</summary>
-    internal void LaunchAttack(GameObject atkPrefab, GameObject target, int attack, float repel, float muzzleOffset = 0f)
+    internal void LaunchAttack(GameObject atkPrefab, GameObject target, int attack, float repel,
+        float muzzleOffset = 0f, Vector3? borrowedAim = null, bool contactStrike = false)
     {
         if (!atkPrefab || !GameObjectPool.Instance) return;
         GameObject projectile = GameObjectPool.Instance.Get(atkPrefab);                 // 从对象池取得的投射物实例。
@@ -274,7 +275,15 @@ public class CharacterAI : MonoBehaviour
             // 保证命中判定成立且视觉上正面命中——否则“攻击范围判定通过但攻击物够不到目标”
             // 会表现为互相背身空 A。
             ProjectileDirector director = projectile.GetComponent<ProjectileDirector>();
-            if (director == null && ds != null && ds.target != null &&
+            if (contactStrike && borrowedAim.HasValue)
+            {
+                Vector3 offset = projectile.TryGetComponent(out Collider2D hitbox)
+                    ? hitbox.transform.TransformVector(hitbox.offset) : Vector3.zero;
+                projectile.transform.position = borrowedAim.Value - offset;
+            }
+            else if (director && borrowedAim.HasValue)
+                director.AimFirstStepAt(borrowedAim.Value);
+            else if (director == null && ds != null && ds.target != null &&
                 projectile.GetComponent<DerivativeProjectile>() == null &&
                 projectile.GetComponent<Rigidbody2D>() == null &&
                 projectile.GetComponent<ISummonedUnit>() == null)

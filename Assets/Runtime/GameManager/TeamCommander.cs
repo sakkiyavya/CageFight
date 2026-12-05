@@ -6,8 +6,8 @@ using UnityEngine;
 /// 敌方队伍指挥官（阶段 3）：与玩家同一套规则——只做“建造 + 生产”两类决策，
 /// 不添加任何单位指令（单位只进不退，防守靠补塔 + 新兵就近迎敌）。
 /// 经济：队伍独立账本（起始金币 + 增长曲线 − 维护费）；
-/// 建造：按阵地槽位顺序 + 预算与合法性校验（复用玩家放置/施工流程）；
-/// 生产：预算驱动开训/停训/转产（波次 = 同帧同步开训）；
+/// 建造：先选关卡允许且养得起的兵种，再复用、升级或修建对应兵营；
+/// 生产：按战场阵容和关卡偏好开训，已有生产线完成当前批次后再转产；
 /// 反应：阵地半径内玩家威胁值超阈值进入回防态（优先补哨塔、前线兵营优先生产）。
 /// 由 GameplayState 进入局内时按 StageConfig.enemyTeams 逐队 Configure。
 /// </summary>
@@ -15,7 +15,6 @@ using UnityEngine;
 public sealed class TeamCommander : MonoBehaviour
 {
     private const float TickInterval = 0.5f;
-    private const float DarkBarracksChance = 0.4f;   // 扩兵营时选择黑暗兵营的概率（普通/黑暗混搭）。
 
     private static readonly Dictionary<int, TeamCommander> Commanders = new Dictionary<int, TeamCommander>();
     internal static Dictionary<int, TeamCommander>.ValueCollection ActiveTeams => Commanders.Values;
@@ -36,6 +35,7 @@ public sealed class TeamCommander : MonoBehaviour
     private readonly HashSet<object> _defenseSources = new HashSet<object>();
     private readonly Dictionary<BuildingTraining, TroopDefinition> _plannedTroops = new Dictionary<BuildingTraining, TroopDefinition>();
     private readonly float[] _armyRoles = new float[6];
+    private readonly float[] _scoredRoles = new float[6];
     private float _friendlyDefense;
 
     private readonly List<BuildingBase> _buildings = new List<BuildingBase>();
@@ -48,16 +48,19 @@ public sealed class TeamCommander : MonoBehaviour
     private readonly List<int> _rowOffsets = new List<int>();
     private readonly List<int> _rowOrder = new List<int>();
     private float _nextBuildTime;                              // 下一次允许开工的时间（随机间隔）。
-    private int _retrySlot = -1;
-    private float _retryTime;
+    private readonly Dictionary<int, float> _slotRetryAt = new Dictionary<int, float>();
+    private readonly Dictionary<BuildingType, float> _buildTypeRetryAt = new Dictionary<BuildingType, float>();
+    private TroopDefinition _goalTroop;
+    private BuildingTraining _goalLine;
+    private BuildingType _goalType;
+    private bool _needsNewLine;
+    private int _productionReserve;
     private float _nextTick;
     private float _surplusSince = -1f;   // 净收入盈余的持续起点（-1 = 无盈余）。
     private float _nextUpgradeTime;      // 下一次评估建筑升级的时间。
     private float _nextRotationTime;     // 下一次评估兵种转产的时间。
-    private BuildingBase _mainBase;      // 本队大本营（懒绑定；升级到 2 级解锁黑暗兵营）。
     private bool _defending;
     private bool _warnedRace;
-    private float _nextIdleWarning;
 
     public int TeamId { get; private set; } = -1;
     public bool IsConfigured => _config != null;
@@ -100,7 +103,6 @@ public sealed class TeamCommander : MonoBehaviour
         _gold = Mathf.Max(0, config.startGold);
         // 各队 Tick 相位错峰：多支敌队不在同一帧齐爆，摊平决策与扫描的帧内峰值。
         _nextTick = Time.time + UnityEngine.Random.Range(0f, TickInterval);
-        _retrySlot = -1;
         _warnedRace = false;
 
         // 建造随机性：可选打乱槽位顺序（每局不同），并给首次开工一个随机延迟。
@@ -160,9 +162,10 @@ public sealed class TeamCommander : MonoBehaviour
             if (barracks != null) barracks.ProductionCompleted -= OnProductionCompleted;
         _plannedTroops.Clear();
         _defenseSources.Clear();
-        _nextIdleWarning = 0f;
         _surplusSince = -1f;
-        _upgradeReserve = 0;
+        ClearProductionGoal();
+        _slotRetryAt.Clear();
+        _buildTypeRetryAt.Clear();
         _upkeepSources.Clear();
         _totalUpkeep = 0;
         _defenseUpkeep = 0;
@@ -172,7 +175,6 @@ public sealed class TeamCommander : MonoBehaviour
         _builtOrSkippedSlots.Clear();
         _warnedInvalidSlots.Clear();
         _slotOrder.Clear();
-        _mainBase = null;
         _defending = false;
     }
 
@@ -291,8 +293,8 @@ public sealed class TeamCommander : MonoBehaviour
         }
 
         // 2. 清理失效对象，把完工建筑转入活跃列表。
-        Sweep();
         RefreshArmySnapshot();
+        Sweep();
         var loadout = _config.engineer;
         if (loadout?.character && !_engineerSpawnAttempted && LevelTime >= loadout.spawnDelay)
         {
@@ -304,21 +306,11 @@ public sealed class TeamCommander : MonoBehaviour
         EvaluatePlayerPresence(out float threat, out TroopTag dominantPlayerTag);
         float danger = Mathf.Max(0f, threat - _friendlyDefense);
         _defending = danger > 0f && danger >= _config.threatThreshold * (_defending ? 0.65f : 1f);
-        if (_engineer) _engineer.Think(this, _gold, _defending);
-
-        // 5. 生产优先：先让完工兵营开训（训练消耗净收入、优先于盖新房），
-        //    按“克制主力 > 兵种多样性 > 随机”选择兵种；同一 tick 同步开训 = 天然波次。
-        UpdateTraining(dominantPlayerTag);
-        // 已开训但尚未产出首批兵时保留预算；没有可训兵时仍允许升级解锁。
-        if (!IsWaitingForFirstProduction())
-            TryUpgradeBuildings();
-
-        // 6. 兵种轮换：玩家主力定位变化或周期到点时，把非克制兵营转产为克制兵种。
+        PlanProduction(dominantPlayerTag);
         RotateTroops(dominantPlayerTag);
-
-        // 7. 建造：按经济状态决策（生产饱和且未达上限 → 扩兵营；兵营满或富余 → 补哨塔；
-        //    槽位表用完后在阵地锚点附近动态找位扩张）。
-        TryBuildNextSlot();
+        PlanSupportBuildings();
+        TryUpgradeSentry();
+        if (_engineer) _engineer.Think(this, _defending ? _gold : Mathf.Max(0f, _gold - _productionReserve), _defending);
     }
 
     /// <summary>盈余是否已持续达到配置时长（扩张新生产线用；第一条生产线不受此限制）。</summary>
@@ -328,48 +320,6 @@ public sealed class TeamCommander : MonoBehaviour
             return true;
 
         return _surplusSince >= 0f && Time.time - _surplusSince >= _config.surplusSeconds;
-    }
-
-    /// <summary>存款是否富余：达到剩余建筑中最低建造费的 3 倍（无剩余槽位时按 100 计）。</summary>
-    private bool IsRich()
-    {
-        int cost = CheapestRemainingBuildCost();
-        if (cost <= 0)
-            cost = 100;
-
-        return _gold >= cost * 3;
-    }
-
-    /// <summary>剩余未建槽位中的最低建造费用；无剩余时返回 0。</summary>
-    private int CheapestRemainingBuildCost()
-    {
-        if (_config == null || _config.buildSlots == null)
-            return 0;
-
-        int best = int.MaxValue;
-        bool found = false;
-        for (int i = 0; i < _config.buildSlots.Count; i++)
-        {
-            if (_builtOrSkippedSlots.Contains(i))
-                continue;
-
-            EnemyBuildSlot slot = _config.buildSlots[i];
-            if (slot == null)
-                continue;
-
-            GameObject prefab = BuildingButton.TryResolveBuilding(_config.raceId, slot.buildingType);
-            if (prefab == null)
-                continue;
-
-            int cost = GetBuildCost(prefab);
-            if (cost < best)
-            {
-                best = cost;
-                found = true;
-            }
-        }
-
-        return found ? best : 0;
     }
 
     /// <summary>
@@ -389,96 +339,203 @@ public sealed class TeamCommander : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 经济驱动升级：金库达到升级费 2 倍时升级已有完工建筑（一次一座）。
-    /// 大本营优先升级（升到 2 级解锁黑暗兵营，局内规则）；随后回防时优先哨塔、平时优先兵营。
-    /// 升级后兵营显示等级提升 → 高阶兵种解锁、建筑属性提升。
-    /// </summary>
-    private int _upgradeReserve;
-
-    private void TryUpgradeBuildings()
+    // 一支队伍只推进一个生产目标；转产在旧兵出营后交接。
+    private void PlanProduction(TroopTag opponent)
     {
-        _upgradeReserve = 0;
-        if (_config == null) return;
-        if (_mainBase == null || !_mainBase.gameObject.activeInHierarchy)
-        {
-            GameObject enemyBase = StageGoalTracker.LastEnemyMainBase;
-            var baseProp = enemyBase != null ? enemyBase.GetComponent<GameObjectProperty>() : null;
-            if (baseProp != null && baseProp.side == TeamId)
-                _mainBase = enemyBase.GetComponent<BuildingBase>();
-        }
+        _productionReserve = 0;
+        if (_goalTroop && ((!_needsNewLine && (!_goalLine || !_buildings.Contains(_goalLine.GetComponent<BuildingBase>()))) ||
+            !CanFundTroop(_goalTroop, _goalLine)))
+            ClearProductionGoal();
 
-        BuildUP selected = null;
-        int bestPriority = int.MinValue;
-        // 基地科技随局内时间逐渐进入升级候选，不抢占开局生产线预算。
-        float darkTechTime = 60f - Mathf.Clamp(_config.darkTechAdvanceSeconds, 0f, 60f);
-        if (LevelTime >= darkTechTime && _config.maxDarkBarracks > 0 && _mainBase != null &&
-            _mainBase.Level < 2 && HasAllowedDarkTroop())
+        if (!_goalTroop)
         {
-            var upgrade = _mainBase.GetComponent<BuildUP>();
-            if (upgrade != null && upgrade.CanUpgrade)
+            int best = int.MinValue;
+            bool opening = !HasTrainingBarracks();
+            foreach (var building in _buildings)
             {
-                selected = upgrade;
-                bestPriority = Mathf.Min(200, 100 + Mathf.FloorToInt((LevelTime - darkTechTime) * .5f));
+                if (!building.TryGetComponent(out BuildingTraining line) || _plannedTroops.ContainsKey(line)) continue;
+                ConsiderProduction(line, false, opening, opponent, ref best);
+            }
+            if (_slotOrder.Count > 0 && (opening || HasSurplus()) && !IsWaitingForFirstProduction())
+            {
+                ConsiderNewLine(BuildingType.Barracks, opening, opponent, ref best);
+                ConsiderNewLine(BuildingType.DarkBarracks, opening, opponent, ref best);
             }
         }
+
+        if (!_goalTroop) return;
+        if (_needsNewLine)
+        {
+            if (_goalType == BuildingType.DarkBarracks && !UpgradeLevelRules.CanBuildDarkBarracksForSide(TeamId))
+            {
+                if (CanResearchDarkBarracks(out var tech)) AdvanceProductionUpgrade(tech);
+                else ClearProductionGoal();
+                return;
+            }
+            var prefab = BuildingButton.TryResolveBuilding(_config.raceId, _goalType, false);
+            if (!prefab || IsSlotTypeAtCap(_goalType)) { ClearProductionGoal(); return; }
+            _productionReserve = GetBuildCost(prefab);
+            if (Time.time < _nextBuildTime || _gold < _productionReserve) return;
+            if (!TryBuildType(_goalType))
+            {
+                _buildTypeRetryAt[_goalType] = Time.time + 5f;
+                ClearProductionGoal();
+            }
+            return;
+        }
+
+        if (!_barracks.Contains(_goalLine)) return; // 正在施工。
+        if (_goalLine.Level < _goalTroop.UnlockLevel)
+        {
+            AdvanceProductionUpgrade(_goalLine.GetComponent<BuildUP>());
+            return;
+        }
+        if (_goalLine.IsTraining)
+            _plannedTroops[_goalLine] = _goalTroop;
+        else if (!HasTrainingBarracks() || HasSurplus())
+            _goalLine.TryStartTraining(_goalTroop);
+        else return;
+        ClearProductionGoal();
+    }
+
+    private void ClearProductionGoal()
+    {
+        _goalTroop = null;
+        _goalLine = null;
+        _needsNewLine = false;
+        _productionReserve = 0;
+    }
+
+    private bool CanFundTroop(TroopDefinition troop, BuildingTraining line)
+    {
+        int replaced = line && line.CurrentTroop ? line.CurrentTroop.Upkeep : 0;
+        return CurrentCoinPerSec - _totalUpkeep + replaced - troop.Upkeep >= Mathf.Max(1, _config.reserve);
+    }
+
+    private bool CanResearchDarkBarracks(out BuildUP upgrade)
+    {
+        upgrade = null;
+        if (LevelTime < 60f - Mathf.Clamp(_config.darkTechAdvanceSeconds, 0f, 60f)) return false;
+        var home = StageGoalTracker.LastEnemyMainBase;
+        return home && home.activeInHierarchy && home.TryGetComponent(out GameObjectProperty prop) &&
+            prop.side == TeamId && !prop.isDead && home.TryGetComponent(out upgrade) &&
+            upgrade.levels != null && upgrade.levels.Length >= 2;
+    }
+
+    private void ConsiderNewLine(BuildingType type, bool opening, TroopTag opponent, ref int best)
+    {
+        bool dark = type == BuildingType.DarkBarracks;
+        if (IsSlotTypeAtCap(type) || HasIdleBarracks(dark) ||
+            (_buildTypeRetryAt.TryGetValue(type, out float retry) && Time.time < retry)) return;
+        foreach (var building in _pending)
+            if (building.TryGetComponent(out BuildingTraining pending) && pending.IsDarkBarracks == dark) return;
+        if (dark && !UpgradeLevelRules.CanBuildDarkBarracksForSide(TeamId) && !CanResearchDarkBarracks(out _)) return;
+        var prefab = BuildingButton.TryResolveBuilding(_config.raceId, type, false);
+        if (prefab && prefab.TryGetComponent(out BuildingTraining line) && line.IsDarkBarracks == dark)
+            ConsiderProduction(line, true, opening, opponent, ref best);
+    }
+
+    private void ConsiderProduction(BuildingTraining line, bool newLine, bool opening, TroopTag opponent, ref int best)
+    {
+        var current = newLine ? null : line.CurrentTroop;
+        int level = newLine ? 1 : line.Level;
+        var upgrades = line.GetComponent<BuildUP>();
+        int maxLevel = upgrades && upgrades.levels != null ? Mathf.Max(level, upgrades.levels.Length) : level;
+        foreach (var troop in GetUnlockedTroops(line))
+        {
+            if (troop == current || troop.UnlockLevel > maxLevel || !CanFundTroop(troop, newLine ? null : line)) continue;
+            // 已有线的同级换兵由轮换周期处理。只为确实优于现有产出的兵种升级忙碌生产线。
+            int score = ScoreTroop(troop, opponent, null, newLine ? null : line);
+            if (current && (troop.UnlockLevel <= level || score <= ScoreTroop(current, opponent, null, line) + 10)) continue;
+            int steps = Mathf.Max(0, troop.UnlockLevel - level);
+            if (newLine && line.IsDarkBarracks && !UpgradeLevelRules.CanBuildDarkBarracksForSide(TeamId)) steps++;
+            // 开局先落可直接出兵的一线；成军后允许为优先兵种投资科技。
+            score -= steps * (opening ? 320 : 18);
+            if (newLine) score -= 24;
+            if (score <= best) continue;
+            best = score;
+            _goalTroop = troop;
+            _goalType = line.IsDarkBarracks ? BuildingType.DarkBarracks : BuildingType.Barracks;
+            _goalLine = newLine ? null : line;
+            _needsNewLine = newLine;
+        }
+    }
+
+    private void AdvanceProductionUpgrade(BuildUP upgrade)
+    {
+        if (!upgrade || !upgrade.CanUpgrade) return;
+        _productionReserve = Mathf.Max(0, upgrade.Cost);
+        if (Time.time >= _nextUpgradeTime && _gold >= _productionReserve && upgrade.TryUpgradeByTeam())
+        {
+            _nextUpgradeTime = Time.time + UnityEngine.Random.Range(3f, 6f);
+            _productionReserve = 0;
+        }
+    }
+
+    private bool TryBuildType(BuildingType type)
+    {
+        foreach (int i in _slotOrder)
+        {
+            var slot = _config.buildSlots[i];
+            if (slot == null || slot.buildingType != type || _builtOrSkippedSlots.Contains(i)) continue;
+            if (_slotRetryAt.TryGetValue(i, out float retry) && Time.time < retry) continue;
+            if (TryBuildSlot(i)) return true;
+        }
+        return TryBuildDynamic(type);
+    }
+
+    private void PlanSupportBuildings()
+    {
+        if (_slotOrder.Count == 0 || Time.time < _nextBuildTime) return;
+        bool hasProduction = HasTrainingBarracks();
+        // 龟缩策略首批出兵后可以并行补塔，但不能挪用目标兵种的经费和维护费。
+        bool defensiveExpansion = _config.strategy == EnemyStrategy.Defensive && hasProduction;
+        if (!_defending && (IsWaitingForFirstProduction() || (_goalTroop && !defensiveExpansion))) return;
+        if (!_defending && !hasProduction && _config.troopUnlocks != null &&
+            _config.troopUnlocks.Exists(unlock => unlock?.Troop && !unlock.Troop.HeroOnly && unlock.UnlockTime > LevelTime))
+            return;
+        var tower = BuildingButton.TryResolveBuilding(_config.raceId, BuildingType.Sentry, false);
+        if (tower && CanBuildSentry(tower))
+        {
+            int reservedUpkeep = _goalTroop ? Mathf.Max(0, _goalTroop.Upkeep - (_goalLine && _goalLine.CurrentTroop ? _goalLine.CurrentTroop.Upkeep : 0)) : 0;
+            int towerUpkeep = tower.TryGetComponent(out BuildingUpkeep upkeep) ? upkeep.GetUpkeepForLevel(0) : 0;
+            bool leavesProductionIncome = CurrentCoinPerSec - _totalUpkeep - towerUpkeep - reservedUpkeep >= Mathf.Max(1, _config.reserve);
+            if (!IsSlotTypeAtCap(BuildingType.Sentry) && (_defending || !_goalTroop || leavesProductionIncome) &&
+                _gold - (_defending ? 0 : _productionReserve) >= GetBuildCost(tower) &&
+                (!_buildTypeRetryAt.TryGetValue(BuildingType.Sentry, out float next) || Time.time >= next))
+            {
+                if (TryBuildType(BuildingType.Sentry)) return;
+                _buildTypeRetryAt[BuildingType.Sentry] = Time.time + 5f;
+            }
+        }
+        if (_goalTroop) return;
+        foreach (int i in _slotOrder)
+        {
+            var slot = _config.buildSlots[i];
+            if (slot == null || slot.buildingType != BuildingType.MainBase || _builtOrSkippedSlots.Contains(i)) continue;
+            if (_slotRetryAt.TryGetValue(i, out float retry) && Time.time < retry) continue;
+            if (TryBuildSlot(i)) return;
+        }
+    }
+
+    private void TryUpgradeSentry()
+    {
+        if (Time.time < _nextUpgradeTime || (_goalTroop && !_defending) || IsWaitingForFirstProduction()) return;
         foreach (var building in _buildings)
         {
-            if (building == null || !building.gameObject.activeInHierarchy || !building.IsCompleted) continue;
-            var prop = building.GetComponent<GameObjectProperty>();
-            if (prop == null || prop.side != TeamId || prop.isDead) continue;
-            var upgrade = building.GetComponent<BuildUP>();
-            if (upgrade == null || !upgrade.CanUpgrade) continue;
-            if (building.TryGetComponent(out BuildingUpkeep upkeep))
-            {
-                int extraUpkeep = upkeep.GetUpkeepForLevel(upgrade.CurrentLevel + 1) -
-                    upkeep.GetUpkeepForLevel(upgrade.CurrentLevel);
-                if (extraUpkeep > 0 && !CanOpenUpkeep(extraUpkeep, isDefense: true))
-                    continue;
-            }
-            var training = building.GetComponent<BuildingTraining>();
-            int priority = training != null ? 200 - building.Level * 20 : (_defending ? 220 : 0);
-            if (training != null)
-            {
-                bool unlocksUsefulTroop = false;
-                foreach (var troop in GetUnlockedTroops(training))
-                {
-                    if (troop.UnlockLevel <= building.Level) continue;
-                    // 可逐级升级到目标等级，但不为本建筑无法达到的等级预留预算。
-                    if (troop.UnlockLevel > upgrade.levels.Length) continue;
-                    int oldUpkeep = training.CurrentTroop != null ? training.CurrentTroop.Upkeep : 0;
-                    if (CurrentCoinPerSec - _totalUpkeep + oldUpkeep - troop.Upkeep < Mathf.Max(1, _config.reserve)) continue;
-                    unlocksUsefulTroop = true;
-                    priority += 100;
-                    break;
-                }
-                // 白名单内没有更高等级且可负担的兵种时，保留资金用于扩张。
-                if (!unlocksUsefulTroop) continue;
-            }
-            if (priority > bestPriority) { selected = upgrade; bestPriority = priority; }
-        }
-        if (selected == null) return;
-        _upgradeReserve = Mathf.Max(0, selected.Cost);
-        if (Time.time < _nextUpgradeTime || _gold < _upgradeReserve) return;
-        int nextLevel = selected.CurrentLevel + 1;
-        if (selected.TryUpgradeByTeam())
-        {
-            if (selected.TryGetComponent(out BuildingUpkeep upkeep))
-                upkeep.CommitUpgrade(nextLevel);
-            _upgradeReserve = 0;
+            if (!building.IsCompleted || !building.TryGetComponent(out BuildingTowerAI tower) ||
+                !tower.TryGetComponent(out BuildUP upgrade) || !upgrade.CanUpgrade || upgrade.Cost > _gold) continue;
+            var upkeep = building.GetComponent<BuildingUpkeep>();
+            int next = upgrade.CurrentLevel + 1;
+            int extra = upkeep ? upkeep.GetUpkeepForLevel(next) - upkeep.GetUpkeepForLevel(next - 1) : 0;
+            if (extra > 0 && !CanOpenUpkeep(extra, true)) continue;
+            if (!upgrade.TryUpgradeByTeam()) continue;
+            if (upkeep) upkeep.CommitUpgrade(next);
             _nextUpgradeTime = Time.time + UnityEngine.Random.Range(3f, 6f);
-            _nextRotationTime = Mathf.Min(_nextRotationTime, Time.time + 1.5f);
+            return;
         }
     }
 
-    private bool HasAllowedDarkTroop()
-    {
-        var prefab = BuildingButton.TryResolveBuilding(_config.raceId, BuildingType.DarkBarracks);
-        var training = prefab != null ? prefab.GetComponent<BuildingTraining>() : null;
-        if (training == null) return false;
-        using (var candidates = GetUnlockedTroops(training).GetEnumerator())
-            return candidates.MoveNext();
-    }
     /// <summary>
     /// 兵种轮换：轮换周期到点（或升级后）逐兵营重评当前出兵。
     /// 评分制：克制玩家主力 +100、每阶 +10、与其它兵营定位不重复 +5；
@@ -495,7 +552,7 @@ public sealed class TeamCommander : MonoBehaviour
         for (int i = 0; i < _barracks.Count; i++)
         {
             BuildingTraining barracks = _barracks[i];
-            if (barracks == null || !barracks.IsTraining)
+            if (barracks == null || !barracks.IsTraining || barracks == _goalLine || _plannedTroops.ContainsKey(barracks))
                 continue;
 
             TroopDefinition current = barracks.CurrentTroop;
@@ -531,7 +588,7 @@ public sealed class TeamCommander : MonoBehaviour
     {
         if (!_plannedTroops.TryGetValue(barracks, out var troop)) return;
         _plannedTroops.Remove(barracks);
-        if (_config == null || troop == null || (!troop.StageEnemyOnly && !IsTroopUnlocked(troop.Id))) return;
+        if (_config == null || !IsLiveFacility(barracks) || troop == null || (!troop.StageEnemyOnly && !IsTroopUnlocked(troop.Id))) return;
         int oldCost = barracks.CurrentTroop != null ? barracks.CurrentTroop.Upkeep : 0;
         if (CurrentCoinPerSec - _totalUpkeep + oldCost - troop.Upkeep < Mathf.Max(0, _config.reserve)) return;
         barracks.TryStartTraining(troop);
@@ -549,6 +606,13 @@ public sealed class TeamCommander : MonoBehaviour
         {
             GameObjectProperty prop = entries[i].prop;
             if (prop == null || prop.side != TeamId) continue;
+            if ((prop.objectType & GameObjectType.Building) != 0 && !prop.isDead &&
+                prop.TryGetComponent(out BuildingBase facility) && !facility.IsPlacementPreview && !_buildings.Contains(facility) &&
+                (facility.GetComponent<BuildingTraining>() || facility.GetComponent<BuildingTowerAI>()))
+            {
+                _buildings.Add(facility);
+                _pending.Add(facility);
+            }
             if ((prop.objectType & GameObjectType.Building) == 0 && (int)prop.troopTag < _armyRoles.Length)
                 _armyRoles[(int)prop.troopTag]++;
             float dx = Mathf.Abs(prop.transform.position.x - _config.homeGridPosition.x);
@@ -559,12 +623,18 @@ public sealed class TeamCommander : MonoBehaviour
         }
     }
 
+    private bool IsLiveFacility(Component facility)
+    {
+        return facility && facility.gameObject.activeInHierarchy && facility.TryGetComponent(out GameObjectProperty prop) &&
+            prop.side == TeamId && !prop.isDead;
+    }
+
     private void Sweep()
     {
         for (int i = _pending.Count - 1; i >= 0; i--)
         {
             BuildingBase building = _pending[i];
-            if (building == null || !building.gameObject.activeInHierarchy)
+            if (!IsLiveFacility(building))
             {
                 _pending.RemoveAt(i);
                 continue;
@@ -583,119 +653,17 @@ public sealed class TeamCommander : MonoBehaviour
 
         for (int i = _buildings.Count - 1; i >= 0; i--)
         {
-            if (_buildings[i] == null || !_buildings[i].gameObject.activeInHierarchy)
+            if (!IsLiveFacility(_buildings[i]))
                 _buildings.RemoveAt(i);
         }
         for (int i = _barracks.Count - 1; i >= 0; i--)
         {
-            if (_barracks[i] == null || !_barracks[i].gameObject.activeInHierarchy)
+            if (!IsLiveFacility(_barracks[i]))
             {
                 if (_barracks[i] != null) _barracks[i].ProductionCompleted -= OnProductionCompleted;
                 _plannedTroops.Remove(_barracks[i]);
                 _barracks.RemoveAt(i);
             }
-        }
-    }
-
-    /// <summary>回防态或龟缩人格时优先哨塔槽位。</summary>
-    private bool PreferSentry()
-    {
-        return _defending || (_config != null && _config.strategy == EnemyStrategy.Defensive);
-    }
-
-    private void TryBuildNextSlot()
-    {
-        // 所有策略共用：已有空闲或施工中的兵营时，先解决生产，再扩张。
-        // 存款不能替代维护费所需的每秒收入，不能用 IsRich 绕过。
-        foreach (var building in _pending)
-            if (building != null && building.gameObject.activeInHierarchy &&
-                building.GetComponent<BuildingTraining>() != null && !_defending) return;
-        if (_config == null || _config.buildSlots == null || _config.buildSlots.Count == 0)
-            return;
-
-        // 预算门：净收入为正才开建；富余时（大额存款）允许动用存款开建，避免“只攒钱不扩张”。
-        if (NetCoinPerSec <= 0 && !IsRich())
-            return;
-
-        if (_retrySlot >= 0)
-        {
-            if (Time.time < _retryTime)
-                return;
-            int retry = _retrySlot;
-            _retrySlot = -1;
-            if (TryBuildSlot(retry))
-                return;
-        }
-
-        // 相邻两次开工的随机间隔：建筑节奏不再千篇一律。
-        if (Time.time < _nextBuildTime)
-            return;
-
-        // 兵营分两类、各有各的上限：**普通兵营与黑暗兵营分开计算**，互不占名额。
-        // 老版本用 CountBarracks() 把两者数在一起再比 maxBarracks，于是"普通兵营槽位填满"
-        // 就等于"黑暗兵营永远不开工"（cap 已满 → 整个兵营分支进不去，黑暗兵营槽位形同虚设）。
-        bool canBuildBarracks = CountBarracks(false) < _config.maxBarracks;
-        bool canBuildDarkBarracks = CountBarracks(true) < _config.maxDarkBarracks &&
-                                    UpgradeLevelRules.CanBuildDarkBarracksForSide(TeamId);
-
-        int sentrySlot = FindSlot(BuildingType.Sentry);
-        bool canExpandSentries = CountSentries() < _config.maxSentries &&
-            CanBuildSentry(BuildingButton.TryResolveBuilding(_config.raceId, BuildingType.Sentry, warnIfMissing: false));
-
-        // 开局先建立生产线，防守人格也不能先把预算耗在塔上。
-        if (CountBarracks(false) + CountBarracks(true) == 0 &&
-            TryBuildBarracksStep(canBuildBarracks, canBuildDarkBarracks))
-            return;
-        if (IsWaitingForFirstProduction() && !_defending)
-            return;
-
-        if (PreferSentry())
-        {
-            // 回防/龟缩：先补哨塔（槽位表 → 动态找位），再扩兵营。
-            if (canExpandSentries)
-            {
-                if (sentrySlot >= 0) { TryBuildSlot(sentrySlot); return; }
-                if (TryBuildDynamic(BuildingType.Sentry)) return;
-            }
-
-            if (TryBuildBarracksStep(canBuildBarracks, canBuildDarkBarracks))
-                return;
-        }
-        else
-        {
-            // 经济决策（平时）：
-            // ① 有完工但未开训的兵营：通常先攒钱等开训；但存款富余时不再干等，继续扩张；
-            // ② 生产饱和且兵营未达上限 → 扩兵营（槽位表 → 动态找位）；
-            // ③ 兵营达上限 → 哨塔未达上限且在防守花费上限内 → 补哨塔。
-
-            if (TryBuildBarracksStep(canBuildBarracks, canBuildDarkBarracks))
-                return;
-
-            if (canExpandSentries)
-            {
-                if (sentrySlot >= 0) { TryBuildSlot(sentrySlot); return; }
-                if (TryBuildDynamic(BuildingType.Sentry)) return;
-            }
-        }
-
-        // 槽位表里其它类型按（可能随机打乱后的）顺序补；已达该类型上限的槽位跳过（留着不动，
-        // 上限调大后仍会开工）—— 上限是硬约束：**槽位表决定"在哪、按什么顺序"，上限决定"最多几座"**。
-        for (int i = 0; i < _slotOrder.Count; i++)
-        {
-            int slotIndex = _slotOrder[i];
-            if (_builtOrSkippedSlots.Contains(slotIndex))
-                continue;
-
-            EnemyBuildSlot slot = _config.buildSlots[slotIndex];
-            if (slot != null && IsSlotTypeAtCap(slot.buildingType))
-                continue;
-            if (slot != null && slot.buildingType == BuildingType.Sentry && !canExpandSentries)
-                continue;
-            if (slot != null && HasIdleBarracks() &&
-                (slot.buildingType == BuildingType.Barracks || slot.buildingType == BuildingType.DarkBarracks)) continue;
-
-            TryBuildSlot(slotIndex);
-            return;
         }
     }
 
@@ -715,41 +683,6 @@ public sealed class TeamCommander : MonoBehaviour
             case BuildingType.Sentry: return CountSentries() >= _config.maxSentries;
             default: return false;
         }
-    }
-
-    /// <summary>
-    /// 兵营建造一步：普通/黑暗各自受自己的上限约束（canBuildBarracks / canBuildDarkBarracks 由调用方算好）。
-    /// ① 先按设计槽位建 —— **普通兵营槽优先，再黑暗兵营槽**（不让黑暗兵营抢在普通槽位前面，保持原设计意图）；
-    /// ② 槽位表里该类型没有可建的了，再动态扩张 —— 仍按 DarkBarracksChance 概率混搭黑暗兵营。
-    /// 返回 true = 本次建造决策已经被这一步用掉（等价于旧逻辑里的 `return;`），调用方别再走后面的分支。
-    /// </summary>
-    private bool TryBuildBarracksStep(bool canBuildBarracks, bool canBuildDarkBarracks)
-    {
-        canBuildBarracks &= !HasIdleBarracks(false);
-        canBuildDarkBarracks &= !HasIdleBarracks(true);
-        if (!canBuildBarracks && !canBuildDarkBarracks)
-            return false;
-
-        if (canBuildBarracks)
-        {
-            int slot = FindSlot(BuildingType.Barracks);
-            if (slot >= 0 && TryBuildSlot(slot)) return true;
-        }
-
-        if (canBuildDarkBarracks)
-        {
-            int slot = FindSlot(BuildingType.DarkBarracks);
-            if (slot >= 0 && TryBuildSlot(slot)) return true;
-        }
-
-        if (canBuildDarkBarracks && UnityEngine.Random.value < DarkBarracksChance)
-        {
-            if (TryBuildDynamic(BuildingType.DarkBarracks)) return true;
-        }
-
-        if (canBuildBarracks && TryBuildDynamic(BuildingType.Barracks)) return true;
-
-        return false;
     }
 
     /// <summary>
@@ -801,25 +734,26 @@ public sealed class TeamCommander : MonoBehaviour
             return false;
 
         int buildCost = GetBuildCost(prefab);
-        if (buildCost > 0 && _gold - (_defending && type == BuildingType.Sentry ? 0 : _upgradeReserve) < buildCost)
+        if (buildCost > 0 && _gold < buildCost)
             return false;
 
         GameObjectProperty prefabProp = prefab.GetComponent<GameObjectProperty>();
         Vector2Int anchor = _config.homeGridPosition;
-        int minX = MinBuildX;
-        int maxSteps = Mathf.Max(4, anchor.x - minX + 2);
+        int minX = Mathf.Max(0, MinBuildX);
+        int maxX = MapCells.Instance.width - 1;
+        if (minX > maxX) return false;
+        int firstX = Mathf.Clamp(anchor.x - 1, minX, maxX);
 
         // 候选收集：锚点由近及远；每步内的行扫描顺序随机（错落感来源之一）。
         var candidates = _buildCandidates;
         candidates.Clear();
         const int maxCandidates = 6;
-        for (int step = 1; step <= maxSteps && candidates.Count < maxCandidates; step++)
+        var rows = BuildRowOrder(anchor.y);
+        for (int column = 0; column <= maxX - minX && candidates.Count < maxCandidates; column++)
         {
-            int x = anchor.x - step;
-            if (x < minX)
-                break;
-
-            foreach (int y in BuildRowOrder(anchor.y))
+            // 先向前线找；前方放不下时也检查锚点后方，而不是重复卡在同一列。
+            int x = column <= firstX - minX ? firstX - column : minX + column;
+            foreach (int y in rows)
             {
                 Vector2Int cell = new Vector2Int(x, y);
                 if (IsCellPlaceable(prefabProp, cell))
@@ -925,12 +859,12 @@ public sealed class TeamCommander : MonoBehaviour
     }
 
     /// <summary>是否存在完工但未在训练的兵营（经济紧张、开训等待预算）。</summary>
-    private bool HasIdleBarracks(bool? dark = null)
+    private bool HasIdleBarracks(bool dark)
     {
         for (int i = 0; i < _barracks.Count; i++)
         {
             BuildingTraining barracks = _barracks[i];
-            if (barracks != null && !barracks.IsTraining && (!dark.HasValue || barracks.IsDarkBarracks == dark.Value))
+            if (barracks != null && !barracks.IsTraining && barracks.IsDarkBarracks == dark)
                 return true;
         }
         return false;
@@ -944,20 +878,6 @@ public sealed class TeamCommander : MonoBehaviour
 
         var upkeep = prefab.GetComponent<BuildingUpkeep>();
         return CanOpenUpkeep(upkeep != null ? upkeep.GetUpkeepForLevel(0) : 0, isDefense: true);
-    }
-
-    private int FindSlot(BuildingType type)
-    {
-        for (int i = 0; i < _slotOrder.Count; i++)
-        {
-            int slotIndex = _slotOrder[i];
-            EnemyBuildSlot slot = _config.buildSlots[slotIndex];
-            if (slot == null || _builtOrSkippedSlots.Contains(slotIndex))
-                continue;
-            if (slot.buildingType == type)
-                return slotIndex;
-        }
-        return -1;
     }
 
     private bool TryBuildSlot(int slotIndex)
@@ -1002,7 +922,7 @@ public sealed class TeamCommander : MonoBehaviour
 
         // 建造费用（预制体 BuildUP 一级 Cost）从队伍账本扣除；余额不足先攒钱，下个 tick 再评估。
         int buildCost = GetBuildCost(prefab);
-        if (buildCost > 0 && _gold - (_defending && slot.buildingType == BuildingType.Sentry ? 0 : _upgradeReserve) < buildCost)
+        if (buildCost > 0 && _gold < buildCost)
             return false;
 
         // 位置随机：在槽位坐标周围 ±positionJitter 格内随机偏移（打破呆板），
@@ -1047,8 +967,7 @@ public sealed class TeamCommander : MonoBehaviour
                 $"[TeamCommander] 队伍 {TeamId} 槽位 {slotIndex}（{slot.buildingType} @ {exact}）位置非法（越界/被占），将每 5 秒重试。请检查槽位坐标是否与其它建筑占地重叠。");
         }
 
-        _retrySlot = slotIndex;
-        _retryTime = Time.time + 5f;
+        _slotRetryAt[slotIndex] = Time.time + 5f;
         return false;
     }
 
@@ -1063,12 +982,8 @@ public sealed class TeamCommander : MonoBehaviour
         BuildingTraining prefabTraining = prefab != null ? prefab.GetComponent<BuildingTraining>() : null;
         if (prefabTraining != null)
         {
-            if (HasIdleBarracks(prefabTraining.IsDarkBarracks)) return false;
-            bool hasAffordableTroop = false;
-            foreach (var troop in GetUnlockedTroops(prefabTraining))
-                if (CurrentCoinPerSec - _totalUpkeep - troop.Upkeep >= Mathf.Max(1, _config.reserve))
-                { hasAffordableTroop = true; break; }
-            if (!hasAffordableTroop) return false;
+            if (!_goalTroop || !_needsNewLine || prefabTraining.IsDarkBarracks != (_goalType == BuildingType.DarkBarracks) ||
+                !CanFundTroop(_goalTroop, null)) return false;
         }
         if (prefabTraining != null && prefabTraining.IsDarkBarracks &&
             !UpgradeLevelRules.CanBuildDarkBarracksForSide(TeamId))
@@ -1122,6 +1037,12 @@ public sealed class TeamCommander : MonoBehaviour
             _builtOrSkippedSlots.Add(slotIndex);
         _buildings.Add(building);
         _pending.Add(building);
+        if (prefabTraining)
+        {
+            _goalLine = instance.GetComponent<BuildingTraining>();
+            _needsNewLine = false;
+            _productionReserve = 0;
+        }
 
         // 下次开工的随机间隔（配置的范围内抖动）。
         float minGap = Mathf.Max(0f, _config.buildGapRange.x);
@@ -1224,55 +1145,6 @@ public sealed class TeamCommander : MonoBehaviour
         return true;
     }
 
-    private void UpdateTraining(TroopTag dominantPlayerTag)
-    {
-        // 当前已在训练的兵种定位（用于阵容多样性：不同兵营尽量练不同定位）。
-        var trainedTags = new HashSet<TroopTag>();
-        for (int i = 0; i < _barracks.Count; i++)
-        {
-            BuildingTraining existing = _barracks[i];
-            if (existing != null && existing.IsTraining && existing.CurrentTroop != null)
-                trainedTags.Add(existing.CurrentTroop.Tag);
-        }
-
-        for (int i = 0; i < _barracks.Count; i++)
-        {
-            BuildingTraining barracks = _barracks[i];
-            if (barracks == null || barracks.IsTraining)
-                continue;
-
-            TroopDefinition troop = PickTroop(barracks, trainedTags, dominantPlayerTag);
-            if (troop == null)
-            {
-                if (Time.time >= _nextIdleWarning)
-                {
-                    _nextIdleWarning = Time.time + 15f;
-                    int unlocked = 0, levelReady = 0, cheapest = int.MaxValue;
-                    foreach (var candidate in GetUnlockedTroops(barracks))
-                    {
-                        unlocked++;
-                        if (candidate.UnlockLevel > barracks.Level) continue;
-                        levelReady++;
-                        cheapest = Mathf.Min(cheapest, candidate.Upkeep);
-                    }
-                    Debug.LogWarning($"[TeamCommander] 队伍 {TeamId} 兵营 {barracks.name} 停产：等级={barracks.Level}，白名单/时间已解锁={unlocked}，等级可训={levelReady}，最低维护费={(cheapest == int.MaxValue ? -1 : cheapest)}，收入={CurrentCoinPerSec}，已用维护费={_totalUpkeep}，保留收入={_config.reserve}。", barracks);
-                }
-                continue;
-            }
-
-            if (!CanOpenUpkeep(troop.Upkeep, false))
-                continue;
-
-            // 扩张门：已有生产线时，新开一条需要盈余持续 surplusSeconds 秒；
-            // 第一条生产线不受此限制（可负担即开训）。
-            if (HasTrainingBarracks() && !HasSurplus())
-                continue;
-
-            if (barracks.TryStartTraining(troop))
-                trainedTags.Add(troop.Tag);
-        }
-    }
-
     private bool HasTrainingBarracks()
     {
         foreach (var barracks in _barracks)
@@ -1294,15 +1166,6 @@ public sealed class TeamCommander : MonoBehaviour
             if (building != null && building.gameObject.activeInHierarchy &&
                 building.GetComponent<BuildingTraining>() != null) return true;
         return false;
-    }
-
-    /// <summary>
-    /// 选兵种（评分制）：克制玩家主力 +100、每阶 +10、与其它兵营定位不重复 +5。
-    /// 开训与转产共用同一评分，保证升级解锁的高阶兵种会被优先选用。
-    /// </summary>
-    private TroopDefinition PickTroop(BuildingTraining barracks, HashSet<TroopTag> trainedTags, TroopTag dominantPlayerTag)
-    {
-        return PickBestTroop(barracks, dominantPlayerTag, trainedTags);
     }
 
     /// <summary>
@@ -1363,7 +1226,8 @@ public sealed class TeamCommander : MonoBehaviour
         if (IsTroopPreferred(troop.Id))
             score += PreferredTroopBonus;
 
-        float[] roles = (float[])_armyRoles.Clone();
+        float[] roles = _scoredRoles;
+        Array.Copy(_armyRoles, roles, roles.Length);
         int duplicates = 0;
         foreach (var other in _barracks)
         {
@@ -1402,7 +1266,7 @@ public sealed class TeamCommander : MonoBehaviour
         foreach (var unlock in unlocks)
         {
             TroopDefinition troop = unlock?.Troop;
-            if (!troop || !troop.StageEnemyOnly || LevelTime < unlock.UnlockTime) continue;
+            if (!troop || troop.HeroOnly || !troop.StageEnemyOnly || LevelTime < unlock.UnlockTime) continue;
             if (seen == null) seen = new HashSet<TroopDefinition>();
             if (seen.Add(troop)) yield return troop;
         }

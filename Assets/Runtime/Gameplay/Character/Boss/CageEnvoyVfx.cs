@@ -7,17 +7,16 @@ internal sealed class CageEnvoyVfx
     internal static readonly Color Ice = new Color(.43f, .83f, 1f);
     internal static readonly Color White = new Color(.77f, .95f, 1f);
     internal static readonly Color Violet = new Color(.59f, .49f, 1f);
-    internal static readonly Color Dust = new Color(.56f, .47f, .37f);
-    private readonly List<Vector3> _positions = new List<Vector3>(768);
-    private readonly List<Color32> _colors = new List<Color32>(768);
-    private readonly List<int> _triangles = new List<int>(1152);
+    private readonly List<Vector3> _positions = new List<Vector3>(1280);
+    private readonly List<Color32> _colors = new List<Color32>(1280);
+    private readonly List<int> _triangles = new List<int>(1920);
     private readonly Mesh _mesh;
     private readonly MeshRenderer _renderer;
     private readonly Transform _transform;
 
-    internal CageEnvoyVfx(Transform owner, Material material, int sortingLayer, int order)
+    internal CageEnvoyVfx(Transform owner, Material material, int sortingLayer, int order, string name = "Envoy animated effects")
     {
-        var node = new GameObject("Envoy animated effects");
+        var node = new GameObject(name);
         _transform = node.transform;
         _transform.SetParent(owner, false);
         _mesh = new Mesh { name = "Envoy spell strokes" };
@@ -55,17 +54,35 @@ internal sealed class CageEnvoyVfx
         Vector2 segment = b - a;
         if (segment.sqrMagnitude < .00001f || alpha <= 0) return;
         Vector2 normal = Vector2.Perpendicular(segment.normalized) * (width * .5f);
-        int i = _positions.Count;
-        _positions.Add(_transform.InverseTransformPoint(a + normal));
-        _positions.Add(_transform.InverseTransformPoint(a - normal));
-        _positions.Add(_transform.InverseTransformPoint(b - normal * .62f));
-        _positions.Add(_transform.InverseTransformPoint(b + normal * .62f));
         color.a = Mathf.Clamp01(alpha);
-        _colors.Add(color);
-        _colors.Add(color);
-        color.a *= tip;
-        _colors.Add(color);
-        _colors.Add(color);
+        var end = new Color(color.r, color.g, color.b, color.a * tip);
+        Quad(a + normal, a - normal, b - normal * .62f, b + normal * .62f, color, color, end, end);
+    }
+
+    internal void Beam(Vector2 a, Vector2 b, float width, Color color, float alpha, float tip)
+    {
+        Vector2 segment = b - a;
+        if (segment.sqrMagnitude < .00001f || alpha <= 0) return;
+        Vector2 normal = Vector2.Perpendicular(segment.normalized) * (width * .5f);
+        color.a = Mathf.Clamp01(alpha);
+        var edge = new Color(color.r, color.g, color.b, 0f);
+        var end = new Color(color.r, color.g, color.b, color.a * tip);
+        float taper = Mathf.Lerp(.18f, .79f, tip);
+        Quad(a + normal, a, b, b + normal * taper, edge, color, end, edge);
+        Quad(a, a - normal, b - normal * taper, b, color, edge, edge, end);
+    }
+
+    private void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color ca, Color cb, Color cc, Color cd)
+    {
+        int i = _positions.Count;
+        _positions.Add(_transform.InverseTransformPoint(a));
+        _positions.Add(_transform.InverseTransformPoint(b));
+        _positions.Add(_transform.InverseTransformPoint(c));
+        _positions.Add(_transform.InverseTransformPoint(d));
+        _colors.Add(ca);
+        _colors.Add(cb);
+        _colors.Add(cc);
+        _colors.Add(cd);
         _triangles.Add(i);
         _triangles.Add(i + 1);
         _triangles.Add(i + 2);

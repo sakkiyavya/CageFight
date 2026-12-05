@@ -242,90 +242,6 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
---- !u!1 &769473277514660782
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2406761127229874801}
-  - component: {fileID: 4086239376226207331}
-  m_Layer: 0
-  m_Name: Tether field
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2406761127229874801
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 769473277514660782}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2629836480002228136}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &4086239376226207331
-SpriteRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 769473277514660782}
-  m_Enabled: 0
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 1748779293
-  m_SortingLayer: 2
-  m_SortingOrder: 32762
-  m_Sprite: {fileID: 21300000, guid: 89cc5489e3404910acf5697c9794c5d2, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 7.32, y: 2.93}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
-  m_SpriteSortPoint: 0
 --- !u!1 &2210053566836035672
 GameObject:
   m_ObjectHideFlags: 0
@@ -535,7 +451,6 @@ Transform:
   - {fileID: 547949440291470371}
   - {fileID: 3819871364693884256}
   - {fileID: 2128192675459995412}
-  - {fileID: 2406761127229874801}
   - {fileID: 5140800866859914225}
   - {fileID: 1339602669444270277}
   - {fileID: 6148750159182018552}
@@ -683,7 +598,7 @@ MonoBehaviour:
   baseAtkRate: 1
   baseMagicAtk: 5
   repel: 1
-  antiRepel: 4.4
+  antiRepel: 7
   atkRange: {x: 10, y: 4}
   atkObj: 
   damageMultiplier: 1
@@ -1002,7 +917,7 @@ MonoBehaviour:
     attackDuration: 0
     barragePrefabKey: 
   - attackName: Barrier
-    cooldown: 7.4
+    cooldown: 5.9
     damagePercent: 0
     damageType: 0
     repelBonusPercent: 0
@@ -1016,7 +931,7 @@ MonoBehaviour:
     attackDuration: 0
     barragePrefabKey: 
   - attackName: Pull
-    cooldown: 6.1
+    cooldown: 7.1
     damagePercent: 0
     damageType: 0
     repelBonusPercent: 0
@@ -1024,7 +939,7 @@ MonoBehaviour:
     hpBelowPercent: 0
     hpStrictlyBelow: 0
     hpAbovePercent: 0
-    requiresFlag: 
+    requiresFlag: EnvoyUndertowReady
     allowWithoutTarget: 0
     clearFlagOnFire: 0
     attackDuration: 0
@@ -1056,7 +971,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _barrierKey: Cage Envoy Barrier
   _fusionKey: Cage Envoy Fusion
-  _pullArt: {fileID: 4086239376226207331}
+  _riftSprite: {fileID: 21300000, guid: a4222d7c7bfe47158e61a491c6269b77, type: 3}
+  _waveSprite: {fileID: 21300000, guid: d8616b02a75d495c9b67974e0d236264, type: 3}
+  _waveDistortion: {fileID: 2100000, guid: 519b665b69cc6e84fbe0ea9616d319c9, type: 2}
   _collapseArt: {fileID: 5768913411879548566}
   _cageArt: {fileID: 6077365188103969393}
   _soulTrails:

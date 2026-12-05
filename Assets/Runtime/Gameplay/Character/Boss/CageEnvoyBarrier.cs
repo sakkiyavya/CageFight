@@ -9,6 +9,7 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
     private const float Speed = 6.2f;
     private const float PushDistance = 3.8f;
     internal static readonly Vector2 HalfSize = new Vector2(.54f, 2.4f);
+    private static readonly Vector2 DamageHalfSize = new Vector2(1.3f, 4f);
 
     private struct Track
     {
@@ -20,6 +21,7 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
     private readonly Dictionary<InterceptableFlight, Track> _tracks = new Dictionary<InterceptableFlight, Track>(64);
     private readonly HashSet<GameObject> _candidates = new HashSet<GameObject>();
     private readonly Dictionary<GameObjectProperty, int> _pushed = new Dictionary<GameObjectProperty, int>();
+    private readonly Dictionary<GameObjectProperty, int> _damaged = new Dictionary<GameObjectProperty, int>();
     private readonly List<GameObjectProperty> _engineers = new List<GameObjectProperty>(4);
     private BoxCollider2D _trigger;
     private SpriteRenderer _sprite;
@@ -38,8 +40,8 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
         _trigger.size = HalfSize * 2f;
         _sprite = GetComponentInChildren<SpriteRenderer>();
         Vector3 size = _sprite.sprite.bounds.size;
-        _sprite.transform.localScale = new Vector3(5.2f / size.x, 3.04f / size.y, 1f);
-        _sprite.transform.localPosition = Vector3.up * .75f;
+        _sprite.transform.localScale = new Vector3(3.7f / size.x, 5.45f / size.y, 1f);
+        _sprite.transform.localPosition = Vector3.up * 1.76f;
         _effects = new CageEnvoyVfx(transform, _sprite.sharedMaterial, _sprite.sortingLayerID, _sprite.sortingOrder + 1);
     }
 
@@ -52,6 +54,7 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
         _tracks.Clear();
         _flights.Clear();
         _pushed.Clear();
+        _damaged.Clear();
         _candidates.Clear();
         _engineers.Clear();
     }
@@ -83,10 +86,14 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
         bool reachedEdge = (Vector2)next == _previous && age > .06f && Time.deltaTime > 0f;
         transform.position = next;
         InterceptFlights(_previous, next);
-        PushUnits(_previous, next);
+        SweepUnits(_previous, next);
         _previous = next;
         float fade = Mathf.Clamp01((Duration - age) / .32f);
-        if (_sprite) _sprite.color = new Color(1f, 1f, 1f, fade * Mathf.Lerp(.55f, 1f, age / .15f));
+        if (_sprite)
+        {
+            float light = .89f + .08f * Mathf.Sin(age * 18f);
+            _sprite.color = new Color(light, .97f, 1f, fade * Mathf.Lerp(.55f, 1f, age / .15f));
+        }
         DrawEffect(next, age, fade);
         if (reachedEdge || age >= Duration) GameObjectPool.Instance.Release(gameObject);
     }
@@ -151,24 +158,35 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
         }
     }
 
-    private void PushUnits(Vector2 start, Vector2 end)
+    private void SweepUnits(Vector2 start, Vector2 end)
     {
-        Vector2 min = Vector2.Min(start, end) - HalfSize;
-        Vector2 max = Vector2.Max(start, end) + HalfSize;
-        CageEnvoyEncounter.CollectUnits(Owner.side, min, max, _candidates, _engineers);
+        Vector2 frontMin = Vector2.Min(start, end);
+        Vector2 frontMax = Vector2.Max(start, end);
+        CageEnvoyEncounter.CollectUnits(Owner.side, frontMin - DamageHalfSize, frontMax + DamageHalfSize,
+            _candidates, _engineers);
         foreach (var candidate in _candidates)
         {
             if (!CageEnvoyEncounter.TryGetHostile(Owner.side, candidate, out var victim)) continue;
             Vector2 position = victim.transform.position;
-            if (position.x < min.x || position.x > max.x || position.y < min.y || position.y > max.y) continue;
-            if (_pushed.TryGetValue(victim, out int spawn) && spawn == victim.SpawnVersion) continue;
+            int spawn = victim.SpawnVersion;
+            if (Inside(position, frontMin, frontMax, DamageHalfSize) &&
+                (!_damaged.TryGetValue(victim, out int damagedSpawn) || damagedSpawn != spawn))
+            {
+                _damaged[victim] = spawn;
+                CageEnvoyEncounter.Hit(Owner, victim, Mathf.Max(1, Mathf.RoundToInt(Owner.atk * .11f)), DamageType.magic);
+            }
+            if (victim.isDead || !Inside(position, frontMin, frontMax, HalfSize) ||
+                (_pushed.TryGetValue(victim, out int pushedSpawn) && pushedSpawn == spawn)) continue;
             Vector3 destination = victim.transform.position + Vector3.right * (_direction * PushDistance);
-            _pushed[victim] = victim.SpawnVersion;
+            _pushed[victim] = spawn;
             MarkImpact(victim.transform.position);
-            CageEnvoyEncounter.Hit(Owner, victim, Mathf.RoundToInt(Owner.atk * .72f), DamageType.normal);
-            if (!victim.isDead) CageEnvoyEncounter.TryMove(victim, destination, .33f);
+            CageEnvoyEncounter.TryMove(victim, destination, .33f);
         }
     }
+
+    private static bool Inside(Vector2 position, Vector2 min, Vector2 max, Vector2 radius) =>
+        position.x >= min.x - radius.x && position.x <= max.x + radius.x &&
+        position.y >= min.y - radius.y && position.y <= max.y + radius.y;
 
     private void MarkImpact(Vector2 position)
     {
@@ -180,16 +198,18 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
     private void DrawEffect(Vector2 position, float age, float fade)
     {
         _effects.Clear();
-        for (int i = 0; i < 18; i++)
+        var membrane = position + Vector2.up * 1.73f;
+        _effects.Orbit(membrane, new Vector2(.97f, 2.02f), age * 5.7f, 18, CageEnvoyVfx.Ice, .70f * fade, .084f);
+        _effects.Orbit(position, new Vector2(.55f, 2.28f), -age * 7.1f, 14, CageEnvoyVfx.Violet, .65f * fade, .082f);
+        _effects.Orbit(position, new Vector2(1.28f, 3.97f), age * 4.25f, 22, CageEnvoyVfx.Ice, .43f * fade, .061f);
+        for (int i = 0; i < 20; i++)
         {
             float drift = Mathf.Repeat(age * (1.18f + i % 3 * .43f) + i * .629f, 1f);
-            float lane = Mathf.Repeat(i * .483f, 1f) * 2f - 1f;
-            var head = position + new Vector2(_direction * (.52f - drift * 3.05f), lane * 1.8f + .55f * drift);
-            var trail = head + new Vector2(-_direction * (.30f + drift * .79f), -.10f * drift);
-            _effects.Stroke(head, trail, .065f + drift * .15f, CageEnvoyVfx.Dust, fade * (1f - drift) * .84f);
-            if (i % 3 == 0)
-                _effects.Stroke(head, head - new Vector2(_direction * .53f, -.12f), .055f,
-                    CageEnvoyVfx.Ice, fade * (1f - drift) * .73f);
+            float height = Mathf.Repeat(i * .483f + age * .27f, 1f) * 3.8f;
+            var head = position + new Vector2(_direction * (.52f - drift * 1.96f), height);
+            var trail = head + new Vector2(-_direction * (.26f + drift * .83f), -.31f * drift);
+            _effects.Stroke(head, trail, .041f + drift * .087f, i % 3 == 0 ? CageEnvoyVfx.White : CageEnvoyVfx.Ice,
+                fade * (1f - drift) * .89f);
         }
         for (int i = 0; i < _impactTimes.Length; i++)
             _effects.Burst(_impactCenters[i], Time.time - _impactTimes[i], .38f, new Vector2(1.24f, .91f),

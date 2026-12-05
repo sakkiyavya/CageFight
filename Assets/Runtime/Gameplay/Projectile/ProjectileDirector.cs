@@ -13,6 +13,7 @@ public class ProjectileDirector : InterceptableFlight
     private Vector3 moveDirection = Vector3.right;
     private bool hasSetDirection;
     private bool deflected;
+    private Vector3? firstAimPoint;
 
     protected void Awake()
     {
@@ -24,8 +25,11 @@ public class ProjectileDirector : InterceptableFlight
         base.OnEnable();
         hasSetDirection = false;
         deflected = false;
+        firstAimPoint = null;
         moveDirection = transform.right;
     }
+
+    internal void AimFirstStepAt(Vector3 point) => firstAimPoint = point;
 
     protected void Update()
     {
@@ -39,10 +43,10 @@ public class ProjectileDirector : InterceptableFlight
 
         if (!hasSetDirection)
         {
-            if (damageSource.target != null)
+            if (firstAimPoint.HasValue || damageSource.target != null)
             {
-                Vector3 direction =
-                    damageSource.target.transform.position + Vector3.up * targetHeight - transform.position;
+                Vector3 point = firstAimPoint ?? (damageSource.target.transform.position + Vector3.up * targetHeight);
+                Vector3 direction = point - transform.position;
 
                 if (direction.sqrMagnitude > 0.001f)
                     moveDirection = direction.normalized;
@@ -55,6 +59,7 @@ public class ProjectileDirector : InterceptableFlight
             }
 
             hasSetDirection = true;
+            firstAimPoint = null;
             transform.right = moveDirection;
         }
 
