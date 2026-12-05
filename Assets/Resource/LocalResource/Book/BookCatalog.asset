@@ -13,13 +13,15 @@ MonoBehaviour:
   m_Name: BookCatalog
   m_EditorClassIdentifier: 
   categories:
+  - magic
+  - buff
+  - en
+  - engineer
   - mouse
   - cat
   - chicken
   - goat
-  - magic
-  - en
-  - engineer
+  - summon
   raceOptions:
   - mouse
   - cat
@@ -471,6 +473,8 @@ MonoBehaviour:
     explainText: "\u4F7F\u547D\u4E2D\u7684\u6240\u6709\u5355\u4F4D\u83B7\u5F97\u4E00\u5C42\u201C\u6676\u5316\u201D\uFF083s\uFF09\u3002\u2014\u2014\n\u6B63\u5728\u7814\u7A76\u4F20\u9001\u67AA\u3002"
   - id: BabaDoctor Y-7
     cardKind: 0
+    enemyPerformance: Escort
+    theatreCaption: 三机轮射，残血转入抢修
     detailText: 
     statusPreview: {fileID: 0}
     displayName: "\u5DF4\u5DF4\u535A\u58EB Y-7"
@@ -493,6 +497,8 @@ MonoBehaviour:
       3 \u79D2\u7684\u575A\u6BC5\u3002"
   - id: Y-3
     cardKind: 0
+    enemyPerformance: Deployment
+    theatreCaption: 护航机空投量产步兵
     detailText: 
     statusPreview: {fileID: 0}
     displayName: Y-3
@@ -1042,7 +1048,7 @@ MonoBehaviour:
     detailText: "\u6301\u7EED\u9020\u6210\u76F4\u63A5\u4F24\u5BB3\uFF0C\u5B58\u7EED\u5C42\u6570\u8D8A\u591A\uFF0C\u6BCF\u6B21\u7ED3\u7B97\u7684\u603B\u4F24\u5BB3\u8D8A\u9AD8\u3002"
     statusPreview: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
     displayName: "\u521B\u4F24"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
     roleSprite: {fileID: 21300000, guid: cdf8c4ced4d5437b9872cf66ef2a5e8e, type: 3}
@@ -1063,7 +1069,7 @@ MonoBehaviour:
       3%\u3002"
     statusPreview: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
     displayName: "\u52C7\u6C14"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
     roleSprite: {fileID: 21300000, guid: 2424adb0011f4c08af71656328cba8c3, type: 3}
@@ -1106,7 +1112,7 @@ MonoBehaviour:
       10%\u3002"
     statusPreview: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
     displayName: "\u5438\u8840"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
     roleSprite: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
@@ -1150,7 +1156,7 @@ MonoBehaviour:
       1 \u70B9\uFF0C\u5E76\u62B5\u6321\u51FB\u9000\u3002"
     statusPreview: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
     displayName: "\u575A\u6BC5"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
     roleSprite: {fileID: 21300000, guid: 7d01b5a88f9341268da54476cecf33e2, type: 3}
@@ -1233,7 +1239,7 @@ MonoBehaviour:
     detailText: "\u81F4\u547D\u4F24\u89E6\u53D1\u65F6\u6062\u590D\u90E8\u5206\u751F\u547D\uFF0C\u968F\u540E\u751F\u547D\u6301\u7EED\u6D41\u5931\u3002"
     statusPreview: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
     displayName: "\u5984\u4E1A\u4E4B\u529B"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
     roleSprite: {fileID: 21300000, guid: 0d0b25a7c2d14e7b96235cec58304b48, type: 3}
@@ -1253,7 +1259,7 @@ MonoBehaviour:
     detailText: "\u964D\u4F4E\u79FB\u52A8\u901F\u5EA6\uFF0C\u53E0\u6EE1\u5341\u5C42\u65F6\u51BB\u7ED3\u76EE\u6807\u3002"
     statusPreview: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
     displayName: "\u5BD2\u51B7"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
     roleSprite: {fileID: 21300000, guid: 5c1883b7bf8d4bd8975242d4b75ed2c9, type: 3}
@@ -1273,7 +1279,7 @@ MonoBehaviour:
     detailText: "\u4F53\u578B\u548C\u6700\u5927\u751F\u547D\u589E\u52A0\uFF0C\u540C\u65F6\u83B7\u5F97\u6297\u51FB\u9000\u80FD\u529B\u3002"
     statusPreview: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
     displayName: "\u5DE8\u5316"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
     roleSprite: {fileID: 21300000, guid: 33d968a8751f4033b90273ad181da57d, type: 3}
@@ -1314,7 +1320,7 @@ MonoBehaviour:
     detailText: "\u63D0\u9AD8\u8F93\u51FA\u4F24\u5BB3\u548C\u66B4\u51FB\u6982\u7387\uFF0C\u540C\u65F6\u589E\u52A0\u81EA\u8EAB\u627F\u53D7\u7684\u4F24\u5BB3\u3002"
     statusPreview: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
     displayName: "\u6124\u6012"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
     roleSprite: {fileID: 21300000, guid: b0a1be09743e4a46a928ac97cb0a3492, type: 3}
@@ -1335,7 +1341,7 @@ MonoBehaviour:
       10 \u70B9\u3002"
     statusPreview: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
     displayName: "\u62A4\u7532"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
     roleSprite: {fileID: 21300000, guid: cb632ad9d44c439fb85a02587585ad98, type: 3}
@@ -1398,7 +1404,7 @@ MonoBehaviour:
       10 \u70B9\u56DE\u590D\u3002"
     statusPreview: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
     displayName: "\u653B\u51FB\u56DE\u8840"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
     roleSprite: {fileID: 21300000, guid: eed97d4de2c5476184dfe01581d49b06, type: 3}
@@ -1463,7 +1469,7 @@ MonoBehaviour:
       7%\u3002"
     statusPreview: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
     displayName: "\u6D53\u7F29"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
     roleSprite: {fileID: 21300000, guid: 4ad051d503744432ae85bbdb7ba53a85, type: 3}
@@ -1505,7 +1511,7 @@ MonoBehaviour:
       6%\u3002"
     statusPreview: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
     displayName: "\u72C2\u66B4"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
     roleSprite: {fileID: 21300000, guid: ee75b867930a4a6ba3370ac527394b63, type: 3}
@@ -1525,7 +1531,7 @@ MonoBehaviour:
     detailText: "\u5355\u4F4D\u505C\u6B62\u7D22\u654C\u548C\u653B\u51FB\uFF0C\u5411\u968F\u673A\u65B9\u5411\u9003\u8DD1\u3002"
     statusPreview: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
     displayName: "\u754F\u60E7"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
     roleSprite: {fileID: 21300000, guid: e38e2f1a8ee64613b0e1237b00811660, type: 3}
@@ -1545,7 +1551,7 @@ MonoBehaviour:
     detailText: "\u653B\u51FB\u53EF\u80FD\u843D\u7A7A\u3002\u672A\u547D\u4E2D\u65F6\uFF0C\u4F24\u5BB3\u548C\u51FB\u9000\u5747\u4E0D\u751F\u6548\u3002"
     statusPreview: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
     displayName: "\u76EE\u76F2"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
     roleSprite: {fileID: 21300000, guid: 9e1bfe55ceca400f8baf15ad48f0ab1c, type: 3}
@@ -1567,7 +1573,7 @@ MonoBehaviour:
       5%\u3002"
     statusPreview: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
     displayName: "\u7CBE\u51C6"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
     roleSprite: {fileID: 21300000, guid: 5dac6bd0883a4e349f9e98b156fbd4ae, type: 3}
@@ -1587,7 +1593,7 @@ MonoBehaviour:
     detailText: "\u79FB\u52A8\u901F\u5EA6\u51CF\u534A\uFF0C\u6301\u7EED\u671F\u95F4\u989D\u5916\u5177\u6709\u5EFA\u7B51\u7C7B\u578B\u3002"
     statusPreview: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
     displayName: "\u7ED3\u6676"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
     roleSprite: {fileID: 21300000, guid: 03440a92767648ec95f9516e9a88b406, type: 3}
@@ -1726,7 +1732,7 @@ MonoBehaviour:
       1 \u70B9\u3002"
     statusPreview: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
     displayName: "\u865A\u5047\u529B\u91CF"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
     roleSprite: {fileID: 21300000, guid: c26cfb1ebafb4b1c807cc2995ba408e0, type: 3}
@@ -1747,7 +1753,7 @@ MonoBehaviour:
       3%\u3002"
     statusPreview: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
     displayName: "\u865A\u9B47\u4E4B\u529B"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
     roleSprite: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
@@ -1788,7 +1794,7 @@ MonoBehaviour:
     detailText: "\u653B\u901F\u4E0E\u79FB\u901F\u4E0B\u964D\uFF0C\u66F4\u5BB9\u6613\u88AB\u51FB\u9000\uFF0C\u53D7\u5230\u7684\u6CBB\u7597\u51CF\u534A\u3002"
     statusPreview: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
     displayName: "\u91CD\u4F24"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
     roleSprite: {fileID: 21300000, guid: 03159789a4bf4917bf1d996234997c71, type: 3}
@@ -1808,7 +1814,7 @@ MonoBehaviour:
     detailText: "\u96F7\u66B4\u732B\u7ED3\u675F\u96F7\u9706\u6A21\u5F0F\u540E\u6682\u65F6\u65E0\u6CD5\u79FB\u52A8\u6216\u884C\u52A8\u3002"
     statusPreview: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
     displayName: "\u96F7\u66B4\u9EBB\u75F9"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
     roleSprite: {fileID: 21300000, guid: acc92b08177d477099337b5adb370c6f, type: 3}
@@ -1828,7 +1834,7 @@ MonoBehaviour:
     detailText: "\u6682\u65F6\u63D0\u9AD8\u6700\u5927\u751F\u547D\uFF0C\u5E76\u7ACB\u5373\u8865\u4E0A\u65B0\u589E\u7684\u751F\u547D\u503C\u3002"
     statusPreview: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
     displayName: "\u987B\u81FE\u4E4B\u70EC"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
     roleSprite: {fileID: 21300000, guid: f0cbc7a7d1c545749ebe74adec8095aa, type: 3}
@@ -1848,7 +1854,7 @@ MonoBehaviour:
     detailText: "\u964D\u4F4E\u653B\u51FB\u529B\uFF0C\u8D8A\u9760\u540E\u7684\u5C42\u6570\u63D0\u4F9B\u7684\u989D\u5916\u524A\u5F31\u8D8A\u5C11\u3002"
     statusPreview: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
     displayName: "\u9893\u5E9F"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
     roleSprite: {fileID: 21300000, guid: 5f23b0a11d8144858685b95321cf5cc1, type: 3}
@@ -1911,7 +1917,7 @@ MonoBehaviour:
       0.5 \u79D2\u3002"
     statusPreview: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
     displayName: "\u9EBB\u75F9"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
     roleSprite: {fileID: 21300000, guid: 6c5cd428077f40658868b99ef443f386, type: 3}
@@ -1932,7 +1938,7 @@ MonoBehaviour:
       10%\uFF0C\u540E\u7EED\u6BCF\u5C42\u7684\u589E\u91CF\u9012\u51CF\u3002"
     statusPreview: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
     displayName: "\u9ECF\u9ECF"
-    categoryId: magic
+    categoryId: buff
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
     roleSprite: {fileID: 21300000, guid: 18a06fead70a47b2a5d0f50304b8943c, type: 3}
@@ -1949,6 +1955,8 @@ MonoBehaviour:
     explainText: "\u524D\u5341\u5C42\u63D0\u4F9B\u6709\u6548\u51CF\u901F\u3002"
   - id: Family follow
     cardKind: 0
+    enemyPerformance: Grapple
+    theatreCaption: 第三次接触，灵手拖回目标
     detailText: 
     statusPreview: {fileID: 0}
     displayName: "\u5BB6\u65CF\u8DDF\u968F"
@@ -1970,6 +1978,8 @@ MonoBehaviour:
       1.8 \u683C\u3002"
   - id: Mass-produce mouse
     cardKind: 0
+    enemyPerformance: March
+    theatreCaption: 成批推进，近距离齐射
     detailText: 
     statusPreview: {fileID: 0}
     displayName: "\u91CF\u4EA7\u578B\u611A\u9F20"
@@ -1990,6 +2000,8 @@ MonoBehaviour:
     explainText: "\u91CF\u4EA7\u6B65\u5175\uFF0C\u6210\u6279\u51FA\u573A\uFF0C\u9760\u8FD1\u76EE\u6807\u540E\u53D1\u5C04\u77ED\u7A0B\u5F39\u5E55\u3002"
   - id: BabaDoctor Believer
     cardKind: 0
+    enemyPerformance: Volley
+    theatreCaption: 抵近敌阵，短程压制
     detailText: 
     statusPreview: {fileID: 0}
     displayName: "\u5DF4\u5DF4\u4FE1\u4F17"
@@ -2011,6 +2023,8 @@ MonoBehaviour:
       2 \u7EA7\u53EF\u4EE5\u8BAD\u7EC3\u3002"
   - id: Eternal follow
     cardKind: 0
+    enemyPerformance: Spectre
+    theatreCaption: 倒下化为幽灵，再度凝形
     detailText: 
     statusPreview: {fileID: 0}
     displayName: "\u6C38\u6052\u8DDF\u968F"
@@ -2033,8 +2047,7 @@ MonoBehaviour:
       \u79D2\u5185\u9010\u6B65\u6062\u590D\u751F\u547D\u548C\u5916\u5F62\uFF0C\u518D\u56DE\u5230\u6218\u6597\u3002"
   - id: engineer.Omniscient
     cardKind: 3
-    detailText: "\u89C6\u91CE\u8DDD\u79BB  6\n\u79FB\u52A8\u901F\u5EA6  4.25\n\u751F\u547D 
-      \u8F83\u4F4E\n\u65BD\u6CD5\u8DDD\u79BB  120%\n\u4E13\u5C5E\u6CD5\u672F  \u661F\u76D8\u88C1\u5149"
+    detailText: "视野距离  6\n移动速度  4.25\n生命 较低\n施法距离  120%\n专属法术  赫铎恩 · 赤炉法阵"
     statusPreview: {fileID: 0}
     displayName: "\u5168\u77E5\u8005"
     categoryId: engineer
@@ -2051,11 +2064,10 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u89C6\u91CE 6\uFF0C\u80FD\u4ECE\u540E\u6392\u770B\u5F97\u66F4\u8FDC\u3002\n\u661F\u76D8\u88C1\u5149\u80FD\u91CD\u51FB\u8FDC\u5904\u843D\u70B9\u9644\u8FD1\u7684\u654C\u4EBA\u3002"
+    explainText: "从后排布下赤炉法阵。阵内双方兵种化为黑红剪影，逐秒积累愤怒。"
   - id: engineer.Bababoyi
     cardKind: 3
-    detailText: "\u89C6\u91CE\u8DDD\u79BB  4.8\n\u79FB\u52A8\u901F\u5EA6  4\n\u751F\u547D 
-      \u8F83\u9AD8\n\u65BD\u6CD5\u8DDD\u79BB  90%\n\u4E13\u5C5E\u6CD5\u672F  \u843D\u94C6\u91CD\u9524"
+    detailText: "视野距离  4.8\n移动速度  4\n生命 较高\n施法距离  90%\n专属法术  魔能引力钻"
     statusPreview: {fileID: 0}
     displayName: "\u5DF4\u5DF4\u535A\u4F0A"
     categoryId: engineer
@@ -2072,11 +2084,10 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u89C6\u91CE 4.8\uFF0C\u91CD\u7532\u6297\u51FB\u9000\u3002\n\u94C6\u9489\u6301\u7EED\u538B\u5236\uFF0C\u843D\u94C6\u91CD\u9524\u80FD\u9707\u5F00\u654C\u7FA4\u3002"
+    explainText: "重甲抗击退。引力钻会反复把敌人拉向中心，损毁或到期时引爆。"
   - id: engineer.Broom cat
     cardKind: 3
-    detailText: "\u89C6\u91CE\u8DDD\u79BB  5.4\n\u79FB\u52A8\u901F\u5EA6  5.6\n\u751F\u547D 
-      \u8F83\u4F4E\n\u65BD\u6CD5\u8DDD\u79BB  150%\n\u4E13\u5C5E\u6CD5\u672F  \u987A\u98CE\u75BE\u884C\u9635"
+    detailText: "视野距离  5.4\n移动速度  5.6\n生命 较低\n施法距离  150%\n专属法术  顺风疾行阵"
     statusPreview: {fileID: 0}
     displayName: "\u626B\u5E1A\u732B"
     categoryId: engineer
@@ -2093,11 +2104,10 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u89C6\u91CE 5.4\uFF0C\u79FB\u901F\u6700\u5FEB\u3001\u65BD\u6CD5\u6700\u8FDC\u3002\n\u98CE\u5203\u7A7F\u654C\uFF0C\u987A\u98CE\u75BE\u884C\u9635\u4E3A\u53CB\u519B\u52A0\u901F\u3002"
+    explainText: "扫帚猫移动迅速、施法距离远。友军踏进顺风疾行阵获得狂暴，离阵后失效。"
   - id: engineer.Kende
     cardKind: 3
-    detailText: "\u89C6\u91CE\u8DDD\u79BB  5.2\n\u79FB\u52A8\u901F\u5EA6  4.6\n\u751F\u547D 
-      \u4E00\u822C\n\u65BD\u6CD5\u8DDD\u79BB  110%\n\u4E13\u5C5E\u6CD5\u672F  \u7FFB\u7089\u7130\u6F6E"
+    detailText: "视野距离  5.2\n移动速度  4.6\n生命 一般\n施法距离  110%\n专属法术  喀洛弥 · 倒冠法阵"
     statusPreview: {fileID: 0}
     displayName: "\u80AF\u5FB7"
     categoryId: engineer
@@ -2114,7 +2124,7 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u89C6\u91CE 5.2\uFF0C\u9002\u5408\u4E2D\u8DDD\u79BB\u538B\u9635\u3002\n\u7FFB\u7089\u7130\u6F6E\u8FDE\u55B7\u4E24\u80A1\u706B\u6D6A\uFF0C\u70E7\u4F24\u805A\u96C6\u7684\u654C\u4EBA\u3002"
+    explainText: "倒冠法阵扰乱敌方兵种，让它们的攻击更容易落空，命中时伤害也会波动。"
   - id: engineer.Goat Professor
     cardKind: 3
     detailText: "\u89C6\u91CE\u8DDD\u79BB  4.6\n\u79FB\u52A8\u901F\u5EA6  5.1\n\u751F\u547D 
@@ -2160,6 +2170,8 @@ MonoBehaviour:
       2.8 \u683C\u5185\u7EF4\u4FEE\u5EFA\u7B51\u3002"
   - id: Great Dark Mage
     cardKind: 0
+    enemyPerformance: Clock
+    theatreCaption: 钟阵停时，黑闪贯穿
     detailText: 
     statusPreview: {fileID: 0}
     displayName: "\u9ED1\u6697\u5927\u6CD5\u5E08"
@@ -2182,6 +2194,8 @@ MonoBehaviour:
       10 \u79D2\u4EEA\u5F0F\u53EC\u56DE\u7ED3\u754C\u517D\uFF0C\u4EEA\u5F0F\u671F\u95F4\u514D\u75AB\u51CF\u76CA\u3002"
   - id: Dark Magic Beast
     cardKind: 0
+    enemyPerformance: Barrier
+    theatreCaption: 浮游截击，替大法师承伤
     detailText: 
     statusPreview: {fileID: 0}
     displayName: "\u9ED1\u6697\u7ED3\u754C\u517D"
@@ -2250,7 +2264,7 @@ MonoBehaviour:
     detailText: 
     statusPreview: {fileID: 0}
     displayName: "\u9ED1\u6CD5\u5996"
-    categoryId: en
+    categoryId: summon
     raceId: cat
     avatarSprite: {fileID: -7914016362869612984, guid: 0bfc34df628bb1445a54cae2ea912a94, type: 3}
     roleSprite: {fileID: -7914016362869612984, guid: 0bfc34df628bb1445a54cae2ea912a94, type: 3}

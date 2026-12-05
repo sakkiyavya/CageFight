@@ -114,7 +114,11 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         {
             _nextSceneScanTime = Time.unscaledTime + 1f;
             BindUserInfo();
-            if (_shopVisible) RefreshRecruitment();
+            if (_shopVisible)
+            {
+                SyncEngineerShopList();
+                RefreshRecruitment();
+            }
         }
     }
 
@@ -412,40 +416,149 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         RefreshGiftPacks();
     }
 
-    // Matches the authored Engineers controller order in EngineerShopPage.
-    private static readonly string[] EngineerShopIds =
-        { "Bababoyi", "Broom cat", "Kende", "mouse_engineer_1", "Omniscient" };
-
-    private GComponent _engineerShop;
-    private Controller _engineerSelection;
-    private GButton _engineerUnlock;
-    private GTextField _engineerPrice;
+    private GComponent _engineerShop, _engineerList;
+    private GButton _engineerUnlock, _selectedEngineerButton;
+    private GTextField _engineerPrice, _engineerScrollHint;
     private GObject _engineerCurrency;
+    private EngineerDefinition _previewEngineer;
+    private IReadOnlyList<EngineerDefinition> _engineerDefinitions;
+    private int _engineerCount;
 
     private void BindEngineerShop()
     {
         var tabs = _shopShell?.GetChild("HomeTabBar")?.asCom;
         _engineerShop = tabs?.GetChild("EngineerShopPage")?.asCom;
         if (_engineerShop == null) return;
-        var catalog = FairyGuiMenuServices.Ensure().Data?.bookCatalog;
-        for (int i = 0; catalog && i < EngineerShopIds.Length; i++)
+
+        // Use the shop's published vertical touch-scroll catalog with engineer rows.
+        _engineerList = UIPackage.CreateObject(PackageName, "EngineerWeaponCatalog").asCom;
+        _engineerList.RemoveChildren(0, -1, true);
+        _engineerList.name = "EngineerCatalog";
+        var first = _engineerShop.GetChild("Engineer0");
+        var pages = _engineerShop.GetController("Engineers");
+        var last = _engineerShop.GetChild("Engineer" + (pages.pageCount - 1));
+        float bottom = last.y + last.height;
+        _engineerList.SetXY(first.x, first.y);
+        _engineerList.SetSize(first.width, bottom - first.y);
+        _engineerShop.AddChild(_engineerList);
+
+        // Keep the first detail layout as the preview for whichever engineer is selected.
+        pages.selectedIndex = 0;
+        for (int i = 0; i < pages.pageCount; i++)
         {
-            string description = catalog.GetEngineerDescription(EngineerShopIds[i]);
-            if (string.IsNullOrWhiteSpace(description)) continue;
-            if (_engineerShop.GetChild("Role" + i) is GTextField role) role.text = "工程师特点";
-            if (_engineerShop.GetChild("Ability" + i) is GTextField ability)
-            {
-                ability.autoSize = AutoSizeType.Shrink;
-                ability.text = description;
-            }
+            _engineerShop.GetChild("Engineer" + i).visible = false;
+            _engineerShop.GetChild("Portrait" + i).visible = false;
+            _engineerShop.GetChild("EngineerLabel" + i).visible = false;
         }
-        _engineerSelection = _engineerShop.GetController("Engineers");
-        _engineerUnlock = _engineerShop.GetChild("UnlockEngineer")?.asButton;
-        _engineerPrice = _engineerShop.GetChild("Price")?.asTextField;
+        var hint = tabs.GetChild("EngineerWeaponShopPage")?.asCom?.GetChild("ScrollHint")?.asTextField;
+        if (hint != null)
+        {
+            _engineerScrollHint = AddShopLabel(_engineerShop, hint, hint.text);
+            _engineerScrollHint.SetSize(first.width, hint.height);
+            _engineerScrollHint.SetXY(first.x, bottom - hint.height);
+            _engineerScrollHint.visible = false;
+        }
+
+        _engineerUnlock = _engineerShop.GetChild("UnlockEngineer").asButton;
+        _engineerPrice = _engineerShop.GetChild("Price").asTextField;
         _engineerCurrency = _engineerShop.GetChild("PriceIcon");
-        _engineerSelection?.onChanged.Add(RefreshEngineerShop);
-        _engineerUnlock?.onClick.Add(ConfirmEngineerPurchase);
+        _engineerUnlock.onClick.Add(ConfirmEngineerPurchase);
+        SyncEngineerShopList();
         RefreshEngineerShop();
+    }
+
+    private void SyncEngineerShopList()
+    {
+        var resources = ResourceManager.Instance;
+        if (_engineerList == null || !resources) return;
+        var definitions = resources.EngineerDefinitions;
+        if (ReferenceEquals(definitions, _engineerDefinitions) && definitions.Count == _engineerCount) return;
+        _engineerDefinitions = definitions;
+        _engineerCount = definitions.Count;
+        string selectedId = _previewEngineer ? _previewEngineer.Id : null;
+        _selectedEngineerButton = null;
+        _previewEngineer = null;
+        _engineerList.RemoveChildren(0, -1, true);
+
+        var first = _engineerShop.GetChild("Engineer0");
+        var portrait = _engineerShop.GetChild("Portrait0");
+        var label = _engineerShop.GetChild("EngineerLabel0").asTextField;
+        float step = _engineerShop.GetChild("Engineer1").y - first.y;
+        GButton selection = null;
+        foreach (var definition in definitions)
+        {
+            if (!definition || string.IsNullOrWhiteSpace(definition.Id)) continue;
+            var row = UIPackage.CreateObject(PackageName, "EngineerShopChoice").asButton;
+            row.name = definition.Id;
+            row.data = definition;
+            row.y = _engineerList.numChildren * step;
+            _engineerList.AddChild(row);
+            var (name, artIndex) = FairyGuiEngineerRoster.Presentation(definition);
+            var icon = AddShopArt(row, portrait.x - first.x, portrait.y - first.y, portrait.width, portrait.height);
+            icon.name = "Portrait";
+            BindEngineerArt(icon, definition, artIndex, true);
+            AddShopLabel(row, label, name).SetXY(label.x - first.x, label.y - first.y);
+            row.onClick.Add(() => SelectShopEngineer(row));
+            if (selection == null || definition.Id == selectedId) selection = row;
+        }
+        if (_engineerScrollHint != null)
+        {
+            float fullHeight = _engineerScrollHint.y + _engineerScrollHint.height - first.y;
+            float contentHeight = (_engineerList.numChildren - 1) * step + first.height;
+            _engineerScrollHint.visible = contentHeight > fullHeight;
+            _engineerList.height = fullHeight - (_engineerScrollHint.visible ? _engineerScrollHint.height : 0);
+        }
+        _engineerList.EnsureBoundsCorrect();
+        if (selection != null)
+        {
+            SelectShopEngineer(selection);
+            _engineerList.scrollPane.ScrollToView(selection);
+        }
+        else RefreshEngineerShop();
+    }
+
+    private void SelectShopEngineer(GButton row)
+    {
+        if (_selectedEngineerButton != null) _selectedEngineerButton.selected = false;
+        _selectedEngineerButton = row;
+        row.selected = true;
+        _previewEngineer = (EngineerDefinition)row.data;
+        var (name, artIndex) = FairyGuiEngineerRoster.Presentation(_previewEngineer);
+        _engineerShop.GetChild("Name0").text = name;
+        _engineerShop.GetChild("Role0").text = "工程师特点";
+        var ability = _engineerShop.GetChild("Ability0").asTextField;
+        ability.autoSize = AutoSizeType.Shrink;
+        string description = FairyGuiMenuServices.Ensure().Data?.bookCatalog?.GetEngineerDescription(_previewEngineer.Id);
+        if (string.IsNullOrWhiteSpace(description) &&
+            ResourceManager.Instance.TryGetSpell(_previewEngineer.InnateSpellId, out var spell))
+            description = spell.Description;
+        ability.text = description ?? string.Empty;
+        BindEngineerArt(_engineerShop.GetChild("Character0").asLoader, _previewEngineer, artIndex, false);
+        RefreshEngineerShop();
+    }
+
+    private void BindEngineerArt(GLoader loader, EngineerDefinition definition, int artIndex, bool portrait)
+    {
+        if (artIndex > 0)
+        {
+            loader.data = null;
+            loader.url = FairyGuiEngineerRoster.ArtPrefix + (portrait ? artIndex + 1 : artIndex).ToString("D3");
+            return;
+        }
+        string key = portrait ? definition.PortraitFrameKey : definition.IconKey;
+        if (string.IsNullOrEmpty(key)) key = portrait ? definition.IconKey : definition.PortraitFrameKey;
+        loader.data = key;
+        var resources = ResourceManager.Instance;
+        loader.texture = ShopSpriteTexture(resources.GetSprite(key));
+        if (!string.IsNullOrEmpty(key)) StartCoroutine(LoadEngineerArt(resources, loader, key));
+    }
+
+    private System.Collections.IEnumerator LoadEngineerArt(ResourceManager resources, GLoader loader, string key)
+    {
+        yield return resources.LoadPresentationSprite(key);
+        // A late download must not overwrite a more recent selection.
+        if (resources && !loader.isDisposed && Equals(loader.data, key))
+            loader.texture = ShopSpriteTexture(resources.GetSprite(key));
     }
 
     private static bool EngineerIsAvailable(UserGlobalInfo user, string engineerId)
@@ -457,22 +570,25 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             string.Equals(starter, engineerId, StringComparison.Ordinal);
     }
 
-    private bool TryGetEngineerOffer(out ShopProductDefinition product, out int index)
+    private bool TryGetEngineerOffer(out ShopProductDefinition product)
     {
         product = null;
-        index = _engineerSelection?.selectedIndex ?? -1;
-        return index >= 0 && index < EngineerShopIds.Length &&
-            ShopProductCatalog.TryGetProduct("engineer/" + EngineerShopIds[index], out product);
+        return _previewEngineer && ShopProductCatalog.TryGetProduct("engineer/" + _previewEngineer.Id, out product);
     }
 
     private void RefreshEngineerShop()
     {
         if (_engineerUnlock == null) return;
 
+        bool hasSelection = _previewEngineer != null;
+        _engineerShop.GetChild("Character0").visible = hasSelection;
+        _engineerShop.GetChild("Name0").visible = hasSelection;
+        _engineerShop.GetChild("Role0").visible = hasSelection;
+        _engineerShop.GetChild("Ability0").visible = hasSelection;
+        _engineerUnlock.visible = hasSelection;
         var user = UserGlobalInfo.Instance;
-        bool listed = TryGetEngineerOffer(out var product, out int index);
-        bool available = index >= 0 && index < EngineerShopIds.Length &&
-            EngineerIsAvailable(user, EngineerShopIds[index]);
+        bool listed = TryGetEngineerOffer(out var product);
+        bool available = _previewEngineer && EngineerIsAvailable(user, _previewEngineer.Id);
         bool forSale = listed && !available;
         _engineerUnlock.title = available ? "已拥有" : listed ? "解锁工程师" : "暂未上架";
         _engineerUnlock.touchable = forSale && user != null;
@@ -488,11 +604,11 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private void ConfirmEngineerPurchase()
     {
         var user = UserGlobalInfo.Instance;
-        if (user == null || !TryGetEngineerOffer(out var product, out int index) ||
+        if (user == null || !TryGetEngineerOffer(out var product) ||
             EngineerIsAvailable(user, product.contentId)) return;
 
-        string title = _engineerShop.GetChild("Name" + index)?.text ?? product.contentId;
-        var portrait = (_engineerShop.GetChild("Portrait" + index) as GLoader)?.texture;
+        string title = _engineerShop.GetChild("Name0").text;
+        var portrait = _selectedEngineerButton.GetChild("Portrait").asLoader.texture;
         bool affordable = user.DiamondCount >= product.diamondPrice;
         ShopSecondaryDialogs.Confirm(this, affordable ? "解锁工程师" : "钻石不足", title, () =>
         {
@@ -585,21 +701,21 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             catalog.AddChild(button);
             var icon = new NTexture(art) { destroyMethod = DestroyMethod.None };
             _extraWeaponIcons.Add(index, icon);
-            AddWeaponShopArt(catalog, button.x + 25f, button.y + 7f, 118f, 66f).texture = icon;
-            var label = AddWeaponShopLabel(catalog, catalog.GetChild("Label9")?.asTextField, name);
+            AddShopArt(catalog, button.x + 25f, button.y + 7f, 118f, 66f).texture = icon;
+            var label = AddShopLabel(catalog, catalog.GetChild("Label9")?.asTextField, name);
             label?.SetXY(button.x + 5f, button.y + 75f);
         }
         if (_extraWeaponIcons.Count == 0) return;
         catalog.EnsureBoundsCorrect();
         _extraWeaponPreview = new GComponent { name = "ExtraWeaponPreview", touchable = false };
         page.AddChild(_extraWeaponPreview);
-        _extraWeaponArt = AddWeaponShopArt(_extraWeaponPreview, 401f, 28f, 390f, 372f);
-        _extraWeaponName = AddWeaponShopLabel(_extraWeaponPreview, page.GetChild("Name9")?.asTextField, "");
-        AddWeaponShopLabel(_extraWeaponPreview, page.GetChild("Type9")?.asTextField, "通用武器");
-        _extraWeaponDescription = AddWeaponShopLabel(_extraWeaponPreview, page.GetChild("Description9")?.asTextField, "");
+        _extraWeaponArt = AddShopArt(_extraWeaponPreview, 401f, 28f, 390f, 372f);
+        _extraWeaponName = AddShopLabel(_extraWeaponPreview, page.GetChild("Name9")?.asTextField, "");
+        AddShopLabel(_extraWeaponPreview, page.GetChild("Type9")?.asTextField, "通用武器");
+        _extraWeaponDescription = AddShopLabel(_extraWeaponPreview, page.GetChild("Description9")?.asTextField, "");
     }
 
-    private static GLoader AddWeaponShopArt(GComponent parent, float x, float y, float width, float height)
+    private static GLoader AddShopArt(GComponent parent, float x, float y, float width, float height)
     {
         var loader = new GLoader
         {
@@ -612,7 +728,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         return loader;
     }
 
-    private static GTextField AddWeaponShopLabel(GComponent parent, GTextField template, string label)
+    private static GTextField AddShopLabel(GComponent parent, GTextField template, string label)
     {
         if (template == null) return null;
         var text = new GTextField

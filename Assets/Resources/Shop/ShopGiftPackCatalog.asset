@@ -57,20 +57,21 @@ MonoBehaviour:
     requiredChapterId: 1
     requiredStageId: 5
     requiredStageNumber: 5
-  - visible: 0
-    title: "\u732B\u54AA\u6697\u9ED1\u5305"
+  - visible: 1
+    title: "\u9F20\u9F20\u6697\u9ED1\u5305"
     description: 
-    artwork: 4
+    artwork: 2
     image: {fileID: 0}
     rowId: 
     payment: 2
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
-    productIds: []
+    productIds:
+    - troop/huge_monster
     weaponIndices: 
-    goldBars: 100
-    diamonds: 0
+    goldBars: 500
+    diamonds: 100
     unlockCondition: 2
     requiredVideoCount: 1
     requiredChapterId: 1
@@ -111,6 +112,44 @@ MonoBehaviour:
     diamonds: 25
     unlockCondition: 0
     requiredVideoCount: 1
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
+  - visible: 1
+    title: "\u5C0F\u91D1\u5E93"
+    description: 
+    artwork: 1
+    image: {fileID: 0}
+    rowId: 
+    payment: 2
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds: []
+    weaponIndices: 
+    goldBars: 1000
+    diamonds: 200
+    unlockCondition: 2
+    requiredVideoCount: 1
+    requiredChapterId: 1
+    requiredStageId: 20
+    requiredStageNumber: 20
+  - visible: 1
+    title: "\u6B66\u5668\u793C\u5305"
+    description: 
+    artwork: 9
+    image: {fileID: 0}
+    rowId: video
+    payment: 2
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds: []
+    weaponIndices: 0b000000
+    goldBars: 0
+    diamonds: 0
+    unlockCondition: 1
+    requiredVideoCount: 3
     requiredChapterId: 0
     requiredStageId: 0
     requiredStageNumber: 0

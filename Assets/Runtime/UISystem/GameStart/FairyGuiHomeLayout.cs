@@ -61,7 +61,7 @@ internal sealed class FairyGuiHomeLayout
 
         void Panel(params string[] names) => panels.Add(new PanelLayout(view, names));
         Panel("SettingsPage", "CloseSettings", "ReturnSettings", "OpenHelpButton");
-        Panel("BookPage", "CloseBook");
+        Panel("BookPage");
         Panel("MinePage", "CloseMine");
         Panel("UpgradePage", "MagicUpgradePage", "ReturnMagicUpgradeAction0", "ReturnMagicUpgradeAction4");
         Panel("DailyLoginPage", "CloseDailyLogin");

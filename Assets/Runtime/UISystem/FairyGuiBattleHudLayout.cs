@@ -735,21 +735,6 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         book = panel;
         bookPresenter = presenter;
         var close = book.GetChild("CloseButton");
-        if (close == null)
-        {
-            close = UIPackage.CreateObjectFromURL("ui://cgpanl01bp0_a20");
-            if (close == null)
-            {
-                book.Dispose();
-                book = null;
-                bookPresenter = null;
-                return;
-            }
-            close.name = "CloseButton";
-            close.SetXY(1058, 110);
-            book.AddChild(close);
-        }
-        if (close is GButton button) button.relatedController = null;
         close.onClick.Add(() => FairyGuiMotion.Close(book, CloseBook));
         FairyGuiMotion.Install(book);
         bookModal = new GComponent { name = "BattleBook", opaque = true, sortingOrder = 9999 };

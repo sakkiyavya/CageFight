@@ -197,9 +197,10 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         if (!CanRequestDouble)
             return;
 
-        string placement = RewardedAdSettings.Resolve(adUnitId);
-        if (string.IsNullOrWhiteSpace(placement))
-            placement = RewardedAdSettings.Resolve(FairyGuiMenuServices.Ensure().Data?.victoryRewardAdUnitId);
+        string entryId = RewardedAdSettings.Current?.victoryAdUnitId;
+        if (string.IsNullOrWhiteSpace(entryId))
+            entryId = string.IsNullOrWhiteSpace(adUnitId) ? FairyGuiMenuServices.Ensure().Data?.victoryRewardAdUnitId : adUnitId;
+        string placement = RewardedAdSettings.Resolve(entryId);
         if (string.IsNullOrWhiteSpace(placement))
         {
             _adRetryCaption = "暂不可用";

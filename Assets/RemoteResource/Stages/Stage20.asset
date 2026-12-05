@@ -113,8 +113,14 @@ MonoBehaviour:
     - troop: {fileID: 11400000, guid: 7a374a17331a45a59ffac658c78ddb0a, type: 2}
       unlockTime: 0
       preferred: 0
+    - troop: {fileID: 11400000, guid: e79511e1415fcd04fa348f6e0e1d47c9, type: 2}
+      unlockTime: 30
+      preferred: 1
     - troop: {fileID: 11400000, guid: 9a5565c4ccee416dbdafdcd4f484d0e7, type: 2}
       unlockTime: 55
+      preferred: 1
+    - troop: {fileID: 11400000, guid: 355898652cc8a0f4cbf621fb8c502529, type: 2}
+      unlockTime: 85
       preferred: 1
     - troop: {fileID: 11400000, guid: ada45bfd0eb84bbebbe18b8d615e751b, type: 2}
       unlockTime: 111

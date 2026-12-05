@@ -41,6 +41,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - fgui_MenuPanels
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 19cb5ec0e0534dd1a3a54559a1241cdc
+    m_Address: Assets/FairyGUI/MenuPanels_atlas0_2.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_MenuPanels
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 609384c25ffb0884db279fc7a30c10bb
     m_Address: Assets/FairyGUI/Shop_fui.bytes
     m_ReadOnly: 0
@@ -82,6 +88,654 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - fgui_MenuPanels
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 752d55a225e148be9f13e5c423fde7ef
+    m_Address: Assets/FairyGUI/BookMotionB39_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionB39
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 811993503624441581051448d09876c7
+    m_Address: Assets/FairyGUI/BookMotionB39_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionB39
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 56bb09b3a632428cb73b8132039033a1
+    m_Address: Assets/FairyGUI/BookMotionBabaDoctorBeliever_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBabaDoctorBeliever
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 32cb3f169e4b42e7971b6c745fdefe56
+    m_Address: Assets/FairyGUI/BookMotionBabaDoctorBeliever_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBabaDoctorBeliever
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7d74be79789a4929b783d1b0e441b57e
+    m_Address: Assets/FairyGUI/BookMotionBabaDoctorC1_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBabaDoctorC1
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f96f5e8f71e4473ebdb808e1b5a2f868
+    m_Address: Assets/FairyGUI/BookMotionBabaDoctorC1_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBabaDoctorC1
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6821eb85a2243feb194b18ba2caefb3
+    m_Address: Assets/FairyGUI/BookMotionBabaDoctorY7_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBabaDoctorY7
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eefe1caae06c4dfc99b3eacb233deac4
+    m_Address: Assets/FairyGUI/BookMotionBabaDoctorY7_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBabaDoctorY7
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ebe5e0e2fcda44f3b0ef914ee55b7f90
+    m_Address: Assets/FairyGUI/BookMotionBoardfriend_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBoardfriend
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6d335c159a4945bfb05a53ff9a9d0328
+    m_Address: Assets/FairyGUI/BookMotionBoardfriend_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBoardfriend
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e402e1fbff474b1492a21ab618b351a5
+    m_Address: Assets/FairyGUI/BookMotionBOOMbro_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBOOMbro
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e23fbcff90974bfebe22565a193eb63f
+    m_Address: Assets/FairyGUI/BookMotionBOOMbro_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBOOMbro
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d8eb8f2a07134d2297cfe382443c81c3
+    m_Address: Assets/FairyGUI/BookMotionBoulder_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBoulder
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6a3fd80eae5441dc99b0724fc38c91a6
+    m_Address: Assets/FairyGUI/BookMotionBoulder_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionBoulder
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8156844edcc142f48c4036cfbecd8e06
+    m_Address: Assets/FairyGUI/BookMotionCataddict_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCataddict
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8b88c54df22147afb44fa2b572ce603e
+    m_Address: Assets/FairyGUI/BookMotionCataddict_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCataddict
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b73814406ebe4b7c90930ff59ec8302c
+    m_Address: Assets/FairyGUI/BookMotionCatapprentice_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatapprentice
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e6dee2e8d70545b8b5d922b159d3ce00
+    m_Address: Assets/FairyGUI/BookMotionCatapprentice_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatapprentice
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e3d927cc8d8f469e967c9e7310fdd7f9
+    m_Address: Assets/FairyGUI/BookMotionCatBonze_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatBonze
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: db5438fe1075495689a5d33c64b82ba8
+    m_Address: Assets/FairyGUI/BookMotionCatBonze_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatBonze
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 345ba7ade6d647b58ddc265077ba2336
+    m_Address: Assets/FairyGUI/BookMotionCatdad_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatdad
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1d2d8d0080264778ac892fb9474cb2c6
+    m_Address: Assets/FairyGUI/BookMotionCatdad_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatdad
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8c4f7b197a834503bae3d271fb23d8d3
+    m_Address: Assets/FairyGUI/BookMotionCatKnight_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatKnight
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ea4024ccc70c4ddfb99e18e0831f9963
+    m_Address: Assets/FairyGUI/BookMotionCatKnight_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatKnight
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3713973c80744718b8eeb497617538f6
+    m_Address: Assets/FairyGUI/BookMotionCatMix_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatMix
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b0880d512f89466a8806b548cba23dd3
+    m_Address: Assets/FairyGUI/BookMotionCatMix_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatMix
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aad335c68ece41928f931d08cf80d681
+    m_Address: Assets/FairyGUI/BookMotionCatMom_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatMom
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9dbb8ba428014e03a0df108e64897954
+    m_Address: Assets/FairyGUI/BookMotionCatMom_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatMom
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 269b8a3e87cf42e29a835e135d42ed5a
+    m_Address: Assets/FairyGUI/BookMotionCatson_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatson
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d539771b8ab9473fb0ef7f34924bda2b
+    m_Address: Assets/FairyGUI/BookMotionCatson_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionCatson
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 345cba34c56e434a8c8fefc516b13589
+    m_Address: Assets/FairyGUI/BookMotionChampionship_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionChampionship
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f79299bd089c4af5a667d05392bccef1
+    m_Address: Assets/FairyGUI/BookMotionChampionship_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionChampionship
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 12080cd3d30d4c189b2dd703f2de0464
+    m_Address: Assets/FairyGUI/BookMotionConnectMaster_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionConnectMaster
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5d2ba6d933ec4c87ac8c6dd2889a7b80
+    m_Address: Assets/FairyGUI/BookMotionConnectMaster_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionConnectMaster
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bea1063d70e84e5c8eab052d00172526
+    m_Address: Assets/FairyGUI/BookMotionDambass_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionDambass
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e6f47c7c54a44831bb7c4163f5b5d352
+    m_Address: Assets/FairyGUI/BookMotionDambass_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionDambass
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5622329049674bb18ae6ff7872a004a4
+    m_Address: Assets/FairyGUI/BookMotionDarkcat_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionDarkcat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 52177bf690614a7088faf2e6378d67ce
+    m_Address: Assets/FairyGUI/BookMotionDarkcat_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionDarkcat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3429c1621c334c1493fc832af346134d
+    m_Address: Assets/FairyGUI/BookMotionDarkMagicBeast_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionDarkMagicBeast
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 93ea0ddf25e14b53bb4a0df10a8623d4
+    m_Address: Assets/FairyGUI/BookMotionDarkMagicBeast_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionDarkMagicBeast
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2f566da9ffd946a7b2faa98035a0c757
+    m_Address: Assets/FairyGUI/BookMotionDicehand_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionDicehand
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 07117ff3e7f3480994983a38974234d4
+    m_Address: Assets/FairyGUI/BookMotionDicehand_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionDicehand
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ebf453178a4b430cb7b381d88fe1da63
+    m_Address: Assets/FairyGUI/BookMotionEternalfollow_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionEternalfollow
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0fea04a209304d05a9bc11e756d960dc
+    m_Address: Assets/FairyGUI/BookMotionEternalfollow_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionEternalfollow
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bc4702856e7948309231a5fe87bbb47d
+    m_Address: Assets/FairyGUI/BookMotionFamilyfollow_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionFamilyfollow
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c912a2d673b54653a32cd27c2ca34619
+    m_Address: Assets/FairyGUI/BookMotionFamilyfollow_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionFamilyfollow
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b0609decea3a4871bf377bd6c4c3ef48
+    m_Address: Assets/FairyGUI/BookMotionFatCat_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionFatCat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 635a7862c254405886b8c8babfbd5d68
+    m_Address: Assets/FairyGUI/BookMotionFatCat_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionFatCat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0ff0e9a890b3483ba365e91c4369926e
+    m_Address: Assets/FairyGUI/BookMotionFlamecat_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionFlamecat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c7ff2eabf9294fd19b78e72c2213b124
+    m_Address: Assets/FairyGUI/BookMotionFlamecat_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionFlamecat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 60af64402c2d4ffd8c7974a9f74fbbbd
+    m_Address: Assets/FairyGUI/BookMotionForkapprentice_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionForkapprentice
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ddd75c4b5c274452ad8478ac03f19cbb
+    m_Address: Assets/FairyGUI/BookMotionForkapprentice_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionForkapprentice
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9699eb369f6f4d9d9cdb968fc4923c4b
+    m_Address: Assets/FairyGUI/BookMotionFortress_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionFortress
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d145ed5c2bdb472f920a05a5b3e852d1
+    m_Address: Assets/FairyGUI/BookMotionFortress_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionFortress
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cddae27d594b4453a28366b2fd027d1a
+    m_Address: Assets/FairyGUI/BookMotionGeneralCat_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionGeneralCat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b834d16ba29e419cb55a5602e89fd1c8
+    m_Address: Assets/FairyGUI/BookMotionGeneralCat_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionGeneralCat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 39ee5c6ac8054a969a2abeff43ec646c
+    m_Address: Assets/FairyGUI/BookMotionGreatDarkMage_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionGreatDarkMage
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a1e02106364840dfabf623c50f1a6c42
+    m_Address: Assets/FairyGUI/BookMotionGreatDarkMage_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionGreatDarkMage
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 812ec77c1fcd4818a4c050e0204247b3
+    m_Address: Assets/FairyGUI/BookMotionGreatMastermirror_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionGreatMastermirror
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7dd45a079f9e46019be6609b146780bc
+    m_Address: Assets/FairyGUI/BookMotionGreatMastermirror_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionGreatMastermirror
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ed6840224ef947428e1b340ab1240654
+    m_Address: Assets/FairyGUI/BookMotionHarmeyebrow_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionHarmeyebrow
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a5c7830f19f44b65a2adca5a09ee1fe9
+    m_Address: Assets/FairyGUI/BookMotionHarmeyebrow_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionHarmeyebrow
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0d81d4eaf8f44cb19b9e20dba7a015b5
+    m_Address: Assets/FairyGUI/BookMotionHorriblemonster_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionHorriblemonster
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e04951a988434a5d97c7882a0950a90d
+    m_Address: Assets/FairyGUI/BookMotionHorriblemonster_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionHorriblemonster
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6d92501566f04b9d8a0925e4040951f7
+    m_Address: Assets/FairyGUI/BookMotionHugemonster_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionHugemonster
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4c62b6663629472d94c3af69f2b02176
+    m_Address: Assets/FairyGUI/BookMotionHugemonster_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionHugemonster
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f8b38ac354d1451ba6046dc098222b12
+    m_Address: Assets/FairyGUI/BookMotionHungry_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionHungry
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 577dc796573143489bb94eedd75aa45a
+    m_Address: Assets/FairyGUI/BookMotionHungry_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionHungry
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3a43f89af9554688986f68a7b2c6ac1d
+    m_Address: Assets/FairyGUI/BookMotionInvincible_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionInvincible
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8393a7bf978c46a8aa17f95ed744837a
+    m_Address: Assets/FairyGUI/BookMotionInvincible_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionInvincible
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7926acec07f545acaff1717c87f677ae
+    m_Address: Assets/FairyGUI/BookMotionIronWallGuard_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionIronWallGuard
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f2e0e1fca39342559d30c2913b567ff0
+    m_Address: Assets/FairyGUI/BookMotionIronWallGuard_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionIronWallGuard
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4d4637e917b44c2b98b76afe91466ca8
+    m_Address: Assets/FairyGUI/BookMotionjierui_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionjierui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a3932b028078453799fac7b040f02d0a
+    m_Address: Assets/FairyGUI/BookMotionjierui_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionjierui
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3374a72956444f649e827019e6995acb
+    m_Address: Assets/FairyGUI/BookMotionLightningCat_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionLightningCat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 097271aa469949aeb314ae258d423a50
+    m_Address: Assets/FairyGUI/BookMotionLightningCat_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionLightningCat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 94143e1f9f934e1cb8058b1a4859fbdd
+    m_Address: Assets/FairyGUI/BookMotionLosercannon_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionLosercannon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4f96973827764ab7a4d032d38bd8a3b7
+    m_Address: Assets/FairyGUI/BookMotionLosercannon_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionLosercannon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bbb3b133b4ee44ac8526f4f1f3bd52f8
+    m_Address: Assets/FairyGUI/BookMotionMassproducemouse_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMassproducemouse
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0d7d27c189b142cb8643df54433abf28
+    m_Address: Assets/FairyGUI/BookMotionMassproducemouse_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMassproducemouse
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 03b45bd1834743eb98916a880d18b3a3
+    m_Address: Assets/FairyGUI/BookMotionMessengeroforder_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMessengeroforder
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f7ff6d1582c44c548147c4dcf96a6bef
+    m_Address: Assets/FairyGUI/BookMotionMessengeroforder_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMessengeroforder
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 80510185cb134c408b92bc6f1236f0db
+    m_Address: Assets/FairyGUI/BookMotionMiaosuan_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMiaosuan
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 641028dcb5e140059443e834b59b26bf
+    m_Address: Assets/FairyGUI/BookMotionMiaosuan_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMiaosuan
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5236dde774814239ae7e4a37b47f4956
+    m_Address: Assets/FairyGUI/BookMotionMinerhead_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMinerhead
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 158940134fe2444ca417645251be2b6e
+    m_Address: Assets/FairyGUI/BookMotionMinerhead_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMinerhead
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a38733a14b564fc7a8f4779146347a4f
+    m_Address: Assets/FairyGUI/BookMotionMinerrat_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMinerrat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1406fdd5d8cc4c349df7a5267542cfcc
+    m_Address: Assets/FairyGUI/BookMotionMinerrat_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMinerrat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7b5205d661da436ab19fe5019a1b916f
+    m_Address: Assets/FairyGUI/BookMotionMouseeyes_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMouseeyes
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a1f9ebe582274aefbfd6fd7816174df5
+    m_Address: Assets/FairyGUI/BookMotionMouseeyes_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionMouseeyes
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bece89d0658648199bb51c78122d834d
+    m_Address: Assets/FairyGUI/BookMotionRuifa_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionRuifa
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 086d749a27dd432fa1ac8c79623ddf06
+    m_Address: Assets/FairyGUI/BookMotionRuifa_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionRuifa
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4064bac767194ec898b848b9373a18fd
+    m_Address: Assets/FairyGUI/BookMotionScavenger_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionScavenger
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 08a3bf667ef74fafa63e1ee9bc4c9e15
+    m_Address: Assets/FairyGUI/BookMotionScavenger_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionScavenger
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4fa5193b10bc4b5193e9fc2884bca8bf
+    m_Address: Assets/FairyGUI/BookMotionShenji_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionShenji
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: df06588b47444b938f8ea355b230727d
+    m_Address: Assets/FairyGUI/BookMotionShenji_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionShenji
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 98944027e3ef477f9d9d162305aa4085
+    m_Address: Assets/FairyGUI/BookMotionSkunk_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionSkunk
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3d48761560ed4a8984579d38a3632100
+    m_Address: Assets/FairyGUI/BookMotionSkunk_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionSkunk
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f6effebeb86a4bf7ab38b589c0a63886
+    m_Address: Assets/FairyGUI/BookMotionThreehand_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionThreehand
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 471c0b3d281e410283fcecf35d22fd4e
+    m_Address: Assets/FairyGUI/BookMotionThreehand_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionThreehand
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 52181fe9c5b24badbd0cdd45f1aaa4a3
+    m_Address: Assets/FairyGUI/BookMotionThunderstormcat_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionThunderstormcat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c41311249b5c406ab8cd46624c391b17
+    m_Address: Assets/FairyGUI/BookMotionThunderstormcat_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionThunderstormcat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 86dc42eda7054784a3b27f307e570b91
+    m_Address: Assets/FairyGUI/BookMotionTransparent_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionTransparent
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c6a2b909966f449db5ea49811776eeb0
+    m_Address: Assets/FairyGUI/BookMotionTransparent_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionTransparent
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 05aa29a9a51a41bb90055a095b053cc2
+    m_Address: Assets/FairyGUI/BookMotionWaterbreathcat_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionWaterbreathcat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ef2b76c2712946539c8324014a3f42dc
+    m_Address: Assets/FairyGUI/BookMotionWaterbreathcat_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionWaterbreathcat
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ab65526d656548b7aadc7a7fe3336360
+    m_Address: Assets/FairyGUI/BookMotionY3_atlas0.png
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionY3
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5037834fdc914d7daf69e2ce1041bb99
+    m_Address: Assets/FairyGUI/BookMotionY3_fui.bytes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - fgui_BookMotionY3
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bb8a3353e5359cd4590c5f6308b4eded
     m_Address: Assets/FairyGUI/MainMenu_fui.bytes

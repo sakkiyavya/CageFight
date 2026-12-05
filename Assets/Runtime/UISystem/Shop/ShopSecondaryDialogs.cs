@@ -237,7 +237,7 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
             var format = caption.textFormat;
             format.font = "Noto Sans SC Medium";
             format.size = 22;
-            format.bold = true;
+            format.bold = false;
             format.color = new Color32(65, 35, 8, 255);
             caption.textFormat = format;
             caption.SetSize(confirm.width, confirm.height);

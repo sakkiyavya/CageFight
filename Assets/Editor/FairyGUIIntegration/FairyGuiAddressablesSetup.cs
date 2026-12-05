@@ -77,7 +77,11 @@ public static class FairyGuiAddressablesSetup
             EditorUtility.SetDirty(bundle);
 
             int added = 0;
-            foreach (string package in Packages)
+            var motionPackages = Directory.Exists(AssetFolder)
+                ? Directory.GetFiles(AssetFolder, "BookMotion*_fui.bytes")
+                    .Select(Path.GetFileName).Select(n => n.Substring(0, n.Length - "_fui.bytes".Length))
+                : Enumerable.Empty<string>();
+            foreach (string package in Packages.Concat(motionPackages))
             {
                 string label = "fgui_" + package;
                 var files = Directory.Exists(AssetFolder)

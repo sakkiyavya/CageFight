@@ -17,6 +17,8 @@ public static class FairyGuiPackageLoader
 {
     private sealed class PackageState
     {
+        public int MotionUsers;
+        public Action<bool> Finished;
         public bool Ready;
         public bool Failed;
         public float RetryAt;
@@ -25,6 +27,57 @@ public static class FairyGuiPackageLoader
         public Action<AsyncOperationHandle<IList<UnityEngine.Object>>> Completion;
         public readonly Dictionary<string, Texture2D> Textures =
             new Dictionary<string, Texture2D>(StringComparer.Ordinal);
+    }
+
+    // Only short-lived handbook motion packages use this lease. The shared UI packages
+    // keep their existing lifetime. Identical requests share one Addressables operation.
+    internal sealed class MotionLease : IDisposable
+    {
+        readonly string package;
+        PackageState state;
+        Action<bool> callback;
+
+        internal MotionLease(string prefabKey)
+        {
+            package = "BookMotion" + prefabKey.Replace(" ", "").Replace("-", "");
+            if (!States.TryGetValue(package, out state))
+            {
+                if (IsReady(package))
+                    States.Add(package, new PackageState { Ready = true });
+                else
+                    BeginLoad(package);
+                state = States[package];
+            }
+            state.MotionUsers++;
+        }
+
+        internal void WhenReady(Action<bool> onReady)
+        {
+            if (callback != null) state.Finished -= callback;
+            callback = null;
+            if (state.Ready || state.Failed)
+                onReady(state.Ready);
+            else
+            {
+                callback = onReady;
+                state.Finished += callback;
+            }
+        }
+
+        public void Dispose()
+        {
+            var old = state;
+            if (old == null) return;
+            state = null;
+            if (callback != null) old.Finished -= callback;
+            callback = null;
+            if (--old.MotionUsers != 0 || !States.TryGetValue(package, out var current) || current != old)
+                return;
+            States.Remove(package);
+            if (old.OwnsPackage && IsReady(package))
+                UIPackage.RemovePackage(package);
+            ReleaseState(old);
+        }
     }
 
     private sealed class ResourceResolver
@@ -158,6 +211,7 @@ public static class FairyGuiPackageLoader
     private static void Complete(string package, PackageState state,
         AsyncOperationHandle<IList<UnityEngine.Object>> handle)
     {
+        if (!States.TryGetValue(package, out var current) || current != state) return;
         if (state.Completion != null) handle.Completed -= state.Completion;
         state.Completion = null;
         if (handle.Status != AsyncOperationStatus.Succeeded)
@@ -191,7 +245,16 @@ public static class FairyGuiPackageLoader
         catch (Exception error)
         {
             Fail(package, state, error.Message);
+            return;
         }
+        NotifyMotionUsers(state, true);
+    }
+
+    private static void NotifyMotionUsers(PackageState state, bool ready)
+    {
+        var finished = state.Finished;
+        state.Finished = null;
+        finished?.Invoke(ready);
     }
 
     private static void Fail(string package, PackageState state, string error)
@@ -200,5 +263,6 @@ public static class FairyGuiPackageLoader
         state.RetryAt = Time.unscaledTime + 5f;
         ReleaseState(state);
         Debug.LogError("[FairyGuiPackageLoader] " + package + " 加载失败：" + error);
+        NotifyMotionUsers(state, false);
     }
 }

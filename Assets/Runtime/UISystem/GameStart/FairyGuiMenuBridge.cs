@@ -20,7 +20,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     readonly Dictionary<string,float> _leftEntryDesignX=new Dictionary<string,float>();
     FairyGuiMenuServices _services;
     bool _visible,_warned;
-    bool _requestedMainPortraits, _requestedLoadoutCatalog, _requestedBookPortraits;
+    bool _requestedMainPortraits, _requestedLoadoutCatalog;
     bool _openingStageSelect;
     float _retryAt,_refreshAt,_noticeUntil;
     GTextField _notice;
@@ -763,62 +763,23 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     }
     void BindBook()
     {
-        _bookPresenter = BindBookPage(Page("Book"), _services.Data, Texture, _map);
+        _bookPresenter = BindBattleBook(Page("Book"), _services.Data, Texture);
     }
 
     internal static FairyGuiBookPresenter BindBattleBook(GComponent book, FairyGuiMenuData data, Func<Sprite,NTexture> texture)
     {
-        var map = Resources.Load<TextAsset>("FairyGUI/MenuMigrationMap");
-        return map == null ? null : BindBookPage(book, data, texture, JsonUtility.FromJson<PresentationMap>(map.text));
+        if (book == null || data?.bookCatalog == null) return null;
+        if (book.GetController("Category") == null || book.GetChild("EnemySpread") == null)
+        {
+            Debug.LogWarning("[图鉴] MenuPanels 版本过旧，请同步图鉴发布包。");
+            return null;
+        }
+        return new FairyGuiBookPresenter(book, data, texture);
     }
 
-    static FairyGuiBookPresenter BindBookPage(GComponent book, FairyGuiMenuData data, Func<Sprite,NTexture> texture, PresentationMap map)
-    {
-        var layout = map?.panels == null ? null : Array.Find(map.panels, item => item.name == "BookPage0");
-        var grid = book?.GetChild("BookPage0")?.asCom;
-        if (layout == null || grid == null || data?.bookCatalog == null) return null;
-        var slots=new Dictionary<int,GObject>();var hits=new Dictionary<int,GButton>();
-        foreach(var visual in layout.visuals){string name=Leaf(visual.path);if(name.StartsWith("Example",StringComparison.Ordinal)&&int.TryParse(name.Substring(7),out int slot))slots[slot-1]=grid.GetChild(visual.target);}
-        foreach(var action in layout.actions){string name=action.nativeName??Leaf(action.path);if(name.StartsWith("Example",StringComparison.Ordinal)&&int.TryParse(name.Substring(7),out int slot))hits[slot-1]=book.GetChild("Page0"+action.target).asButton;}
-        var presenter=new FairyGuiBookPresenter(book,data,texture,slots,hits);
-        foreach(var action in layout.actions)
-        {
-            string name=action.nativeName??Leaf(action.path);var hit=book.GetChild("Page0"+action.target)?.asButton;if(hit==null)continue;
-            if(name.EndsWith(" label",StringComparison.Ordinal))
-            {
-                string category=name.Substring(0,name.Length-6).ToLowerInvariant();
-                hit.relatedController=null;
-                hit.touchable=true;
-                hit.opaque=true;
-                // Let the authored button animate the flag and its icon together.
-                foreach(var visual in layout.visuals)
-                {
-                    if(visual.path!=action.path && !visual.path.StartsWith(action.path+"/",StringComparison.Ordinal))continue;
-                    var art=grid.GetChild(visual.target);
-                    if(art==null)continue;
-                    var position=grid.position+art.position-hit.position;
-                    hit.AddChild(art);
-                    art.position=position;
-                }
-                hit.onClick.Add(()=>presenter.OpenCategory(category));
-            }
-        }
-        presenter.BindReferenceTabs(book.GetChild("Page0Action6")?.asButton);
-        return presenter;
-    }
     void RefreshBook()
     {
         _bookPresenter?.Refresh();
-    }
-    IEnumerator PreloadBookPortraits()
-    {
-        var resources = ResourceManager.Instance;
-        if (!resources) yield break;
-        foreach (var entry in _services.Data.bookCatalog.Entries)
-        {
-            if (entry != null && !string.IsNullOrEmpty(entry.avatarSpriteKey))
-                yield return resources.LoadPresentationSprite(entry.avatarSpriteKey);
-        }
     }
     void Refresh()
     {
@@ -835,11 +796,6 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             {
                 _requestedLoadoutCatalog = true;
                 StartCoroutine(_services.Loadout.PreloadPresentationResources());
-            }
-            if (page == 3 && !_requestedBookPortraits)
-            {
-                _requestedBookPortraits = true;
-                StartCoroutine(PreloadBookPortraits());
             }
         }
         Text(_view,"GoldBarCount",info.GoldBarCount.ToString("N0",System.Globalization.CultureInfo.InvariantCulture));Text(_view,"DiamondCount",info.DiamondCount.ToString("N0",System.Globalization.CultureInfo.InvariantCulture));
@@ -1029,8 +985,11 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     void RewardedAd(bool diamond)
     {
         var data = _services.Data;
-        ShopSecondaryDialogs.ConfirmCurrencyVideo(this, diamond ? data.diamondAdUnitId : data.goldAdUnitId,
-            diamond, diamond ? data.diamondAdReward : data.goldAdReward);
+        var placements = RewardedAdSettings.Current;
+        string placement = RewardedAdSettings.Resolve(diamond ? placements?.homeDiamondAdUnitId : placements?.homeGoldAdUnitId,
+            diamond ? data.diamondAdUnitId : data.goldAdUnitId);
+        ShopSecondaryDialogs.ConfirmCurrencyVideo(this, placement, diamond,
+            diamond ? data.diamondAdReward : data.goldAdReward);
     }
     void Notice(string message, float duration = 1.5f)
     {if(_notice==null){_notice=new GTextField{name="MenuNotice",touchable=false,autoSize=AutoSizeType.None,align=AlignType.Center,verticalAlign=VertAlignType.Middle};_notice.SetXY(660,65);_notice.SetSize(600,60);var format=_notice.textFormat;format.font="Noto Sans SC Medium";format.size=30;format.color=new Color(1,.3f,.2f);_notice.textFormat=format;_view.AddChild(_notice);}_notice.text=message;_notice.visible=true;_noticeUntil=Time.unscaledTime+duration;}
