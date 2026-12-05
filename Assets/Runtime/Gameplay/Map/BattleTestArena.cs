@@ -249,6 +249,7 @@ public sealed partial class BattleTestArena : MonoBehaviour
                 prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(mapping.prefabReference.AssetGUID));
             if (!prefab || !prefab.TryGetComponent(out CharacterAI _) || !prefab.TryGetComponent(out GameObjectProperty prop))
                 continue;
+            if (prefab.TryGetComponent(out CageEnvoyFusion _)) continue;
 
             string path = AssetDatabase.GetAssetPath(prefab);
             definitions.TryGetValue(mapping.key, out var definition);

@@ -21,13 +21,15 @@ public sealed class DarkMageEncounter : MonoBehaviour
     [SerializeField, Min(.1f)] private float _flashHalfWidth = .56f;
     [SerializeField, Min(0)] private float _flashDamage = .84f;
     [SerializeField, Min(0)] private float _boltDamage = .24f;
-    [SerializeField, Min(0)] private float _clawDamage = .26f;
-    [SerializeField, Min(0)] private float _heavyDamage = .46f;
+    [SerializeField, Min(0)] private float _clawDamage = .60f;
+    [SerializeField, Min(0)] private float _heavyDamage = 1.10f;
     [SerializeField] private Vector2 _clockRadii = new Vector2(11.5f, 5f);
     [SerializeField, Min(0)] private float _clockPreparation = .95f;
 
     private static readonly int Summon = Animator.StringToHash("Summon");
     private readonly HashSet<GameObject> _candidates = new HashSet<GameObject>();
+    private readonly List<(GameObjectProperty unit, float priority)> _beastHits =
+        new List<(GameObjectProperty, float)>(16);
     private readonly List<GameObjectProperty> _engineers = new List<GameObjectProperty>(8);
     private readonly Dictionary<GameObjectProperty, int> _clockMembers = new Dictionary<GameObjectProperty, int>();
     private readonly HashSet<GameObjectProperty> _clockInside = new HashSet<GameObjectProperty>();
@@ -175,6 +177,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         source.target = _owner.target;
         bullet.transform.position = _muzzle ? _muzzle.position : transform.position;
         bullet.transform.right = Aim(transform.position);
+        bullet.GetComponent<DarkMageSpiralBolt>().Launch(source.target, volleyIndex);
         if (_effects) _effects.PlayBoltSound(volleyIndex);
         if (_visuals)
         {
@@ -282,17 +285,55 @@ public sealed class DarkMageEncounter : MonoBehaviour
     internal bool IsBeastTarget(GameObjectProperty unit, float guardRadius) =>
         IsHostile(unit) && (unit.transform.position - transform.position).sqrMagnitude <= guardRadius * guardRadius;
 
-    internal void OnBeastClaw(GameObjectProperty beast, GameObjectProperty unit) =>
-        Hit(unit, MakeDamage(_clawDamage, beast), null);
-
-    internal void OnBeastHeavy(GameObjectProperty beast, Vector2 center)
+    internal void OnBeastClaw(GameObjectProperty beast, GameObjectProperty primary)
     {
-        var radii = DarkBarrierBeast.HeavyRadii;
-        Collect(center - radii, center + radii);
-        Damage damage = MakeDamage(_heavyDamage, beast);
+        Vector2 forward = beast.isFacingLeft ? Vector2.left : Vector2.right;
+        if (primary)
+        {
+            Vector2 aim = primary.transform.position - beast.transform.position;
+            if (aim.sqrMagnitude > .001f) forward = aim.normalized;
+        }
+        Vector2 center = (Vector2)beast.transform.position + forward * 1.2f;
+        BeastSweep(beast, center, forward, new Vector2(1.4f, .95f), primary, false);
+    }
+
+    internal void OnBeastHeavy(GameObjectProperty beast, Vector2 center) =>
+        BeastSweep(beast, center, Vector2.right, DarkBarrierBeast.HeavyRadii, null, true);
+
+    private void BeastSweep(GameObjectProperty beast, Vector2 center, Vector2 axis, Vector2 radii,
+        GameObjectProperty primary, bool heavy)
+    {
+        Vector2 bounds = Vector2.one * Mathf.Max(radii.x, radii.y);
+        Collect(center - bounds, center + bounds);
+        if (primary) _candidates.Add(primary.gameObject);
+        _beastHits.Clear();
         foreach (var candidate in _candidates)
-            if (Hostile(candidate, out var unit) && InEllipse(unit.transform.position, center, radii))
-                Hit(unit, damage, null, heavy: true);
+        {
+            if (!Hostile(candidate, out var unit) || !unit.TryGetComponent<ICollide>(out _)) continue;
+            Vector2 offset = (Vector2)unit.transform.position - center;
+            Vector2 local = new Vector2(Vector2.Dot(offset, axis), Vector2.Dot(offset, Vector2.Perpendicular(axis)));
+            if (InEllipse(local, Vector2.zero, radii))
+                _beastHits.Add((unit, unit == primary ? -1f : offset.sqrMagnitude));
+        }
+        _beastHits.Sort((a, b) =>
+        {
+            int order = a.priority.CompareTo(b.priority);
+            return order != 0 ? order : a.unit.GetInstanceID().CompareTo(b.unit.GetInstanceID());
+        });
+
+        Damage damage = MakeDamage(heavy ? _heavyDamage : _clawDamage, beast);
+        damage.repel = beast.repel * (heavy ? 2f : 1f);
+        float originX = heavy ? center.x : beast.transform.position.x;
+        int count = Mathf.Min(_beastHits.Count, heavy ? 10 : 3);
+        for (int i = 0; i < count; i++)
+        {
+            var unit = _beastHits[i].unit;
+            if (!unit || !IsHostile(unit)) continue;
+            float dx = unit.transform.position.x - originX;
+            damage.collideDir = Mathf.Abs(dx) < .01f ? (beast.isFacingLeft ? -1 : 1) : (dx < 0f ? -1 : 1);
+            Hit(unit, damage, null, heavy);
+        }
+        _beastHits.Clear();
     }
 
     private Vector2 Aim(Vector2 origin)

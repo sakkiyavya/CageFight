@@ -585,8 +585,8 @@ MonoBehaviour:
   _flashHalfWidth: 0.56
   _flashDamage: 0.84
   _boltDamage: 0.24
-  _clawDamage: 0.26
-  _heavyDamage: 0.46
+  _clawDamage: 0.6
+  _heavyDamage: 1.1
   _clockRadii: {x: 11.5, y: 5}
   _clockPreparation: 0.95
   _wardBreakWindow: 2.5
@@ -1095,7 +1095,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   buffApplyTime: 0
-  _duration: 1.5
+  _duration: 3
   _stopTime: 0
 --- !u!1 &4394976757362759410
 GameObject:

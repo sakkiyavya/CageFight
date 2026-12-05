@@ -1245,3 +1245,24 @@ MonoBehaviour:
       m_SubObjectType: 
       m_EditorAssetChanged: 0
     prefab: {fileID: 4047134141218439034, guid: b6a2140c90022d645ac32f765a5bbbe0, type: 3}
+  - key: Cage Envoy
+    prefabReference:
+      m_AssetGUID: 342fd64b35b8b9f46aa72da08171eb5e
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    prefab: {fileID: 2440065551674481342, guid: 342fd64b35b8b9f46aa72da08171eb5e, type: 3}
+  - key: Cage Envoy Fusion
+    prefabReference:
+      m_AssetGUID: 9e96a3769ba15c7419f7ad0720522260
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    prefab: {fileID: 8504394631277149945, guid: 9e96a3769ba15c7419f7ad0720522260, type: 3}
+  - key: Cage Envoy Barrier
+    prefabReference:
+      m_AssetGUID: 3881e9302ead5194793b103015fb7e47
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    prefab: {fileID: 8333759251475019161, guid: 3881e9302ead5194793b103015fb7e47, type: 3}
