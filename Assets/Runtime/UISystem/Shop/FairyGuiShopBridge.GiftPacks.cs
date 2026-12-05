@@ -48,8 +48,13 @@ public sealed partial class FairyGuiShopBridge
             var action = card?.GetChild("Action")?.asButton;
             if (quantity == null || action == null) return;
             quantity.text = "×" + amount;
-            action.onClick.Add(() => ShopSecondaryDialogs.ConfirmCurrencyVideo(this, legacyPlacement,
-                diamond, amount, page, isVisible));
+            action.onClick.Add(() =>
+            {
+                var placements = RewardedAdSettings.Current;
+                string placement = RewardedAdSettings.Resolve(diamond ? placements?.shopDiamondAdUnitId : placements?.shopGoldAdUnitId,
+                    legacyPlacement);
+                ShopSecondaryDialogs.ConfirmCurrencyVideo(this, placement, diamond, amount, page, isVisible);
+            });
         }
         Bind("BundleGoldVideo", "GoldAmount", false, ShopGiftPackCatalog.GoldVideoSupplyAmount, menu?.goldAdUnitId);
         Bind("BundleDiamondVideo", "DiamondAmount", true, ShopGiftPackCatalog.DiamondVideoSupplyAmount, menu?.diamondAdUnitId);
@@ -180,7 +185,7 @@ public sealed partial class FairyGuiShopBridge
         SetGiftReward(card, "Diamond", itemStrip ? 0 : offer.diamonds, mixed ? 103 : 80);
         if (itemStrip) DrawGiftRewardStrip(card, offer);
         var art = card.GetChild("Centerpiece");
-        var texture = GiftTexture(artwork);
+        var texture = ShopSpriteTexture(artwork);
         if (art == null) return;
         art.SetXY(14, 5);
         art.SetSize(252, 166);
@@ -303,14 +308,14 @@ public sealed partial class FairyGuiShopBridge
         if (reward.Product.kind == ShopProductKind.Spell && resources.TryGetSpell(reward.Product.contentId, out var spell))
             key = spell.IconKey;
         if (string.IsNullOrEmpty(key)) return;
-        icon.texture = GiftTexture(resources.GetSprite(key));
+        icon.texture = ShopSpriteTexture(resources.GetSprite(key));
         StartCoroutine(LoadGiftPortrait(resources, key, icon));
     }
 
     private System.Collections.IEnumerator LoadGiftPortrait(ResourceManager resources, string key, GLoader icon)
     {
         yield return resources.LoadPresentationSprite(key);
-        if (resources && !icon.isDisposed) icon.texture = GiftTexture(resources.GetSprite(key));
+        if (resources && !icon.isDisposed) icon.texture = ShopSpriteTexture(resources.GetSprite(key));
     }
 
     private static void AddGiftArtwork(GComponent card, GObject bounds, NTexture texture, int index)
@@ -333,7 +338,7 @@ public sealed partial class FairyGuiShopBridge
         label.text = $"×{amount}";
     }
 
-    private NTexture GiftTexture(Sprite sprite)
+    private NTexture ShopSpriteTexture(Sprite sprite)
     {
         if (sprite == null) return null;
         if (!_giftTextures.TryGetValue(sprite, out var texture))

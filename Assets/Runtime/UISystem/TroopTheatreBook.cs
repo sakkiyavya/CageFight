@@ -1,0 +1,503 @@
+using System;
+using System.Collections.Generic;
+using FairyGUI;
+using UnityEngine;
+
+/// <summary>Data and interaction for a pop-up theatre spread authored in MenuPanels/Book.</summary>
+internal sealed class TroopTheatreBook
+{
+    internal const int Capacity = 6;
+    // The featured spread follows the illustrated reference; subsequent units keep catalog order.
+    static readonly string[] MouseFeatured = { "Mouse eyes", "Scavenger", "Miner rat", "Miaosuan", "Dice hand", "Board friend" };
+    static readonly (string Id, string Title)[] Categories =
+    {
+        ("magic", "法术"), ("buff", "状态"), ("en", "敌方"), ("engineer", "工程师"),
+        ("mouse", "鼠族"), ("cat", "猫族"), ("chicken", "鸡族"), ("goat", "羊族")
+    };
+    const string BookmarkArtPath = "FairyGUI/BookBookmarks/";
+    static NTexture clothTexture, highlightTexture;
+    readonly (GObject Cloth, GObject Highlight)[] bookmarks = new (GObject, GObject)[Categories.Length];
+    int highlightedBookmark = -1;
+    static readonly string[] CatFeatured = { "Cat apprentice", "Cat son", "Cat Bonze", "Cat mom", "Cat soldier", "Cat Mix" };
+    internal const string MineralId = "spell.magic_energy_sing";
+    static readonly string[] SpellFeatured = { "spell.huge_cheese_magic", MineralId, "spell.strange_mine_magic",
+        "spell.Unstable ore Magic", "spell.hundred_years_ice", "spell.dancing_statue_magic" };
+    const string ColdId = "status.ColdDebuff";
+    static readonly string[] StatusFeatured = { ColdId, "status.TraumaDebuff", "status.CourageBuff",
+        "status.ResoluteBuff", "status.SuckBloodBuff", "status.GiantBuff" };
+    static readonly string[] EngineerFeatured = { "engineer.mouse_engineer_1", "engineer.Bababoyi", "engineer.Broom cat",
+        "engineer.Kende", "engineer.Omniscient", "engineer.Goat Professor" };
+    // Each illustration and its timeline belong to the same performer page in EngineerWorkshopStage.
+    static readonly string[] EngineerFigures = { "Mouse", "Driller", "Pilot", "Chef", "Oracle", "Professor" };
+    static readonly string[] EngineerActs = { "CastCrowbar", "GravityDrill", "Tailwind", "InvertedCrown", "RedFurnace", "ChargeCoil" };
+    bool IsEngineer => LayoutPage == "Workshop";
+    internal NTexture PublishedArt(BookEntry entry, bool portrait)
+    {
+        if (entry == null) return null;
+        if (IsStatus)
+        {
+            if (!portrait) return BookStatusMotion.Cast(entry.id);
+            const string prefix = "status.";
+            if (entry.id == null || !entry.id.StartsWith(prefix, StringComparison.Ordinal)) return null;
+            return UIPackage.GetItemAssetByURL("ui://cgpanl01stIcon" + entry.id.Substring(prefix.Length)) as NTexture;
+        }
+        if (LayoutPage == "Enemy")
+        {
+            int i = Array.IndexOf(EnemyIds, entry.prefabKey);
+            if (i < 0 || (portrait ? entry.avatarSpriteKey != EnemyAvatars[i] : entry.roleSpriteKey != EnemyRoles[i])) return null;
+            return UIPackage.GetItemAssetByURL("ui://cgpanl01fo" + (portrait ? "Face" : "") + EnemyArt[i]) as NTexture;
+        }
+        if (!IsEngineer) return null;
+        int index = Array.IndexOf(EngineerFeatured, entry.id);
+        if (index < 0) return null;
+        return UIPackage.GetItemAssetByURL("ui://cgpanl01ew" + (portrait ? "Face" : "") + EngineerFigures[index]) as NTexture;
+    }
+    internal bool IsStatus => LayoutPage == "StatusTheatre";
+    internal bool IsSpell => LayoutPage == "Grimoire";
+    internal static readonly string[] EnemyIds = { "BabaDoctor Y-7", "Y-3", "Great Dark Mage", "Dark Magic Beast",
+        "Family follow", "Mass-produce mouse", "BabaDoctor Believer", "Eternal follow" };
+    static readonly string[] EnemyArt = { "Escort", "Deployment", "Clock", "Barrier", "Grapple", "March", "Volley", "Spectre" };
+    static readonly string[] EnemyAvatars = { "Enemy Troop UI_1", "Enemy Troop UI_0", "Book Avatar Great Dark Mage", "Book Avatar Dark Magic Beast",
+        "Enemy Troop UI_5", "Enemy Troop UI_7", "Enemy Troop UI_8", "Enemy Troop UI_6" };
+    static readonly string[] EnemyRoles = { "BabaDoctor Y-7 AP_7", "Y-3 AP_0", "1111_0", "Dark Magic Beast AP_6",
+        "Family follow_15", "Mass-produce mouse_7", "BabaDoctor Believer_0", "Eternal follow AP_0" };
+    readonly GTextField heading;
+    internal void SetFaction(string category)
+    {
+        var faction = stage.GetController("Faction");
+        if (faction == null) return;
+        heading.text = category == "chicken" ? "鸡族" : "羊族";
+        if (faction.selectedPage == category) return;
+        Stop();
+        faction.selectedPage = category;
+        lastPage = 0;
+        raised = false;
+    }
+    internal static int OrderInCategory(string category, string id)
+    {
+        string[] ids;
+        switch (category)
+        {
+            case "mouse": ids = MouseFeatured; break;
+            case "cat": ids = CatFeatured; break;
+            case "magic": ids = SpellFeatured; break;
+            case "buff": ids = StatusFeatured; break;
+            case "engineer": ids = EngineerFeatured; break;
+            case "en": ids = EnemyIds; break;
+            default: return int.MaxValue;
+        }
+        int index = Array.IndexOf(ids, id);
+        return index < 0 ? int.MaxValue : index;
+    }
+    readonly BookSpellMotion spellMotion;
+    readonly BookStatusMotion statusMotion;
+    Transition action, greeting, hover;
+    internal string LayoutPage { get; }
+    internal bool HasRosterDetailLayout => LayoutPage == "Mouse" || LayoutPage == "Cat";
+    readonly GButton[] slots = new GButton[Capacity];
+    readonly GComponent stage;
+    readonly GLoader actor;
+    internal bool IsTroop => LayoutPage == "Mouse" || LayoutPage == "Cat" || LayoutPage == "Enemy" || LayoutPage == "Faction";
+    FairyGuiPackageLoader.MotionLease motionLease;
+    readonly BookTroopMotion body = new BookTroopMotion();
+    readonly GTextField title, quote, pager;
+    readonly GObject hit, plate;
+    readonly GButton viewInfo;
+    readonly Controller performer;
+    BookEntry shown;
+    string pose;
+    readonly Transition unfoldRoster;
+    Transition factionAccent;
+    int lastPage;
+    bool raised;
+
+    internal TroopTheatreBook(GComponent spread, string layoutPage, Action<string> open, Action<int> select, Action details,
+        Func<int, bool> canTurn, Action<int> turn)
+    {
+        LayoutPage = layoutPage;
+        heading = spread.GetChild("Heading").asTextField;
+        stage = spread.GetChild("Stage").asCom;
+        actor = stage.GetChild("Actor").asLoader;
+        if (IsSpell) spellMotion = new BookSpellMotion(actor);
+        if (IsStatus) statusMotion = new BookStatusMotion(actor);
+        performer = stage.GetController("Performer");
+        title = spread.GetChild("Name").asTextField;
+        quote = spread.GetChild("Quote").asTextField;
+        pager = spread.GetChild("Pager").asTextField;
+        ClearSyntheticBold(heading);
+        ClearSyntheticBold(title);
+        hit = spread.GetChild("DetailsHit");
+        plate = spread.GetChild("Plate");
+        hit.onClick.Add(() => details());
+        viewInfo = spread.GetChild("ViewInfoButton")?.asButton;
+        if (viewInfo != null) viewInfo.onClick.Add(() => details());
+        stage.onClick.Add(Replay);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            int index = i;
+            slots[i] = spread.GetChild("Slot" + i).asButton;
+            ClearSyntheticBold(slots[i].GetTextField());
+            slots[i].onClick.Add(() => select(index));
+        }
+        for (int i = 0; i < Categories.Length; i++)
+        {
+            var category = Categories[i];
+            var button = spread.GetChild("Tab" + category.Id).asButton;
+            if (button.GetChild("BookmarkHighlight") == null)
+                ReplaceLegacyBookmarkArt(button, category.Title, i >= 4);
+            bookmarks[i] = (button.GetChild("BookmarkCloth"), button.GetChild("BookmarkHighlight"));
+            button.onClick.Add(() => open(category.Id));
+        }
+        unfoldRoster = spread.GetTransition("UnfoldRoster");
+        var paper = spread.GetChild("Paper").asLoader;
+        FairyGuiBookSwipe.Bind(spread, paper, paper.texture, canTurn, turn);
+        spread.onRemovedFromStage.Add(() =>
+        {
+            stage.GetTransition("RaiseStage").Stop(true, false);
+            ReleaseMotion();
+            unfoldRoster?.Stop(true, false);
+            lastPage = 0;
+            raised = false;
+            shown = null;
+        });
+    }
+
+    internal void HighlightBookmark(string id)
+    {
+        int next = id == null ? -1 : Array.FindIndex(Categories, category => category.Id == id);
+        if (highlightedBookmark == next) return;
+        if (highlightedBookmark >= 0)
+        {
+            bookmarks[highlightedBookmark].Cloth.visible = true;
+            bookmarks[highlightedBookmark].Highlight.visible = false;
+        }
+        highlightedBookmark = next;
+        if (highlightedBookmark >= 0)
+        {
+            bookmarks[highlightedBookmark].Cloth.visible = false;
+            bookmarks[highlightedBookmark].Highlight.visible = true;
+        }
+    }
+
+    // Cached MenuPanels packages still have the old illustrated bookmark loader.
+    static void ReplaceLegacyBookmarkArt(GButton button, string title, bool right)
+    {
+        var oldIcon = button.GetChild("icon");
+        if (oldIcon != null) oldIcon.visible = false;
+        button.SetScale(1, 1);
+
+        if (clothTexture == null)
+            clothTexture = new NTexture(Resources.Load<Texture2D>(BookmarkArtPath + "BookmarkCloth"));
+        if (highlightTexture == null)
+            highlightTexture = new NTexture(Resources.Load<Texture2D>(BookmarkArtPath + "BookmarkClothSelected"));
+
+        int artX = right ? 10 : 36;
+        FlipType flip = right ? FlipType.Horizontal : FlipType.None;
+        AddBookmarkArt(button, "BookmarkCloth", clothTexture, artX, flip, true);
+        AddBookmarkArt(button, "BookmarkHighlight", highlightTexture, artX, flip, false);
+        var caption = new GTextField
+        {
+            name = "title",
+            touchable = false,
+            singleLine = true,
+            align = AlignType.Center,
+            verticalAlign = VertAlignType.Middle,
+            autoSize = AutoSizeType.Shrink
+        };
+        var format = caption.textFormat;
+        format.font = "Noto Sans SC Medium";
+        format.size = 30;
+        format.color = new Color32(255, 240, 204, 255);
+        caption.textFormat = format;
+        caption.SetXY(artX + 13, 10);
+        caption.SetSize(132, 60);
+        caption.text = title;
+        button.AddChild(caption);
+    }
+
+    static void AddBookmarkArt(GButton button, string name, NTexture texture, int x, FlipType flip, bool visible)
+    {
+        var image = new GImage { name = name, texture = texture, flip = flip, touchable = false, visible = visible };
+        image.SetXY(x, 9);
+        image.SetSize(158, 62);
+        button.AddChild(image);
+    }
+
+    // Older published spreads ask for synthetic bold on top of the already-bold menu font.
+    static void ClearSyntheticBold(GTextField label)
+    {
+        if (label == null) return;
+        var format = label.textFormat;
+        if (!format.bold || format.font != "Noto Sans SC Medium") return;
+        format.bold = false;
+        label.textFormat = format;
+    }
+
+    // Published status illustrations are trimmed for legibility; newly authored entries can use their catalog sprite.
+    static void SetStatusArt(GLoader target, BookEntry entry, NTexture fallback)
+    {
+        if (entry.id != null && entry.id.StartsWith("status.", StringComparison.Ordinal))
+        {
+            string url = "ui://cgpanl01stUnit" + entry.id.Substring(7);
+            if (target.url == url) return;
+            if (UIPackage.GetItemByURL(url) != null)
+            {
+                target.url = url;
+                return;
+            }
+        }
+        if (target.texture != fallback) target.texture = fallback;
+    }
+
+    internal void SetSlot(int i, BookEntry entry, bool unlocked, bool selected, NTexture avatar, bool owned)
+    {
+        var slot = slots[i];
+        slot.visible = entry != null;
+        if (entry == null) return;
+        slot.GetController("SlotState").selectedPage = !unlocked ? "Locked" : selected ? "Selected" : "Normal";
+        var icon = slot.GetChild("icon").asLoader;
+        if (icon.texture != avatar) icon.texture = avatar;
+        icon.grayed = unlocked && !owned;
+        slot.title = unlocked ? entry.displayName : "";
+    }
+
+    internal void Show(BookEntry entry, NTexture role, int page, int total, bool stats)
+    {
+        pager.text = page + " / " + total;
+        bool returningFromCard = !stats && !stage.visible;
+        stage.visible = !stats;
+        if (HasRosterDetailLayout)
+        {
+            plate.visible = !stats;
+            title.visible = !stats;
+            quote.visible = !stats;
+            hit.visible = !stats;
+        }
+        hit.touchable = entry != null;
+        if (viewInfo != null) viewInfo.visible = entry != null && !stats;
+        if (LayoutPage == "Enemy")
+        {
+            title.text = entry?.displayName ?? "尚未发现";
+            quote.text = entry?.theatreCaption ?? "";
+        }
+        else if (IsEngineer)
+        {
+            title.text = entry?.displayName ?? "尚未发现";
+            string detail = entry?.detailText ?? "";
+            int start = detail.LastIndexOf("专属法术", StringComparison.Ordinal);
+            quote.text = start >= 0 ? detail.Substring(start + "专属法术".Length).Trim() : "";
+        }
+        else if (IsSpell || IsStatus)
+        {
+            title.text = entry?.displayName ?? "尚未发现";
+            string summary = entry?.detailText ?? "";
+            int split = summary.IndexOf('\n');
+            quote.text = split < 0 ? summary.Trim() : summary.Substring(0, split).Trim();
+        }
+        else
+        {
+            string stars = entry != null ? new string('★', Mathf.Clamp(entry.star, 0, 7)) : "";
+            title.text = entry != null ? entry.displayName + "   " + stars : "尚未发现";
+            string description = entry?.explainText ?? "";
+            int line = description.LastIndexOf('\n');
+            quote.text = entry == null ? "遇见兵种后收录" : description.Substring(line + 1).Trim();
+        }
+        bool changed = shown != entry;
+        if (changed || stats) ReleaseMotion();
+        if (IsStatus && entry != null)
+        {
+            var cast = BookStatusMotion.Cast(entry.id);
+            if (cast == null) SetStatusArt(actor, entry, role);
+            else if (actor.texture != cast) actor.texture = cast;
+        }
+        else if (!body.Owns(actor) && actor.texture != role) actor.texture = role;
+        shown = entry;
+        switch (entry?.id)
+        {
+            case null: pose = "Empty"; break;
+            case MineralId: pose = "Mineral"; break;
+            case "Cat apprentice": pose = "Apprentice"; break;
+            case "Mouse eyes": pose = "Eyes"; break;
+            case "Dice hand": pose = "Dice"; break;
+            case "Board friend": pose = "Card"; break;
+            case "Scavenger": pose = "Stone"; break;
+            default: pose = "Unit"; break;
+        }
+        if (IsEngineer && entry != null)
+        {
+            int index = Array.IndexOf(EngineerFeatured, entry.id);
+            pose = index >= 0 ? EngineerActs[index] : "Unit";
+        }
+        if (LayoutPage == "Enemy" && entry != null)
+            pose = !string.IsNullOrEmpty(entry.enemyPerformance) && performer.HasPage(entry.enemyPerformance)
+                && stage.GetTransition(entry.enemyPerformance) != null ? entry.enemyPerformance : "Unit";
+        performer.selectedPage = pose;
+        if (!stage.onStage || stats) return;
+        if (!raised || lastPage != page)
+        {
+            unfoldRoster?.Play();
+            lastPage = page;
+        }
+        if (!raised)
+        {
+            raised = true;
+            if (!IsSpell && !IsStatus) stage.GetTransition("RaiseStage").Play();
+            changed = true;
+        }
+        if (changed || returningFromCard)
+        {
+            if (IsTroop)
+            {
+                if (entry != null && pose != "Eyes")
+                    body.ShowIdle(FigureLoader(), entry.prefabKey);
+            }
+            else Replay();
+        }
+        else if (pose == "Mineral" && action == null && hover == null) StartHover();
+    }
+
+    GLoader FigureLoader() => pose == "Apprentice" ? stage.GetChild("Apprentice").asLoader : actor;
+
+    internal void ReleaseMotion()
+    {
+        Stop();
+        body.Clear();
+        if (pose == "Eyes" && !stage.isDisposed)
+            stage.GetChild("Eyes").asLoader.url = "ui://cgpanl01msPose0";
+        motionLease?.Dispose();
+        motionLease = null;
+    }
+
+    void Stop()
+    {
+        if (IsSpell && !stage.isDisposed) stage.GetTransition("RaiseStage").Stop(true, false);
+        spellMotion?.Stop();
+        statusMotion?.Stop();
+        factionAccent?.Stop(true, false);
+        factionAccent = null;
+        hover?.Stop(true, false);
+        hover = null;
+        action?.Stop(true, false);
+        greeting?.Stop(true, false);
+        action = null;
+        greeting = null;
+    }
+
+    void StartHover()
+    {
+        action = null;
+        if (pose != "Mineral" || !stage.visible || !stage.onStage) return;
+        hover = stage.GetTransition("Hover");
+        hover.Play(-1, 0, null);
+    }
+
+    void PlayTroopProps(float releaseTime)
+    {
+        float delay = 0f;
+        if (pose == "Stone" || pose == "Card" || pose == "Dice")
+        {
+            action = stage.GetTransition("Throw" + pose);
+            // The projectile first appears at frame ten on these 60 fps prop tracks.
+            delay = Mathf.Max(0f, releaseTime - 10f / 60f);
+        }
+        else if (pose == "Apprentice") action = stage.GetTransition("PaperFishLeap");
+        else if (LayoutPage == "Enemy" && pose != "Unit") action = stage.GetTransition(pose);
+        else return;
+        action?.Play(1, delay, null);
+    }
+
+    internal void Replay()
+    {
+        if (!stage.visible || !stage.onStage) return;
+        Stop();
+        if (LayoutPage == "Faction")
+        {
+            string faction = stage.GetController("Faction")?.selectedPage;
+            factionAccent = stage.GetTransition(faction == "chicken" ? "CrownBounce" : "CoilSpark");
+            factionAccent?.Play();
+        }
+        if (shown == null) return;
+        if (IsTroop)
+        {
+            if (string.IsNullOrEmpty(shown.prefabKey) || (pose != "Eyes" && !body.ShowIdle(FigureLoader(), shown.prefabKey)))
+            {
+                greeting = stage.GetTransition("Greet");
+                greeting?.Play();
+                PlayTroopProps(0f);
+                return;
+            }
+            if (motionLease == null) motionLease = new FairyGuiPackageLoader.MotionLease(shown.prefabKey);
+            var requested = motionLease;
+            var entry = shown;
+            requested.WhenReady(ready =>
+            {
+                if (motionLease != requested || shown != entry) return;
+                if (!ready)
+                {
+                    requested.Dispose();
+                    motionLease = null;
+                    return;
+                }
+                if (stage.onStage && stage.visible) PlayTroop();
+            });
+            return;
+        }
+        if (IsStatus)
+        {
+            statusMotion.Play(shown.id);
+            return;
+        }
+        if (IsSpell && pose == "Unit")
+        {
+            spellMotion.Play(shown.id);
+            return;
+        }
+        PlayOther();
+    }
+
+    void PlayTroop()
+    {
+        if (pose == "Eyes")
+        {
+            action = stage.GetTransition("Fire");
+            action.Play();
+        }
+        else
+        {
+            GLoader figure = FigureLoader();
+            if (!body.Play(figure, shown.prefabKey, PlayTroopProps))
+            {
+                greeting = stage.GetTransition("Greet");
+                greeting?.Play();
+                PlayTroopProps(0f);
+            }
+        }
+    }
+
+    void PlayOther()
+    {
+        if ((IsEngineer || LayoutPage == "Enemy") && pose != "Unit")
+        {
+            action = stage.GetTransition(pose);
+            action?.Play();
+            return;
+        }
+        switch (pose)
+        {
+            case "Mineral":
+                stage.GetTransition("RaiseStage").Play();
+                action = stage.GetTransition("UnfoldMineral");
+                action.Play(StartHover);
+                return;
+            case "Apprentice": action = stage.GetTransition("PaperFishLeap"); break;
+            case "Eyes": action = stage.GetTransition("Fire"); break;
+            default:
+                greeting = stage.GetTransition("Greet");
+                if (pose == "Stone" || pose == "Card" || pose == "Dice")
+                    action = stage.GetTransition("Throw" + pose);
+                break;
+        }
+        greeting?.Play();
+        action?.Play();
+    }
+}

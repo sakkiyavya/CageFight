@@ -6,7 +6,7 @@ using UnityEngine;
 internal sealed class FairyGuiEngineerRoster
 {
     const string StarterEngineerId = "mouse_engineer_1";
-    const string ArtPrefix = "ui://cgpanl01resprite";
+    internal const string ArtPrefix = "ui://cgpanl01resprite";
     const float CardGap = 17f;
 
     sealed class Card
@@ -190,7 +190,7 @@ internal sealed class FairyGuiEngineerRoster
         if (loader.texture != texture) loader.texture = texture;
     }
 
-    static (string Name, int ArtIndex) Presentation(EngineerDefinition definition) => definition.Id switch
+    internal static (string Name, int ArtIndex) Presentation(EngineerDefinition definition) => definition.Id switch
     {
         StarterEngineerId => ("鼠工程师", 7),
         "Bababoyi" => ("巴巴博伊", 1),

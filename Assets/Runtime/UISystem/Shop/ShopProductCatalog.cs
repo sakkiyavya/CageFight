@@ -45,7 +45,14 @@ internal sealed class ShopProductCatalogData
 public static class ShopProductCatalog
 {
     public const int DefaultDiamondPrice = 100;
-    public static string RecruitRefreshAdUnitId { get { EnsureLoaded(); return RewardedAdSettings.Resolve(data.recruitRefreshAdUnitId); } }
+    public static string RecruitRefreshAdUnitId
+    {
+        get
+        {
+            EnsureLoaded();
+            return RewardedAdSettings.Resolve(RewardedAdSettings.Current?.recruitRefreshAdUnitId, data.recruitRefreshAdUnitId);
+        }
+    }
 
     public static bool RequiresRecruitment(string troopId) =>
         TryGetProduct("troop/" + troopId, out var product) && product.recruitDiamondPrice > 0;

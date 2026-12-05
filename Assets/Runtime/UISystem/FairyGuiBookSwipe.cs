@@ -60,7 +60,7 @@ internal static class FairyGuiBookSwipe
             GTween.Kill(sheet);
             sheet.visible = false;
             changePage(direction);
-            if (sheet.isDisposed || !page.onStage || active?.Invoke() == false) return;
+            if (texture == null || sheet.isDisposed || !page.onStage || active?.Invoke() == false) return;
             Vector2 hinge = book.TransformPoint(new Vector2(book.width * .502f, book.height * .066f), page);
             float spine = hinge.x;
             float top = hinge.y;

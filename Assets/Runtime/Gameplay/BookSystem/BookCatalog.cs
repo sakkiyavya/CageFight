@@ -14,6 +14,22 @@ public sealed class BookEntry
     [Tooltip("稳定 ID（唯一，解锁记录用）")]
     public string id = string.Empty;
     public BookCardKind cardKind;
+    [Tooltip("敌方立体书的演出，对应 FairyGUI 舞台控制器和同名时间轴。")]
+    public string enemyPerformance;
+    public string theatreCaption;
+    public string Bookmark
+    {
+        get
+        {
+            switch (cardKind)
+            {
+                case BookCardKind.Spell: return "magic";
+                case BookCardKind.Buff: return "buff";
+                case BookCardKind.Engineer: return "engineer";
+                default: return categoryId;
+            }
+        }
+    }
     [TextArea(3, 8)] public string detailText = string.Empty;
     [Tooltip("Buff 在战斗单位身上的效果图")] public Sprite statusPreview;
     public bool IsReferenceCard => cardKind != BookCardKind.Unit;
@@ -79,7 +95,7 @@ public sealed class BookEntry
 public sealed class BookCatalog : ScriptableObject
 {
     [Tooltip("派系页签 ID 顺序（与场景里页签按钮一一对应，可增删）")]
-    public List<string> categories = new List<string> { "mouse", "cat", "chicken", "goat", "magic", "en" };
+    public List<string> categories = new List<string> { "magic", "buff", "en", "engineer", "mouse", "cat", "chicken", "goat", "summon" };
 
     [Tooltip("Card 种族图标选项（与 Card 上 Race 子对象名一一对应）")]
     public List<string> raceOptions = new List<string> { "mouse", "cat", "chicken", "goat", "insect", "rabbit", "dog" };
@@ -98,7 +114,7 @@ public sealed class BookCatalog : ScriptableObject
         for (int i = 0; i < entries.Count; i++)
         {
             BookEntry entry = entries[i];
-            if (entry != null && entry.categoryId == categoryId)
+            if (entry != null && entry.Bookmark == categoryId)
                 result.Add(entry);
         }
         return result;

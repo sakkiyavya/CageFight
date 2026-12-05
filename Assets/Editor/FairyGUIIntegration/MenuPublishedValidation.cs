@@ -85,7 +85,7 @@ public static class MenuPublishedValidation
     {
         string[] names={"", "CloseSettings", "", "CloseBook", "CloseMine", "CloseUpgrade", "CloseDailyLogin", "CloseSidebar", "", "CloseRace", "CloseSpell", "ReturnEngineerAction9", "ReturnHelpAction0", "ReturnMagicUpgradeAction4"};
         int page=menu.GetController("MenuPage").selectedIndex;
-        Click(menu.GetChild(names[page]));
+        Click(page == 3 ? menu.GetChild("BookPage").asCom.GetChild("CloseButton") : menu.GetChild(names[page]));
     }
     static void Finish(int code)
     {
@@ -134,11 +134,11 @@ public static class MenuPublishedValidation
     {
         var catalog=FairyGuiMenuServices.Instance.Data.bookCatalog;
         var list=(List<BookEntry>)typeof(BookCatalog).GetField("entries",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(catalog);
-        int count=list.Count;var original=list[0];string snapshot=JsonUtility.ToJson(original);
+        int count=list.Count;var original=list.Find(entry => entry != null && entry.id == "Cat apprentice");string snapshot=JsonUtility.ToJson(original);
         var bridge=UnityEngine.Object.FindObjectOfType<FairyGuiMenuBridge>();
         var refresh=typeof(FairyGuiMenuBridge).GetMethod("RefreshBook",BindingFlags.NonPublic|BindingFlags.Instance);
         var presenter=(FairyGuiBookPresenter)typeof(FairyGuiMenuBridge).GetField("_bookPresenter",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(bridge);
-        var book=menu.GetChild("BookPage").asCom;var cards=book.GetController("CardSelection");
+        var book=menu.GetChild("BookPage").asCom;var spread=book.GetChild("CatSpread").asCom;
         var user=UserGlobalInfo.Instance;string userSnapshot=user.SerializeToJson();
         var persistence=user.GetComponent<UserGlobalInfoPersistence>();bool persistenceEnabled=persistence!=null&&persistence.enabled;
         if(persistence!=null)persistence.enabled=false;
@@ -146,7 +146,7 @@ public static class MenuPublishedValidation
         {
             menu.GetController("MenuPage").selectedIndex=3;
             presenter.OpenCategory(original.categoryId);user.TryUnlockBookEntry(original.id);
-            var avatar=book.GetChild("BookPage0").asCom.GetChild("Visual15");var hit=book.GetChild("Page0Action8");
+            var hit=spread.GetChild("Slot0").asButton;var avatar=hit.GetChild("icon");
             var restingScale=avatar.scale;var restingPosition=avatar.position;var hitPosition=hit.position;var hitSize=hit.size;
             hit.onClick.Call();
             var avatarColor=((GLoader)avatar).color;
@@ -157,25 +157,31 @@ public static class MenuPublishedValidation
             hit.onClick.Call();presenter.Turn(0);
             Check(avatar.scale==restingScale,"Paging clears in-flight avatar feedback");
             original.displayName="实时修改验证";original.repelText="987";original.explainText="保存数据后直接进入新版卡面";
-            cards.selectedIndex=1;refresh.Invoke(bridge,null);
-            var card=book.GetChild("DetailCard0").asCom;
+            Click(hit);Click(spread.GetChild("ViewInfoButton"));refresh.Invoke(bridge,null);
+            var card=book.GetChild("UnitDetail").asCom;
             Check(card.GetChild("Text__TMP_22").text==original.displayName&&card.GetChild("Text__TMP_8").text=="987"&&card.GetChild("Text__TMP_6").text==original.explainText,"Edited book name, numeric text and description reach published FairyGUI card without republishing");
             Check(card.GetChild("LiveRole") is GLoader&&card.GetChild("LiveStar") is GLoader&&card.GetChild("LiveRace") is GLoader,"Card artwork, star and race use live data overlays");
-            string category=catalog.categories[catalog.categories.Count-1];
+            string category=original.categoryId;
             int before=catalog.GetEntriesByCategory(category).Count;
-            for(int i=0;i<13;i++){var added=JsonUtility.FromJson<BookEntry>(snapshot);added.id="__compat_"+i;added.displayName="新增条目 "+i;added.categoryId=category;added.star=7;list.Add(added);}
-            presenter.OpenCategory(category);presenter.Turn(1);
-            Check(presenter.PageCount==(before+13+11)/12&&presenter.CurrentPage==1,"Added catalog entries create additional book pages using reusable art");
-            cards.selectedIndex=list.Count;presenter.Refresh();
-            var addedCard=book.GetChild("LiveDetailCard"+(list.Count-1))?.asCom;
-            Check(addedCard!=null&&addedCard.visible&&addedCard.GetChild("Text__TMP_22").text.StartsWith("新增条目"),"Entries beyond the 44 published snapshots receive a live card");
+            for(int i=0;i<13;i++)
+            {
+                var added=JsonUtility.FromJson<BookEntry>(snapshot);
+                added.id="__compat_"+i;added.displayName="新增条目 "+i;added.categoryId=category;added.star=7;
+                list.Add(added);user.TryUnlockBookEntry(added.id);
+            }
+            presenter.OpenCategory(category);
+            presenter.Turn(presenter.PageCount-1);
+            Check(presenter.PageCount==(before+13+5)/6,"Catalog additions extend the authored spread");
+            Click(spread.GetChild("Slot"+((before+12)%6)));
+            Click(spread.GetChild("ViewInfoButton"));
+            Check(card.GetChild("Text__TMP_22").text.StartsWith("新增条目"),"Catalog additions use the authored unit detail");
             list.RemoveRange(count,list.Count-count);presenter.Refresh();
-            Check(cards.selectedIndex==0&&!addedCard.visible,"Deleting added entries clears obsolete card selection");
+            Check(book.GetController("Layout").selectedPage=="Cat","Removing selected entry returns to the cat roster");
         }
         finally
         {
             if(list.Count>count)list.RemoveRange(count,list.Count-count);JsonUtility.FromJsonOverwrite(snapshot,original);
-            cards.selectedIndex=0;presenter.Refresh();menu.GetController("MenuPage").selectedIndex=0;
+            presenter.OpenCategory(original.categoryId);menu.GetController("MenuPage").selectedIndex=0;
             user.TryDeserializeFromJson(userSnapshot,out _);if(persistence!=null)persistence.enabled=persistenceEnabled;
         }
         Check(list.Count==count&&JsonUtility.ToJson(original)==snapshot,"Book compatibility checks restore the original catalog without saving test data");
@@ -281,17 +287,32 @@ public static class MenuPublishedValidation
             {
                 Back(menu);Click(menu.GetChild("Hand_bookButton"));
                 var book=menu.GetChild("BookPage").asCom;
-                Check(book.GetController("BookPageState").pageCount==8,"All eight book category/page states load");
-                Check(book.GetController("CardSelection").pageCount>=FairyGuiMenuServices.Instance.Data.bookCatalog.Entries.Count+1,"Card selection capacity follows the current catalog");
+                var category=book.GetController("Category");
+                Check(category.HasPage("magic") && category.HasPage("buff"),"Separate spell and status bookmarks are published");
             }
             if(step==22)
-                menu.GetChild("BookPage").asCom.GetController("CardSelection").selectedIndex=3;
+            {
+                var rootBook=menu.GetChild("BookPage").asCom;
+                rootBook.GetController("Category").selectedPage="magic";
+                var book=menu.GetChild("BookPage").asCom;
+                Check(book.GetController("Layout").selectedPage=="Grimoire","Spell bookmark opens the pop-up spellbook");
+                Click(book.GetChild("SpellSpread").asCom.GetChild("ViewInfoButton"));
+            }
             if(step==23)
             {
                 var book=menu.GetChild("BookPage").asCom;
-                Check(book.GetChild("DetailCard2").visible,"Selected card is visible");
-                Check(Mathf.Abs(book.GetChild("DetailCard2").alpha-1)<.01f,"Card entrance finishes at full opacity");
-                Click(book.GetChild("DetailCard2"));Check(book.GetController("CardSelection").selectedIndex==0,"Card click closes details");
+                Check(book.GetController("Layout").selectedPage=="GrimoireStats","Spell information opens the reference card");
+                Click(book.GetChild("SpellSpread").asCom.GetChild("Tabbuff"));
+                var status=book.GetChild("StatusSpread").asCom;
+                Check(book.GetController("Layout").selectedPage=="StatusTheatre" && status.GetChild("Name").text=="寒冷",
+                    "Status bookmark opens the six-slot puppet theatre on Cold");
+                Click(status.GetChild("Slot1"));
+                Click(status.GetChild("ViewInfoButton"));
+                Check(book.GetController("Layout").selectedPage=="StatusTheatreStats"
+                    && book.GetChild("ReferenceDetail").asCom.GetController("Kind").selectedPage=="Buff",
+                    "Selected status opens its reference card");
+                Click(book.GetChild("ReferenceDetail"));
+                Check(book.GetController("Layout").selectedPage=="StatusTheatre","Closing status details returns to the puppet theatre");
                 Back(menu);Click(menu.GetChild("ShooppingButton"));
             }
             if(step==24){Check(FairyGuiShopBridge.IsOpen,"Shop opens through existing business bridge");FairyGuiShopBridge.Close();Click(menu.GetChild("BeginButton"));}
