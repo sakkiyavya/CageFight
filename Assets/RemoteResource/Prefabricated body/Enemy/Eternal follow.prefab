@@ -215,16 +215,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 0
   side: 0
-  maxHp: 100
-  defense: 10
+  baseMaxHp: 290
+  defense: 0
   magicDefense: 5
-  isRemoteAtk: 0
-  atk: 10
+  isRemoteAtk: 1
+  baseAtk: 48
   atkRate: 1
   magicAtk: 5
   repel: 1
   antiRepel: 1
-  atkRange: {x: 1, y: 1}
+  atkRange: {x: 4, y: 2}
   atkObj: Bullet-Eternal follow
   damageMultiplier: 1
   damageTakenMultiplier: 1

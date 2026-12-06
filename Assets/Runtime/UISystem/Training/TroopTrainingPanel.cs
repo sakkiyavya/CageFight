@@ -247,7 +247,7 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
                     slot.SetPresentation(troop,
                         activeBuilding.CanTrain(troop),
                         activeBuilding.IsTrainingTroop(troop),
-                        activeBuilding.Level < troop.UnlockLevel);
+                        activeBuilding.IsTrainingLevelLocked(troop));
                 }
                 else
                 {

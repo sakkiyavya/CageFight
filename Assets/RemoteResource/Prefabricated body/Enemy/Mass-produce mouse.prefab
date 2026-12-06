@@ -168,13 +168,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 0
   side: 0
-  baseMaxHp: 1000
+  baseMaxHp: 150
   defense: 0
   magicDefense: 0
   isRemoteAtk: 0
-  baseAtk: 30
+  baseAtk: 18
   baseAtkRate: 1
-  magicAtk: 0
+  baseMagicAtk: 0
   repel: 1
   antiRepel: 1
   atkRange: {x: 1, y: 1}
@@ -187,7 +187,7 @@ MonoBehaviour:
   blockHits: 0
   repelTakenMultiplier: 1
   healTakenMultiplier: 1
-  missChance: 0
+  _statusMissChance: 0
   baseMissChance: 0
   barSustainTime: 2
   buildTime: 3
@@ -235,6 +235,7 @@ MonoBehaviour:
   - {fileID: 2243866714879940758}
   - {fileID: 5408245885379442372}
   shootPoint: {fileID: 5422954455384012597}
+  attackPrefabOverride: {fileID: 0}
 --- !u!114 &3718475765911218978
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -247,6 +248,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce0d6604d233cf346a21b17638040c09, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  mirrorAttackRange: 0
 --- !u!114 &6944156347524900919
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -262,6 +264,7 @@ MonoBehaviour:
   HpBarUp: {fileID: 0}
   HpBarBottom: {fileID: 0}
   alwaysShowBar: 0
+  customDeathPresentation: 0
   jellyRepelReference: 1
   jellyMaxFactor: 3
   deathAngularSpeed: 180
@@ -453,6 +456,7 @@ MonoBehaviour:
   audioKey6: 
   audioKey7: 
   audioKey8: 
+  preserveSlotIndices: 0
 --- !u!114 &1908759309687842613
 MonoBehaviour:
   m_ObjectHideFlags: 0

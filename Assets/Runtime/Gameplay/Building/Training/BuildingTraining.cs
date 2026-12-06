@@ -66,6 +66,25 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     /// <summary>本建筑是否按黑暗兵营结算等级（供等级注入方读取）。</summary>
     public bool IsDarkBarracks => isDarkBarracks;
 
+#if UNITY_EDITOR
+    public static bool UnlockAllPlayerTraining
+    {
+        get => UnityEditor.SessionState.GetBool("CageFight.UnlockAllPlayerTraining", false);
+        set => UnityEditor.SessionState.SetBool("CageFight.UnlockAllPlayerTraining", value);
+    }
+
+    private bool HasEditorTrainingOverride(TroopDefinition troop) =>
+        prop != null && prop.side == 1 && UnlockAllPlayerTraining && System.Array.IndexOf(troops, troop) >= 0;
+#endif
+
+    public bool IsTrainingLevelLocked(TroopDefinition troop)
+    {
+#if UNITY_EDITOR
+        if (HasEditorTrainingOverride(troop)) return false;
+#endif
+        return troop.UnlockLevel > Level;
+    }
+
     /// <summary>取指定阶数中第 index 个已拥有或默认可用的兵种，供面板分排显示。</summary>
     public TroopDefinition GetOwnedTroop(int row, int index)
     {
@@ -201,7 +220,11 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     /// </summary>
     public bool CanTrain(TroopDefinition troop)
     {
-        return troop && troop.UnlockLevel <= Level && CanAffordUpkeep(troop) && HasTroopAccess(troop);
+        if (!troop || !HasTroopAccess(troop)) return false;
+#if UNITY_EDITOR
+        if (HasEditorTrainingOverride(troop)) return true;
+#endif
+        return !IsTrainingLevelLocked(troop) && CanAffordUpkeep(troop);
     }
 
     private bool HasTroopAccess(TroopDefinition troop)
@@ -211,6 +234,9 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
         if (troop.StageEnemyOnly)
             return TeamRules.IsEnemySide(side) && TeamCommander.GetForSide(side)?.IsStageEnemyTroopUnlocked(troop) == true;
 
+#if UNITY_EDITOR
+        if (HasEditorTrainingOverride(troop)) return true;
+#endif
         return TeamRules.IsEnemySide(side) || (side == 1 && IsStageTrialTroop(troop)) ||
             !(troop.RequiresOwnership || ShopProductCatalog.RequiresRecruitment(troop.Id)) ||
             (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsTroopOwned(troop.Id));
