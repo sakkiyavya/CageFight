@@ -8,6 +8,8 @@ using UnityEngine;
 public class EngineerController : MonoBehaviour, ICollide
 {
     public static EngineerController Active { get; private set; }
+    static readonly List<EngineerController> activeEngineers = new List<EngineerController>(4);
+    internal static IReadOnlyList<EngineerController> ActiveEngineers => activeEngineers;
 
     internal static GameObjectProperty HostilePlayerFor(int side)
     {
@@ -160,6 +162,7 @@ public class EngineerController : MonoBehaviour, ICollide
 
     void OnEnable()
     {
+        activeEngineers.Add(this);
         Level = 1;
         if (!Active) Active = this;
         SpawnPoint = transform.position;
@@ -178,6 +181,7 @@ public class EngineerController : MonoBehaviour, ICollide
 
     void OnDisable()
     {
+        activeEngineers.Remove(this);
         EnemyAI = null;
         if (Active == this) Active = null;
         if (forcedMoveRoutine != null)
@@ -270,7 +274,7 @@ public class EngineerController : MonoBehaviour, ICollide
 
     public Damage OnCollide(Damage damage)
     {
-        if (defeated || IsFriendly(damage)) return damage;
+        if (defeated || (!damage.affectsAlliances && IsFriendly(damage))) return damage;
         if (ShieldSpell.TryBlock(property, ref damage)) return damage;
         damage = DamageComputor.DamageCompute(damage);
         if (damage.finalDamage > 0)

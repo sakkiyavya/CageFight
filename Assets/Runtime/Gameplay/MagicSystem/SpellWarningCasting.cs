@@ -20,6 +20,7 @@ public sealed class SpellWarningCasting : MonoBehaviour
         public Quaternion rotation;
         public float started, duration;
         public bool waitingForEcho;
+        public bool ownsWarning;
         public Vector3? heldEchoOrigin;
         public GameObject animationPrefab;
     }
@@ -31,7 +32,8 @@ public sealed class SpellWarningCasting : MonoBehaviour
         Vector3 aim, HeldEngineerSpell held)
     {
         caster = engineer;
-        bool direct = spell.DeliveryType == SpellDeliveryType.DirectSpawn;
+        bool ownsWarning = prefab.TryGetComponent<ISpellWarningSequence>(out _);
+        bool direct = !ownsWarning && spell.DeliveryType == SpellDeliveryType.DirectSpawn;
         var animationPrefab = direct ? ResourceManager.Instance.GetGameObject("Cast spell") : null;
         if (direct && !animationPrefab) return false;
 
@@ -59,6 +61,7 @@ public sealed class SpellWarningCasting : MonoBehaviour
         cast.spell = spell;
         cast.prefab = prefab;
         cast.held = held;
+        cast.ownsWarning = ownsWarning;
         cast.unit = unit;
         cast.spawnVersion = unit ? unit.SpawnVersion : 0;
         cast.followsUnit = unit;
@@ -76,6 +79,7 @@ public sealed class SpellWarningCasting : MonoBehaviour
         if (!BeginWarning(cast)) return false;
         if (engineer.Side == 1 && GlobalRuleManager.EchoPlayerSpells)
             QueueEcho(cast);
+        if (cast.ownsWarning) Clear(cast);
         return true;
     }
 
@@ -95,12 +99,19 @@ public sealed class SpellWarningCasting : MonoBehaviour
         echo.area = original.area;
         echo.rotation = original.rotation;
         echo.duration = original.duration;
+        echo.ownsWarning = original.ownsWarning;
         echo.started = original.started + .5f;
         echo.waitingForEcho = true;
     }
 
     bool BeginWarning(Cast cast)
     {
+        if (cast.ownsWarning)
+        {
+            if (Spawn(cast)) return true;
+            Clear(cast);
+            return false;
+        }
         if (cast.heldEchoOrigin.HasValue)
         {
             var pool = GameObjectPool.Instance;
@@ -164,6 +175,11 @@ public sealed class SpellWarningCasting : MonoBehaviour
                 if (Time.time < cast.started) continue;
                 cast.waitingForEcho = false;
                 if (!BeginWarning(cast)) continue;
+                if (cast.ownsWarning)
+                {
+                    Clear(cast);
+                    continue;
+                }
             }
             float progress = Mathf.Clamp01((Time.time - cast.started) / cast.duration);
             if (!cast.followsUnit)
@@ -201,6 +217,7 @@ public sealed class SpellWarningCasting : MonoBehaviour
         cast.animation = null;
         cast.animationPrefab = null;
         cast.waitingForEcho = false;
+        cast.ownsWarning = false;
         cast.heldEchoOrigin = null;
         cast.falling = null;
         cast.held = null;
@@ -228,3 +245,6 @@ public sealed class SpellWarningCasting : MonoBehaviour
             if (cast.ring) Destroy(cast.ring.gameObject);
     }
 }
+
+// The executor draws the whole released warning sequence and owns its impact time.
+internal interface ISpellWarningSequence : IEngineerAimedSpellInstance { }

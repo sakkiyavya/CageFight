@@ -1537,16 +1537,15 @@ MonoBehaviour:
     explainText: "\u591A\u5C42\u52A0\u6210\u76F8\u52A0\uFF0C\u9632\u5FA1\u9B54\u6CD5\u7B49\u7EA7\u5F71\u54CD\u5F3A\u5EA6\u3002"
   - id: spell.fireball
     cardKind: 2
-    detailText: "\u51B7\u5374  7 \u79D2\n\u6D88\u8017  70 \u91D1\u5E01\n\u98DE\u884C 
-      0.82 \u79D2"
+    detailText: "冷却 48 秒\n消耗 650 金币\n预警 8 秒\n中心 1200／边缘 600"
     statusPreview: {fileID: 0}
-    displayName: "\u706B\u7403\u672F"
+    displayName: 陨石术
     categoryId: magic
     raceId: 
-    avatarSprite: {fileID: 21300000, guid: 9420c50ad8d94a1f831e77c964f5b60f, type: 3}
-    roleSprite: {fileID: 21300000, guid: 9420c50ad8d94a1f831e77c964f5b60f, type: 3}
-    avatarSpriteKey: Fireball Icon
-    roleSpriteKey: Fireball Icon
+    avatarSprite: {fileID: 21300000, guid: 873aee2cdb12467e90f4503b9775ef12, type: 3}
+    roleSprite: {fileID: 21300000, guid: 873aee2cdb12467e90f4503b9775ef12, type: 3}
+    avatarSpriteKey: Meteor Ritual Icon
+    roleSpriteKey: Meteor Ritual Icon
     star: 1
     prefabKey: 
     repelText: 
@@ -1555,7 +1554,7 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u62D6\u52A8\u7784\u51C6\u540E\u5C04\u51FA\u4E00\u9897\u5C0F\u706B\u7403\uFF0C\u5728\u78B0\u5230\u7B2C\u4E00\u4E2A\u654C\u5175\u65F6\u70B8\u5F00\uFF0C\u9020\u6210\u4E00\u6B21\u9B54\u6CD5\u4F24\u5BB3\u3002"
+    explainText: 拖拽瞄准大范围落点。地面法阵与空中引力环依次点亮。8 秒预警结束后陨石沿牵引线坠落，命中范围内敌我双方的兵种、建筑与工程师，施法者也会受伤。基础伤害从中心向外衰减，并受法术总等级影响。
   - id: status.RageBuff
     cardKind: 1
     detailText: "\u540C\u65F6\u52A0\u5FEB\u653B\u51FB\u548C\u79FB\u52A8\uFF0C\u57FA\u7840\u6BCF\u5C42\u63D0\u9AD8

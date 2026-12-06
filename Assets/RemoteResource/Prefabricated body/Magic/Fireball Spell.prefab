@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 400000}
   - component: {fileID: 11400000}
   m_Layer: 0
-  m_Name: Fireball Spell
+  m_Name: Meteor Spell
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -44,12 +44,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 882af897e43745d1b37fc23fed5bd68a, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  radius: 11
+  centerDamage: 1200
+  edgeDamage: 600
   effectMaterial: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
-  impactSound: {fileID: 8300000, guid: 73dbb4d342e943aea7c136aef60a1d4f, type: 3}
-  speed: 14
-  baseDamage: 52
-  flightFrames:
-  - {fileID: 21304000, guid: f572bd50419647c6b899b101fc5945b8, type: 3}
-  - {fileID: 21304002, guid: f572bd50419647c6b899b101fc5945b8, type: 3}
-  - {fileID: 21304004, guid: f572bd50419647c6b899b101fc5945b8, type: 3}
-  - {fileID: 21304006, guid: f572bd50419647c6b899b101fc5945b8, type: 3}
+  flightAtlas: {fileID: 2800000, guid: 3c33208e648045f1968aaf7bd3885cde, type: 3}
+  runeCircle: {fileID: 2800000, guid: 21feec8be6234224a3cbb6faa17530e0, type: 3}
+  warningChant: {fileID: 8300000, guid: 285e1cbb80aa4246a514b78613018cf9, type: 3}
+  approachSound: {fileID: 8300000, guid: 2a86ffa7def243069bf8a5410c80cd59, type: 3}
+  impactSound: {fileID: 8300000, guid: 7f89e3ee155d4d62a69fcd8a0aa706f, type: 3}

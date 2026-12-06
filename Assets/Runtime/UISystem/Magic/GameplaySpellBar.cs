@@ -54,6 +54,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
     private SpellDefinition aimedDefinition;
     private EngineerController aimEngineer;
     private SpellWarningRing dragRing;
+    private bool meteorAim;
     private Vector2 pointerPosition;
     private int aimingSlot = -1;
     internal bool IsAiming => aimingSlot >= 0;
@@ -187,6 +188,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
         aimingSlot = slot;
         aimEngineer = engineer;
         aimedDefinition = spell;
+        meteorAim = aimPrefab.TryGetComponent<MeteorSpell>(out _);
         if (!dragRing) dragRing = SpellWarningRing.CreateGround();
         cancelRequested = false;
         SetCancelZoneVisible(true);
@@ -239,7 +241,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
         aimPoint = raw;
         Vector3 landing = SpellWarningFootprint.ResolveAim(executor, engineer, spell, raw);
         if (heldSpell) heldSpell.AimAt(landing);
-        if (heldSpell && heldSpell.DrawsOwnAim)
+        if (meteorAim || (heldSpell && heldSpell.DrawsOwnAim))
         {
             if (aimPreview) aimPreview.enabled = false;
             if (aimStripPreview) aimStripPreview.enabled = false;
@@ -248,7 +250,8 @@ public sealed class GameplaySpellBar : MonoBehaviour
             spell.DeliveryType == SpellDeliveryType.Projectile ? spell.ArcHeight : 0f);
         SpellWarningFootprint.Resolve(executor, engineer, spell, raw, out var center, out var radii);
         var area = SpellRangeGeometry.ForAim(executor, engineer, landing, center, radii);
-        dragRing.Draw(area, 0f);
+        dragRing.Draw(area, meteorAim ? 1f : 0f);
+        if (meteorAim) MeteorScreenFeature.ShowAim(worldCamera, this, area);
     }
 
     /// <summary>
@@ -284,6 +287,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
         cancelRequested = false;
         SetCancelZoneVisible(false);
         HideAimPreview();
+        meteorAim = false;
     }
 
     /// <summary>
@@ -481,6 +485,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
 
     private void HideAimPreview()
     {
+        if (meteorAim) MeteorScreenFeature.ClearAim(this);
         if (dragRing) dragRing.Hide();
         if (aimPreview) aimPreview.enabled = false;
         if (aimStripPreview) aimStripPreview.enabled = false;

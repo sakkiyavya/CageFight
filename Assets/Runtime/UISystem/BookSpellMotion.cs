@@ -126,9 +126,9 @@ internal sealed class BookSpellMotion : BookPaperMotion
                 accent = new Card("vine",415,446,150,93,Motion.Fan,22,0,-46);
                 subject = Figure(Motion.Bloom,15,x:299,foot:435,w:230,h:203); break;
             case "spell.fireball":
-                back = new Card("ewFlame",193,451,88,121,Motion.Fan,0,0,34);
-                accent = new Card("ewFlame",249,397,47,65,Motion.Lift,22,45,-25);
-                subject = Figure(Motion.Slide,-96,-15,x:355,foot:409,w:210,h:196); break;
+                back = new Card("ewCrownSeal",306,462,320,85,Motion.Turn,0,0,-19);
+                accent = new Card("ewVortex",303,342,192,90,Motion.Bloom,14,0,8);
+                subject = Figure(Motion.Descend,-61,-19,x:302,foot:419,w:219,h:230); break;
             case "spell.chain_lightning":
                 back = new Card("ewBolt",163,439,88,98,Motion.Bloom,0,12);
                 accent = new Card("ewBolt",458,351,65,71,Motion.Bloom,25,20);

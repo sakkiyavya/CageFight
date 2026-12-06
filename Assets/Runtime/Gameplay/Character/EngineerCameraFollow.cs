@@ -34,6 +34,8 @@ public class EngineerCameraFollow : MonoBehaviour
     bool backgroundReady;
     float backgroundBottom;
     Sprite lastBackgroundSprite;
+    Vector3 heavyImpactOffset;
+    float heavyImpactTime = float.NegativeInfinity;
 
     void Awake()
     {
@@ -45,7 +47,12 @@ public class EngineerCameraFollow : MonoBehaviour
     }
 
     void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
-    void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        RemoveImpactOffset();
+        heavyImpactTime = float.NegativeInfinity;
+    }
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
@@ -54,6 +61,7 @@ public class EngineerCameraFollow : MonoBehaviour
 
     void LateUpdate()
     {
+        RemoveImpactOffset();
         var current = target && target.isActiveAndEnabled ? target : EngineerController.Active;
         if (followTarget != current)
         {
@@ -75,6 +83,7 @@ public class EngineerCameraFollow : MonoBehaviour
         // valid camera position outside today's smaller legal range.
         transform.position = ClampCamera(transform.position);
         UpdateBackground();
+        ApplyImpactShake();
     }
 
     void UpdateBackground()
@@ -182,6 +191,28 @@ public class EngineerCameraFollow : MonoBehaviour
     internal float LimitHorizontalZoom(float zoom) => MapCells.Instance
         ? Mathf.Min(zoom, (MapCells.Instance.width * .5f + horizontalExtraView) / Mathf.Max(.01f, cam.aspect))
         : zoom;
+
+    internal void ShakeOnHeavyImpact() => heavyImpactTime = Time.unscaledTime;
+
+    void RemoveImpactOffset()
+    {
+        if (heavyImpactOffset == Vector3.zero) return;
+        transform.position -= heavyImpactOffset;
+        heavyImpactOffset = Vector3.zero;
+    }
+
+    void ApplyImpactShake()
+    {
+        const float duration = .58f;
+        float age = Time.unscaledTime - heavyImpactTime;
+        if (age >= duration) return;
+        float decay = 1f - age / duration;
+        float strength = cam.orthographicSize * .095f * decay * decay;
+        heavyImpactOffset = new Vector3(
+            .72f * Mathf.Cos(age * 77f) + .28f * Mathf.Sin(age * 127f),
+            .64f * Mathf.Cos(age * 98f) + .26f * Mathf.Sin(age * 54f), 0f) * strength;
+        transform.position += heavyImpactOffset;
+    }
 
     internal float ClampHorizontalCenter(float x)
     {
