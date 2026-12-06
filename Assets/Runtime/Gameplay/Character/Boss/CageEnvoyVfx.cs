@@ -49,6 +49,13 @@ internal sealed class CageEnvoyVfx
 
     internal void Dispose() => Object.Destroy(_mesh);
 
+    internal void Scale(Vector2 center, Vector2 velocity, float width, Color tint, Color tip, float light)
+    {
+        Vector2 cross = Vector2.Perpendicular(velocity.normalized) * width;
+        tint.a = tip.a = Mathf.Clamp01(light);
+        Quad(center - velocity, center + cross, center + velocity, center - cross * .65f, tint, tint, tip, tint);
+    }
+
     internal void Stroke(Vector2 a, Vector2 b, float width, Color color, float alpha, float tip = .2f)
     {
         Vector2 segment = b - a;

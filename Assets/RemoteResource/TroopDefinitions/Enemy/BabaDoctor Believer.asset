@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: babadoctor_believer
   displayName: "\u5DF4\u5DF4\u4FE1\u4F17"
-  tag: 1
-  threatScore: 2
+  tag: 4
+  threatScore: 1.25
   tier: 2
   unlockLevel: 2
-  trainCount: 2
-  cooldown: 5
-  upkeep: 0
+  trainCount: 1
+  cooldown: 16
+  upkeep: 55
   requiresOwnership: 0
   stageEnemyOnly: 1
   iconKey: Enemy Troop UI_8

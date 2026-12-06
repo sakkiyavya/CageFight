@@ -8,6 +8,13 @@ public sealed class CageEnvoyFusion : BehaviourBase
 {
     [SerializeField] private SpriteRenderer[] _echoes;
     [SerializeField] private Animator[] _echoAnimators;
+    [SerializeField] private CageEnvoyMothArt _mothArt;
+    private CageEnvoyVfx _backDust, _frontDust;
+    private float _born;
+    private readonly float[] _strikeAt = new float[MaxSouls];
+    private readonly Vector2[] _strikeFrom = new Vector2[MaxSouls], _strikeTo = new Vector2[MaxSouls];
+    private static readonly Color Blue = new Color(.16f,.53f,1f), Red = new Color(1f,.16f,.28f);
+    private static readonly Color Frost = new Color(.66f,.91f,1f), Rose = new Color(1f,.66f,.60f);
 
     internal const int MaxSouls = 3;
     private static readonly int AttackBool = Animator.StringToHash("IsAtt");
@@ -48,11 +55,18 @@ public sealed class CageEnvoyFusion : BehaviourBase
         _unit = GetComponent<GameObjectProperty>();
         _health = GetComponent<CharacterHealth>();
         _propertyBlock = new MaterialPropertyBlock();
+        if (_mothArt)
+        {
+            int layer = _echoes[0].sortingLayerID;
+            _backDust = new CageEnvoyVfx(transform, _mothArt.ParticleInk, layer, -2, "Soul dust behind");
+            _frontDust = new CageEnvoyVfx(transform, _mothArt.ParticleInk, layer, 20, "Soul dust and strikes");
+        }
         for (int i = 0; i < _echoes.Length; i++) _echoPositions[i] = _echoes[i].transform.parent.localPosition;
     }
 
     private void OnDisable()
     {
+        _backDust?.Clear(); _frontDust?.Clear();
         Array.Clear(_souls, 0, _souls.Length);
         Array.Clear(_attackUntil, 0, _attackUntil.Length);
         Array.Clear(_echoAttacking, 0, _echoAttacking.Length);
@@ -123,6 +137,8 @@ public sealed class CageEnvoyFusion : BehaviourBase
 
     internal void Assemble(GameObjectProperty owner, Vector3 position, Soul[] samples, int sampleCount)
     {
+        _born = Time.time;
+        for (int i = 0; i < _strikeAt.Length; i++) _strikeAt[i] = float.NegativeInfinity;
         _unit.side = owner.side;
         _unit.isFacingLeft = owner.isFacingLeft;
         _unit.ApplyFacingToScale();
@@ -191,6 +207,9 @@ public sealed class CageEnvoyFusion : BehaviourBase
             else
                 CageEnvoyEncounter.Hit(prop, target, soul.Attack, DamageType.normal);
             _flashAt = Time.time;
+            _strikeAt[i] = Time.time;
+            _strikeFrom[i] = (Vector2)transform.position + Vector2.up * (1.5f + i * .19f);
+            _strikeTo[i] = ImpactPoint(target);
             _attackUntil[i] = Time.time + Mathf.Min(.60f, soul.Cycle * .54f);
             float tempo = Time.time < _surgeUntil ? .74f : 1f;
             if (--soul.Remaining > 0) soul.Next = Time.time + soul.Gap * tempo;
@@ -256,8 +275,9 @@ public sealed class CageEnvoyFusion : BehaviourBase
 
     private void LateUpdate()
     {
-        if (_count == 0 || _unit.isDead) return;
+        if (_count == 0 || _unit.isDead) { _backDust?.Clear(); _frontDust?.Clear(); return; }
         float strike = 1f - Mathf.Clamp01((Time.time - _flashAt) / .23f);
+        if (_backDust != null) DrawSoulDust(Time.time - _born, strike);
         for (int i = 0; i < _count; i++)
         {
             var echo = _echoes[i];
@@ -281,5 +301,51 @@ public sealed class CageEnvoyFusion : BehaviourBase
         _propertyBlock.SetVector(SoulBounds, DataUtility.GetOuterUV(echo.sprite));
         _propertyBlock.SetVector(SoulState, new Vector4(index, index == 0 ? .58f : .43f, flash, 0f));
         echo.SetPropertyBlock(_propertyBlock);
+    }
+
+    private void OnDestroy() { _backDust?.Dispose(); _frontDust?.Dispose(); }
+
+    private void DrawSoulDust(float age, float strike)
+    {
+        _backDust.Clear();
+        _frontDust.Clear();
+        Vector2 foot = transform.position;
+        float birth = Mathf.SmoothStep(0, 1, age / .35f);
+        float facing = _unit.isFacingLeft ? -1 : 1;
+        for (int i = 0; i < 54; i++)
+        {
+            bool blue = (i & 1) == 0;
+            float rate = .41f + .39f * Mathf.Repeat(i * .382f, 1);
+            float u = Mathf.Repeat(age * rate + i * .618034f, 1);
+            float life = Mathf.Sin(Mathf.PI * u) * birth;
+            float spin = blue ? 1f : -1f;
+            float a = i * 2.39996f + spin * (u * 4.6f + age);
+            float radius = .73f + .46f * life + .23f * Mathf.Repeat(i * .731f, 1);
+            Vector2 p = foot + new Vector2(Mathf.Cos(a) * radius, .16f + u * (blue ? 3.78f : 3.35f) + Mathf.Sin(a) * .19f);
+            if (!blue) p.x += facing * u * u * strike * .84f;
+            Vector2 velocity = new Vector2(-Mathf.Sin(a) * spin * .95f + (!blue ? facing * strike * .9f : 0), 1).normalized;
+            float size = (.055f + .10f * Mathf.Repeat(i * .731f,1)) * life;
+            var layer = Mathf.Sin(a) < 0 ? _backDust : _frontDust;
+            Color tint = blue ? Blue : Red, tip = blue ? Frost : Rose;
+            if ((i % 7) == 0) layer.Beam(p, p - velocity * size * 3.8f, size * .72f, tint, life, .1f);
+            layer.Scale(p, velocity * size, size * .40f, tint, tip, life);
+        }
+        for (int i = 0; i < _count; i++)
+        {
+            float u = (Time.time - _strikeAt[i]) / .34f;
+            if (u < 0 || u >= 1) continue;
+            Vector2 from = _strikeFrom[i], to = _strikeTo[i];
+            Vector2 previous = from;
+            for (int j = 0; j <= 10; j++)
+            {
+                float p = Mathf.Lerp(Mathf.Max(0, u * 1.7f - .72f), Mathf.Min(1, .15f + u * 1.7f), j / 10f);
+                Vector2 next = Vector2.Lerp(from,to,p) + Vector2.up * (Mathf.Sin(p*Mathf.PI) * (i == 0 ? 1.18f : .22f + i*.13f));
+                if (j > 0)
+                    _frontDust.Stroke(previous,next,.15f * (1-u) * Mathf.Sin((j-.5f)*Mathf.PI/10),
+                        i == 1 ? Red : Frost, .96f, .76f);
+                previous = next;
+            }
+        }
+        _backDust.Draw(); _frontDust.Draw();
     }
 }

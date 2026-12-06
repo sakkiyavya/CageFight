@@ -969,13 +969,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 589345d534204c74b7f226151814115f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _mothArt: {fileID: 11400000, guid: 95d5aee1e010512bb458f5d28280020f, type: 2}
   _barrierKey: Cage Envoy Barrier
   _fusionKey: Cage Envoy Fusion
-  _riftSprite: {fileID: 21300000, guid: a4222d7c7bfe47158e61a491c6269b77, type: 3}
-  _waveSprite: {fileID: 21300000, guid: d8616b02a75d495c9b67974e0d236264, type: 3}
-  _waveDistortion: {fileID: 2100000, guid: 519b665b69cc6e84fbe0ea9616d319c9, type: 2}
-  _collapseArt: {fileID: 5768913411879548566}
-  _cageArt: {fileID: 6077365188103969393}
   _soulTrails:
   - {fileID: 8948165397122790234}
   - {fileID: 5417746769327612118}

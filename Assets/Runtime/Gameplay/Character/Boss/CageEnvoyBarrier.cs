@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Clip = CageEnvoyMothArt.Clip;
 
 /// <summary>用移动矩形同时扫过战场上的弹幕和敌兵，脚下区域与屏障碰撞体保持一致。</summary>
 [RequireComponent(typeof(BoxCollider2D), typeof(Rigidbody2D)), DisallowMultipleComponent]
@@ -25,7 +26,9 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
     private readonly List<GameObjectProperty> _engineers = new List<GameObjectProperty>(4);
     private BoxCollider2D _trigger;
     private SpriteRenderer _sprite;
-    private CageEnvoyVfx _effects;
+    [SerializeField] private CageEnvoyMothArt _mothArt;
+    private CageEnvoyMothPlayer _wing;
+    private readonly CageEnvoyMothPlayer[] _sparks = new CageEnvoyMothPlayer[5];
     private readonly Vector2[] _impactCenters = new Vector2[5];
     private readonly float[] _impactTimes = new float[5];
     private int _impactIndex;
@@ -39,18 +42,23 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
         _trigger = GetComponent<BoxCollider2D>();
         _trigger.size = HalfSize * 2f;
         _sprite = GetComponentInChildren<SpriteRenderer>();
-        Vector3 size = _sprite.sprite.bounds.size;
-        _sprite.transform.localScale = new Vector3(3.7f / size.x, 5.45f / size.y, 1f);
-        _sprite.transform.localPosition = Vector3.up * 1.76f;
-        _effects = new CageEnvoyVfx(transform, _sprite.sharedMaterial, _sprite.sortingLayerID, _sprite.sortingOrder + 1);
+        _sprite.enabled = false;
+        _wing = new CageEnvoyMothPlayer(transform, _mothArt, _sprite.sortingLayerID, -2, "Lantern wing shield");
+        for (int i = 0; i < _sparks.Length; i++)
+            _sparks[i] = new CageEnvoyMothPlayer(transform, _mothArt, _sprite.sortingLayerID, 16, "Deflection sparks");
     }
 
-    private void OnDestroy() => _effects?.Dispose();
+    private void OnDestroy()
+    {
+        _wing?.Dispose();
+        foreach (var spark in _sparks) spark?.Dispose();
+    }
 
     private void OnDisable()
     {
         Owner = null;
-        _effects?.Clear();
+        _wing?.Hide();
+        foreach (var spark in _sparks) spark?.Hide();
         _tracks.Clear();
         _flights.Clear();
         _pushed.Clear();
@@ -68,11 +76,6 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
         _impactIndex = 0;
         for (int i = 0; i < _impactTimes.Length; i++) _impactTimes[i] = float.NegativeInfinity;
         transform.SetPositionAndRotation(start, Quaternion.identity);
-        if (_sprite)
-        {
-            _sprite.flipX = direction < 0;
-            _sprite.color = Color.white;
-        }
         InterceptFlights(start, start);
     }
 
@@ -88,13 +91,10 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
         InterceptFlights(_previous, next);
         SweepUnits(_previous, next);
         _previous = next;
-        float fade = Mathf.Clamp01((Duration - age) / .32f);
-        if (_sprite)
-        {
-            float light = .89f + .08f * Mathf.Sin(age * 18f);
-            _sprite.color = new Color(light, .97f, 1f, fade * Mathf.Lerp(.55f, 1f, age / .15f));
-        }
-        DrawEffect(next, age, fade);
+        _wing.Show(Clip.Guard, age, next, _direction);
+        for (int i = 0; i < _sparks.Length; i++)
+            if (!float.IsNegativeInfinity(_impactTimes[i]))
+                _sparks[i].Show(Clip.Deflect, Time.time - _impactTimes[i], _impactCenters[i], _direction);
         if (reachedEdge || age >= Duration) GameObjectPool.Instance.Release(gameObject);
     }
 
@@ -123,11 +123,11 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
     {
         Vector2 delta = to - from;
         float enter = 0f, exit = 1f;
-        return Clip(from.x, delta.x, HalfSize.x, ref enter, ref exit) &&
-               Clip(from.y, delta.y, HalfSize.y, ref enter, ref exit);
+        return ClipAxis(from.x, delta.x, HalfSize.x, ref enter, ref exit) &&
+               ClipAxis(from.y, delta.y, HalfSize.y, ref enter, ref exit);
     }
 
-    private static bool Clip(float point, float step, float limit, ref float enter, ref float exit)
+    private static bool ClipAxis(float point, float step, float limit, ref float enter, ref float exit)
     {
         if (Mathf.Abs(step) < .00001f) return Mathf.Abs(point) <= limit;
         float a = (-limit - point) / step;
@@ -190,30 +190,9 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
 
     private void MarkImpact(Vector2 position)
     {
+        if (_mothArt) _mothArt.Play(Clip.Deflect, transform);
         _impactCenters[_impactIndex] = position;
         _impactTimes[_impactIndex] = Time.time;
         _impactIndex = (_impactIndex + 1) % _impactTimes.Length;
-    }
-
-    private void DrawEffect(Vector2 position, float age, float fade)
-    {
-        _effects.Clear();
-        var membrane = position + Vector2.up * 1.73f;
-        _effects.Orbit(membrane, new Vector2(.97f, 2.02f), age * 5.7f, 18, CageEnvoyVfx.Ice, .70f * fade, .084f);
-        _effects.Orbit(position, new Vector2(.55f, 2.28f), -age * 7.1f, 14, CageEnvoyVfx.Violet, .65f * fade, .082f);
-        _effects.Orbit(position, new Vector2(1.28f, 3.97f), age * 4.25f, 22, CageEnvoyVfx.Ice, .43f * fade, .061f);
-        for (int i = 0; i < 20; i++)
-        {
-            float drift = Mathf.Repeat(age * (1.18f + i % 3 * .43f) + i * .629f, 1f);
-            float height = Mathf.Repeat(i * .483f + age * .27f, 1f) * 3.8f;
-            var head = position + new Vector2(_direction * (.52f - drift * 1.96f), height);
-            var trail = head + new Vector2(-_direction * (.26f + drift * .83f), -.31f * drift);
-            _effects.Stroke(head, trail, .041f + drift * .087f, i % 3 == 0 ? CageEnvoyVfx.White : CageEnvoyVfx.Ice,
-                fade * (1f - drift) * .89f);
-        }
-        for (int i = 0; i < _impactTimes.Length; i++)
-            _effects.Burst(_impactCenters[i], Time.time - _impactTimes[i], .38f, new Vector2(1.24f, .91f),
-                CageEnvoyVfx.Ice, 8);
-        _effects.Draw();
     }
 }
