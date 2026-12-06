@@ -72,6 +72,12 @@ public static class GlobalRuleManager
     private const string EnemyAttackRule = "enemyAtk";
     private const string EnemyIncomeRule = "enemyStartingIncome";
     private const string MixedSizeRule = "mixedTroopSize";
+    private const string SpaceMouseRule = "spaceMouseIncome";
+    private const string W73AngelFormulaRule = "w73AngelFormula";
+    private const string GuluRule = "guluBirthBuffs";
+    private const string NianGaoRule = "nianGaoSpellEcho";
+    internal static bool EchoPlayerSpells => activeIds.Contains(NianGaoRule);
+    private const int W73BirthLayers = 3;
 
     private static readonly List<GlobalRuleDefinition> activeRules = new List<GlobalRuleDefinition>();
     private static readonly HashSet<string> activeIds = new HashSet<string>(System.StringComparer.Ordinal);
@@ -84,8 +90,10 @@ public static class GlobalRuleManager
     public static int EnemyLevelBonus => IsMasterMode ? MasterModeEnemyLevelBonus : 0;
 
     internal static int EnemyIncomeBonus { get; private set; }
+    internal static int PlayerHeroIncomeBonus { get; private set; }
     private static float enemyHealthMultiplier = 1f;
     private static float enemyAttackMultiplier = 1f;
+    private static bool trainedTroopsGainFalseLife;
     private static float allMoveBonus;
     private static bool mixedSize;
 
@@ -95,6 +103,8 @@ public static class GlobalRuleManager
         activeRules.Clear();
         activeIds.Clear();
         enemyHealthMultiplier = enemyAttackMultiplier = 1f;
+        PlayerHeroIncomeBonus = 0;
+        trainedTroopsGainFalseLife = false;
         EnemyIncomeBonus = 0;
         allMoveBonus = 0f;
         mixedSize = false;
@@ -144,6 +154,10 @@ public static class GlobalRuleManager
             case EnemyAttackRule:
             case EnemyIncomeRule:
             case MixedSizeRule:
+            case SpaceMouseRule:
+            case W73AngelFormulaRule:
+            case GuluRule:
+            case NianGaoRule:
                 return true;
             default:
                 return false;
@@ -168,6 +182,8 @@ public static class GlobalRuleManager
             case EnemyAttackRule: enemyAttackMultiplier = 1.1f; break;
             case EnemyIncomeRule: EnemyIncomeBonus = 60; break;
             case MixedSizeRule: mixedSize = true; break;
+            case SpaceMouseRule: PlayerHeroIncomeBonus = 100; break;
+            case W73AngelFormulaRule: trainedTroopsGainFalseLife = true; break;
         }
 
         activeRules.Add(rule);
@@ -184,10 +200,18 @@ public static class GlobalRuleManager
     internal static float MoveBonus(int side, GameObjectType type) =>
         side > 0 && IsCharacter(type) ? allMoveBonus : 0f;
 
-    internal static void ApplyTrainedTroopSize(GameObjectProperty troop)
+    internal static void ApplyTrainedTroopRules(GameObjectProperty troop)
     {
-        if (mixedSize && troop.TryGetComponent(out CharacterHealth health))
-            health.ApplyTrainedSizeBuff(Random.Range(-2, 3));
+        bool grantFalseLife = trainedTroopsGainFalseLife && troop.side == 1;
+        bool grantGulu = troop.side == 1 && activeIds.Contains(GuluRule);
+        if ((!mixedSize && !grantFalseLife && !grantGulu) || !troop.TryGetComponent(out CharacterHealth health)) return;
+        if (mixedSize) health.ApplyTrainedSizeBuff(Random.Range(-2, 3));
+        if (grantFalseLife) health.ApplyTrainedFalseLifeLayers(W73BirthLayers);
+        if (grantGulu)
+        {
+            health.ApplyTrainedSizeBuff(1);
+            health.ApplyTrainedRage();
+        }
     }
 
     private static bool IsEnemy(int side) => side > 0 && TeamRules.IsEnemySide(side);

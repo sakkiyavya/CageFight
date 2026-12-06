@@ -173,7 +173,7 @@ internal class FalseLifeState : MonoBehaviour
         layers.Add(new Layer
         {
             source = source,
-            expireTime = Time.time + source.Duration,
+            expireTime = source.IsPermanent ? float.PositiveInfinity : Time.time + source.Duration,
         });
 
         ApplyDarken();

@@ -59,6 +59,11 @@ public sealed class BookEntry
     public int star = 1;
     [Tooltip("对应单位预制体键：关卡内遇见该单位，或从任意途径获得该单位（商店/礼包/兵营训练等），即解锁（可空）")]
     public string prefabKey = string.Empty;
+    [Tooltip("英雄的招募 ID。配置后，图鉴拥有状态使用存档中的英雄招募记录。")]
+    public string heroTroopId = string.Empty;
+    [Tooltip("无出战预制体的英雄可使用其规则画像。")]
+    public GlobalRuleDefinition heroRule;
+    [Tooltip("不在场英雄的图鉴特写；立体书沿用英雄规则的全身立绘。")] public Sprite heroPortrait;
 
     [Header("Card 数值文本（填什么显示什么）")]
     public string repelText = string.Empty;
@@ -72,18 +77,18 @@ public sealed class BookEntry
     [TextArea(3, 8)]
     public string explainText = string.Empty;
 
-    /// <summary>编辑器下键缺失时使用的头像直引（玩家构建中为 null，必须靠资源键加载）。</summary>
+    /// <summary>使用编辑器预览图，或在构建中使用不在场英雄的规则画像。</summary>
 #if UNITY_EDITOR
-    public Sprite AvatarEditorFallback => avatarSprite;
+    public Sprite AvatarEditorFallback => heroPortrait ? heroPortrait : avatarSprite ? avatarSprite : heroRule ? heroRule.Icon : null;
 #else
-    public Sprite AvatarEditorFallback => null;
+    public Sprite AvatarEditorFallback => heroPortrait ? heroPortrait : heroRule ? heroRule.Icon : null;
 #endif
 
-    /// <summary>编辑器下键缺失时使用的立绘直引（玩家构建中为 null，必须靠资源键加载）。</summary>
+    /// <summary>使用编辑器预览立绘，或在构建中使用不在场英雄的规则画像。</summary>
 #if UNITY_EDITOR
-    public Sprite RoleEditorFallback => roleSprite;
+    public Sprite RoleEditorFallback => roleSprite ? roleSprite : heroRule ? heroRule.Icon : null;
 #else
-    public Sprite RoleEditorFallback => null;
+    public Sprite RoleEditorFallback => heroRule ? heroRule.Icon : null;
 #endif
 }
 
@@ -129,6 +134,17 @@ public sealed class BookCatalog : ScriptableObject
         return string.Empty;
     }
 
+    public BookEntry GetSpellEntry(string spellId)
+    {
+        if (string.IsNullOrEmpty(spellId))
+            return null;
+        string entryId = "spell." + spellId;
+        foreach (BookEntry entry in entries)
+            if (entry != null && entry.cardKind == BookCardKind.Spell && entry.id == entryId)
+                return entry;
+        return null;
+    }
+
     /// <summary>按单位预制体键取条目（“遇见”解锁判定用）。</summary>
     public BookEntry GetEntryByPrefabKey(string prefabKey)
     {
@@ -157,7 +173,6 @@ public static class BookProgress
     private static BookCatalog _catalog;
     private static readonly HashSet<string> _unlockedPrefabKeys = new HashSet<string>();
     private static readonly HashSet<string> _ownedPrefabKeys = new HashSet<string>();
-    private static readonly HashSet<string> _ownedRuleHeroIds = new HashSet<string>(StringComparer.Ordinal);
 
     public static void RegisterCatalog(BookCatalog catalog)
     {
@@ -194,15 +209,6 @@ public static class BookProgress
         UnlockByPrefabKey(prefabKey);
     }
 
-    internal static void MarkRuleHeroOwned(string entryId)
-    {
-        if (string.IsNullOrEmpty(entryId)) return;
-
-        _ownedRuleHeroIds.Add(entryId);
-        PersistOwned(entryId);
-        PersistUnlock(entryId);
-    }
-
     /// <summary>按预制体键解锁对应图鉴条目并持久化（幂等）。</summary>
     private static void UnlockByPrefabKey(string prefabKey)
     {
@@ -229,7 +235,7 @@ public static class BookProgress
         if (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsBookEntryUnlocked(entry.id))
             return true;
 
-        if (_ownedRuleHeroIds.Contains(entry.id)) return true;
+        if ((!string.IsNullOrEmpty(entry.heroTroopId) || entry.raceId == "cat") && IsOwned(entry)) return true;
 
         if (!string.IsNullOrEmpty(entry.prefabKey) && _unlockedPrefabKeys.Contains(entry.prefabKey))
             return PersistUnlock(entry.id);
@@ -247,11 +253,14 @@ public static class BookProgress
             return false;
 
         if (entry.IsReferenceCard) return true;
+        if (!string.IsNullOrEmpty(entry.heroTroopId))
+            return UserGlobalInfo.Instance && UserGlobalInfo.Instance.IsTroopOwned(entry.heroTroopId);
+        if (entry.raceId == "cat" && ShopProductCatalog.TryGetCatBookProduct(entry.id, out var cat))
+            return UserGlobalInfo.Instance && UserGlobalInfo.Instance.IsTroopOwned(cat.contentId);
         if (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsBookEntryOwned(entry.id))
             return true;
 
-        return _ownedRuleHeroIds.Contains(entry.id) ||
-            (!string.IsNullOrEmpty(entry.prefabKey) && _ownedPrefabKeys.Contains(entry.prefabKey));
+        return !string.IsNullOrEmpty(entry.prefabKey) && _ownedPrefabKeys.Contains(entry.prefabKey);
     }
 
     private static bool PersistUnlock(string entryId)

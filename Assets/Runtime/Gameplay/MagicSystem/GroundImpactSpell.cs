@@ -37,7 +37,7 @@ public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISp
 
     protected void Awake() => visual = GetComponent<IGroundImpactVisual>();
 
-    public void Initialize(EngineerController engineer, SpellDefinition definition, Vector3 target)
+    public virtual void Initialize(EngineerController engineer, SpellDefinition definition, Vector3 target)
     {
         caster = engineer;
         side = engineer.Side;

@@ -33,8 +33,6 @@ internal sealed class BookStatusMotion : BookPaperMotion
             Stand("pt012",175,448,124,180,30), Tab("Buckler",406,419,99,110,Motion.Fan,0,-34)) },
         { "status.ResoluteBuff", new Scene("bks031", // Iron Wall Guard
             Stand("pt017",181,462,137,83), Tab("msArrow",424,383,99,35,Motion.Slide,77,12,mirror:true)) },
-        { "status.SuckBloodBuff", new Scene("bks043", // Dark cat
-            Stand("bks002",463,453,111,151), Tab("Drop",354,372,65,78,Motion.Slide,81,-15)) },
         { "status.GiantBuff", new Scene("bks014", // Huge monster
             Stand("brick",159,463,112,48), Tab("bks002",449,462,66,78,Motion.Fold,0)) },
         { "status.FalseLifeBuff", new Scene("bks051", // Eternal follow
@@ -146,9 +144,6 @@ internal sealed class BookStatusMotion : BookPaperMotion
                 right.alpha *= 1 - .6f * Beat(frame,32,7); break;
             case "status.CourageBuff": shift = 10*response; lean = 5*first; break;
             case "status.ResoluteBuff": right.x += 20*second; right.rotation += 26*second; break;
-            case "status.SuckBloodBuff":
-                left.rotation -= 10*first; shift = 12*first; right.y -= 19*second;
-                color = new Color(1,.64f,.62f); tint = second; break;
             case "status.GiantBuff": scale = .72f + .54f*response + .035f*second; break;
             case "status.FalseLifeBuff":
                 actor.alpha *= 1-.7f*first-.19f*second; actor.y += 18*first; right.y += 38*response; break;

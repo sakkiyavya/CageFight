@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>三级己方大本营提供的本局一次英雄选择。</summary>
@@ -16,10 +17,11 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
     private static float previousTimeScale;
     private GameObjectProperty property;
     private BuildingBase building;
+    private readonly List<TroopDefinition> availableHeroes = new List<TroopDefinition>();
 
     internal static MainBaseHeroSummoning ActiveSelection { get; private set; }
     internal static bool IsSelectionPending => ActiveSelection;
-    internal TroopDefinition[] Heroes => heroes;
+    internal IReadOnlyList<TroopDefinition> AvailableHeroes => availableHeroes;
 
     private bool IsEligible =>
         isActiveAndEnabled && property && property.side == 1 && !property.isDead && !property.isUntargetable
@@ -44,17 +46,39 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
     private void OnDisable()
     {
         if (ActiveSelection == this) CancelSelection();
+        availableHeroes.Clear();
     }
+
+    internal IEnumerable<TroopDefinition> HeroesForStage(StageConfig stage, UserGlobalInfo info)
+    {
+        if (!stage || stage.disableHeroSummoning) yield break;
+        if (heroes != null)
+            foreach (var hero in heroes)
+                if (hero && (stage.heroTrialEnabled || (info && info.HasCatRaceHero(hero.Id)))) yield return hero;
+        foreach (var hero in ShopGiftPackCatalog.RecruitedHeroes(info, raceId))
+            yield return hero;
+    }
+
+    internal void ConfigureForStage(StageConfig stage)
+    {
+        availableHeroes.Clear();
+        foreach (var hero in HeroesForStage(stage, UserGlobalInfo.Instance))
+            if (!availableHeroes.Contains(hero)) availableHeroes.Add(hero);
+    }
+
+    internal static bool IsTrialHero(TroopDefinition hero) =>
+        !UserGlobalInfo.Instance || !UserGlobalInfo.Instance.IsTroopOwned(hero.Id);
 
     internal static MainBaseHeroSummoning TryBeginSelection()
     {
         if (ActiveSelection || usedThisBattle || Time.timeScale <= 0f || DialogueManager.IsInputBlocked
+            || SceneFSM.Instance?.CurrentStageConfig?.disableHeroSummoning == true
             || (GameOverManager.Instance && GameOverManager.Instance.IsGameOver))
             return null;
 
         var mainBase = StageObjectInstantiator.LastFriendlyMainBase;
         if (!mainBase || !mainBase.TryGetComponent(out MainBaseHeroSummoning source) || !source.IsEligible ||
-            source.heroes == null || !Array.Exists(source.heroes, IsConfiguredHero))
+            !source.availableHeroes.Exists(IsConfiguredHero))
             return null;
 
         previousTimeScale = Time.timeScale;
@@ -77,12 +101,11 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
     {
         failure = "当前无法选择这位英雄";
         if (ActiveSelection != this || !IsEligible || usedThisBattle ||
-            !IsConfiguredHero(hero) || Array.IndexOf(heroes, hero) < 0) return false;
+            !IsConfiguredHero(hero) || !availableHeroes.Contains(hero)) return false;
 
         if (hero.HeroRule)
         {
             if (!GlobalRuleManager.TryActivateHeroRule(hero.HeroRule)) return false;
-            BookProgress.MarkRuleHeroOwned(hero.Id);
         }
         else if (!TrySpawnHero(hero, out failure)) return false;
 
@@ -123,7 +146,7 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
         summoned.troopTag = hero.Tag;
         summoned.threatScore = hero.ThreatScore;
         summoned.ApplyLevelScale(property.barracksLevel);
-        BookProgress.MarkOwned(hero.PrefabKey);
+        BookProgress.MarkEncountered(hero.PrefabKey);
         return true;
     }
 
@@ -131,32 +154,6 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
     {
         float offset = .5f * (property.occupySpace.x + Mathf.Max(1, footprint.x)) + .1f;
         position = transform.position + Vector3.right * offset;
-        var map = MapCells.Instance;
-        if (!map) return true;
-
-        var origin = Vector2Int.FloorToInt(position);
-        int bestDistance = int.MaxValue;
-        for (int x = 0; x < map.width; x++)
-        {
-            for (int y = 0; y < map.height; y++)
-            {
-                int distance = Mathf.Abs(origin.x - x) + Mathf.Abs(origin.y - y);
-                if (distance >= bestDistance || !IsFree(map, new Vector2Int(x, y), footprint)) continue;
-                bestDistance = distance;
-                position = new Vector3(x + .5f, y + .5f, transform.position.z);
-            }
-        }
-        return bestDistance != int.MaxValue;
-    }
-
-    private static bool IsFree(MapCells map, Vector2Int cell, Vector2Int footprint)
-    {
-        if (!map.CanFitUnitAt(cell, footprint)) return false;
-
-        var occupied = CharacterBase.OccupiedCells(footprint, (Vector2)cell + Vector2.one * .5f);
-        foreach (var occupiedCell in occupied.allPositionsWithin)
-            if (map.IsPathBlocked(occupiedCell)) return false;
-
-        return true;
+        return StageObjectInstantiator.TryFindFreeTroopPosition(position, footprint, out position);
     }
 }

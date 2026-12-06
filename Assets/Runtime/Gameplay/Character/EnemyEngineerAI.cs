@@ -7,9 +7,10 @@ public sealed class EnemyEngineerAI : MonoBehaviour
 {
     enum Aim { Enemy, Ally, WoundedAlly, Shield }
 
-    readonly SpellDefinition[] spells = new SpellDefinition[3];
-    readonly Aim[] aim = new Aim[3];
-    readonly float[] readyAt = new float[3];
+    readonly SpellDefinition[] spells = new SpellDefinition[4];
+    readonly Aim[] aim = new Aim[4];
+    int equippedWeapon;
+    readonly float[] readyAt = new float[4];
     readonly List<GameObjectProperty> troops = new List<GameObjectProperty>();
     readonly List<GameObjectProperty> hostiles = new List<GameObjectProperty>();
     Vector2 destination, home, breachPosition;
@@ -35,7 +36,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
     internal static IEnumerator Preload(EnemyEngineerConfig loadout, ResourceManager resources)
     {
         yield return resources.PreloadGameObjectWithDependencies(loadout.character.PrefabKey);
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
         {
             var spell = loadout.GetSpell(i, resources);
             if (!spell) continue;
@@ -73,7 +74,8 @@ public sealed class EnemyEngineerAI : MonoBehaviour
         ai.home = team.homeGridPosition;
         ai.defendRadius = Mathf.Max(1f, team.defendRadius);
         ai.destination = spawn;
-        ai.SetWeaponPositioning(loadout.weaponIndex);
+        ai.equippedWeapon = EngineerWeaponEquipment.MigrateIndex(loadout.weaponIndex);
+        ai.SetWeaponPositioning(ai.equippedWeapon);
         ai.nextSlot = 0;
         for (int i = 0; i < ai.spells.Length; i++)
         {
@@ -111,6 +113,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
         }
         else range = index switch
         {
+            EngineerWeaponEquipment.MagicBackpackIndex => 6f,
             EngineerWeaponEquipment.EchoBellIndex => settings.bell.ThrowRange,
             EngineerWeaponEquipment.FireflyIndex => settings.lantern.StartRange,
             EngineerWeaponEquipment.ShardFanIndex => settings.fan.Range,
@@ -122,8 +125,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
             EngineerWeaponEquipment.SteamRotaryCannonIndex => settings.steamRotaryCannon.range,
             _ => settings.WorkshopWeapon(index)?.range ?? 2f
         };
-        fightsUpFront = range <= 4f || index == EngineerWeaponEquipment.RatchetAxeIndex ||
-            index == EngineerWeaponEquipment.PneumaticFistIndex || index == EngineerWeaponEquipment.PressureHammerIndex;
+        fightsUpFront = range <= 4f || index == EngineerWeaponEquipment.PneumaticFistIndex;
         fightingDistance = Mathf.Max(.25f, range * (fightsUpFront ? .45f : .65f));
     }
 
@@ -160,7 +162,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
         {
             int slot = (nextSlot + i) % spells.Length;
             var spell = spells[slot];
-            if (!spell || Time.time < readyAt[slot] || gold < spell.GoldCost) continue;
+            if (!spell || Time.time < readyAt[slot] || gold < EngineerWeaponEquipment.SpellCost(spell.GoldCost, equippedWeapon)) continue;
             float range = spell.CastRangeFor(Controller);
             float rangeSquared = range * range;
             GameObjectProperty target = opponent;
@@ -178,7 +180,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
             if (!target || (target.transform.position - transform.position).sqrMagnitude > rangeSquared)
                 continue;
             if (!EngineerSpellCaster.Cast(spell, Controller, target.transform.position)) continue;
-            team.TrySpendGold(spell.GoldCost);
+            team.TrySpendGold(EngineerWeaponEquipment.SpellCost(spell.GoldCost, equippedWeapon));
             readyAt[slot] = Time.time + spell.Cooldown;
             nextSlot = (slot + 1) % spells.Length;
             break;

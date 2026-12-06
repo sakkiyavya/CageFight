@@ -26,6 +26,8 @@ public sealed class ShopProductDefinition
     public string recruitIcon;
     public int recruitRole;
     public int recruitTrainingLevel;
+    public int catStar;
+    public string bookEntryId;
     public ShopProductKind kind;
     public ShopCurrency currency;
     [Min(1)] public int diamondPrice = ShopProductCatalog.DefaultDiamondPrice;
@@ -60,6 +62,13 @@ public static class ShopProductCatalog
 
     private static ShopProductCatalogData data;
     private static Dictionary<string, ShopProductDefinition> byProductId;
+    private static Dictionary<string, ShopProductDefinition> catBookEntries;
+
+    internal static bool TryGetCatBookProduct(string entryId, out ShopProductDefinition product)
+    {
+        EnsureLoaded();
+        return catBookEntries.TryGetValue(entryId, out product);
+    }
 
     public static IReadOnlyList<ShopProductDefinition> Products
     {
@@ -122,6 +131,7 @@ public static class ShopProductCatalog
             data.products = new List<ShopProductDefinition>();
 
         byProductId = new Dictionary<string, ShopProductDefinition>(StringComparer.Ordinal);
+        catBookEntries = new Dictionary<string, ShopProductDefinition>(StringComparer.Ordinal);
         for (int i = 0; i < data.products.Count; i++)
         {
             ShopProductDefinition product = data.products[i];
@@ -136,6 +146,8 @@ public static class ShopProductCatalog
                 Debug.LogError($"[ShopProductCatalog] 商品 ID 重复：{product.productId}");
             else
                 byProductId.Add(product.productId, product);
+            if (product.catStar > 0 && !string.IsNullOrEmpty(product.bookEntryId))
+                catBookEntries.Add(product.bookEntryId, product);
         }
     }
 }

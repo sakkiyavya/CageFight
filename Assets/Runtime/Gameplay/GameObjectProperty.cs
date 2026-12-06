@@ -92,7 +92,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         set => baseMoveSpeed = value;
     }
     [FormerlySerializedAs("suckBlood"), SerializeField] private float baseSuckBlood = 0f;
-    public float suckBlood { get => baseSuckBlood + NightmareDrain + SuckBloodBonus; set => baseSuckBlood = value; }
+    public float suckBlood { get => baseSuckBlood + NightmareDrain; set => baseSuckBlood = value; }
     [Header("实时信息")]
     public int currentHp;                                          // 当前生命值。
     public bool isDead;                                            // 当前是否处于死亡状态。
@@ -386,7 +386,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     // 每种状态只维护自己的加成。
 
     internal float RageSpeed, PreciseSpeed, FearSpeed, WoundAttack, WoundMove;
-    internal float NightmareDrain, SuckBloodBonus, ConcentratedAttack, DecadentAttack;
+    internal float NightmareDrain, ConcentratedAttack, DecadentAttack;
 
     internal float ColdSpeed = 1f, StickySpeed = 1f, CrystalSpeed = 1f;
     internal float AngerDamageBonus;

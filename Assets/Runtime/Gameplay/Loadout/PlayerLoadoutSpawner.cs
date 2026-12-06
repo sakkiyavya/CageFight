@@ -32,10 +32,13 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
     {
         if (spawnedEngineer && spawnedEngineer.activeInHierarchy) return true;
         int totalLevel = UserGlobalInfo.Instance ? UserGlobalInfo.Instance.TotalLevel : 1;
+        int weaponIndex = UserGlobalInfo.Instance
+            ? UserGlobalInfo.Instance.EquippedEngineerWeaponIndex : EngineerWeaponEquipment.StarterCannonIndex;
         var active = EngineerController.Active;
-        if (doNotSpawnIfEngineerExists && active && active.isActiveAndEnabled)
+        if (doNotSpawnIfEngineerExists && active && active.isActiveAndEnabled && !active.EnemyAI)
         {
             if (active.Level != totalLevel) active.AssignControl(null, totalLevel);
+            EngineerWeaponEquipment.Apply(active, weaponIndex, playerStarter: true);
             return true;
         }
         if (!loadout || !loadout.TryGetSelectedEngineer(out EngineerDefinition engineer))
@@ -108,7 +111,7 @@ public sealed class PlayerLoadoutSpawner : MonoBehaviour
 
         // 图鉴“获得”标记：玩家出战该工程师即视为已获得，解锁对应图鉴。
         BookProgress.MarkOwned(engineer.PrefabKey);
-        EngineerWeaponEquipment.Apply(controller, UserGlobalInfo.Instance ? UserGlobalInfo.Instance.EquippedEngineerWeaponIndex : 0);
+        EngineerWeaponEquipment.Apply(controller, weaponIndex, playerStarter: true);
         SpawnRaceEffect(controller, resourceManager, pool);
         return true;
     }

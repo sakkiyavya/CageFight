@@ -33,12 +33,30 @@ internal static class DailyRecruitment
 
     internal static bool Eligible(UserGlobalInfo user, ShopProductDefinition product) =>
         product != null && product.kind == ShopProductKind.Troop && product.currency == ShopCurrency.Diamond && product.recruitDiamondPrice > 0
+        && (product.catStar == 0 || user.CatRaceUnlocked)
         && !string.IsNullOrWhiteSpace(product.recruitName) && !user.IsTroopOwned(product.contentId)
         && (product.recruitAfterStage <= 0 || user.IsStageCleared(product.recruitAfterStage, false)
             || user.IsStageCleared(product.recruitAfterStage, true));
 
     private static IEnumerable<ShopProductDefinition> Pool(UserGlobalInfo user) =>
         ShopProductCatalog.GetProducts(ShopProductKind.Troop).Where(p => Eligible(user, p)).GroupBy(p => p.contentId).Select(g => g.First());
+
+    // Reconcile an existing day's shelves without consuming a refresh or resetting the day's quota.
+    internal static void UpdateCatAvailability(UserGlobalInfo user, DailyRecruitmentState saved)
+    {
+        if (saved?.offers == null || saved.seen == null || saved.day < Today) return;
+        saved.offers.RemoveAll(id => !user.CatRaceUnlocked && ShopProductCatalog.TryGetProduct(id, out var p) && p.catStar > 0);
+        if (saved.offers.Count >= Slots) return;
+        var available = Pool(user).Select(p => p.productId).Except(saved.offers).ToList();
+        while (saved.offers.Count < Slots && available.Count > 0)
+        {
+            int index = UnityEngine.Random.Range(0, available.Count);
+            string id = available[index];
+            saved.offers.Add(id);
+            if (!saved.seen.Contains(id)) saved.seen.Add(id);
+            available.RemoveAt(index);
+        }
+    }
 
     internal static DailyRecruitmentState Get(UserGlobalInfo user)
     {

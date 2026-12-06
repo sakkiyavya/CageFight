@@ -4,6 +4,7 @@ using UnityEngine;
 public class FindEnemy : BehaviourBase
 {
     [SerializeField] private bool excludeBuildings;
+    [SerializeField] private bool onlyBuildings;
     [SerializeField, Min(.5f)] private float rescanInterval = 2.5f;
 
     private readonly List<GameObjectProperty> engineers = new List<GameObjectProperty>();
@@ -78,9 +79,10 @@ public class FindEnemy : BehaviourBase
         distance = candidateDistance;
     }
 
-    private static bool IsEnemy(GameObjectProperty self, GameObjectProperty other)
+    private bool IsEnemy(GameObjectProperty self, GameObjectProperty other)
     {
         return other && other.isActiveAndEnabled && !other.isDead && !other.isUntargetable &&
+               (!onlyBuildings || (other.objectType & GameObjectType.Building) != 0) &&
                !TeamRules.IsSameAlliance(self.side, other.side) &&
                (self.unreachableTarget != other.gameObject || Time.time >= self.unreachableUntil);
     }

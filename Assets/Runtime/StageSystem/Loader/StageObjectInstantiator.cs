@@ -179,10 +179,9 @@ public static class StageObjectInstantiator
             }
         }
 
-        // 重算建筑统计：确保等级缩放（若有）与 1 级属性在注入后生效。
         BuildUP buildUp = instance.GetComponent<BuildUP>();
         if (buildUp != null)
-            buildUp.RefreshLevelScale();
+            buildUp.SetStageStartLevel(config.friendlyMainBaseStartLevel, config.freeFriendlyMainBaseUpgrade);
 
         // 大本营没有施工流程，出生即满血：
         // 否则 BuildingHealth.hp 保持 0（血条为空，且 hp<=0 会被判为已死亡、无法受击）。
@@ -196,6 +195,8 @@ public static class StageObjectInstantiator
             building.RefreshOccupancy();
 
         friendlyMainBase = instance;   // 记录本局我方大本营（胜负判定读取）。
+        if (instance.TryGetComponent(out MainBaseHeroSummoning summoning))
+            summoning.ConfigureForStage(config);
 
         spawnedCount++;
         return true;
@@ -225,6 +226,38 @@ public static class StageObjectInstantiator
         }
 
         return fallbackKey;
+    }
+
+    internal static bool TryFindFreeTroopPosition(Vector3 preferred, Vector2Int footprint, out Vector3 position)
+    {
+        position = preferred;
+        var map = MapCells.Instance;
+        if (!map) return true;
+
+        footprint = Vector2Int.Max(Vector2Int.one, footprint);
+        var origin = Vector2Int.FloorToInt(preferred);
+        int bestDistance = int.MaxValue;
+        for (int x = 0; x < map.width; x++)
+        for (int y = 0; y < map.height; y++)
+        {
+            int distance = Mathf.Abs(origin.x - x) + Mathf.Abs(origin.y - y);
+            var cell = new Vector2Int(x, y);
+            if (distance >= bestDistance || !map.CanFitUnitAt(cell, footprint)) continue;
+            Vector3 center = new Vector3(x + .5f, y + .5f, preferred.z);
+            var occupied = CharacterBase.OccupiedCells(footprint, center);
+            bool blocked = false;
+            foreach (var occupiedCell in occupied.allPositionsWithin)
+            {
+                if (!map.IsPathBlocked(occupiedCell)) continue;
+                blocked = true;
+                break;
+            }
+            if (blocked) continue;
+            bestDistance = distance;
+            position = center;
+            if (distance == 0) return true;
+        }
+        return bestDistance != int.MaxValue;
     }
 
     /// <summary>

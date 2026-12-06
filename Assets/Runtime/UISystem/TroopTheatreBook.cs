@@ -19,12 +19,12 @@ internal sealed class TroopTheatreBook
     readonly (GObject Cloth, GObject Highlight)[] bookmarks = new (GObject, GObject)[Categories.Length];
     int highlightedBookmark = -1;
     static readonly string[] CatFeatured = { "Cat apprentice", "Cat son", "Cat Bonze", "Cat mom", "Cat soldier", "Cat Mix" };
-    internal const string MineralId = "spell.magic_energy_sing";
+    internal const string MineralId = BookSpellExhibit.MineralId;
     static readonly string[] SpellFeatured = { "spell.huge_cheese_magic", MineralId, "spell.strange_mine_magic",
         "spell.Unstable ore Magic", "spell.hundred_years_ice", "spell.dancing_statue_magic" };
     const string ColdId = "status.ColdDebuff";
     static readonly string[] StatusFeatured = { ColdId, "status.TraumaDebuff", "status.CourageBuff",
-        "status.ResoluteBuff", "status.SuckBloodBuff", "status.GiantBuff" };
+        "status.ResoluteBuff", "status.PhantomNightmareBuff", "status.GiantBuff" };
     static readonly string[] EngineerFeatured = { "engineer.mouse_engineer_1", "engineer.Bababoyi", "engineer.Broom cat",
         "engineer.Kende", "engineer.Omniscient", "engineer.Goat Professor" };
     // Each illustration and its timeline belong to the same performer page in EngineerWorkshopStage.
@@ -34,6 +34,7 @@ internal sealed class TroopTheatreBook
     internal NTexture PublishedArt(BookEntry entry, bool portrait)
     {
         if (entry == null) return null;
+        if (IsSpell) return BookSpellExhibit.PublishedArt(entry.id, portrait);
         if (IsStatus)
         {
             if (!portrait) return BookStatusMotion.Cast(entry.id);
@@ -89,9 +90,12 @@ internal sealed class TroopTheatreBook
         int index = Array.IndexOf(ids, id);
         return index < 0 ? int.MaxValue : index;
     }
-    readonly BookSpellMotion spellMotion;
+    readonly BookSpellExhibit spellExhibit;
     readonly BookStatusMotion statusMotion;
-    Transition action, greeting, hover;
+    GComponent heroStage;
+    GLoader heroFigure;
+    HeroPaperMotion heroMotion;
+    Transition action, greeting;
     internal string LayoutPage { get; }
     internal bool HasRosterDetailLayout => LayoutPage == "Mouse" || LayoutPage == "Cat";
     readonly GButton[] slots = new GButton[Capacity];
@@ -118,7 +122,8 @@ internal sealed class TroopTheatreBook
         heading = spread.GetChild("Heading").asTextField;
         stage = spread.GetChild("Stage").asCom;
         actor = stage.GetChild("Actor").asLoader;
-        if (IsSpell) spellMotion = new BookSpellMotion(actor);
+        if (IsSpell) spellExhibit = new BookSpellExhibit(stage);
+        else FairyGuiBookArt.Apply(stage.GetChild("Floor"), "Floor");
         if (IsStatus) statusMotion = new BookStatusMotion(actor);
         performer = stage.GetController("Performer");
         title = spread.GetChild("Name").asTextField;
@@ -128,10 +133,13 @@ internal sealed class TroopTheatreBook
         ClearSyntheticBold(title);
         hit = spread.GetChild("DetailsHit");
         plate = spread.GetChild("Plate");
+        FairyGuiBookArt.Apply(plate, "Nameplate");
+        title.y += 5f;
+        quote.y -= 4f;
         hit.onClick.Add(() => details());
         viewInfo = spread.GetChild("ViewInfoButton")?.asButton;
         if (viewInfo != null) viewInfo.onClick.Add(() => details());
-        stage.onClick.Add(Replay);
+        if (!IsSpell) stage.onClick.Add(Replay);
         for (int i = 0; i < slots.Length; i++)
         {
             int index = i;
@@ -146,10 +154,13 @@ internal sealed class TroopTheatreBook
             if (button.GetChild("BookmarkHighlight") == null)
                 ReplaceLegacyBookmarkArt(button, category.Title, i >= 4);
             bookmarks[i] = (button.GetChild("BookmarkCloth"), button.GetChild("BookmarkHighlight"));
+            FairyGuiBookArt.Apply(bookmarks[i].Cloth, "Bookmark");
+            FairyGuiBookArt.Apply(bookmarks[i].Highlight, "BookmarkSelected");
             button.onClick.Add(() => open(category.Id));
         }
         unfoldRoster = spread.GetTransition("UnfoldRoster");
         var paper = spread.GetChild("Paper").asLoader;
+        FairyGuiBookArt.Apply(paper, "Tome");
         FairyGuiBookSwipe.Bind(spread, paper, paper.texture, canTurn, turn);
         spread.onRemovedFromStage.Add(() =>
         {
@@ -300,22 +311,42 @@ internal sealed class TroopTheatreBook
             title.text = entry != null ? entry.displayName + "   " + stars : "尚未发现";
             string description = entry?.explainText ?? "";
             int line = description.LastIndexOf('\n');
-            quote.text = entry == null ? "遇见兵种后收录" : description.Substring(line + 1).Trim();
+            quote.text = entry == null ? "遇见兵种后收录" : entry.heroRule ? entry.theatreCaption : description.Substring(line + 1).Trim();
         }
         bool changed = shown != entry;
         if (changed || stats) ReleaseMotion();
-        if (IsStatus && entry != null)
+        if (IsSpell)
+        {
+            spellExhibit.Show(entry?.id, role);
+        }
+        else if (IsStatus && entry != null)
         {
             var cast = BookStatusMotion.Cast(entry.id);
             if (cast == null) SetStatusArt(actor, entry, role);
             else if (actor.texture != cast) actor.texture = cast;
+        }
+        else if (entry != null && entry.heroRule)
+        {
+            actor.texture = null;
+            if (heroStage == null)
+            {
+                heroStage = new GComponent { name = "HeroExhibit", touchable = false };
+                stage.AddChild(heroStage);
+                heroStage.SetSize(stage.width, stage.height);
+                var floor = new GLoader { touchable = false };
+                heroStage.AddChild(floor);
+                heroFigure = new GLoader { fill = FillType.Scale, align = AlignType.Center, touchable = false };
+                heroStage.AddChild(heroFigure);
+                heroMotion = new HeroPaperMotion(heroFigure, floor);
+            }
+            heroFigure.texture = role;
+            heroStage.visible = !stats;
         }
         else if (!body.Owns(actor) && actor.texture != role) actor.texture = role;
         shown = entry;
         switch (entry?.id)
         {
             case null: pose = "Empty"; break;
-            case MineralId: pose = "Mineral"; break;
             case "Cat apprentice": pose = "Apprentice"; break;
             case "Mouse eyes": pose = "Eyes"; break;
             case "Dice hand": pose = "Dice"; break;
@@ -331,7 +362,7 @@ internal sealed class TroopTheatreBook
         if (LayoutPage == "Enemy" && entry != null)
             pose = !string.IsNullOrEmpty(entry.enemyPerformance) && performer.HasPage(entry.enemyPerformance)
                 && stage.GetTransition(entry.enemyPerformance) != null ? entry.enemyPerformance : "Unit";
-        performer.selectedPage = pose;
+        if (!IsSpell) performer.selectedPage = pose;
         if (!stage.onStage || stats) return;
         if (!raised || lastPage != page)
         {
@@ -348,12 +379,12 @@ internal sealed class TroopTheatreBook
         {
             if (IsTroop)
             {
-                if (entry != null && pose != "Eyes")
+                if (entry != null && entry.heroRule) heroMotion.Play(entry.heroTroopId);
+                else if (entry != null && pose != "Eyes")
                     body.ShowIdle(FigureLoader(), entry.prefabKey);
             }
-            else Replay();
+            else if (!IsSpell) Replay();
         }
-        else if (pose == "Mineral" && action == null && hover == null) StartHover();
     }
 
     GLoader FigureLoader() => pose == "Apprentice" ? stage.GetChild("Apprentice").asLoader : actor;
@@ -361,6 +392,7 @@ internal sealed class TroopTheatreBook
     internal void ReleaseMotion()
     {
         Stop();
+        if (heroStage != null) heroStage.visible = false;
         body.Clear();
         if (pose == "Eyes" && !stage.isDisposed)
             stage.GetChild("Eyes").asLoader.url = "ui://cgpanl01msPose0";
@@ -370,25 +402,15 @@ internal sealed class TroopTheatreBook
 
     void Stop()
     {
-        if (IsSpell && !stage.isDisposed) stage.GetTransition("RaiseStage").Stop(true, false);
-        spellMotion?.Stop();
+        heroMotion?.Stop();
+        spellExhibit?.Stop();
         statusMotion?.Stop();
         factionAccent?.Stop(true, false);
         factionAccent = null;
-        hover?.Stop(true, false);
-        hover = null;
         action?.Stop(true, false);
         greeting?.Stop(true, false);
         action = null;
         greeting = null;
-    }
-
-    void StartHover()
-    {
-        action = null;
-        if (pose != "Mineral" || !stage.visible || !stage.onStage) return;
-        hover = stage.GetTransition("Hover");
-        hover.Play(-1, 0, null);
     }
 
     void PlayTroopProps(float releaseTime)
@@ -409,6 +431,11 @@ internal sealed class TroopTheatreBook
     internal void Replay()
     {
         if (!stage.visible || !stage.onStage) return;
+        if (IsSpell)
+        {
+            spellExhibit.Replay();
+            return;
+        }
         Stop();
         if (LayoutPage == "Faction")
         {
@@ -417,6 +444,11 @@ internal sealed class TroopTheatreBook
             factionAccent?.Play();
         }
         if (shown == null) return;
+        if (shown.heroRule && heroMotion != null)
+        {
+            heroMotion.Play(shown.heroTroopId);
+            return;
+        }
         if (IsTroop)
         {
             if (string.IsNullOrEmpty(shown.prefabKey) || (pose != "Eyes" && !body.ShowIdle(FigureLoader(), shown.prefabKey)))
@@ -445,11 +477,6 @@ internal sealed class TroopTheatreBook
         if (IsStatus)
         {
             statusMotion.Play(shown.id);
-            return;
-        }
-        if (IsSpell && pose == "Unit")
-        {
-            spellMotion.Play(shown.id);
             return;
         }
         PlayOther();
@@ -484,11 +511,6 @@ internal sealed class TroopTheatreBook
         }
         switch (pose)
         {
-            case "Mineral":
-                stage.GetTransition("RaiseStage").Play();
-                action = stage.GetTransition("UnfoldMineral");
-                action.Play(StartHover);
-                return;
             case "Apprentice": action = stage.GetTransition("PaperFishLeap"); break;
             case "Eyes": action = stage.GetTransition("Fire"); break;
             default:
@@ -499,5 +521,38 @@ internal sealed class TroopTheatreBook
         }
         greeting?.Play();
         action?.Play();
+    }
+}
+
+internal sealed class HeroPaperMotion : BookPaperMotion
+{
+    internal HeroPaperMotion(GLoader figure, GLoader floor) : base(figure, floor) { }
+    protected override bool Floats(string id) => id == "space_mouse" || id == "w73_angel_formula";
+
+    protected override void Arrange(string id)
+    {
+        switch (id)
+        {
+            case "space_mouse":
+                back = new Card("crater", 210, 457, 195, 92, Motion.Lift, 1, 30);
+                accent = new Card("star", 440, 300, 90, 96, Motion.Turn, 8, 28, 32);
+                subject = Figure(Motion.Descend, 86, -8, w: 300, h: 320);
+                break;
+            case "w73_angel_formula":
+                back = new Card("crystal", 185, 440, 130, 162, Motion.Fan, 2, 0, -24);
+                accent = new Card("star", 427, 321, 103, 110, Motion.Bloom, 10, 24);
+                subject = Figure(Motion.Lift, 66, w: 294, h: 320);
+                break;
+            case "gulu":
+                back = new Card("fang", 178, 450, 124, 140, Motion.Fan, 2, 0, -25);
+                accent = new Card("fang", 440, 442, 130, 148, Motion.Fan, 5, 0, 25, true);
+                subject = Figure(Motion.Bloom, 44, w: 318, h: 320);
+                break;
+            default:
+                back = new Card("star", 174, 370, 132, 140, Motion.Turn, 1, 28, -30);
+                accent = new Card("star", 451, 319, 90, 98, Motion.Turn, 20, 24, 30);
+                subject = Figure(Motion.Fold, 40, w: 298, h: 320);
+                break;
+        }
     }
 }

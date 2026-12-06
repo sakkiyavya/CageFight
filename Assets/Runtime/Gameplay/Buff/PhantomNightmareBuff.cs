@@ -6,8 +6,6 @@ using UnityEngine;
 /// 并受“目标单位防御魔法等级”影响（敌方取关卡配置、玩家取玩家成长）——每一级额外增加 0.3%。
 /// 可无限叠加：层管理、无层数上限、加法叠加、每层独立计时与快照、逐层到期
 /// （层消失时对应吸血加成同步移除）。
-/// 无任何视觉表现（不染色、无呼吸、无弹动、无音效）。
-/// 仅新增本脚本即可生效，不改动任何既有脚本。
 /// </summary>
 public class PhantomNightmareBuff : BuffBase
 {
@@ -116,7 +114,7 @@ internal class PhantomNightmareState : MonoBehaviour
         {
             source = source,
             suckBonus = source.GetTotalSuck(prop),
-            expireTime = Time.time + source.Duration,
+            expireTime = Time.time + source.buffSustainTime,
         });
 
         ApplyEffect();

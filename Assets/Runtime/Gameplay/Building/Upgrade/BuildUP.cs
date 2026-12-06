@@ -62,6 +62,7 @@ public class BuildUP : MonoBehaviour
     AudioSource upgradeAudio;
     private int _paidUpgradeCost;                 // 本轮启用周期内已支付的升级费用（池化复用时归零）。
     private bool _demolishing;                    // 拆除流程进行中（弹动阶段防重复触发）。
+    private bool freeNextUpgrade;
 
     public bool CanUpgrade =>
         !upgrading && levels != null && level < levels.Length - 1;
@@ -76,7 +77,7 @@ public class BuildUP : MonoBehaviour
     public int CurrentLevel => level;
 
     public int Cost =>
-        CanUpgrade ? levels[level + 1].cost : 0;
+        CanUpgrade && !freeNextUpgrade ? levels[level + 1].cost : 0;
 
     /// <summary>本建筑总花费 = 建筑费用（levels[0].cost）+ 已支付的升级费用。</summary>
     public int TotalSpent =>
@@ -120,6 +121,7 @@ public class BuildUP : MonoBehaviour
         // 池化复用：拆除后重建的建筑回到 1 级初始状态（否则 CanUpgrade 恒为 false）。
         level = 0;
         upgrading = false;
+        freeNextUpgrade = false;
         transform.localScale = baseScale;
         ApplyLevel();
         if (body) body.color = bodyColor;
@@ -160,6 +162,7 @@ public class BuildUP : MonoBehaviour
         }
 
         _paidUpgradeCost += cost;                 // 累计已付升级费（拆除返还按总花费 50% 计入）。
+        freeNextUpgrade = false;
         upgrading = true;
         PlayUpgradeSound();
         StartCoroutine(UpgradeRoutine());
@@ -469,6 +472,14 @@ public class BuildUP : MonoBehaviour
     /// </summary>
     public void RefreshLevelScale()
     {
+        ApplyLevel();
+    }
+
+    internal void SetStageStartLevel(int initialLevel, bool freeUpgrade)
+    {
+        if (levels == null || levels.Length == 0) return;
+        level = Mathf.Clamp(initialLevel - 1, 0, levels.Length - 1);
+        freeNextUpgrade = freeUpgrade;
         ApplyLevel();
     }
 

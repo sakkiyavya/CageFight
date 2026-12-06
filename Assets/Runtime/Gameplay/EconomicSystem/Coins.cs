@@ -50,7 +50,7 @@ public class Coins : MonoBehaviour
                 }
             }
 
-            return value + _matchBonusPerSec;
+            return value + _matchBonusPerSec + GlobalRuleManager.PlayerHeroIncomeBonus;
         }
     }
 

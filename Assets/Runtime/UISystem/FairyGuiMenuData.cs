@@ -6,6 +6,7 @@ public sealed class FairyGuiMenuData : ScriptableObject
 {
     public BookCatalog bookCatalog;
     public TMPro.TMP_FontAsset fontAsset;
+    public Sprite dialogueBubble;
     public string goldAdUnitId, diamondAdUnitId;
     [Tooltip("抖音小游戏胜利结算的激励视频广告位 ID")]
     public string victoryRewardAdUnitId;

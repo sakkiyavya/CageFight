@@ -18,7 +18,7 @@ internal static class StatusArt
 internal sealed class StatusEngravings : MonoBehaviour
 {
     internal enum Mark { Anger, Rage, Precision, Concentration, Armor, Courage, Ash, Heal,
-        Blood, Nightmare, Force, BorrowedLife, Resin, Decay, Blind, Fear, Wound, Guard, Crystal, Trauma, Growth, None }
+        Nightmare, Force, BorrowedLife, Resin, Decay, Blind, Fear, Wound, Guard, Crystal, Trauma, Growth, None }
     struct Source { internal BuffBase buff; internal Mark mark; }
     struct Cue { internal int sources; internal float hit, release, impact; internal bool hasImpact; }
     readonly List<Source> sources = new List<Source>(4);
@@ -87,7 +87,6 @@ internal sealed class StatusEngravings : MonoBehaviour
         if (b is CourageBuff) return Mark.Courage;
         if (b is TransientAshBuff) return Mark.Ash;
         if (b is AttackHealBuff) return Mark.Heal;
-        if (b is SuckBloodBuff) return Mark.Blood;
         if (b is PhantomNightmareBuff) return Mark.Nightmare;
         if (b is FalsePowerBuff) return Mark.Force;
         if (b is FalseLifeBuff) return Mark.BorrowedLife;

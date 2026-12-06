@@ -1,5 +1,68 @@
 using FairyGUI;
 
+internal sealed class BookSpellExhibit
+{
+    internal const string MineralId = "spell.magic_energy_sing";
+    readonly GComponent stage;
+    readonly GLoader actor;
+    readonly Controller performer;
+    readonly Transition raiseStage;
+    readonly BookSpellMotion motion;
+    readonly BookMineralExhibit mineral;
+    string spellId;
+    bool played;
+
+    internal BookSpellExhibit(GComponent stage)
+    {
+        this.stage = stage;
+        actor = stage.GetChild("Actor").asLoader;
+        performer = stage.GetController("Performer");
+        raiseStage = stage.GetTransition("RaiseStage");
+        FairyGuiBookArt.Apply(stage.GetChild("Floor"), "Floor");
+        motion = new BookSpellMotion(actor);
+        mineral = new BookMineralExhibit(stage);
+        stage.onClick.Add(Replay);
+        stage.onRemovedFromStage.Add(Stop);
+    }
+
+    internal static NTexture PublishedArt(string entryId, bool portrait = false) =>
+        entryId == MineralId ? FairyGuiBookArt.Ore(portrait ? CrystalPressVisual.OreChunk : CrystalPressVisual.OrePile) : null;
+
+    internal void Show(string id, NTexture subject)
+    {
+        if (spellId != id || actor.texture != subject)
+        {
+            Stop();
+            spellId = id;
+            actor.texture = subject;
+        }
+        performer.selectedPage = id == null ? "Empty" : id == MineralId ? "Mineral" : "Unit";
+        if (!played) Replay();
+    }
+
+    internal void Replay()
+    {
+        if (spellId == null || !stage.visible || !stage.onStage) return;
+        Stop();
+        played = true;
+        if (spellId == MineralId)
+        {
+            raiseStage.Play();
+            mineral.Play();
+        }
+        else motion.Play(spellId);
+    }
+
+    internal void Stop()
+    {
+        if (!played) return;
+        played = false;
+        if (!stage.isDisposed) raiseStage.Stop(true, false);
+        motion.Stop();
+        mineral.Stop();
+    }
+}
+
 internal sealed class BookSpellMotion : BookPaperMotion
 {
     public BookSpellMotion(GLoader actor) : base(actor, actor.parent.GetChild("Floor").asLoader) { }

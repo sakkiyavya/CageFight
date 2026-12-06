@@ -24,7 +24,7 @@ public sealed class DarkDrainSpell : MonoBehaviour, IEngineerDirectSpellInstance
     private MaterialPropertyBlock properties;
     private StickyDebuff sticky;
     private float started, nextScan;
-    private int side, absorbed, pulses;
+    private int side, absorbed, pulses, defenseMagicLevel;
     private bool running, faceLeft;
 
     public Vector2 WarningRadii => new Vector2(6.2f, 2.45f);
@@ -53,6 +53,7 @@ public sealed class DarkDrainSpell : MonoBehaviour, IEngineerDirectSpellInstance
         vortex.TexturedQuad(origin - x - y, origin - x + y, origin + x + y, origin + x - y, 0f, 1f, 0f, 1f, Color.white);
         vortex.Submit();
         side = caster.Side;
+        defenseMagicLevel = caster.GetComponent<GameObjectProperty>().defenseMagicLevel;
         float dx = origin.x - caster.transform.position.x;
         faceLeft = (Mathf.Abs(dx) > .05f ? dx : caster.FacingDirection.x) < 0f;
         started = Time.time;
@@ -80,7 +81,7 @@ public sealed class DarkDrainSpell : MonoBehaviour, IEngineerDirectSpellInstance
         {
             GameObjectPool pool = GameObjectPool.Instance;
             GameObject monster = pool.Get(summonPrefab.gameObject);
-            if (monster) monster.GetComponent<DarkMagicMonster>().Summon(transform.position, side, faceLeft, absorbed);
+            if (monster) monster.GetComponent<DarkMagicMonster>().Summon(transform.position, side, faceLeft, absorbed, defenseMagicLevel);
             pool.Release(gameObject);
             return;
         }

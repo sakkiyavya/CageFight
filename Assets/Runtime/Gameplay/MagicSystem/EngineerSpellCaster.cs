@@ -6,6 +6,9 @@ using UnityEngine;
 /// </summary>
 public static class EngineerSpellCaster
 {
+    internal static Vector3 ArcPoint(Vector3 origin, Vector3 target, float height, float t) =>
+        Vector3.Lerp(origin, target, t) + Vector3.up * (4f * height * t * (1f - t));
+
     /// <summary>
     /// 直接伤害型法术使用玩家总等级的属性倍率，
     /// 总等级 = 兵营/黑暗兵营/哨塔三级中的最低值。无全局信息时原值返回。

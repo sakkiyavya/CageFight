@@ -80,7 +80,7 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
             mainBasePrefabKey);
     }
 
-    /// <summary>将可选法术写入指定槽位；0、1 分别对应局内第二、第三格。</summary>
+    /// <summary>将可选法术写入指定槽位；0、1 为普通槽，2 为背包槽。</summary>
     public bool SelectSpell(int slot, SpellDefinition definition)
     {
         if (!definition || string.IsNullOrWhiteSpace(definition.Id))
@@ -93,7 +93,8 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
 
     private bool SetSpellSlot(int slot, string spellId)
     {
-        if ((uint)slot >= 2 || !IsReady) return false;
+        if (!IsReady || (uint)slot >= userGlobalInfo.SelectableSpellCount) return false;
+        if (slot == 2) return userGlobalInfo.SetBackpackSpell(spellId);
 
         return userGlobalInfo.SetLoadoutSelection(
             userGlobalInfo.SelectedEngineerId,
@@ -103,37 +104,22 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 法术双槽选择（选择界面用）：点击未选法术时填入第一个空槽
-    /// （局内第二格优先，其次第三格；两格都满则替换第三格，保留第二格）；
-    /// 点击已选法术时取消对应槽位（清空）。
+    /// 选择已装备的法术会卸下它，否则优先填入空位，满槽时替换最后一个。
     /// </summary>
     public bool SelectSpellSmart(SpellDefinition definition)
     {
         if (!definition || string.IsNullOrWhiteSpace(definition.Id) || !IsReady)
             return false;
 
-        string id = definition.Id;
-        string slot1 = userGlobalInfo.SelectedSpellSlot1Id;
-        string slot2 = userGlobalInfo.SelectedSpellSlot2Id;
-
-        // 点击已选法术：取消对应槽位。
-        if (id == slot1)
-            return UnequipSpell(0);
-        if (id == slot2)
-            return UnequipSpell(1);
-
-        // 未选：填入第一个空槽；都满则替换第三格（保留第二格，符合“加装第二个”的习惯）。
-        string newSlot1 = slot1;
-        string newSlot2 = slot2;
-        if (string.IsNullOrWhiteSpace(slot1))
-            newSlot1 = id;
-        else if (string.IsNullOrWhiteSpace(slot2))
-            newSlot2 = id;
-        else
-            newSlot2 = id;
-
-        return userGlobalInfo.SetLoadoutSelection(
-            userGlobalInfo.SelectedEngineerId, userGlobalInfo.SelectedRaceId, newSlot1, newSlot2);
+        int firstEmpty = -1;
+        int count = userGlobalInfo.SelectableSpellCount;
+        for (int slot = 0; slot < count; slot++)
+        {
+            string equipped = userGlobalInfo.EquippedSpellId(slot);
+            if (equipped == definition.Id) return UnequipSpell(slot);
+            if (firstEmpty < 0 && string.IsNullOrEmpty(equipped)) firstEmpty = slot;
+        }
+        return SetSpellSlot(firstEmpty >= 0 ? firstEmpty : count - 1, definition.Id);
     }
 
     /// <summary>解析当前工程师；注册表或 ID 无效时返回 false。</summary>
@@ -158,7 +144,7 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
     public bool TryGetGameplaySpell(int slot, out SpellDefinition definition)
     {
         definition = null;
-        if (!IsReady || !ResourceManager.Instance || (uint)slot >= 3) return false;
+        if (!IsReady || !ResourceManager.Instance || (uint)slot > userGlobalInfo.SelectableSpellCount) return false;
 
         string spellId;
         if (slot == 0)
@@ -168,9 +154,7 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
         }
         else
         {
-            spellId = slot == 1
-                ? userGlobalInfo.SelectedSpellSlot1Id
-                : userGlobalInfo.SelectedSpellSlot2Id;
+            spellId = userGlobalInfo.EquippedSpellId(slot - 1);
         }
 
         return ResourceManager.Instance.TryGetSpell(spellId, out definition);
@@ -203,7 +187,7 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
         if (!string.IsNullOrWhiteSpace(mainBase))
             yield return ResourceManager.Instance.PreloadGameObjectWithDependencies(mainBase);
 
-        for (int slot = 1; slot < 3; slot++)
+        for (int slot = 1; slot <= userGlobalInfo.SelectableSpellCount; slot++)
             if (TryGetGameplaySpell(slot, out SpellDefinition spell))
             {
                 yield return ResourceManager.Instance.LoadRegisteredGameObject(spell.CastPrefabKey);
@@ -223,6 +207,7 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
         TryGetSelectedRace(out var selectedRace);
         TryGetGameplaySpell(1, out var firstSpell);
         TryGetGameplaySpell(2, out var secondSpell);
+        TryGetGameplaySpell(3, out var backpackSpell);
         foreach (EngineerDefinition engineer in resources.EngineerDefinitions)
         {
             if (!engineer || (selectedOnly && engineer != selectedEngineer)) continue;
@@ -235,7 +220,7 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
             if (race && (!selectedOnly || race == selectedRace))
                 yield return resources.LoadPresentationSprite(race.IconKey);
         foreach (SpellDefinition spell in resources.SpellDefinitions)
-            if (spell && (!selectedOnly || spell == firstSpell || spell == secondSpell))
+            if (spell && (!selectedOnly || spell == firstSpell || spell == secondSpell || spell == backpackSpell))
                 yield return resources.LoadPresentationSprite(spell.IconKey);
     }
 

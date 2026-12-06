@@ -155,6 +155,9 @@ internal sealed class SpellVfxMesh
         Face(first + 1, first + 5, first + 4);
     }
 
+    internal void GroundRim(Vector3 center, Vector2 radii, Color tint) =>
+        Ring(center, radii.x, .07f, radii.y / radii.x, tint, steps: 32);
+
     public void Ring(Vector3 p, float radius, float width, float flatten, Color tint,
         float rotation = 0, float sweep = 6.2831853f, int steps = 24)
     {

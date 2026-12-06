@@ -450,7 +450,7 @@ MonoBehaviour:
     timeText: 9
     weightText: 1
     coinText: 30
-    explainText: "\u5177\u6709\u8FD1\u6218\u523A\u4F24\u80FD\u529B\uFF0C\u4EC5\u4F1A\u653B\u51FB\u5EFA\u7B51\u3002"
+    explainText: "攻城兵种，专门锁定敌方建筑。炮弹穿过战斗单位，命中第一座敌方建筑时造成伤害。"
   - id: DabaDoctorC1
     cardKind: 0
     detailText: 
@@ -474,7 +474,7 @@ MonoBehaviour:
   - id: BabaDoctor Y-7
     cardKind: 0
     enemyPerformance: Escort
-    theatreCaption: 三机轮射，残血转入抢修
+    theatreCaption: 鼠族最终首领 · 三机轮射与抢修
     detailText: 
     statusPreview: {fileID: 0}
     displayName: "\u5DF4\u5DF4\u535A\u58EB Y-7"
@@ -492,7 +492,7 @@ MonoBehaviour:
     timeText: "\u2014"
     weightText: "\u2014"
     coinText: "\u2014"
-    explainText: "\u4E09\u67B6\u62A4\u822A\u673A\u8F6E\u6D41\u53D1\u5C04\u6FC0\u5149\u3002\u751F\u547D\u964D\u81F3
+    explainText: "第 35 关的鼠族最终首领。\u4E09\u67B6\u62A4\u822A\u673A\u8F6E\u6D41\u53D1\u5C04\u6FC0\u5149\u3002\u751F\u547D\u964D\u81F3
       40% \u65F6\uFF0C\u62A4\u822A\u673A\u8F6C\u4E3A\u4FEE\u590D\uFF0C\u673A\u4F53\u653B\u51FB\u52A0\u5FEB\u3002\u53D7\u5230\u51CF\u76CA\u65F6\u8F6C\u4E3A\u4E00\u5C42\u6301\u7EED
       3 \u79D2\u7684\u575A\u6BC5\u3002"
   - id: Y-3
@@ -532,13 +532,84 @@ MonoBehaviour:
     roleSpriteKey: Crystallized giant beast_12
     star: 7
     prefabKey: Horrible monster
+    heroTroopId: horrible_monster
     repelText: 1
     quantityText: 3
     scopeText: 2
     timeText: 9
     weightText: 1
     coinText: 30
-    explainText: "\u9F20\u65CF\u5927\u672C\u8425\u5347\u5230 3 \u7EA7\u540E\u53EF\u53EC\u5524\uFF0C\u672C\u5C40\u53EA\u80FD\u9009\u62E9\u4E00\u4F4D\u82F1\u96C4\u3002\u6BCF\u6B21\u88AB\u51FB\u8D25\u90FD\u4F1A\u590D\u6D3B\uFF0C\u76F4\u5230\u751F\u547D\u503C\u4E0A\u9650\u88AB\u5F7B\u5E95\u6263\u9664\uFF01"
+    explainText: "第 7 关的敌对首领。每次倒下都会扣除生命上限并复活，直到生命上限耗尽。通关后可从鼠族英雄礼包招募，再由鼠族三级大本营召唤。"
+  - id: space_mouse
+    cardKind: 0
+    detailText:
+    statusPreview: {fileID: 0}
+    displayName: 航天鼠鼠
+    categoryId: mouse
+    raceId: mouse
+    avatarSprite: {fileID: 0}
+    roleSprite: {fileID: 0}
+    avatarSpriteKey:
+    roleSpriteKey:
+    star: 7
+    prefabKey:
+    heroTroopId: space_mouse
+    heroPortrait: {fileID: 511004101, guid: bb2c0bf7de70ca54c8d8af37a964f06a, type: 3}
+    theatreCaption: 航天补给 · 每秒增加金币
+    heroRule: {fileID: 11400000, guid: 1c4af7518e24d48e79e9301c49d71208, type: 2}
+    repelText:
+    quantityText:
+    scopeText:
+    timeText:
+    weightText:
+    coinText:
+    explainText: "通关第 7 关后，可在鼠族英雄三选一礼包中招募。由鼠族三级大本营选用，本局剩余时间每秒额外获得 100 金币。"
+  - id: w73_angel_formula
+    cardKind: 0
+    detailText:
+    statusPreview: {fileID: 0}
+    displayName: W-73天使配方
+    categoryId: mouse
+    raceId: mouse
+    avatarSprite: {fileID: 0}
+    roleSprite: {fileID: 0}
+    avatarSpriteKey:
+    roleSpriteKey:
+    star: 7
+    prefabKey:
+    heroTroopId: w73_angel_formula
+    heroPortrait: {fileID: 511004102, guid: bb2c0bf7de70ca54c8d8af37a964f06a, type: 3}
+    theatreCaption: 天使配方 · 新兵携带妄业之力
+    heroRule: {fileID: 11400000, guid: 8d2c893629f444c9be43f6659d8da2f0, type: 2}
+    repelText:
+    quantityText:
+    scopeText:
+    timeText:
+    weightText:
+    coinText:
+    explainText: "通关第 7 关后，可在鼠族英雄三选一礼包中招募。由鼠族三级大本营选用，本局剩余时间内，我方兵营新生产的每个单位自带 3 层妄业之力，保留至触发。"
+  - id: gulu
+    cardKind: 0
+    displayName: 咕噜
+    categoryId: cat
+    raceId: cat
+    star: 7
+    heroTroopId: gulu
+    heroPortrait: {fileID: 511004103, guid: 5572f06974f76f14c8c5d311ff9876d9, type: 3}
+    theatreCaption: 新兵祝福 · 狂暴与巨化
+    heroRule: {fileID: 11400000, guid: 42b1a5672e7e4683b70d56f4d6c739b4, type: 2}
+    explainText: 猫族不在场英雄。选择后，我方新生产的每个兵种永久获得 1 层「狂暴」和 1 层「巨化」。
+  - id: nian_gao
+    cardKind: 0
+    displayName: 年糕
+    categoryId: cat
+    raceId: cat
+    star: 7
+    heroTroopId: nian_gao
+    heroPortrait: {fileID: 511004104, guid: 5572f06974f76f14c8c5d311ff9876d9, type: 3}
+    theatreCaption: 法术回响 · 半秒后再次施法
+    heroRule: {fileID: 11400000, guid: 545650ab363340adb965469033da48bf, type: 2}
+    explainText: 猫族不在场英雄。本局余下时间，我方工程师每次施法都会在 0.5 秒后再释放一次，第二次施法无需额外消耗金币。
   - id: Cat apprentice
     cardKind: 0
     detailText: 
@@ -919,7 +990,7 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u81F3\u591A\u653B3\u76EE\u6807\uFF0C\u56DE\u7B49\u91CFHP\u3002\u51FB\u6740+1\u201C\u5984\u4E1A\u4E4B\u529B\u201D\u3002\r\u2014\u2014\n\u5B66\u9662\u6D3E\u592A\u8FC2\u8150\u4E86\u3002"
+    explainText: "自带4层常驻「虚魇之力」。每次最多攻击3个目标，按造成的总伤害吸血。击杀+1“妄业之力”。\r——\n学院派太迂腐了。"
   - id: Great Master mirror
     cardKind: 0
     detailText: 
@@ -993,13 +1064,14 @@ MonoBehaviour:
     roleSpriteKey: Messenger of order AP_0
     star: 7
     prefabKey: Messenger of order
+    heroTroopId: messenger_of_order
     repelText: 
     quantityText: 
     scopeText: 
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u732B\u65CF\u5927\u672C\u8425\u5347\u5230 3 \u7EA7\u540E\u53EF\u53EC\u5524\uFF0C\u6BCF\u5C40\u4E00\u6B21\u3002\u653B\u51FB\u65F6\u5E03\u4E0B\u4E24\u7247\u9886\u57DF\uFF1A\u653B\u51FB\u9886\u57DF\u60E9\u7F5A\u53D1\u8D77\u653B\u51FB\u7684\u654C\u4EBA\u5E76\u65BD\u52A0\u5BD2\u51B7\uFF0C\u79FB\u52A8\u9886\u57DF\u4F7F\u79FB\u52A8\u7684\u654C\u4EBA\u9EBB\u75F9\u3002"
+    explainText: "猫族英雄。攻击领域惩罚发起攻击的敌人并施加寒冷，移动领域使移动的敌人麻痹。"
   - id: spell.brick_slam
     cardKind: 2
     detailText: "\u51B7\u5374  3 \u79D2\n\u6D88\u8017  25 \u91D1\u5E01\n\u98DE\u884C 
@@ -1107,27 +1179,6 @@ MonoBehaviour:
     weightText: 
     coinText: 
     explainText: "\u5728\u843D\u70B9\u91CA\u653E\u5BD2\u6C14\uFF0C\u6301\u7EED\u7ED9\u8303\u56F4\u5185\u654C\u4EBA\u65BD\u52A0\u5BD2\u51B7\uFF0C\u53E0\u6EE1\u5341\u5C42\u65F6\u51BB\u7ED3\u3002"
-  - id: status.SuckBloodBuff
-    cardKind: 1
-    detailText: "\u83B7\u5F97\u989D\u5916\u7684\u4F24\u5BB3\u5438\u8840\u6BD4\u4F8B\uFF0C\u6BCF\u5C42\u589E\u52A0
-      10%\u3002"
-    statusPreview: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
-    displayName: "\u5438\u8840"
-    categoryId: buff
-    raceId: 
-    avatarSprite: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
-    roleSprite: {fileID: 21300000, guid: 71bb6b96edef48879ca2384b47fe99dd, type: 3}
-    avatarSpriteKey: 
-    roleSpriteKey: 
-    star: 1
-    prefabKey: 
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
-    explainText: "\u5355\u5C42\u6301\u7EED 10 \u79D2\uFF0C\u56DE\u590D\u91CF\u968F\u4F24\u5BB3\u53D8\u5316\u3002"
   - id: spell.Broom cat magic
     cardKind: 2
     detailText: "\u51B7\u5374  15 \u79D2\n\u6D88\u8017  100 \u91D1\u5E01\n\u6301\u7EED 
@@ -1216,8 +1267,7 @@ MonoBehaviour:
     explainText: "\u77FF\u8F66\u6CBF\u94FA\u597D\u7684\u8F68\u9053\u51B2\u5411\u843D\u70B9\uFF0C\u649E\u4F24\u6CBF\u9014\u654C\u4EBA\u5E76\u94F2\u8D77\u6700\u591A\u56DB\u540D\u8F7B\u578B\u654C\u4EBA\u3002\u6025\u505C\u540E\u629B\u51FA\u7D2B\u6C34\u6676\u548C\u4E58\u5458\uFF0C\u5BF9\u524D\u65B9\u6247\u5F62\u533A\u57DF\u9020\u6210\u9B54\u6CD5\u4F24\u5BB3\u3002"
   - id: spell.magic_energy_sing
     cardKind: 2
-    detailText: "\u51B7\u5374  12 \u79D2\n\u6D88\u8017  400 \u91D1\u5E01\n\u65BD\u653E 
-      0.68 \u79D2"
+    detailText: "\u51B7\u5374 12 \u79D2\n\u6D88\u8017 400 \u91D1\u5E01\n\u843D\u77F3\u8BFB\u6761 3.5 \u79D2"
     statusPreview: {fileID: 0}
     displayName: "\u5947\u5F02\u77FF\u77F3"
     categoryId: magic
@@ -1234,7 +1284,7 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u5728\u843D\u70B9\u79EF\u805A\u80FD\u91CF\u540E\u7206\u53D1\uFF0C\u5BF9\u8303\u56F4\u5185\u654C\u4EBA\u9020\u6210\u9B54\u6CD5\u4F24\u5BB3\u4E0E\u51FB\u9000\u3002"
+    explainText: "\u8B66\u62A5\u54CD\u8D77\u540E\uFF0C\u77FF\u77F3\u8FDE\u7EED\u5760\u843D\u5E76\u5728\u843D\u5730\u65F6\u70B9\u4EAE\u7206\u70B8\u8303\u56F4\u3002\u8BFB\u6761\u7ED3\u675F\u518D\u54CD\u8B66\u62A5\uFF0C\u968F\u540E\u5F15\u7206\uFF0C\u5BF9\u5C0F\u8303\u56F4\u5185\u654C\u4EBA\u9020\u6210 180 \u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\u548C\u51FB\u9000\u3002"
   - id: status.FalseLifeBuff
     cardKind: 1
     detailText: "\u81F4\u547D\u4F24\u89E6\u53D1\u65F6\u6062\u590D\u90E8\u5206\u751F\u547D\uFF0C\u968F\u540E\u751F\u547D\u6301\u7EED\u6D41\u5931\u3002"
@@ -1750,8 +1800,7 @@ MonoBehaviour:
     explainText: "\u5404\u5C42\u72EC\u7ACB\u8BA1\u65F6\uFF0C\u653B\u51FB\u9B54\u6CD5\u7B49\u7EA7\u5F71\u54CD\u5F3A\u5EA6\u3002"
   - id: status.PhantomNightmareBuff
     cardKind: 1
-    detailText: "\u83B7\u5F97\u989D\u5916\u5438\u8840\uFF0C\u57FA\u7840\u6BCF\u5C42\u589E\u52A0
-      3%\u3002"
+    detailText: "每层提高吸血率 3% 加上防御魔法等级 × 0.3%。各层相加。"
     statusPreview: {fileID: 21300000, guid: e04cb1fecb6545ffa6f07ccce02d0481, type: 3}
     displayName: "\u865A\u9B47\u4E4B\u529B"
     categoryId: buff
@@ -1768,7 +1817,7 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u5404\u5C42\u52A0\u6210\u76F8\u52A0\uFF0C\u9632\u5FA1\u9B54\u6CD5\u7B49\u7EA7\u5F71\u54CD\u5F3A\u5EA6\u3002"
+    explainText: "黑法妖和黑暗猫咪自带4层，持续整次在场时间。其他来源的层数按各自时长独立到期。"
   - id: spell.chain_lightning
     cardKind: 2
     detailText: "\u51B7\u5374  12 \u79D2\n\u6D88\u8017  120 \u91D1\u5E01\n\u98DE\u884C 
@@ -2167,8 +2216,7 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u89C6\u91CE 5\uFF0C\u9002\u5408\u5B88\u7EBF\u7EF4\u4FEE\u3002\n\u6273\u624B\u6298\u8FD4\u653B\u51FB\uFF0C\u53EF\u5728
-      2.8 \u683C\u5185\u7EF4\u4FEE\u5EFA\u7B51\u3002"
+    explainText: "\u89C6\u91CE 5\uFF0C\u9002\u5408\u5B88\u7EBF\u7EF4\u4FEE\u3002\n\u53EF\u5728 2.8 \u683C\u5185\u7EF4\u4FEE\u5EFA\u7B51\u3002"
   - id: Great Dark Mage
     cardKind: 0
     enemyPerformance: Clock
@@ -2260,34 +2308,7 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u62D6\u62FD\u9009\u5B9A\u843D\u70B9\uFF0C\u751F\u6210\u534A\u5F84\u7EA6
-      6.2 \xD7 2.45 \u683C\u7684\u6F29\u6DA1\uFF0C4 \u79D2\u5185\u6536\u7F29\u3002\u654C\u65B9\u5175\u79CD\u9996\u6B21\u5165\u9635\u83B7\u5F97\u4E24\u5C42\u9ECF\u9ECF\uFF0C\u6700\u591A\u627F\u53D7
-      6 \u6B21\u3001\u6BCF\u6B21 12 \u70B9\u6CD5\u672F\u4F24\u5BB3\u3002\u9ED1\u6CD5\u5996\u4EE5\u5B9E\u9645\u6C72\u53D6\u91CF\u7684
-      200% \u4F5C\u4E3A\u751F\u547D\u4E0A\u9650\uFF0C\u5E26\u4E00\u5C42 20% \u5438\u8840\u3002\u6251\u51FB\u4F1A\u5411\u76EE\u6807\u8DC3\u8FDB\uFF0C\u4F53\u578B\u968F\u5269\u4F59\u751F\u547D\u53D8\u5316\uFF0C\u672A\u53D7\u5176\u4ED6\u4F24\u5BB3\u6216\u6CBB\u7597\u65F6\u7EA6
-      20 \u79D2\u8017\u5C3D\u751F\u547D\u3002"
-  - id: Dark Magic Monster
-    cardKind: 0
-    detailText: 
-    statusPreview: {fileID: 0}
-    displayName: "\u9ED1\u6CD5\u5996"
-    categoryId: summon
-    raceId: cat
-    avatarSprite: {fileID: -7914016362869612984, guid: 0bfc34df628bb1445a54cae2ea912a94, type: 3}
-    roleSprite: {fileID: -7914016362869612984, guid: 0bfc34df628bb1445a54cae2ea912a94, type: 3}
-    avatarSpriteKey: Dark Magic Monster Portrait
-    roleSpriteKey: Dark Magic Monster Portrait
-    star: 2
-    prefabKey: Dark Magic Monster
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
-    explainText: "\u7531\u9ED1\u6697\u6C72\u53D6\u53EC\u5524\uFF0C\u751F\u547D\u4E0A\u9650\u7B49\u4E8E\u5B9E\u9645\u6C72\u53D6\u91CF\u7684
-      200%\u3002\u5411\u76EE\u6807\u8DC3\u8FDB\u6251\u51FB\uFF0C\u5E76\u83B7\u5F97\u4E00\u5C42
-      20% \u5438\u8840\u3002\u4F53\u578B\u968F\u5269\u4F59\u751F\u547D\u53D8\u5316\uFF0C\u65E0\u989D\u5916\u4F24\u5BB3\u6216\u6CBB\u7597\u65F6\u7EA6
-      20 \u79D2\u8017\u5C3D\u751F\u547D\u3002"
+    explainText: "拖拽选定落点，生成半径约 6.2 × 2.45 格的漩涡，4 秒内收缩。敌方兵种首次入阵获得两层黏黏，最多承受 6 次、每次 12 点法术伤害。黑法妖以实际汲取量的 200% 作为生命上限，自带4层常驻「虚魇之力」，扑击按实际伤害吸血。扑击会向目标跃进，体型随剩余生命变化，未受其他伤害或治疗时约 20 秒耗尽生命。"
   - id: Cage Envoy
     cardKind: 0
     detailText:

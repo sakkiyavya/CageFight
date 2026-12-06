@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[RequireComponent(typeof(InnateNightmarePower))]
 public class DarkCat : BehaviourBase
 {
     [SerializeField, ResourceKey(typeof(GameObject))]
@@ -16,7 +17,8 @@ public class DarkCat : BehaviourBase
     readonly GameObjectProperty[] targets = new GameObjectProperty[3];
 
     GameObjectProperty prop;
-    CharacterHealth health;                    // 自身生命组件，用于回复等量生命。
+    CharacterHealth health;                    // 自身生命组件，用于按吸血率回复生命。
+    InnateNightmarePower nightmare;
     FalseLifeBuff falseLife;                   // 击杀后叠给自己使用的妄业之力实例。
 
     /// <summary>经 CharacterAI 调度初始化：依赖已在 Awake 缓存，此处仅兜底补齐。</summary>
@@ -38,6 +40,7 @@ public class DarkCat : BehaviourBase
     {
         prop = GetComponent<GameObjectProperty>();
         health = GetComponent<CharacterHealth>();
+        nightmare = GetComponent<InnateNightmarePower>();
         falseLife = gameObject.AddComponent<FalseLifeBuff>();
         if (!iconTarget) iconTarget = transform;
     }
@@ -57,6 +60,7 @@ public class DarkCat : BehaviourBase
     public void DarkCatAttack()
     {
         if (prop.isDead) return;
+        nightmare.Grant();
 
         int count = 0;
         AddTarget(prop.target, ref count);
@@ -67,13 +71,13 @@ public class DarkCat : BehaviourBase
         for (int i = 0; i < found && count < 3; i++)
             AddTarget(hits[i].gameObject, ref count);
 
-        // 同时攻击至多 3 个目标，累计本次实际造成的伤害用于回复等量生命。
+        // 同时攻击至多 3 个目标，累计本次实际造成的伤害用于按吸血率回复生命。
         int dealt = 0;
         for (int i = 0; i < count; i++)
             dealt += Attack(targets[i]);
 
         if (dealt > 0)
-            HealSelf(dealt);
+            nightmare.HealFromDamage(dealt);
 
         if (count > 0)
             prop.OnAtt?.Invoke();
@@ -112,7 +116,9 @@ public class DarkCat : BehaviourBase
 
         var hitbox = target.GetComponent<BoxCollider2D>();
         Vector3 hitPoint = hitbox && hitbox.enabled ? hitbox.bounds.center : target.transform.position;
+        int hpBefore = target.currentHp;
         Damage result = target.GetComponent<ICollide>().OnCollide(damage);
+        int dealt = result.missed ? 0 : Mathf.Clamp(result.finalDamage, 0, hpBefore);
 
         // 击杀敌人（含建筑）：给自己叠加一层妄业之力。
         if (target.isDead && health != null)
@@ -121,7 +127,7 @@ public class DarkCat : BehaviourBase
                 health.ApplyBuff(falseLife);
         }
 
-        if (string.IsNullOrEmpty(iconPrefabKey)) return result.missed ? 0 : result.finalDamage;
+        if (string.IsNullOrEmpty(iconPrefabKey)) return dealt;
 
         // 图标预制体按资源键经 ResourceManager 解析（规范禁止 Inspector 直引作为运行时兜底）。
         GameObject iconPrefab = ResourceManager.Instance != null
@@ -132,33 +138,19 @@ public class DarkCat : BehaviourBase
             // 仍未缓存：补发预载，后续攻击特效可用（本次跳过特效、伤害正常）。
             if (ResourceManager.Instance != null)
                 ResourceManager.Instance.LoadExtraResourceAsync<GameObject>(iconPrefabKey);
-            return result.missed ? 0 : result.finalDamage;
+            return dealt;
         }
 
         GameObject icon =
             GameObjectPool.Instance.Get(iconPrefab);
 
-        if (!icon) return result.missed ? 0 : result.finalDamage;
+        if (!icon) return dealt;
         icon.transform.position = hitPoint;
 
         DarkCatIcon fly = icon.GetComponent<DarkCatIcon>();
         if (!fly) fly = icon.AddComponent<DarkCatIcon>();
 
         fly.Play(iconTarget ? iconTarget : transform, prop, iconTime);
-        return result.missed ? 0 : result.finalDamage;
-    }
-
-    /// <summary>
-    /// 回复等量生命：按 suckBlood 比例（Dark cat 为 100）回复本次攻击造成的总伤害，
-    /// 经 CharacterHealth.Heal 结算（受重伤等治疗倍率影响、上限为最大生命）。
-    /// </summary>
-    void HealSelf(int dealtDamage)
-    {
-        if (dealtDamage <= 0 || health == null || prop.isDead)
-            return;
-
-        int heal = Mathf.RoundToInt(dealtDamage * prop.suckBlood / 100f);
-        if (heal > 0)
-            health.Heal(heal);
+        return dealt;
     }
 }

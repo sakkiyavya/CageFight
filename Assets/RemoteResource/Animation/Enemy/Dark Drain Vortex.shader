@@ -41,11 +41,14 @@ Shader "CageFight/Dark Drain Vortex"
                 float pool = 1.0 - smoothstep(.2, .93, liquidRadius);
                 float core = 1.0 - smoothstep(.05, .4, radius);
                 float gather = smoothstep(.76, 1.0, _VortexProgress.y);
+                float boundary = smoothstep(.95, .975, radius) * (1.0 - smoothstep(.98, 1.0, radius));
                 float light = rim * .76 + innerRim * .34 + runeBand * runeArc * .77 + streams * .94 + fineStreams * pool * .3;
                 light += core * gather * (.9 + _VortexProgress.z * .32);
                 float alpha = saturate(pool * .70 + light * .83) * (1.0 - smoothstep(.9, .99, radius));
                 half3 color = lerp(half3(.045, .012, .12), half3(.58, .16, .96), saturate(light));
                 color = lerp(color, half3(.99, .83, 1.0), saturate(core * gather + max(0.0, light - .84) * .53));
+                color = lerp(color, half3(.78, .35, 1.0), boundary);
+                alpha = max(alpha, boundary * .78);
                 return half4(color * alpha, alpha);
             }
             ENDHLSL

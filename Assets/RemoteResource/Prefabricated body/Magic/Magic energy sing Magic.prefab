@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 814785020123244401}
   - component: {fileID: 4286137565013493472}
   - component: {fileID: 2253083173894646092}
-  - component: {fileID: -910000000000000300}
   - component: {fileID: -910000000000000301}
   m_Layer: 0
   m_Name: Magic energy sing Magic
@@ -42,7 +41,7 @@ SpriteRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3010499119656906204}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 0
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
@@ -76,7 +75,7 @@ SpriteRenderer:
   m_SortingLayerID: 495858691
   m_SortingLayer: 3
   m_SortingOrder: 2
-  m_Sprite: {fileID: -263541868, guid: 7304b0a58ba77ed47b7521242d1ece87, type: 3}
+  m_Sprite: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -84,30 +83,9 @@ SpriteRenderer:
   m_Size: {x: 1.2222222, y: 1.9222223}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!95 &-910000000000000300
-Animator:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3010499119656906204}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: f54f14480e024f89a3c7074c3e25d065, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!114 &-910000000000000301
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -120,16 +98,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 197d85043d8b46cb8dd7a442d75e2a59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseDamage: 150
-  repel: 10
-  damageType: 1
-  radius: 4
+  baseDamage: 180
+  repel: 4
+  radii: {x: 2.35, y: 1.25}
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  fallbackTimeout: 5
-  audioSource: {fileID: 0}
-  damageAudioKey: BOOM.LV.3
+  startAlarm: {fileID: 8300000, guid: 03ec78597f3246b9baa886dc1c743269, type: 3}
+  stoneImpact: {fileID: 8300000, guid: b1cc9e2ff0a94e70ba91e1c0de1a3cc4, type: 3}
+  finalAlarm: {fileID: 8300000, guid: 6e814b98689f4762b82f346e1cecef64, type: 3}
+  explosionSound: {fileID: 8300000, guid: c5fb5dcfb5dd4d54bf94b762a020eeb2, type: 3}
 --- !u!114 &814785020123244401
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -142,7 +120,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ebc76443c44648c7b15141113771f2e0, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  atlas: {fileID: 2100000, guid: dd70c98396af4473a508200763afa81c, type: 2}
+  atlas: {fileID: 2100000, guid: 6f3f5e6445d34ee9b1a99854e104b723, type: 2}
   castGlyph: {fileID: 21300000, guid: 3c67026a6e4b41acbd0c6406032a7477, type: 3}
   glyphMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
-  accent: {fileID: 8300000, guid: 0d47d475dfd5426bb638239ece0ce91f, type: 3}

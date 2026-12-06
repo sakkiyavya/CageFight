@@ -57,7 +57,8 @@ public sealed class GravityDrillVisual : MonoBehaviour
         if (_links.Count < MaxLinks) _links.Add((unit, unit.SpawnVersion));
     }
 
-    internal void DrawActive(float age, float now, Vector2 radii, float hp)
+    internal void DrawActive(float age, float now, Vector2 radii, float hp,
+        float pullWarning, float blastWarning, Vector2 blastRadii)
     {
         float pulse = Mathf.Clamp01((now - _pulseStarted) / PulseTime);
         float recoil = Mathf.Sin(pulse * 9f) * (1f - pulse) * (1f - pulse);
@@ -65,6 +66,10 @@ public sealed class GravityDrillVisual : MonoBehaviour
         _lines.Begin();
         _vortex.enabled = pulse < 1f;
         Vector3 point = transform.position;
+        if (pullWarning > 0f)
+            _lines.GroundRim(point, radii, SpellVfxMesh.Alpha(Lilac, .88f * pullWarning));
+        if (blastWarning > 0f)
+            _lines.GroundRim(point, blastRadii, SpellVfxMesh.Alpha(Lilac, .96f * blastWarning));
         if (_vortex.enabled)
         {
             DrawPulse(point, radii, pulse);

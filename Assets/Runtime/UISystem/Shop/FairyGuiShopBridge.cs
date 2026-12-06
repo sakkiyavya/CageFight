@@ -226,6 +226,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             BindEngineerWeaponShop();
             BindSpellPage();
             BindRecruitment();
+            BindCatChest("WoodChestOffer", false);
+            BindCatChest("CrystalChestOffer", true);
             BindGiftPacks();
             FairyGuiMotion.Install(_shopView);
             return true;
@@ -685,6 +687,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         float rowHeight = nextRow.y - first.y;
         for (int index = EngineerWeaponEquipment.CollapseWinchIndex; index < EngineerWeaponEquipment.Names.Length; index++)
         {
+            if (!EngineerWeaponEquipment.IsUniversal(index)) continue;
             string name = EngineerWeaponEquipment.Names[index];
             var art = UniversalEngineerWeaponSettings.Current.PreviewTexture(index);
             if (!art || _weaponCatalogSelection.HasPage(name)) continue;
@@ -952,7 +955,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         if (!string.IsNullOrWhiteSpace(spell.Description))
             builder.Append(spell.Description.Trim()).Append('\n').Append('\n');
         builder.Append("冷却：").Append(spell.Cooldown.ToString("0.#")).Append(" 秒\n");
-        builder.Append(spell.GoldCost <= 0 ? "施放消耗：无\n" : "施放消耗：" + spell.GoldCost + " 金币\n");
+        builder.Append(spell.GoldCost <= 0 ? "施放消耗：无\n" : "施放消耗：" + EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost) + " 金币\n");
         if (spell.DragAim)
             builder.Append("基础施法距离：").Append(spell.MaxDistance.ToString("0.#")).Append(" 米\n");
         return builder.ToString().TrimEnd('\n');

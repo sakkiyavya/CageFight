@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1b2c3d4e5f60718293a4b5c6d7e8f0e, type: 3}
+  m_Name: Gulu
+  m_EditorClassIdentifier:
+  category: 3
+  displayName: 咕噜
+  description: 选择后，我方新生产的每个兵种永久获得 1 层「狂暴」和 1 层「巨化」。
+  icon: {fileID: 61538643, guid: 5572f06974f76f14c8c5d311ff9876d9, type: 3}
+  ruleId: guluBirthBuffs

@@ -494,12 +494,12 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  range: 8
+  range: 7.3
   scanInterval: 0.2
   burstCount: 3
   shotInterval: 0.1
-  burstCooldown: 1.2
-  baseDamage: 8
+  burstCooldown: 1.4
+  baseDamage: 6
   damageMultiplier: 0.8
   projectileSpeed: 16
   knockback: 0.15

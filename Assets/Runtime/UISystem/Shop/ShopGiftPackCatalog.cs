@@ -14,6 +14,28 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
     public const int DiamondVideoSupplyAmount = 5;
     public const string AdventureRowId = "adventure";
     public List<Section> sections = new List<Section>();
+    private static ShopGiftPackCatalog loadedCatalog;
+
+    internal static ShopGiftPackCatalog Load()
+    {
+        if (!loadedCatalog) loadedCatalog = Resources.Load<ShopGiftPackCatalog>(ResourcePath);
+        return loadedCatalog;
+    }
+
+    internal static IEnumerable<TroopDefinition> RecruitedHeroes(UserGlobalInfo info, string raceId)
+    {
+        if (!info) yield break;
+        var catalog = Load();
+        if (!catalog || catalog.offers == null) yield break;
+        foreach (var offer in catalog.offers)
+        {
+            if (offer == null || !offer.HasHeroChoices || offer.GetUnlockHint(info) != null) continue;
+            if (!string.IsNullOrEmpty(offer.heroRaceId) &&
+                !string.Equals(offer.heroRaceId, raceId, StringComparison.OrdinalIgnoreCase)) continue;
+            foreach (var hero in offer.heroChoices)
+                if (hero && info.IsTroopOwned(hero.Id)) yield return hero;
+        }
+    }
 
     [Serializable]
     public sealed class Section
@@ -51,14 +73,16 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
     {
         [InspectorName("钻石购买")] Diamond,
         [InspectorName("金币购买")] Gold,
-        [InspectorName("观看视频")] Video
+        [InspectorName("观看视频")] Video,
+        [InspectorName("免费领取")] Free
     }
 
     public enum UnlockCondition
     {
         [InspectorName("无限制")] None = 0,
         [InspectorName("累计看完激励视频")] RewardedVideos = 1,
-        [InspectorName("打到指定关卡")] StageReached = 2
+        [InspectorName("打到指定关卡")] StageReached = 2,
+        [InspectorName("通关指定关卡")] StageCleared = 3
     }
 
     [Serializable]
@@ -82,17 +106,19 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public readonly int Gold, Diamonds;
         public readonly ShopProductDefinition Product;
         public readonly int WeaponIndex;
+        public readonly TroopDefinition Hero;
 
-        private Reward(int gold, int diamonds, ShopProductDefinition product, int weaponIndex)
-        { Gold = gold; Diamonds = diamonds; Product = product; WeaponIndex = weaponIndex; }
+        private Reward(int gold, int diamonds, ShopProductDefinition product, int weaponIndex, TroopDefinition hero = null)
+        { Gold = gold; Diamonds = diamonds; Product = product; WeaponIndex = weaponIndex; Hero = hero; }
 
         internal static Reward GoldBars(int amount) => new Reward(amount, 0, null, -1);
         internal static Reward Gems(int amount) => new Reward(0, amount, null, -1);
         internal static Reward Item(ShopProductDefinition product) => new Reward(0, 0, product, -1);
         internal static Reward Weapon(int index) => new Reward(0, 0, null, index);
+        internal static Reward HeroChoice(TroopDefinition hero) => new Reward(0, 0, null, -1, hero);
 
         public string Label => Gold > 0 ? $"金条 ×{Gold:N0}" : Diamonds > 0 ? $"钻石 ×{Diamonds:N0}" :
-            Product != null ? Offer.ProductName(Product) : EngineerWeaponEquipment.Names[WeaponIndex];
+            Hero ? Hero.DisplayName : Product != null ? Offer.ProductName(Product) : EngineerWeaponEquipment.Names[WeaponIndex];
     }
 
     [Serializable]
@@ -111,6 +137,10 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public string videoAdUnitId;
         public List<string> productIds = new List<string>();
         public List<int> weaponIndices = new List<int>();
+        public List<TroopDefinition> heroChoices = new List<TroopDefinition>();
+        public string heroRaceId;
+        public string oneTimeClaimId;
+        public bool hideUntilUnlocked;
         [Min(0)] public int goldBars = 100;
         [Min(0)] public int diamonds;
         public UnlockCondition unlockCondition;
@@ -123,20 +153,33 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         {
             UnlockCondition.None => true,
             UnlockCondition.RewardedVideos => requiredVideoCount > 0,
-            UnlockCondition.StageReached => requiredChapterId > 0 && requiredStageNumber > 0 &&
+            UnlockCondition.StageReached or UnlockCondition.StageCleared => requiredChapterId > 0 && requiredStageNumber > 0 &&
                 StageProgression.IsPlayableStage(requiredStageId) && !StageProgression.IsLocalTestStage(requiredStageId),
             _ => false
         };
 
-        public bool ChooseOne => artwork == Artwork.DarkChoice || artwork == Artwork.WeaponChoice || artwork == Artwork.StandardChoice;
-        public bool HasItems => (productIds?.Count ?? 0) + (weaponIndices?.Count ?? 0) > 0;
+        public bool HasHeroChoices => heroChoices?.Count > 0;
+        public bool ChooseOne => HasHeroChoices || artwork == Artwork.DarkChoice || artwork == Artwork.WeaponChoice || artwork == Artwork.StandardChoice;
+        public bool HasItems => HasHeroChoices || (productIds?.Count ?? 0) + (weaponIndices?.Count ?? 0) > 0;
+        public bool HasOneTimeClaim => !string.IsNullOrWhiteSpace(oneTimeClaimId);
         public int Price => payment == Payment.Gold ? goldPrice : payment == Payment.Diamond ? diamondPrice : 0;
         public string VideoPlacement => RewardedAdSettings.Resolve(videoAdUnitId);
-        public string PriceText => payment == Payment.Video ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : "看视频领取") : Price == 0 ? "仅展示" :
+        public string PriceText => payment == Payment.Free ? "免费领取" :
+            payment == Payment.Video ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : "看视频领取") : Price == 0 ? "仅展示" :
             $"{Price:N0} {(payment == Payment.Gold ? "金币" : "钻石")}";
 
         public bool HasValidItems()
         {
+            if (HasHeroChoices)
+            {
+                if (heroChoices.Count != 3 || unlockCondition != UnlockCondition.StageCleared || !HasOneTimeClaim ||
+                    goldBars != 0 || diamonds != 0 || (productIds?.Count ?? 0) != 0 || (weaponIndices?.Count ?? 0) != 0)
+                    return false;
+                var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var hero in heroChoices)
+                    if (!hero || !hero.HeroOnly || hero.StageEnemyOnly || string.IsNullOrWhiteSpace(hero.Id) ||
+                        (!hero.HeroRule && string.IsNullOrWhiteSpace(hero.PrefabKey)) || !ids.Add(hero.Id)) return false;
+            }
             if (productIds != null)
                 for (int i = 0; i < productIds.Count; i++)
                     if (!ShopProductCatalog.TryGetProduct(productIds[i], out var product) ||
@@ -151,7 +194,12 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public bool IsValid => !string.IsNullOrWhiteSpace(title) && Enum.IsDefined(typeof(Payment), payment) &&
             Price >= 0 &&
             goldBars >= 0 && diamonds >= 0 && (goldBars > 0 || diamonds > 0 || HasItems) && HasValidItems() && HasValidUnlockCondition;
-        public bool CanPurchase => IsValid && (payment == Payment.Video ? !string.IsNullOrWhiteSpace(VideoPlacement) : Price > 0);
+        public bool CanPurchase => IsValid && (payment switch
+        {
+            Payment.Free => HasOneTimeClaim,
+            Payment.Video => !string.IsNullOrWhiteSpace(VideoPlacement),
+            _ => Price > 0
+        });
 
         public static string ProductName(ShopProductDefinition product)
         {
@@ -166,6 +214,7 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         {
             if (!HasValidUnlockCondition) return "解锁条件未配置";
             if (unlockCondition == UnlockCondition.StageReached) return $"达到第{requiredChapterId}章第{requiredStageNumber}关解锁";
+            if (unlockCondition == UnlockCondition.StageCleared) return $"通关第{requiredChapterId}章第{requiredStageNumber}关解锁";
             if (unlockCondition == UnlockCondition.RewardedVideos)
             {
                 int watched = Mathf.Min(info != null ? info.RewardedVideoCompletedCount : 0, requiredVideoCount);
@@ -186,6 +235,8 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
                     bool chapterOpen = requiredChapterId != StageProgression.CatChapter || StageProgression.IsCatCampaignOpen(info);
                     return info != null && chapterOpen && StageProgression.IsNormalUnlocked(info, requiredStageId)
                         ? null : UnlockConditionText(info);
+                case UnlockCondition.StageCleared:
+                    return info && info.IsStageCleared(requiredStageId, false) ? null : UnlockConditionText(info);
                 default:
                     return null;
             }
@@ -201,6 +252,9 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
             if (weaponIndices != null)
                 foreach (int index in weaponIndices)
                     if (EngineerWeaponEquipment.IsUniversal(index)) yield return Reward.Weapon(index);
+            if (heroChoices != null)
+                foreach (var hero in heroChoices)
+                    if (hero) yield return Reward.HeroChoice(hero);
         }
 
         public string RewardText

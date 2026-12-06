@@ -237,7 +237,7 @@ public sealed class FairyGuiBookPresenter
             bool available = entry != null && unlocked(entry);
             NTexture avatar = null;
             if (available)
-                avatar = theatre.PublishedArt(entry, true) ?? texture(previewSprite != null ? previewSprite(entry, true) : Resolve(entry.avatarSpriteKey,
+                avatar = theatre.PublishedArt(entry, true) ?? texture(entry.heroPortrait ? entry.heroPortrait : previewSprite?.Invoke(entry, true) ?? Resolve(entry.avatarSpriteKey,
                     theatre.IsStatus && entry.statusPreview ? entry.statusPreview : entry.AvatarEditorFallback));
             theatre.SetSlot(i, entry, available, entry == selected, avatar, available && owned(entry));
         }
@@ -247,7 +247,7 @@ public sealed class FairyGuiBookPresenter
             !string.IsNullOrEmpty(UIPackage.GetItemURL("MenuPanels", "Figure_" + selected.prefabKey)));
         if (roleArt == null && selected != null && (showTheatreDetails || !hasIdle))
         {
-            role = previewSprite != null ? previewSprite(selected, false) : Resolve(selected.roleSpriteKey, theatre.IsStatus && selected.statusPreview ? selected.statusPreview : selected.RoleEditorFallback);
+            role = selected.heroRule ? selected.RoleEditorFallback : previewSprite?.Invoke(selected, false) ?? Resolve(selected.roleSpriteKey, theatre.IsStatus && selected.statusPreview ? selected.statusPreview : selected.RoleEditorFallback);
             roleArt = texture(role);
         }
         theatre.Show(selected, roleArt, page + 1, PageCount, showTheatreDetails);

@@ -1,223 +1,147 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Magic energy sing Magic 释放型法术执行器（原地生成，直伤类）：
-/// - 原地生成（DirectSpawn）后立即播放释放动画（"Magic energy sing" 帧动画）；
-/// - 伤害由动画帧事件触发（DealDamage，动画中段）——对范围内敌方结算大量直伤与击退；
-/// - 动画帧事件 Finish（动画末尾）触发回收，动画播放完成后才结束；
-/// - 兜底超时（动画事件丢失/动画卡死时安全回收）。
-/// 伤害随施法工程师所属队伍的等级缩放。
-/// 实现 IEngineerDirectSpellInstance，由 EngineerSpellCaster 以对象池方式生成。
-/// </summary>
-[RequireComponent(typeof(Animator))]
-public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea
+/// <summary>One pooled countdown and one damage event for the falling mineral field.</summary>
+[RequireComponent(typeof(CrystalPressVisual))]
+public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea, ISpellLandingPoint
 {
-    public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(radius);
+    const int DropCount = 9;
+    const float FirstLanding = .34f;
+    const float LastLanding = 3.28f;
 
-    [Header("直伤")]
-    [SerializeField, Min(0)]
-    private int baseDamage = 150;           // 基础大量伤害（等级跟随的基准）。
-    [SerializeField]
-    private float repel = 10f;              // 释放击退强度。
-    [SerializeField]
-    private DamageType damageType = DamageType.magic;
+    [SerializeField, Min(1)] int baseDamage = 180;
+    [SerializeField, Min(0)] float repel = 4f;
+    [SerializeField] Vector2 radii = new Vector2(2.35f, 1.25f);
+    [SerializeField] LayerMask targetLayers = ~0;
+    [SerializeField] AudioClip startAlarm, stoneImpact, finalAlarm, explosionSound;
 
-    [Header("伤害范围")]
-    [SerializeField, Min(0.1f)]
-    private float radius = 3f;              // 伤害半径。
-    [SerializeField]
-    private LayerMask targetLayers = ~0;    // 参与判定的层。
+    public Vector2 WarningRadii => radii;
 
-    [Header("兜底")]
-    [SerializeField, Min(0.5f)]
-    private float fallbackTimeout = 5f;     // 动画事件缺失时的兜底回收秒。
+    public Vector3 GetLandingPoint(EngineerController caster, SpellDefinition spell, Vector3 aim) =>
+        SpellWarningFootprint.MapPoint(SpellWarningFootprint.ResolveAim(null, caster, spell, aim));
 
-    [Header("音效")]
-    [SerializeField]
-    private AudioSource audioSource;        // 伤害帧音效源（未配置时自动获取/创建）。
-    [SerializeField, ResourceKey(typeof(AudioClip))]
-    private string damageAudioKey = "BOOM.LV.3"; // 伤害帧音效资源键。
+    const float RainTime = 3.5f;
+    const float FinalWarningTime = .40f;
+    const float BlastLife = 1.38f;
+    const uint BlastAudioPriority = 8;
 
-    private Animator animator;
-    private SpriteRenderer body;
+    enum Phase { Idle, Rain, Armed, Burst }
+    readonly List<Collider2D> hits = new List<Collider2D>(32);
+    readonly HashSet<GameObjectProperty> struck = new HashSet<GameObjectProperty>();
+    CrystalPressVisual visual;
+    GameObject casterObject;
+    int casterSide, landed;
+    float started, deadline;
+    Phase phase;
 
-    private int casterSide;
-    private GameObject casterObject;
-    private float startedAt;
-    private bool damageDealt;
-    private bool finished;
+    void Awake() => visual = GetComponent<CrystalPressVisual>();
 
-    private readonly List<Collider2D> hitBuffer = new List<Collider2D>(32);
-    private readonly HashSet<GameObjectProperty> struckUnits = new HashSet<GameObjectProperty>();
-
-    private CrystalPressVisual visual;
-
-    private void Awake()
-    {
-        TryGetComponent(out visual);
-        animator = GetComponent<Animator>();
-        body = GetComponent<SpriteRenderer>();
-        if (audioSource == null)
-        {
-            audioSource = GetComponent<AudioSource>();
-            if (audioSource == null)
-            {
-                audioSource = gameObject.AddComponent<AudioSource>();
-                audioSource.playOnAwake = false;
-                audioSource.spatialBlend = 0f;
-            }
-        }
-    }
-
-    private void OnEnable()
-    {
-        finished = false;
-        damageDealt = false;
-        startedAt = Time.time;
-        if (animator != null)
-            animator.enabled = false;
-        if (body != null)
-            body.enabled = true;
-        hitBuffer.Clear();
-        struckUnits.Clear();
-    }
-
-    /// <summary>
-    /// 由 EngineerSpellCaster 调用：落点原地生成，并立即开始释放动画。
-    /// </summary>
     public void Initialize(EngineerController caster, SpellDefinition definition, Vector3 target)
     {
-        if (!caster || !IsPooled())
+        if (!caster || !GameObjectPool.Instance || !GameObjectPool.Instance.GetPrefab(gameObject))
         {
-            DisableInvalidInstance();
+            gameObject.SetActive(false);
             return;
         }
 
-        transform.position = target;
-        if (visual) visual.Begin(target, radius, body);
         casterSide = caster.Side;
         casterObject = caster.gameObject;
-        startedAt = Time.time;
-        damageDealt = false;
-        finished = false;
-
-        // 立即播放释放动画（伤害与结束由动画帧事件驱动）。
-        if (animator != null)
-        {
-            animator.enabled = true;
-            animator.Rebind();
-            animator.Play("Magic energy sing", 0, 0f);
-        }
-        else
-        {
-            // 无动画：直接结算并结束。
-            DealDamage();
-            Finish();
-        }
+        transform.position = SpellWarningFootprint.MapPoint(target);
+        landed = 0;
+        started = Time.time;
+        deadline = started + RainTime;
+        phase = Phase.Rain;
+        visual.Begin(WarningRadii, started, RainTime, DropCount, FirstLanding, LastLanding);
+        Play(startAlarm, .88f);
     }
 
-    private void Update()
+    void Update()
     {
-        if (finished)
-            return;
+        if (phase == Phase.Idle || Time.deltaTime <= 0f) return;
+        float now = Time.time;
+        if (phase == Phase.Rain)
+        {
+            int before = landed;
+            while (landed < DropCount && now - started >= LandingTime(landed, DropCount, FirstLanding, LastLanding))
+                landed++;
+            if (landed > before)
+            {
+                visual.Land(landed, now);
+                Play(stoneImpact, .52f, .92f + landed % 3 * .08f);
+            }
+            if (now < deadline) return;
 
-        // 兜底：动画事件丢失/动画卡死时安全回收。
-        if (Time.time - startedAt >= fallbackTimeout)
-            Release();
+            phase = Phase.Armed;
+            deadline = now + FinalWarningTime;
+            visual.Arm(now);
+            Play(finalAlarm, .95f);
+            return;
+        }
+        if (now < deadline) return;
+        if (phase == Phase.Armed)
+        {
+            phase = Phase.Burst;
+            deadline = now + BlastLife;
+            visual.Burst(now, BlastLife);
+            if (explosionSound && AudioManager.Instance)
+                AudioManager.Instance.PlayEffectClip(explosionSound, BlastAudioPriority, transform, linearFalloff: true);
+            ApplyBlast();
+        }
+        else Release();
     }
 
-    /// <summary>
-    /// 动画帧事件（中段）调用：对范围内敌方结算大量直伤与击退。
-    /// </summary>
-    public void DealDamage()
-    {
-        if (finished || damageDealt)
-            return;
+    internal static float LandingTime(int index, int count, float first, float last) =>
+        Mathf.Lerp(first, last, index / (float)Mathf.Max(1, count - 1));
 
-        damageDealt = true;
-        var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
+    void ApplyBlast()
+    {
+        Physics2D.SyncTransforms();
+        var filter = new ContactFilter2D { useTriggers = true };
         filter.SetLayerMask(targetLayers);
-        int count = Physics2D.OverlapCircle(transform.position, radius, filter, hitBuffer);
-        int damage = EngineerSpellCaster.ScaleDirectSpellDamage(casterSide, baseDamage);
-        for (int i = 0; i < count; i++)
+        Vector2 center = transform.position;
+        Vector2 area = WarningRadii;
+        Physics2D.OverlapBox(center, 2f * area + Vector2.one, 0f, filter, hits);
+        int amount = EngineerSpellCaster.ScaleDirectSpellDamage(casterSide, baseDamage);
+        foreach (var hit in hits)
         {
-            var hit = hitBuffer[i];
             if (!hit) continue;
-            var prop = hit.GetComponentInParent<GameObjectProperty>();
-            if (!prop || prop.isDead || prop.isUntargetable || TeamRules.IsSameAlliance(prop.side, casterSide) ||
-                !prop.TryGetComponent<ICollide>(out var collide) || !struckUnits.Add(prop))
-                continue;
+            var unit = hit.GetComponentInParent<GameObjectProperty>();
+            if (!unit || unit.isDead || unit.isUntargetable || TeamRules.IsSameAlliance(unit.side, casterSide) ||
+                !unit.TryGetComponent<ICollide>(out var receiver)) continue;
 
-            Damage d = Damage.DefaultDamage;
-            d.side = casterSide;
-            d.source = casterObject;
-            d.target = prop.gameObject;
-            d.initialDamage = damage;
-            d.finalDamage = 0;
-            d.type = damageType;
-            d.repel = repel;
-            d.collideDir = transform.position.x < prop.transform.position.x ? 1 : -1;
-            Vector3 contact = prop.TryGetComponent<SpriteRenderer>(out var sprite) && sprite.sprite
-                ? sprite.bounds.center : hit.bounds.center;
-            Damage result = collide.OnCollide(d);
-            if (!result.missed && result.finalDamage > 0 && visual)
-                visual.MarkContact(contact);
+            Vector2 separation = (Vector2)unit.transform.position - center;
+            Vector2 normalized = new Vector2(separation.x / area.x, separation.y / area.y);
+            if (normalized.sqrMagnitude > 1f || !struck.Add(unit)) continue;
+
+            var damage = Damage.DefaultDamage;
+            damage.source = casterObject;
+            damage.target = unit.gameObject;
+            damage.side = casterSide;
+            damage.type = DamageType.magic;
+            damage.initialDamage = amount;
+            damage.repel = repel;
+            damage.collideDir = separation.x < 0f ? -1 : 1;
+            if (!receiver.IsFriendly(damage)) receiver.OnCollide(damage);
         }
-        if (visual) visual.Fracture();
-        PlayDamageAudio();
     }
 
-    /// <summary>
-    /// 伤害帧音效（BOOM.LV.3）：按资源键经 ResourceManager 取得，在单位位置经 AudioManager 播放。
-    /// </summary>
-    private void PlayDamageAudio()
+    void Play(AudioClip clip, float volume, float pitch = 1f)
     {
-        if (audioSource == null || AudioManager.Instance == null ||
-            ResourceManager.Instance == null || string.IsNullOrEmpty(damageAudioKey))
-            return;
-
-        AudioClip clip = ResourceManager.Instance.GetAudio(damageAudioKey);
-        if (clip == null)
-            return;
-
-        audioSource.clip = clip;
-        audioSource.volume = 1f;
-        audioSource.priority = 32;
-        AudioManager.Instance.PlayEffectAt(audioSource, 32, transform);
+        if (clip && AudioManager.Instance)
+            AudioManager.Instance.PlayEffectClip(clip, 64, transform, volume, pitch);
     }
 
-    /// <summary>
-    /// 动画帧事件（末尾）调用：动画播放完成后回收。
-    /// </summary>
-    public void Finish()
+    void Release()
     {
-        Release();
+        if (GameObjectPool.Instance) GameObjectPool.Instance.Release(gameObject);
+        else gameObject.SetActive(false);
     }
 
-    private bool IsPooled()
+    void OnDisable()
     {
-        GameObjectPool pool = GameObjectPool.Instance;
-        return pool != null && pool.GetPrefab(gameObject) != null;
-    }
-
-    private void Release()
-    {
-        if (finished)
-            return;
-
-        finished = true;
-        GameObjectPool pool = GameObjectPool.Instance;
-        if (pool != null)
-            pool.Release(gameObject);
-        else
-            DisableInvalidInstance();
-    }
-
-    private void DisableInvalidInstance()
-    {
-        finished = true;
-        Debug.LogError("[MagicEnergySing] 必须由 GameObjectPool 生成。", this);
-        gameObject.SetActive(false);
+        phase = Phase.Idle;
+        casterObject = null;
+        hits.Clear();
+        struck.Clear();
     }
 }

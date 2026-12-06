@@ -51,6 +51,42 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         FairyGuiPackageLoader.EnsureReady(Package);
     }
 
+    internal static void StatueDialogue(object source, NTexture portrait, NTexture bubble, string line)
+    {
+        QueueConfirmation(source, ui =>
+        {
+            var panel = new GComponent { name = "StatueDialogue" };
+            panel.SetSize(580, 206);
+            var face = new GImage { texture = portrait, touchable = false };
+            face.SetSize(144, 165);
+            face.SetXY(0, 12);
+            panel.AddChild(face);
+            var balloon = new GImage { texture = bubble, touchable = false };
+            balloon.SetSize(440, 165);
+            balloon.SetXY(140, 0);
+            panel.AddChild(balloon);
+
+            void AddLine(string value, Rect rect, int size, Color color, AlignType alignment)
+            {
+                var label = new GTextField { touchable = false, autoSize = AutoSizeType.Shrink,
+                    align = alignment, verticalAlign = VertAlignType.Middle };
+                var format = label.textFormat;
+                format.font = "Noto Sans SC Medium";
+                format.size = size;
+                format.color = color;
+                label.textFormat = format;
+                label.SetXY(rect.x, rect.y);
+                label.SetSize(rect.width, rect.height);
+                label.text = value;
+                panel.AddChild(label);
+            }
+            AddLine(line, new Rect(185, 14, 370, 133), 24, new Color32(35, 27, 20, 255), AlignType.Left);
+            AddLine("轻触任意位置收起", new Rect(0, 176, 580, 30), 18, Color.white, AlignType.Center);
+            ui.Show(panel);
+            ui.modal.onClick.Add(ui.Close);
+        });
+    }
+
     internal static void ConfirmCurrencyVideo(MonoBehaviour source, string legacyPlacement, bool diamond, int amount,
         object dialogOwner = null, Func<bool> isVisible = null)
     {
@@ -100,8 +136,8 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
             Enqueue(items.GetRange(i, Math.Min(3, items.Count - i)).ToArray());
     }
 
-    internal static void ItemReward(string label, NTexture texture) =>
-        Enqueue(new[] { new RewardItem(label, null, texture) });
+    internal static void ItemReward(string label, NTexture texture, Action<GLoader> bindIcon = null) =>
+        Enqueue(new[] { new RewardItem(label, null, texture, bindIcon) });
 
     internal static void GrantCurrency(UserGlobalInfo info, long gold, long diamond, bool showRewardPopup = true)
     {

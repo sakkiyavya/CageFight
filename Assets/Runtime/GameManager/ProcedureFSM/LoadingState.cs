@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class LoadingState : SceneStateBase
@@ -61,6 +62,11 @@ public class LoadingState : SceneStateBase
             yield return playerLoadout.PreloadGameplayResources();
         }
 
+        string friendlyMainBasePrefabKey = playerLoadout
+            ? playerLoadout.SelectedRaceMainBasePrefabKey
+            : string.Empty;
+        yield return PreloadAvailableHeroes(CurrentStageConfig, friendlyMainBasePrefabKey);
+
         // 兵种资源按“本局实际出现的种族”动态预载（自动扫描兵种预制体携带的全部依赖，含音效）：
         // 玩家所选种族 + 每支敌方队伍。敌方队伍遵循 troopUnlocks 规则：
         // 列表为空 = 本局全兵种可用 → 整族预载；填写了具体兵种 = 本局只能生产列表内兵种 → 只预载白名单。
@@ -106,9 +112,6 @@ public class LoadingState : SceneStateBase
         }
 
         Debug.Log($"[LoadingState] Resources loaded. Instantiating stage: {CurrentStageConfig.stageId}");
-        string friendlyMainBasePrefabKey = playerLoadout
-            ? playerLoadout.SelectedRaceMainBasePrefabKey
-            : string.Empty;
         if (!StageObjectInstantiator.InstantiateStage(CurrentStageConfig, friendlyMainBasePrefabKey))
         {
             Debug.LogError("[LoadingState] Failed to instantiate stage objects.");
@@ -117,6 +120,24 @@ public class LoadingState : SceneStateBase
         }
 
         SceneFSM.Instance.LoadState(GameState.Gameplay);
+    }
+
+    private IEnumerator PreloadAvailableHeroes(StageConfig stage, string friendlyMainBaseKey)
+    {
+        var resources = ResourceManager.Instance;
+        if (stage.disableHeroSummoning || !stage.hasFriendlyMainBaseGridPosition) yield break;
+        string key = StageObjectInstantiator.ResolveRaceMainBaseKey(friendlyMainBaseKey);
+        if (string.IsNullOrEmpty(key)) yield break;
+        var mainBase = resources.GetGameObject(key);
+        if (!mainBase || !mainBase.TryGetComponent(out MainBaseHeroSummoning summoning)) yield break;
+        var keys = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        foreach (var hero in summoning.HeroesForStage(stage, UserGlobalInfo.Instance))
+        {
+            if (!hero || !hero.HeroOnly || hero.HeroRule || string.IsNullOrWhiteSpace(hero.PrefabKey) ||
+                !keys.Add(hero.PrefabKey)) continue;
+            TroopPreloader.Preload(hero);
+            yield return resources.PreloadGameObjectWithDependencies(hero.PrefabKey);
+        }
     }
 
     private void RecoverFromLoadFailure()

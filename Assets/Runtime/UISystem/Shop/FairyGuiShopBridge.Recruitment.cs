@@ -93,7 +93,7 @@ public sealed partial class FairyGuiShopBridge
             bool owned = found && user.IsTroopOwned(product.contentId);
             bool eligible = found && DailyRecruitment.Eligible(user, product);
             recruitNames[i].text = found ? product.recruitName : "已下架";
-            recruitIcons[i].texture = found ? RecruitTexture(product.recruitIcon) : null;
+            recruitIcons[i].texture = found ? TroopRewardTexture(product) : null;
             SetRecruitPrice(i, eligible ? product.recruitDiamondPrice : 0);
             if (recruitButtons[i] == null) continue;
             recruitButtons[i].touchable = eligible && !recruitAdInProgress;
@@ -149,8 +149,8 @@ public sealed partial class FairyGuiShopBridge
             recruitNotice = acquired ? null : "招募失败，请检查名单与余额";
             RefreshCurrencyText();
             RefreshRecruitment();
-            if (acquired) ShopSecondaryDialogs.ItemReward(product.recruitName, RecruitTexture(product.recruitIcon));
-        }, ShopSecondaryDialogs.Diamond, product.recruitDiamondPrice, afford, RecruitTexture(product.recruitIcon), purchase: true);
+            if (acquired) ShopSecondaryDialogs.ItemReward(product.recruitName, TroopRewardTexture(product));
+        }, ShopSecondaryDialogs.Diamond, product.recruitDiamondPrice, afford, TroopRewardTexture(product), purchase: true);
     }
 
     private void ConfirmRefresh()
@@ -179,6 +179,60 @@ public sealed partial class FairyGuiShopBridge
             recruitNotice = changed ? null : "本次未刷新，次数未扣除";
             if (_shopVisible) RefreshRecruitment();
         });
+    }
+
+    private NTexture TroopRewardTexture(ShopProductDefinition product)
+    {
+        if (!string.IsNullOrEmpty(product.recruitIcon)) return RecruitTexture(product.recruitIcon);
+        var catalog = FairyGuiMenuServices.Ensure().Data.bookCatalog;
+        foreach (var entry in catalog.Entries)
+            if (entry.heroTroopId == product.contentId && entry.heroRule) return ShopSpriteTexture(entry.heroRule.Icon);
+        return null;
+    }
+
+    private void BindCatChest(string name, bool crystal)
+    {
+        var offer = _shopShell.GetChild("ChestPage")?.asCom?.GetChild(name)?.asCom;
+        if (offer == null) return;
+        offer.GetChild("OpenChest").onClick.Add(() => ShowCatChest(crystal, false));
+        offer.GetChild("RewardPreview").onClick.Add(() => ShowCatChest(crystal, true));
+    }
+
+    private void ShowCatChest(bool crystal, bool preview)
+    {
+        var user = UserGlobalInfo.Instance;
+        if (!DailyRecruitment.Ready(user)) return;
+        string title = crystal ? "水晶箱" : "木箱";
+        string key = crystal ? "水晶钥匙" : "黄铜钥匙";
+        var pool = user.CatChestPool();
+        if (!user.CatRaceUnlocked || pool.Count == 0)
+        {
+            ShopSecondaryDialogs.Confirm(this, title, user.CatRaceUnlocked ? "猫族兵种已全部收集。" :
+                $"累计完整观看 {UserGlobalInfo.CatRaceVideoGoal} 次激励视频，解锁猫族奖池。", null);
+            return;
+        }
+        int keys = crystal ? user.CrystalKeyCount : user.BrassKeyCount;
+        string details = $"从尚未拥有的 {pool.Count} 名猫族兵种中随机获得 1 名。\n奖池包含 1～7 星，每次消耗 1 把{key}，现有 {keys} 把。";
+        if (preview || keys == 0)
+        {
+            ShopSecondaryDialogs.Confirm(this, preview ? title + "奖励" : key + "不足", details, null, gift: true);
+            return;
+        }
+        ShopSecondaryDialogs.Confirm(this, "开启" + title, details, () =>
+        {
+            if (UserGlobalInfo.Instance != user || !DailyRecruitment.Ready(user)) return;
+            var reward = user.OpenCatChest(crystal);
+            if (reward != null)
+            {
+                string label = $"{reward.catStar}星 · {reward.recruitName}";
+                if (string.IsNullOrEmpty(reward.recruitIcon))
+                    ShopSecondaryDialogs.ItemReward(label, TroopRewardTexture(reward));
+                else
+                    ShopSecondaryDialogs.ItemReward(label, null, icon =>
+                        BindGiftRewardIcon(icon, ShopGiftPackCatalog.Reward.Item(reward)));
+            }
+            RefreshCurrencyText();
+        }, gift: true);
     }
 
     private NTexture RecruitTexture(string key)

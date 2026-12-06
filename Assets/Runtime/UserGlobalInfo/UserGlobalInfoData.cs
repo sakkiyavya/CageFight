@@ -30,6 +30,7 @@ public sealed class UserGlobalInfoData
     [Min(0)] public int brassKeyCount;
     [Min(0)] public int crystalKeyCount;
     [Min(0)] public int rewardedVideoCompletedCount;
+    public List<string> catStarterTroopIds = new List<string>();
     [FormerlySerializedAs("coinCount")]
     [Min(0)] public int goldBarCount;
 
@@ -54,6 +55,7 @@ public sealed class UserGlobalInfoData
     public string selectedRaceId = string.Empty;
     public string selectedSpellSlot1Id = string.Empty;
     public string selectedSpellSlot2Id = string.Empty;
+    public string selectedSpellSlot3Id = string.Empty;
 
     [Header("种族大本营（选装界面配置的预制体 Key）")]
     public string selectedRaceMainBasePrefabKey = string.Empty;
@@ -69,6 +71,7 @@ public sealed class UserGlobalInfoData
     public List<string> ownedEngineerIds = new List<string>();
     public List<int> ownedEngineerWeaponIndices = new List<int>();
     public List<string> ownedSpellIds = new List<string>();
+    public List<string> claimedGiftPackIds = new List<string>();
 
     [Header("通关奖励进度")]
     [Tooltip("已通关（已领取奖励）的普通模式关卡 ID 列表")]

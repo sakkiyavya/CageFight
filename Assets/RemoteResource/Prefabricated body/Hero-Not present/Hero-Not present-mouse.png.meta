@@ -138,6 +138,48 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: SpaceMouseFace
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 153
+        width: 186
+        height: 186
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64c65fe4f32549d1ac23d9a41e754dc5
+      internalID: 511004101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AngelFormulaFace
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 159
+        width: 202
+        height: 202
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64c65fe4f32549d1ac23d9a41e754dc6
+      internalID: 511004102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -149,6 +191,8 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
+      SpaceMouseFace: 511004101
+      AngelFormulaFace: 511004102
       Hero-Not present-mouse_0: -1527554283
       Hero-Not present-mouse_1: -2126257625
   mipmapLimitGroupName: 

@@ -142,6 +142,11 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     private void Update()
     {
         if (!currentTroop) return;
+        if (prop && prop.isDead)
+        {
+            CancelTraining();
+            return;
+        }
 
         float remaining = readyTime - Time.time;
         if (remaining > 0f)
@@ -232,8 +237,18 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
 #if UNITY_EDITOR
         if (HasEditorTrainingOverride(troop)) return true;
 #endif
-        return TeamRules.IsEnemySide(side) || !(troop.RequiresOwnership || ShopProductCatalog.RequiresRecruitment(troop.Id)) ||
+        return TeamRules.IsEnemySide(side) || (side == 1 && IsStageTrialTroop(troop)) ||
+            !(troop.RequiresOwnership || ShopProductCatalog.RequiresRecruitment(troop.Id)) ||
             (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsTroopOwned(troop.Id));
+    }
+
+    private static bool IsStageTrialTroop(TroopDefinition troop)
+    {
+        var trialTroops = SceneFSM.Instance?.CurrentStageConfig?.trialTroops;
+        if (trialTroops == null) return false;
+        foreach (var trial in trialTroops)
+            if (trial && string.Equals(trial.Id, troop.Id, System.StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
 
     /// <summary>
@@ -346,7 +361,8 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
             unit.transform.position = spawnPos;
             LastProductionTime = Time.time;
 
-            if (enemyProduction)
+            if (enemyProduction || (prop && prop.side == 1 && IsStageTrialTroop(currentTroop) &&
+                !(UserGlobalInfo.Instance && UserGlobalInfo.Instance.IsTroopOwned(currentTroop.Id))))
                 BookProgress.MarkEncountered(currentTroop.PrefabKey);
             else
                 BookProgress.MarkOwned(currentTroop.PrefabKey);
@@ -365,7 +381,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
                 unitProp.troopTag = currentTroop.Tag;               // AI 定位标签（敌方 AI 判定作用/转产）。
                 unitProp.threatScore = currentTroop.ThreatScore;    // 威胁权重（敌方 AI 威胁评估）。
                 unitProp.ApplyLevelScale(prop.barracksLevel);
-                GlobalRuleManager.ApplyTrainedTroopSize(unitProp);
+                GlobalRuleManager.ApplyTrainedTroopRules(unitProp);
             }
         }
     }

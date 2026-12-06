@@ -18,6 +18,32 @@ MonoBehaviour:
   sections: []
   offers:
   - visible: 1
+    title: 鼠族英雄三选一礼包
+    description: 通关第 7 关后免费领取一次。用鼠族三级大本营召唤英雄或启用英雄效果。
+    artwork: 6
+    image: {fileID: 0}
+    rowId:
+    payment: 3
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId:
+    productIds: []
+    weaponIndices:
+    heroChoices:
+    - {fileID: 11400000, guid: ac951d02b3b94bf3bd5ec762160a62f8, type: 2}
+    - {fileID: 11400000, guid: 845926a5f8364875b0ca243b55578035, type: 2}
+    - {fileID: 11400000, guid: 585f1fa9ddc74fa3b6dcc14590423b88, type: 2}
+    heroRaceId: mouse_race_1
+    oneTimeClaimId: stage7_hero_choice
+    hideUntilUnlocked: 1
+    goldBars: 0
+    diamonds: 0
+    unlockCondition: 3
+    requiredVideoCount: 1
+    requiredChapterId: 1
+    requiredStageId: 7
+    requiredStageNumber: 7
+  - visible: 1
     title: "\u51FA\u5F81\u8865\u7ED9"
     description: 
     artwork: 0

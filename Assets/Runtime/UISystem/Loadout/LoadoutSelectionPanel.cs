@@ -10,7 +10,7 @@ public sealed class LoadoutSelectionPanel : UISystemBase
 {
     [SerializeField] private PlayerLoadoutManager loadout;
     [SerializeField] private LoadoutSelectionKind kind;
-    [SerializeField, Range(0, 1)] private int spellSlot;
+    [SerializeField, Range(0, 2)] private int spellSlot;
     [SerializeField] private LoadoutSelectionOption[] options;
     [SerializeField, Min(1), Tooltip("每页最多显示的候选数量（不超过场景预置的选项槽数）；候选超过该值时启用左右翻页")]
     private int pageSize = 6;
@@ -32,7 +32,7 @@ public sealed class LoadoutSelectionPanel : UISystemBase
     public void SetSpellSlot(int value)
     {
         if (kind != LoadoutSelectionKind.Spell) return;
-        spellSlot = Mathf.Clamp(value, 0, 1);
+        spellSlot = Mathf.Clamp(value, 0, (UserGlobalInfo.Instance?.SelectableSpellCount ?? 2) - 1);
         Refresh();
     }
 
@@ -88,7 +88,7 @@ public sealed class LoadoutSelectionPanel : UISystemBase
     /// </summary>
     public void Open(int requestedSpellSlot = -1)
     {
-        if (kind == LoadoutSelectionKind.Spell && (uint)requestedSpellSlot < 2)
+        if (kind == LoadoutSelectionKind.Spell && (uint)requestedSpellSlot < (UserGlobalInfo.Instance?.SelectableSpellCount ?? 2))
             spellSlot = requestedSpellSlot;
 
         if (!UIStack.Instance)
@@ -187,7 +187,7 @@ public sealed class LoadoutSelectionPanel : UISystemBase
             slot2.Id == definitionId)
             return true;
 
-        return false;
+        return loadout.TryGetGameplaySpell(3, out var backpackSpell) && backpackSpell.Id == definitionId;
     }
 
     private void AssignCurrentPageIds()

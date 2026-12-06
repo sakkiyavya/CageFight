@@ -67,7 +67,7 @@ public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstan
         }
 
         transform.position = target;
-        if (visual) visual.Begin(target, body);
+        if (visual) visual.Begin(target, body, WarningRadii);
         side = caster.Side;
         startedAt = Time.time;
 

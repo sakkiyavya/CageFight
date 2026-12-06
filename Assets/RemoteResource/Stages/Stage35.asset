@@ -14,14 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stageId: 35
   chapterId: 1
-  stageType: 1
+  stageType: 2
   DefenseTime: 0
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: -378042027, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: -1734723383, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: 360135241, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: -2095667181, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -182805030, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
@@ -38,16 +35,28 @@ MonoBehaviour:
   - Mouse Barracks1
   - Mouse Dark barracks1
   - Mouse Sentry tower1
-  audios: []
+  - BabaDoctor Y-7
+  - Bullet-BabaDoctor Y-7
+  - Bullet-Mass
+  audios:
+  - Mass Produce Attack
+  - Y7 Reactor Charge
+  - Y7 Cockpit Taunt
   textures: []
   animationClips: []
-  animatorControllers: []
-  sprites: []
+  animatorControllers:
+  - Mass-produce mouse AC
+  sprites:
+  - Mass-produce mouse_7
   useIncomeCurve: 1
   guideDialogues:
+  - avatarSpriteKey: Guide_19
+    text: "欢迎验收。Y-7 不接受退货。"
+    audioKey:
+  battleGuideDialogues:
   - avatarSpriteKey: Guide_8
-    text: "\u6765\u8BA9\u6211\u770B\u770B\u4F60\u80FD\u4E0D\u80FD\u5408\u683C\uFF01"
-    audioKey: 
+    text: "击败 Y-7 才能收工。它残血时无人机拦弹修复，用近战和范围法术。"
+    audioKey:
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0
@@ -157,10 +166,11 @@ MonoBehaviour:
   customNormalReward: 1
   normalVictoryGoldBars: 40
   normalVictoryDiamonds: 20
-  attackTimeLimit: 800
+  attackTimeLimit: 0
   bossTimeLimit: 0
-  bossPrefabKey: 
-  bossGridPosition: {x: 0, y: 0}
+  bossPrefabKey: BabaDoctor Y-7
+  bossGridPosition: {x: 53, y: 3}
+  spawnEnemyBaseInBossStage: 1
   references:
     version: 2
     RefIds: []

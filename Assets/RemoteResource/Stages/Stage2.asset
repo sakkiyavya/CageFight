@@ -15,164 +15,91 @@ MonoBehaviour:
   stageId: 2
   chapterId: 1
   stageType: 0
-  DefenseTime: 100
+  DefenseTime: 82
   icon: {fileID: 0}
   displayIcons:
+  - {fileID: 1104108523, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   - {fileID: -823088979, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: 1530857509, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
+  friendlyMainBaseStartLevel: 1
+  freeFriendlyMainBaseUpgrade: 0
+  disableHeroSummoning: 1
   prefabs:
-  - Mouse Base1
-  - Mouse Barracks1
-  - Mouse Dark barracks1
-  - Mouse Sentry tower1
   - Cat Base1
   - Cat Barracks1
   - Cat Dark barracks1
   - Cat Sentry tower1
-  - Miaosuan
-  - Bullet-Miaosuan
-  - Shenji
-  - Bullet-shenji
-  - Lightning Cat
-  - Water breath cat
-  - Bullet-Water breath cat
-  - Flame cat
-  - Bullet-Flame cat
-  - General Cat
-  - Bullet-General Cat
-  - Iron Wall Guard
-  - Bullet-Iron Wall Guard
-  - Fork apprentice
-  - Bullet-Fork apprentice
-  - Harm eyebrow
-  - Bullet-Harm eyebrow
-  - Damb ass
-  - Bullet-Damb ass
-  - BabaDoctorC1
-  - Mechanical reinforcement ore
-  - BOOM bro
-  - Unstable ore
-  audios:
-  - miaosuan1
-  - miaosuan2
-  - shenji1
-  - Lightning Cat1
-  - Lightning Cat2
-  - Water breath cat1 A
-  - Water breath cat2 A
-  - Flame cat1 A
-  - General Cat A
-  - Iron Wall Guard1
-  - Fork apprentice1
-  - Fork apprentice2
-  - Fork apprentice3
-  - Harm eyebrow1
-  - Harm eyebrow2
-  - Damb ass1
-  - BabaDoctorC11
-  - BabaDoctorC12
-  - BabaDoctorC13
-  - BOOM bro1
-  - BOOM bro2
-  - BOOM bro3
+  - Mouse Base1
+  - Mouse Barracks1
+  - Mouse Dark barracks1
+  - Mouse Sentry tower1
+  audios: []
   textures: []
   animationClips: []
-  animatorControllers:
-  - Miaosuan AC
-  - Shenji AC
-  - Lightning Cat AC
-  - Water breath cat AC
-  - Flame cat AC
-  - General Cat AC
-  - Iron Wall Guard AC
-  - Fork apprentice AC
-  - Harm eyebrow AC
-  - Damb ass AC
-  - BabaDoctor AC
-  - BOOM bro Ac
-  sprites:
-  - Miaosuan AP_0
-  - Shenji AP_14
-  - Lightning Cat_0
-  - Water breath cat-attack_0
-  - Flame cat-attack_2
-  - General Cat_0
-  - Iron Wall Guard AP_0
-  - Fork apprentice AP_11
-  - Harm eyebrow_12
-  - Damb ass-move_0
-  - DabaDoctor_6
-  - BOOM bro_0
+  animatorControllers: []
+  sprites: []
   useIncomeCurve: 1
   guideDialogues:
   - avatarSpriteKey: Guide_8
-    text: "\u5F88\u6709\u5929\u8D4B\u561B\u6307\u6325\u5B98\uFF0C\u518D\u6765\u4E00\u6B21"
-    audioKey: DabaDoctor talk1
-  baseGoldPerSecond: 100
-  incomeGrowth:
-  - startTime: 0
-    endTime: 60
-    stepInterval: 10
-    stepAmount: 10
+    text: "二星呆呆来了。呆是名字，扛打是本事。"
+    audioKey:
+  battleGuideDialogues:
+  - avatarSpriteKey: Guide_8
+    text: "兵营出兵，哨塔放后面。塔又没长腿。"
+    audioKey:
+  - avatarSpriteKey: Guide_8
+    text: "敌人挤在一起时，把法术圈拖过去，松手。"
+    audioKey:
+  baseGoldPerSecond: 105
+  incomeGrowth: []
   hasPlayerStartGold: 1
-  playerStartGold: 2000
-  enemyBarracksLevel: 2
-  enemyDarkBarracksLevel: 2
-  enemySentryTowerLevel: 2
+  playerStartGold: 5700
+  enemyBarracksLevel: 1
+  enemyDarkBarracksLevel: 1
+  enemySentryTowerLevel: 1
   enemyDefenseMagicLevel: 1
   enemyAttackMagicLevel: 1
-  enemyBaseDistance: 40
+  enemyBaseDistance: 44
   enemyTeams:
   - teamId: 2
     raceId: mouse_race_1
     engineer:
-      character: {fileID: 11400000, guid: 0e359c575c3bb31408b11a6003834e75, type: 2}
-      spawnDelay: 0
-      engineerLevel: 2
-      weaponIndex: 1
-      weaponLevel: 2
-      useInnateSpell: 1
+      character: {fileID: 11400000, guid: 21fa41c755eeaed4c96aeec22f423f85, type: 2}
+      spawnDelay: 3
+      engineerLevel: 1
+      weaponIndex: 0
+      weaponLevel: 1
+      useInnateSpell: 0
       spell1: {fileID: 0}
       spell2: {fileID: 0}
-    startGold: 2000
-    baseGoldPerSecond: 100
-    incomeGrowth:
-    - startTime: 0
-      endTime: 100
-      stepInterval: 10
-      stepAmount: 10
-    reserve: 0
-    defenseSpendRatio: 0.4
-    surplusSeconds: 10
+    startGold: 6400
+    baseGoldPerSecond: 102
+    incomeGrowth: []
+    reserve: 5
+    defenseSpendRatio: 0
+    surplusSeconds: 3
     strategy: 2
     darkTechAdvanceSeconds: 0
-    threatThreshold: 500
-    defendRadius: 12
-    homeGridPosition: {x: 40, y: 3}
+    threatThreshold: 300
+    defendRadius: 10
+    homeGridPosition: {x: 44, y: 3}
     buildSlots:
     - buildingType: 1
-      gridPosition: {x: 38, y: 6}
-    - buildingType: 1
-      gridPosition: {x: 37, y: 3}
-    - buildingType: 3
-      gridPosition: {x: 34, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 34, y: 2}
-    randomizeBuildOrder: 1
-    buildGapRange: {x: 1.5, y: 5}
-    positionJitter: 1
-    maxBarracks: 2
+      gridPosition: {x: 27, y: 3}
+    randomizeBuildOrder: 0
+    buildGapRange: {x: 1, y: 2}
+    positionJitter: 0
+    maxBarracks: 1
     maxDarkBarracks: 0
-    maxSentries: 2
+    maxSentries: 0
     troopUnlocks:
     - troop: {fileID: 11400000, guid: c80465553d454c0ab887a8044cd63821, type: 2}
       unlockTime: 0
       preferred: 0
-    - troop: {fileID: 11400000, guid: 1325a0c91aad48e9bdddb408f92f6c4d, type: 2}
-      unlockTime: 20
+    - troop: {fileID: 11400000, guid: 278325967edcda5429ae294ac904c073, type: 2}
+      unlockTime: 9
       preferred: 1
   globalRules: []
   victoryGoldBars: 30
@@ -182,7 +109,7 @@ MonoBehaviour:
   normalVictoryDiamonds: 10
   attackTimeLimit: 0
   bossTimeLimit: 0
-  bossPrefabKey: 
+  bossPrefabKey:
   bossGridPosition: {x: 0, y: 0}
   references:
     version: 2

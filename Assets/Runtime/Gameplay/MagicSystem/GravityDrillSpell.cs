@@ -93,7 +93,9 @@ public sealed class GravityDrillSpell : MonoBehaviour, IEngineerDirectSpellInsta
                 Pulse();
             }
 
-            _visual.DrawActive(age, Time.time, PullRadii, _health.GetHpPercent());
+            float untilPulse = _nextPulse * PulseInterval - age;
+            _visual.DrawActive(age, Time.time, PullRadii, _health.GetHpPercent(),
+                Mathf.InverseLerp(.30f, 0f, untilPulse), Mathf.InverseLerp(.40f, 0f, Lifetime - age), BlastRadii);
         }
         else if (_state == State.Bursting)
         {

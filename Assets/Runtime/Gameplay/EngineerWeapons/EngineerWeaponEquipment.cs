@@ -2,6 +2,7 @@ using UnityEngine;
 
 public static class EngineerWeaponEquipment
 {
+    public const int StarterCannonIndex = 0;
     public const int EchoBellIndex = 3;
     public const int FireflyIndex = 4;
     public const int ShardFanIndex = 5;
@@ -11,20 +12,20 @@ public static class EngineerWeaponEquipment
     public const int PneumaticFistIndex = 9;
     public const int CollapseWinchIndex = 10;
     public const string CollapseWinchName = "坍缩绞盘";
-    public const int RatchetAxeIndex = 11;
-    public const int RailKnifeIndex = 12;
-    public const int PressureHammerIndex = 13;
+    public const int MagicBackpackIndex = 11;
+    public const int MagicBackpackDiscountPercent = 5;
     public const int FurnaceMaskIndex = 14;
     public const int WindFanIndex = 15;
     public const int SteamRotaryCannonIndex = 16;
     public static readonly string[] Names =
     {
-        "磁力扳手", "铆钉发射器", "扫帚", "回声菇铃", "跳萤灯", "裂晶扇", "流光飞剑", "缚雷球",
-        "熔渣火铳", "气压铁拳", CollapseWinchName, "棘轮重斧", "滑轨切刀", "铜胆震锤", "吞焰鬼面", "风栅折扇", "蒸汽转管机炮"
+        "单发小炮", "铆钉发射器", "扫帚", "回声菇铃", "跳萤灯", "裂晶扇", "流光飞剑", "缚雷球",
+        "熔渣火铳", "气压铁拳", CollapseWinchName, "魔法背包", string.Empty, string.Empty, "吞焰鬼面", "风栅折扇", "蒸汽转管机炮"
     };
 
     public static string Description(int index) => index switch
     {
+        StarterCannonIndex => "无人机瞄准附近敌人，每次发射一枚炮弹，命中时造成伤害和轻微击退。",
         EchoBellIndex => "铃声卷起飞叶，飞向附近敌人。",
         FireflyIndex => "放出萤火，搜寻附近敌人。",
         ShardFanIndex => "展开晶扇，扇形发射晶片。",
@@ -33,9 +34,7 @@ public static class EngineerWeaponEquipment
         SlagBlunderbussIndex => "向目标方向散射熔渣。",
         PneumaticFistIndex => "用气压驱动拳套，打出冲击。",
         CollapseWinchIndex => "抛出紫晶锚点，把敌人拉拢。短暂停顿后爆开，冲击波掀飞敌人。",
-        RatchetAxeIndex => "棘轮蓄力后贴地横扫，击退前排敌人。",
-        RailKnifeIndex => "沿直线穿过敌阵，再从上方沿弧线飞回。",
-        PressureHammerIndex => "垂直砸落，震出两圈贴地冲击波。",
+        MagicBackpackIndex => $"额外携带一个法术。局内所有法术的金币消耗降低 {MagicBackpackDiscountPercent}%。",
         FurnaceMaskIndex => "弹开近身敌人，吞下弹幕后喷出大片火浪。",
         WindFanIndex => "张开风墙，弹开近身敌人，吹偏来袭弹幕。",
         SteamRotaryCannonIndex => "炮管预转后连续扫射，停火时排出蒸汽。",
@@ -62,7 +61,17 @@ public static class EngineerWeaponEquipment
         return damage >= int.MaxValue ? int.MaxValue : Mathf.Max(1, Mathf.RoundToInt(damage));
     }
 
-    public static bool IsUniversal(int index) => index >= EchoBellIndex && index < Names.Length;
+    public static readonly int[] SelectableIndices = { 0, 3, 4, 5, 6, 7, 8, 9, 10, MagicBackpackIndex, 14, 15, 16 };
+
+    public static int MigrateIndex(int index) => index == 12 || index == 13 ? MagicBackpackIndex : index;
+
+    public static int SpellCost(int cost, int weaponIndex) =>
+        cost > 0 && weaponIndex == MagicBackpackIndex
+            ? (int)((cost * (100L - MagicBackpackDiscountPercent) + 50) / 100) : cost;
+
+    public static int PlayerSpellCost(int cost) => SpellCost(cost, UserGlobalInfo.Instance?.EquippedEngineerWeaponIndex ?? 0);
+
+    public static bool IsUniversal(int index) => index >= EchoBellIndex && index < Names.Length && !string.IsNullOrEmpty(Names[index]);
 
     // A weapon can be enabled while the scene is still entering, or when a pooled
     // engineer returns. Start its first cooldown on the first playable frame.
@@ -75,7 +84,7 @@ public static class EngineerWeaponEquipment
         return true;
     }
 
-    // Combat uses the companion already installed on the engineer prefab.
+    // The stage editor uses these indices to identify prefab companions for enemy engineers.
     public static int StarterIndex(string engineerId) => engineerId switch
     {
         "mouse_engineer_1" => 0,
@@ -84,8 +93,23 @@ public static class EngineerWeaponEquipment
         _ => -1
     };
 
-    public static void Apply(EngineerController engineer, int weaponIndex)
+    public static void Apply(EngineerController engineer, int weaponIndex, bool playerStarter = false)
     {
+        weaponIndex = MigrateIndex(weaponIndex);
+        bool useBackpack = weaponIndex == MagicBackpackIndex;
+        var pack = engineer.transform.Find("MagicBackpack");
+        if (useBackpack && !pack)
+        {
+            var sprite = UniversalEngineerWeaponSettings.SpriteFor(UniversalEngineerWeaponSettings.Current.magicBackpackTexture, true);
+            if (sprite)
+            {
+                pack = new GameObject("MagicBackpack").transform;
+                pack.SetParent(engineer.transform, false);
+                pack.gameObject.AddComponent<SpriteRenderer>().sprite = sprite;
+                pack.gameObject.AddComponent<FloatingMagicBackpack>();
+            }
+        }
+        if (pack) pack.gameObject.SetActive(useBackpack);
         bool useEchoBell = weaponIndex == EchoBellIndex && HoverLeafBellWeapon.HasArt();
         bool useFirefly = weaponIndex == FireflyIndex && HoverFireflyLanternWeapon.HasArt();
         var bell = engineer.GetComponent<HoverLeafBellWeapon>();
@@ -135,8 +159,14 @@ public static class EngineerWeaponEquipment
         if (useRotary && !rotary) rotary = engineer.gameObject.AddComponent<HoverSteamRotaryCannon>();
         if (rotary) rotary.enabled = useRotary;
 
-        bool useStarter = !useEchoBell && !useFirefly && !useShardFan && !useJadeSword && !useStormOrb &&
-            !useSlagBlunderbuss && !usePneumaticFist && !useCollapseWinch && !useWorkshopWeapon && !useRotary;
+        bool useStarterCannon = playerStarter && weaponIndex == StarterCannonIndex && HoverStarterCannon.HasArt();
+        var cannon = engineer.GetComponent<HoverStarterCannon>();
+        if (useStarterCannon && !cannon) cannon = engineer.gameObject.AddComponent<HoverStarterCannon>();
+        if (cannon) cannon.enabled = useStarterCannon;
+
+        bool useStarter = !useStarterCannon && !useBackpack && !useEchoBell && !useFirefly && !useShardFan &&
+            !useJadeSword && !useStormOrb && !useSlagBlunderbuss && !usePneumaticFist && !useCollapseWinch &&
+            !useWorkshopWeapon && !useRotary;
 
         if (engineer.TryGetComponent(out HoverWrenchWeapon wrench)) wrench.enabled = useStarter;
         if (engineer.TryGetComponent(out HoverRivetWeapon rivet)) rivet.enabled = useStarter;
