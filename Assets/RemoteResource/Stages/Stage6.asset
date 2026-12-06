@@ -15,105 +15,403 @@ MonoBehaviour:
   stageId: 6
   chapterId: 1
   stageType: 0
-  DefenseTime: 112
+  DefenseTime: 300
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: -2095667181, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -823088979, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: 92428464, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -1073133994, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   - {fileID: 1104108523, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: -1926494488, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
-  friendlyMainBaseStartLevel: 2
-  freeFriendlyMainBaseUpgrade: 0
-  disableHeroSummoning: 1
   prefabs:
+  - Dark cat
+  - Bullet-Dark cat
+  - Invincible
+  - Bullet-Invincible
+  - Boulder
+  - Bullet-Boulder
+  - Transparent
+  - Bullet-Transparent
+  - BOOM bro
+  - Unstable ore
+  - Horrible monster
+  - Bullet-Horrible monster
+  - UnitVisualFollower
+  - Ruifa
+  - Ruifa M
+  - Bullet-Ruifa M
+  - Skunk
+  - Bullet-Green fog
+  - Fortress
+  - Bullet-fortress
+  - Cat dad
+  - Bullet-Cat dad
+  - Damb ass
+  - Bullet-Damb ass
+  - jierui
+  - Bullet-jierui
+  - cheese
+  - Iron Wall Guard
+  - Bullet-Iron Wall Guard
+  - BabaDoctorC1
+  - Mechanical reinforcement ore
+  - Flame cat
+  - Bullet-Flame cat
+  - General Cat
+  - Bullet-General Cat
+  - Connect Master
+  - ConnectMasterCircle
+  - Harm eyebrow
+  - Bullet-Harm eyebrow
+  - Fork apprentice
+  - Bullet-Fork apprentice
+  - Thunderstorm cat
+  - Bullet-Thunderstorm
+  - Water breath cat
+  - Bullet-Water breath cat
+  - B-39
+  - Bullet-B-39
+  - BabaDoctor Believer
+  - Bullet-BabaDoctor Believer
+  - Lightning Cat
+  - LightningBeam
+  - Loser cannon
+  - Bullet-Loser cannon
+  - Mouse Base1
+  - UPanime
+  - Cat Knight
+  - Bullet-Cat Knight
+  - Cat Mom
+  - Bullet-Cat mom
+  - Great Master mirror
+  - O energy
+  - Bullet 2Standard
+  - Cat apprentice
+  - Bullet-Cat apprentice
+  - Three hand
+  - Bullet-Three hand
+  - Fat Cat
+  - Bullet-Fat Cat
+  - Shenji
+  - Bullet-shenji
+  - Dice hand
+  - Bullet-Dice hand
+  - Huge monster
+  - Bullet-Huge monster
+  - Cat addict
+  - Cat grass smoke
+  - Mouse eyes
+  - Bullet-Arrow
+  - Board friend
+  - Bullet-Board friend
+  - Hungry
+  - Bullet-Hungry
+  - Cat son
+  - Bullet-Cat son
+  - Scavenger
+  - Bullet-Stone-Scavenger
+  - Miner rat
+  - Bullet-Miner rat
+  - Mass-produce mouse
+  - Bullet-Mass-produce mouse
+  - Miner head
+  - Derivative-Miner rat
+  - Miaosuan
+  - Bullet-Miaosuan
+  - Messenger of order
+  - attack punish
+  - move punish
+  - Championship
+  - Bullet-Championship
+  - Cat Bonze
+  - Bullet-Cat Bonze
+  - BabaDoctor Y-7
+  - Bullet-BabaDoctor Y-7
+  - Bullet-Mass
+  - Cat Mix
+  - Bullet-Cat Mix
   - Cat Base1
   - Cat Barracks1
   - Cat Dark barracks1
   - Cat Sentry tower1
-  - Mouse Base1
   - Mouse Barracks1
   - Mouse Dark barracks1
   - Mouse Sentry tower1
-  audios: []
+  audios:
+  - Believer Shock
+  - Jierui Attack
+  - Mass Produce Attack
+  - Thunderstorm Cat Guard Surge
+  - Y7 Reactor Charge
+  - Y7 Cockpit Taunt
+  - Dark cat1
+  - Invincible1
+  - Invincible2
+  - Boulder1
+  - Boulder2
+  - Transparent1
+  - Transparent2
+  - BOOM bro1
+  - BOOM bro2
+  - BOOM bro3
+  - Horrible monster1
+  - Horrible monster2
+  - Horrible monster3
+  - Ruifa1
+  - Ruifa2
+  - Skunk1
+  - Skunk2
+  - Fortress1
+  - Fortress2
+  - Cat dad1
+  - Damb ass1
+  - Iron Wall Guard1
+  - BabaDoctorC11
+  - BabaDoctorC12
+  - BabaDoctorC13
+  - Flame cat1 A
+  - General Cat A
+  - Connect Master1
+  - Harm eyebrow1
+  - Harm eyebrow2
+  - Fork apprentice1
+  - Fork apprentice2
+  - Fork apprentice3
+  - Thunderstorm cat1 A
+  - Thunderstorm cat2 A
+  - Cold dbuff
+  - Water breath cat1 A
+  - Water breath cat2 A
+  - B-391
+  - Lightning Cat1
+  - Lightning Cat2
+  - Loser cannon1
+  - Construct-Hit
+  - UP
+  - Cat soldier A
+  - Cat mom1
+  - Great Master mirror1 A
+  - Great Master mirror2 A
+  - Cat apprentice A
+  - Three hand1
+  - Three hand2
+  - Fat Cat A
+  - shenji1
+  - Dice hand1
+  - Huge monster1
+  - Cat addict1 A
+  - Cat addict2 A
+  - Arrow-Shoot
+  - Board friend1
+  - Board friend2
+  - Hungry0
+  - Hungry1
+  - Hungry2
+  - Cat son1
+  - Cat son2
+  - Scavenger1
+  - Miner rat1
+  - Miner head1
+  - Miner head2
+  - Miner head3
+  - miaosuan1
+  - miaosuan2
+  - Messenger of order1
+  - Messenger of order2
+  - Championship1
+  - Championship2
+  - Cat Bonze A
+  - Cat Mix1
   textures: []
   animationClips: []
-  animatorControllers: []
-  sprites: []
+  animatorControllers:
+  - Dark cat AC
+  - Invincible AC
+  - Boulder AC
+  - Transparent AC
+  - BOOM bro Ac
+  - Crystallized giant beast AC
+  - Ruifa AC
+  - Ruifa M AC
+  - Skunk AC
+  - Fortress AC
+  - Cat dad AC
+  - Damb ass AC
+  - jierui AC
+  - Iron Wall Guard AC
+  - BabaDoctor AC
+  - Flame cat AC
+  - General Cat AC
+  - Connect Master AC
+  - Harm eyebrow AC
+  - Fork apprentice AC
+  - Thunderstorm cat AC
+  - Water breath cat AC
+  - B-39 AC
+  - BabaDoctor Believer AC
+  - Lightning Cat AC
+  - Loser cannon AC
+  - Cat soldier AC
+  - Cat Mom AC
+  - Great Master AC mirror
+  - Cat apprentice AC
+  - Three hand AC
+  - Fat Cat AC
+  - Shenji AC
+  - Dice hand AC
+  - Huge monster AC
+  - Cat addict AC
+  - Mouse eyes AC
+  - Board friend AC
+  - Hungry AC
+  - Cat son AC
+  - Scavenger AC
+  - Miner rat AC
+  - Mass-produce mouse AC
+  - Miner head AC
+  - Miaosuan AC
+  - Messenger of order AC
+  - Championship AC
+  - Cat Bonze AC
+  - Cat Mix AC
+  sprites:
+  - Dark cat-attack_0
+  - Invincible AP_1
+  - Boulder-attack 1_0
+  - Transparent 1_0
+  - BOOM bro_0
+  - Crystallized giant beast_12
+  - Buff1 AP_0
+  - Ruifa AP_0
+  - Skunk_8
+  - Fortress AP_0
+  - Cat dad AP_9
+  - Damb ass-move_0
+  - jierui_9
+  - Iron Wall Guard AP_0
+  - DabaDoctor_6
+  - Flame cat-attack_2
+  - General Cat_0
+  - Connect Master AP_15
+  - Harm eyebrow_12
+  - Fork apprentice AP_11
+  - Thunderstorm cat_0
+  - Bullet2 AP_12
+  - Water breath cat-attack_0
+  - B-39 AP_5
+  - BabaDoctor Believer_0
+  - Lightning Cat_0
+  - Loser cannon AP_0
+  - Cat soldier_0
+  - Cat Mom_0
+  - Great Master mirror AP_0
+  - Cat apprentice-attack_0
+  - Three hand AP_0
+  - Fat Cat_0
+  - Shenji AP_14
+  - State1 AP_6
+  - Dice hand AP_3
+  - 1_0
+  - Cat addict_9
+  - Mouse eyes-attack_0
+  - Board friend AP_0
+  - Hungry AP_0
+  - Cat son AP_2
+  - Scavenger_0
+  - Miner rat-move_0
+  - Mass-produce mouse_7
+  - Miner head_8
+  - Miaosuan AP_0
+  - Messenger of order AP_0
+  - Championship AP_0
+  - Cat Bonze_16
+  - Cat Mix AP _10
   useIncomeCurve: 1
   guideDialogues:
   - avatarSpriteKey: Guide_8
-    text: "六星堡垒来拆房。它不收工钱。"
-    audioKey:
-  battleGuideDialogues:
-  - avatarSpriteKey: Guide_8
-    text: "黑暗兵营升三级，就能试训六星兵。"
-    audioKey:
-  - avatarSpriteKey: Guide_8
-    text: "堡垒的炮弹穿兵打建筑。看到它，先集火。"
-    audioKey:
-  baseGoldPerSecond: 150
-  incomeGrowth: []
+    text: "\u5730\u4E0B\u6700\u725B\u7684\u62F3\u51FB\u624B\uFF01"
+    audioKey: DabaDoctor talk1
+  baseGoldPerSecond: 100
+  incomeGrowth:
+  - startTime: 0
+    endTime: 200
+    stepInterval: 10
+    stepAmount: 10
   hasPlayerStartGold: 1
-  playerStartGold: 12800
-  enemyBarracksLevel: 1
-  enemyDarkBarracksLevel: 1
-  enemySentryTowerLevel: 1
-  enemyDefenseMagicLevel: 1
-  enemyAttackMagicLevel: 1
-  enemyBaseDistance: 49
+  playerStartGold: 2000
+  enemyBarracksLevel: 5
+  enemyDarkBarracksLevel: 5
+  enemySentryTowerLevel: 5
+  enemyDefenseMagicLevel: 2
+  enemyAttackMagicLevel: 2
+  enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
     raceId: mouse_race_1
     engineer:
       character: {fileID: 11400000, guid: 21fa41c755eeaed4c96aeec22f423f85, type: 2}
-      spawnDelay: 4
-      engineerLevel: 1
-      weaponIndex: 0
-      weaponLevel: 1
+      spawnDelay: 18
+      engineerLevel: 5
+      weaponIndex: 3
+      weaponLevel: 4
       useInnateSpell: 0
       spell1: {fileID: 0}
       spell2: {fileID: 0}
-    startGold: 22100
-    baseGoldPerSecond: 151
-    incomeGrowth: []
-    reserve: 5
-    defenseSpendRatio: 0
-    surplusSeconds: 3
+    startGold: 2000
+    baseGoldPerSecond: 150
+    incomeGrowth:
+    - startTime: 0
+      endTime: 300
+      stepInterval: 10
+      stepAmount: 10
+    reserve: 0
+    defenseSpendRatio: 0.4
+    surplusSeconds: 10
     strategy: 2
-    darkTechAdvanceSeconds: 60
-    threatThreshold: 300
-    defendRadius: 10
-    homeGridPosition: {x: 49, y: 3}
+    darkTechAdvanceSeconds: 0
+    threatThreshold: 500
+    defendRadius: 12
+    homeGridPosition: {x: 60, y: 3}
     buildSlots:
     - buildingType: 1
-      gridPosition: {x: 25, y: 3}
-    - buildingType: 2
-      gridPosition: {x: 32, y: 4}
-    randomizeBuildOrder: 0
-    buildGapRange: {x: 1, y: 2}
-    positionJitter: 0
-    maxBarracks: 1
-    maxDarkBarracks: 1
-    maxSentries: 0
+      gridPosition: {x: 58, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 57, y: 3}
+    - buildingType: 1
+      gridPosition: {x: 55, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 54, y: 3}
+    - buildingType: 3
+      gridPosition: {x: 51, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 51, y: 2}
+    - buildingType: 3
+      gridPosition: {x: 51, y: 6}
+    - buildingType: 3
+      gridPosition: {x: 48, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 48, y: 2}
+    randomizeBuildOrder: 1
+    buildGapRange: {x: 1.5, y: 5}
+    positionJitter: 1
+    maxBarracks: 4
+    maxDarkBarracks: 0
+    maxSentries: 5
     troopUnlocks:
     - troop: {fileID: 11400000, guid: c80465553d454c0ab887a8044cd63821, type: 2}
       unlockTime: 0
       preferred: 0
-    - troop: {fileID: 11400000, guid: 3071e56d01cd4ef0baf80bdab986e96d, type: 2}
-      unlockTime: 8
-      preferred: 1
-    - troop: {fileID: 11400000, guid: 9cb6e31f0a0d47c4b47a7277d5336d66, type: 2}
-      unlockTime: 28
+    - troop: {fileID: 11400000, guid: 7a374a17331a45a59ffac658c78ddb0a, type: 2}
+      unlockTime: 0
       preferred: 0
-  trialTroops:
-  - {fileID: 11400000, guid: 0a6cd193cd6c49c0ba305251867c928c, type: 2}
-  - {fileID: 11400000, guid: 881ab067d3ea4a71813003b32bc16446, type: 2}
-  - {fileID: 11400000, guid: 3071e56d01cd4ef0baf80bdab986e96d, type: 2}
-  - {fileID: 11400000, guid: dadcc86b99504e439b38a9e94bffdfd5, type: 2}
-  - {fileID: 11400000, guid: 88d5f3a49d0e45baa9850b28618c8b85, type: 2}
-  - {fileID: 11400000, guid: b923f99af5c04575beaf3c9fd4c43e63, type: 2}
+    - troop: {fileID: 11400000, guid: 3ddbfbadf61c4b6b824c6e639df0af3e, type: 2}
+      unlockTime: 45
+      preferred: 1
+    - troop: {fileID: 11400000, guid: 278325967edcda5429ae294ac904c073, type: 2}
+      unlockTime: 105
+      preferred: 1
   globalRules: []
   victoryGoldBars: 30
   victoryDiamonds: 20
@@ -122,7 +420,7 @@ MonoBehaviour:
   normalVictoryDiamonds: 10
   attackTimeLimit: 0
   bossTimeLimit: 0
-  bossPrefabKey:
+  bossPrefabKey: 
   bossGridPosition: {x: 0, y: 0}
   references:
     version: 2

@@ -15,16 +15,13 @@ MonoBehaviour:
   stageId: 1
   chapterId: 1
   stageType: 0
-  DefenseTime: 68
+  DefenseTime: 100
   icon: {fileID: 0}
   displayIcons:
   - {fileID: -823088979, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
-  friendlyMainBaseStartLevel: 1
-  freeFriendlyMainBaseUpgrade: 0
-  disableHeroSummoning: 1
   prefabs:
   - Cat Base1
   - Cat Barracks1
@@ -42,61 +39,78 @@ MonoBehaviour:
   useIncomeCurve: 1
   guideDialogues:
   - avatarSpriteKey: Guide_8
-    text: "守住窝。倒计时归零，就下班。"
-    audioKey:
+    text: "\u4E0A\u5427\uFF01\u51FB\u8D25\u8FD9\u4E9B\u5C0F\u5352\u5B50"
+    audioKey: DabaDoctor talk1
   battleGuideDialogues:
   - avatarSpriteKey: Guide_8
-    text: "左下摇杆移动。点「建造」，把兵营拖进己方半场。"
+    text: "\u7528\u5DE6\u4E0B\u89D2\u7684\u6447\u6746\u79FB\u52A8\u5DE5\u7A0B\u5E08\u3002\u70B9\u5F00\u53F3\u4E0B\u89D2\u300C\u5EFA\u9020\u300D\uFF0C\u628A\u5175\u8425\u56FE\u6807\u62D6\u5230\u5DF1\u65B9\u5730\u9762\u3002"
     audioKey:
   - avatarSpriteKey: Guide_8
-    text: "点兵营选兵，之后自动出兵。一星矿工鼠单看不可怕，它们不单来。"
+    text: "\u5175\u8425\u5EFA\u597D\u540E\uFF0C\u70B9\u5B83\u5E76\u9009\u62E9\u8981\u8BAD\u7EC3\u7684\u5175\u79CD\uFF0C\u5175\u8425\u5C31\u4F1A\u6301\u7EED\u51FA\u5175\u3002"
+    audioKey:
+  - avatarSpriteKey: Guide_8
+    text: "\u8FD9\u4E00\u5173\u8981\u5B88\u4F4F\u6211\u65B9\u5927\u672C\u8425\uFF0C\u6491\u5230\u5012\u8BA1\u65F6\u7ED3\u675F\u3002"
     audioKey:
   baseGoldPerSecond: 100
-  incomeGrowth: []
+  incomeGrowth:
+  - startTime: 0
+    endTime: 60
+    stepInterval: 10
+    stepAmount: 10
   hasPlayerStartGold: 1
-  playerStartGold: 4200
+  playerStartGold: 5000
   enemyBarracksLevel: 1
   enemyDarkBarracksLevel: 1
   enemySentryTowerLevel: 1
   enemyDefenseMagicLevel: 1
   enemyAttackMagicLevel: 1
-  enemyBaseDistance: 43
+  enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
     raceId: mouse_race_1
     engineer:
       character: {fileID: 11400000, guid: 21fa41c755eeaed4c96aeec22f423f85, type: 2}
-      spawnDelay: 2
+      spawnDelay: 35
       engineerLevel: 1
       weaponIndex: 0
       weaponLevel: 1
       useInnateSpell: 0
       spell1: {fileID: 0}
       spell2: {fileID: 0}
-    startGold: 2300
-    baseGoldPerSecond: 49
-    incomeGrowth: []
-    reserve: 5
-    defenseSpendRatio: 0
-    surplusSeconds: 3
+    startGold: 2000
+    baseGoldPerSecond: 100
+    incomeGrowth:
+    - startTime: 0
+      endTime: 60
+      stepInterval: 10
+      stepAmount: 10
+    reserve: 0
+    defenseSpendRatio: 0.4
+    surplusSeconds: 10
     strategy: 2
     darkTechAdvanceSeconds: 0
-    threatThreshold: 300
-    defendRadius: 10
-    homeGridPosition: {x: 43, y: 3}
+    threatThreshold: 500
+    defendRadius: 12
+    homeGridPosition: {x: 60, y: 3}
     buildSlots:
     - buildingType: 1
-      gridPosition: {x: 28, y: 3}
-    randomizeBuildOrder: 0
-    buildGapRange: {x: 1, y: 2}
-    positionJitter: 0
-    maxBarracks: 1
+      gridPosition: {x: 58, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 57, y: 3}
+    - buildingType: 3
+      gridPosition: {x: 54, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 54, y: 2}
+    randomizeBuildOrder: 1
+    buildGapRange: {x: 1.5, y: 5}
+    positionJitter: 1
+    maxBarracks: 2
     maxDarkBarracks: 0
-    maxSentries: 0
+    maxSentries: 2
     troopUnlocks:
     - troop: {fileID: 11400000, guid: c80465553d454c0ab887a8044cd63821, type: 2}
       unlockTime: 0
-      preferred: 1
+      preferred: 0
   globalRules: []
   victoryGoldBars: 30
   victoryDiamonds: 20
@@ -105,7 +119,7 @@ MonoBehaviour:
   normalVictoryDiamonds: 10
   attackTimeLimit: 0
   bossTimeLimit: 0
-  bossPrefabKey:
+  bossPrefabKey: 
   bossGridPosition: {x: 0, y: 0}
   references:
     version: 2
