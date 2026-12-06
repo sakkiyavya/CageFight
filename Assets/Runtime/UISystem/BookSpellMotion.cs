@@ -8,7 +8,7 @@ internal sealed class BookSpellExhibit
     readonly Controller performer;
     readonly Transition raiseStage;
     readonly BookSpellMotion motion;
-    readonly BookMineralExhibit mineral;
+    readonly Transition unfoldMineral;
     string spellId;
     bool played;
 
@@ -20,13 +20,15 @@ internal sealed class BookSpellExhibit
         raiseStage = stage.GetTransition("RaiseStage");
         FairyGuiBookArt.Apply(stage.GetChild("Floor"), "Floor");
         motion = new BookSpellMotion(actor);
-        mineral = new BookMineralExhibit(stage);
+        unfoldMineral = stage.GetTransition("UnfoldMineral");
         stage.onClick.Add(Replay);
         stage.onRemovedFromStage.Add(Stop);
     }
 
     internal static NTexture PublishedArt(string entryId, bool portrait = false) =>
-        entryId == MineralId ? FairyGuiBookArt.Ore(portrait ? CrystalPressVisual.OreChunk : CrystalPressVisual.OrePile) : null;
+        entryId == MineralId
+            ? UIPackage.GetItemAssetByURL(portrait ? "ui://cgpanl01spOreChunk" : "ui://cgpanl01spOrePile") as NTexture
+            : null;
 
     internal void Show(string id, NTexture subject)
     {
@@ -48,7 +50,7 @@ internal sealed class BookSpellExhibit
         if (spellId == MineralId)
         {
             raiseStage.Play();
-            mineral.Play();
+            unfoldMineral.Play(1, 0, null);
         }
         else motion.Play(spellId);
     }
@@ -57,9 +59,12 @@ internal sealed class BookSpellExhibit
     {
         if (!played) return;
         played = false;
-        if (!stage.isDisposed) raiseStage.Stop(true, false);
+        if (!stage.isDisposed)
+        {
+            raiseStage.Stop(true, false);
+            unfoldMineral.Stop(true, false);
+        }
         motion.Stop();
-        mineral.Stop();
     }
 }
 
