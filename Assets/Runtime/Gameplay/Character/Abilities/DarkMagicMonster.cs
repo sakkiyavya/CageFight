@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-[RequireComponent(typeof(CharacterHealth), typeof(DarkMagicMonsterLifesteal))]
+[RequireComponent(typeof(CharacterHealth), typeof(InnateNightmarePower))]
 public sealed class DarkMagicMonster : MonoBehaviour
 {
     private const float NaturalLifetime = 20f;
@@ -14,29 +14,29 @@ public sealed class DarkMagicMonster : MonoBehaviour
 
     private CharacterHealth health;
     private GameObjectProperty unit;
-    private DarkMagicMonsterLifesteal lifesteal;
+    private InnateNightmarePower nightmare;
     private Animator animator;
     private SpriteRenderer body;
     private double born;
     private float initialScale;
     private int initialHp;
     private long decayed;
-    private float lifestealRemainder;
     private bool summoned;
 
     private void Awake()
     {
         health = GetComponent<CharacterHealth>();
         unit = GetComponent<GameObjectProperty>();
-        lifesteal = GetComponent<DarkMagicMonsterLifesteal>();
+        nightmare = GetComponent<InnateNightmarePower>();
         animator = GetComponent<Animator>();
         body = GetComponent<SpriteRenderer>();
     }
 
-    internal void Summon(Vector3 position, int side, bool faceLeft, int absorption)
+    internal void Summon(Vector3 position, int side, bool faceLeft, int absorption, int defenseMagicLevel)
     {
         float strength = Mathf.Clamp01(absorption / (float)DarkDrainSpell.GrowthReference);
         unit.side = side;
+        unit.defenseMagicLevel = defenseMagicLevel;
         unit.isFacingLeft = faceLeft;
         unit.atk = Mathf.RoundToInt(Mathf.Lerp(30f, 68f, strength));
         unit.armor = Mathf.RoundToInt(Mathf.Lerp(4f, 10f, strength));
@@ -47,7 +47,7 @@ public sealed class DarkMagicMonster : MonoBehaviour
         unit.atkRate = Mathf.Lerp(1.24f, 1.6f, strength);
         health.SetMaxHp(Mathf.Max(1, absorption * 2));
         health.RestoreFullHp();
-        health.ApplyBuff(lifesteal);
+        nightmare.Grant();
 
         if (MapCells.Instance) position = MapCells.Instance.ClampToMap(position, unit.occupySpace);
         transform.SetPositionAndRotation(position, Quaternion.identity);
@@ -57,20 +57,14 @@ public sealed class DarkMagicMonster : MonoBehaviour
         animator.SetFloat(AttackSpeed, unit.atkRate);
         initialHp = unit.maxHp;
         decayed = 0;
-        lifestealRemainder = 0f;
         born = Time.timeAsDouble;
         summoned = true;
-        BookProgress.MarkEncountered("Dark Magic Monster");
         DrawArrival(0f);
     }
 
     internal void HealFromPounce(int damage)
     {
-        if (!summoned || unit.isDead || damage <= 0 || health.HP >= unit.maxHp) return;
-        float total = damage * unit.suckBlood + lifestealRemainder;
-        int heal = Mathf.FloorToInt(total);
-        lifestealRemainder = total - heal;
-        if (heal > 0) health.Heal(heal);
+        if (summoned) nightmare.HealFromDamage(damage);
     }
 
     // Runs during the wind-up so the damage event lands at the end of the leap.

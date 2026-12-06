@@ -25,6 +25,8 @@ public sealed class BrickSlamVisual : MonoBehaviour, IGroundImpactVisual
     [SerializeField] AudioClip impactSound;
 
     SpriteRenderer brick, leftDust, rightDust;
+    Vector3 throwOrigin;
+    float arcHeight;
     SpellVfxMesh marks, debris, fragments;
 
     void Awake()
@@ -55,20 +57,25 @@ public sealed class BrickSlamVisual : MonoBehaviour, IGroundImpactVisual
         return renderer;
     }
 
+    internal void SetThrow(Vector3 origin, float height)
+    {
+        throwOrigin = origin;
+        arcHeight = height;
+    }
+
     public void Flight(float t, int direction, float radius)
     {
         Vector3 ground = transform.position;
-        float fall = t * t;
-        Vector3 corner = ground + new Vector3(-direction * 1.65f * (1f - t), 1.95f * (1f - fall));
+        Vector3 point = EngineerSpellCaster.ArcPoint(throwOrigin, ground, arcHeight, t);
         float angle = Mathf.Lerp(148f, -31f, Mathf.SmoothStep(0f, 1f, t));
-        PlaceBrick(corner, angle, direction, Mathf.Clamp01(t * 10f));
+        PlaceBrick(point, angle, direction, t);
 
         marks.Begin();
         marks.Glow(ground, radius * .68f, radius * .28f, Alpha(Dirt, .23f + .28f * t));
         marks.Submit();
 
         debris.Begin();
-        Vector3 trailing = new Vector3(-direction, .73f).normalized;
+        Vector3 trailing = (throwOrigin - ground - Vector3.up * (4f * arcHeight * (1f - 2f * t))).normalized;
         for (int i = 0; i < 3; i++)
         {
             Vector3 head = brick.transform.position + trailing * (.34f + i * .06f) + Vector3.up * ((i - 1) * .1f);
@@ -151,17 +158,17 @@ public sealed class BrickSlamVisual : MonoBehaviour, IGroundImpactVisual
         fragments.Submit();
     }
 
-    void PlaceBrick(Vector3 corner, float angle, int direction, float alpha)
+    void PlaceBrick(Vector3 point, float angle, int direction, float contactWeight)
     {
         Bounds bounds = brick.sprite.bounds;
         float scale = BrickWidth / (bounds.size.x * PaintedWidth);
         Quaternion rotation = Quaternion.Euler(0f, 0f, angle * direction);
         Vector3 contact = new Vector3(bounds.size.x * ContactOffset.x * direction, bounds.size.y * ContactOffset.y);
-        brick.transform.SetPositionAndRotation(corner - rotation * (contact * scale), rotation);
+        brick.transform.SetPositionAndRotation(point - rotation * (contact * scale * contactWeight), rotation);
         brick.transform.localScale = Vector3.one * scale;
         brick.flipX = direction < 0;
-        brick.color = Alpha(Color.white, alpha);
-        brick.enabled = alpha > .01f;
+        brick.color = Color.white;
+        brick.enabled = true;
     }
 
     static void PlaceDust(SpriteRenderer layer, Vector3 ground, int direction, float radius, float travel, float alpha)

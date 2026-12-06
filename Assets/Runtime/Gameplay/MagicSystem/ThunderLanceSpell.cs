@@ -27,6 +27,7 @@ public sealed class ThunderLanceSpell : MonoBehaviour, IEngineerAimedSpellInstan
     private readonly HashSet<GameObjectProperty> _struck = new HashSet<GameObjectProperty>();
     private readonly ContactFilter2D _query = new ContactFilter2D { useTriggers = true };
     private ThunderLanceVisual _visual;
+    private SpellWarningRing _pinWarning;
     private ThunderLanceField _field;
     private EngineerController _caster;
     private GameObjectProperty _casterStats;
@@ -58,6 +59,8 @@ public sealed class ThunderLanceSpell : MonoBehaviour, IEngineerAimedSpellInstan
         transform.position = _landing;
         _phase = Phase.Falling;
         _started = Time.time;
+        if (!_pinWarning) _pinWarning = SpellWarningRing.CreateGround(transform);
+        _pinWarning.Draw(_landing, WarningRadii, 1f);
         _visual.Fall(_landing, 0f);
     }
 
@@ -94,6 +97,7 @@ public sealed class ThunderLanceSpell : MonoBehaviour, IEngineerAimedSpellInstan
 
     private void Plant()
     {
+        if (_pinWarning) _pinWarning.Hide();
         _phase = Phase.Planted;
         _started = Time.time;
         _pinFlash = true;
@@ -272,6 +276,7 @@ public sealed class ThunderLanceSpell : MonoBehaviour, IEngineerAimedSpellInstan
         _casterStats = null;
         _phase = Phase.Idle;
         _pinFlash = false;
+        if (_pinWarning) _pinWarning.Hide();
         _contacts.Clear();
         _struck.Clear();
         if (_visual) _visual.Hide();

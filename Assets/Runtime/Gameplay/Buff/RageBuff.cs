@@ -36,7 +36,7 @@ public class RageBuff : BuffBase
     [SerializeField, Range(0, 256)]
     private int buffSoundPriority = 32;       // 获得音效优先级（越小越高）。
 
-    public override float buffSustainTime => duration;
+    public override float buffSustainTime => IsPermanent ? float.PositiveInfinity : duration;
     public override bool isDeBuff => false;
 
     /// <summary>每层持续时间，供层管理器读取。</summary>
@@ -87,12 +87,13 @@ public class RageBuff : BuffBase
             return false;
 
         RageState state = prop.GetComponent<RageState>();
-        return state != null && state.RemoveLayer(this);
+        return !IsPermanent && state != null && state.RemoveLayer(this);
     }
 
     internal override void ClearFrom(GameObjectProperty prop)
     {
-        while (CancelBuff(prop)) { }
+        if (!prop || !prop.TryGetComponent(out RageState state)) return;
+        while (state.RemoveLayer(this)) { }
     }
     #endregion
 
@@ -180,7 +181,7 @@ internal class RageState : MonoBehaviour
         {
             source = source,
             percent = source.GetTotalPercent(prop),
-            expireTime = Time.time + source.Duration,
+            expireTime = Time.time + source.buffSustainTime,
         });
 
         ApplyEffect();

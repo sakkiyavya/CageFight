@@ -2,14 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(WhaleFallVisual))]
-public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpellWarningAnchor, ISpellRangePreview
+public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpellWarningAnchor
 {
-    public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
-    {
-        area.shape = SpellRangeShape.Lane;
-    }
-
     enum Phase { Idle, Held, Locked, Windup, Breach }
+    const float BreachReach = .4f, BreachWidth = 1.45f;
     internal const float RiseTime = .76f;
     internal const float TailDrop = 1.84f;
     internal const float TailImpact = 2.00f;
@@ -20,6 +16,7 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
     readonly HashSet<GameObjectProperty> hit = new HashSet<GameObjectProperty>();
     readonly ContactFilter2D filter = new ContactFilter2D { useTriggers = true };
     WhaleFallVisual visual;
+    SpellWarningRing routeWarning, tailWarning;
     EngineerController caster;
     SpellDefinition definition;
     Camera battleCamera;
@@ -47,7 +44,7 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
         Begin(engineer, spell, point, Phase.Windup);
     }
 
-    void Begin(EngineerController engineer, SpellDefinition spell, Vector3 point, Phase mode)
+    void Begin(EngineerController engineer, SpellDefinition spell, Vector3 point, Phase mode, Vector3? lockedOrigin = null)
     {
         caster = engineer;
         definition = spell;
@@ -55,9 +52,9 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
         battleCamera = Camera.main;
         phase = mode;
         elapsed = 0f;
-        transform.SetPositionAndRotation(AimOrigin(engineer), Quaternion.identity);
+        transform.SetPositionAndRotation(lockedOrigin ?? AimOrigin(engineer), Quaternion.identity);
         pointer = point;
-        ResolveRoute();
+        ResolveRoute(lockedOrigin);
         visual.Call();
         visual.Aim(origin, landing, axis, 0f, 0f, viewWidth);
     }
@@ -75,9 +72,9 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
         ResolveRoute();
     }
 
-    void ResolveRoute()
+    void ResolveRoute(Vector3? lockedOrigin = null)
     {
-        origin = AimOrigin(caster);
+        origin = lockedOrigin ?? AimOrigin(caster);
         Vector3 point = pointer;
         point.z = origin.z;
         Vector3 delta = Vector3.ClampMagnitude(point - origin, definition.CastRangeFor(caster));
@@ -102,6 +99,16 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
         AimAt(point);
         phase = Phase.Locked;
         visual.Hide();
+        ShowRouteWarning();
+        return true;
+    }
+
+    public override bool TryLockEcho(EngineerController engineer, SpellDefinition spell, Vector3 origin, Vector3 point)
+    {
+        if (!IsCasterReady(engineer)) return false;
+        Begin(engineer, spell, point, Phase.Locked, origin);
+        visual.Hide();
+        ShowRouteWarning();
         return true;
     }
 
@@ -119,6 +126,8 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
         elapsed = 0f;
         sweptTo = origin;
         visual.Breach();
+        ShowRouteWarning();
+        if (!tailWarning) tailWarning = SpellWarningRing.CreateGround(transform);
         RenderAttack();
     }
 
@@ -157,16 +166,18 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
             Vector3 next = Vector3.Lerp(origin, landing, Mathf.Clamp01(elapsed / RiseTime));
             if (next != sweptTo || elapsed <= Time.deltaTime)
             {
-                Vector2 size = new Vector2(Vector3.Distance(next, sweptTo) + .8f, 1.45f);
+                Vector2 size = new Vector2(Vector3.Distance(next, sweptTo) + 2f * BreachReach, BreachWidth);
                 Physics2D.OverlapBox((next + sweptTo) * .5f, size,
                     Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg, filter, contacts);
                 ApplyHits(true);
                 sweptTo = next;
             }
+            if (elapsed - frame < RiseTime && elapsed >= RiseTime) routeWarning.Hide();
             if (elapsed >= TailImpact)
             {
                 elapsed = TailImpact;
                 slammed = true;
+                if (tailWarning) tailWarning.Hide();
                 impactHold = .034f;
                 hit.Clear();
                 Physics2D.OverlapBox(landing, new Vector2(TailWidth, tailRadius * 1.35f), 0f, filter, contacts);
@@ -180,7 +191,19 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
 
     float TailWidth => Mathf.Max(tailRadius * 2.4f, viewWidth * .62f);
 
-    void RenderAttack() => visual.Attack(origin, landing, axis, elapsed, TailWidth, viewWidth, viewHeight, viewTop);
+    void ShowRouteWarning()
+    {
+        if (!routeWarning) routeWarning = SpellWarningRing.CreateGround(transform);
+        Vector3 reach = (Vector3)axis * BreachReach;
+        routeWarning.Draw(SpellRangeGeometry.Lane(origin - reach, landing + reach, BreachWidth), 0f);
+    }
+
+    void RenderAttack()
+    {
+        if (!slammed)
+            tailWarning.Draw(landing, WarningRadii, Mathf.InverseLerp(0f, TailImpact, elapsed));
+        visual.Attack(origin, landing, axis, elapsed, TailWidth, viewWidth, viewHeight, viewTop);
+    }
 
     void ApplyHits(bool breach)
     {
@@ -235,6 +258,8 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
         definition = null;
         contacts.Clear();
         hit.Clear();
+        if (routeWarning) routeWarning.Hide();
+        if (tailWarning) tailWarning.Hide();
         if (visual) visual.Hide();
     }
 }

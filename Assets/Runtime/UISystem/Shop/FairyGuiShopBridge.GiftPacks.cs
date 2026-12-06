@@ -5,13 +5,13 @@ using UnityEngine;
 public sealed partial class FairyGuiShopBridge
 {
     private readonly Dictionary<Sprite, NTexture> _giftTextures = new Dictionary<Sprite, NTexture>();
-    private readonly List<(ShopGiftPackCatalog.Offer Offer, GButton Button, GTextField Condition)> _giftActions =
-        new List<(ShopGiftPackCatalog.Offer, GButton, GTextField)>();
+    private readonly List<(ShopGiftPackCatalog.Offer Offer, GComponent Card, GButton Button, GTextField Condition)> _giftActions =
+        new List<(ShopGiftPackCatalog.Offer, GComponent, GButton, GTextField)>();
     private GComponent _giftPage;
 
     private void BindGiftPacks()
     {
-        var catalog = Resources.Load<ShopGiftPackCatalog>(ShopGiftPackCatalog.ResourcePath);
+        var catalog = ShopGiftPackCatalog.Load();
         var categoryTabs = _shopShell.GetController("CategoryTabs");
         var home = _shopShell.GetChild("HomeTabBar")?.asCom;
         var homeTabs = home?.GetController("HomeTabs");
@@ -99,7 +99,7 @@ public sealed partial class FairyGuiShopBridge
                     condition.singleLine = true;
                     condition.autoSize = AutoSizeType.Shrink;
                     condition.text = offer.UnlockConditionText(_subscribedUserInfo);
-                    _giftActions.Add((offer, action, condition));
+                    _giftActions.Add((offer, card, action, condition));
                     action.onClick.Add(() => ConfirmGiftPack(offer, isSelected));
                 }
                 card.SetXY(row.numChildren * (card.width + 22), 0);
@@ -164,13 +164,27 @@ public sealed partial class FairyGuiShopBridge
     {
         var info = _subscribedUserInfo;
         bool loading = info == null || (_shopUserPersistence != null && !_shopUserPersistence.IsLoaded);
-        foreach (var (offer, button, condition) in _giftActions)
+        GComponent row = null;
+        float nextX = 0;
+        foreach (var (offer, card, button, condition) in _giftActions)
         {
+            if (row != card.parent)
+            {
+                row = card.parent;
+                nextX = 0;
+            }
             string hint = offer.GetUnlockHint(info);
+            card.visible = !offer.hideUntilUnlocked || (!loading && hint == null);
+            if (!card.visible) { card.x = 0f; continue; }
+            card.x = nextX;
+            nextX += card.width + 22;
+            if (offer.hideUntilUnlocked && offer.HasItems && card.GetChild("RewardPage0") == null)
+                DrawGiftRewardStrip(card, offer);
+            bool redeemed = !loading && info.HasClaimedGiftPack(offer);
             bool claimed = !loading && info.OwnsAllGiftRewards(offer);
             condition.text = offer.UnlockConditionText(info);
-            button.title = hint != null ? "未解锁" : claimed ? "已拥有" : offer.PriceText;
-            button.enabled = hint == null && offer.CanPurchase && !loading && !claimed;
+            button.title = hint != null ? "未解锁" : redeemed ? "已领取" : claimed ? "已拥有" : offer.PriceText;
+            button.enabled = hint == null && offer.CanPurchase && !loading && !claimed && !redeemed;
         }
     }
 
@@ -183,7 +197,7 @@ public sealed partial class FairyGuiShopBridge
         bool mixed = offer.goldBars > 0 && offer.diamonds > 0;
         SetGiftReward(card, "Gold", itemStrip ? 0 : offer.goldBars, mixed ? 64 : 80);
         SetGiftReward(card, "Diamond", itemStrip ? 0 : offer.diamonds, mixed ? 103 : 80);
-        if (itemStrip) DrawGiftRewardStrip(card, offer);
+        if (itemStrip && !offer.hideUntilUnlocked) DrawGiftRewardStrip(card, offer);
         var art = card.GetChild("Centerpiece");
         var texture = ShopSpriteTexture(artwork);
         if (art == null) return;
@@ -302,10 +316,16 @@ public sealed partial class FairyGuiShopBridge
             else icon.url = "ui://cgshop01engweapon" + reward.WeaponIndex;
             return;
         }
+        if (reward.Hero && reward.Hero.HeroRule)
+        {
+            icon.texture = ShopSpriteTexture(reward.Hero.HeroRule.Icon);
+            return;
+        }
         var resources = ResourceManager.Instance;
-        if (!resources || reward.Product == null) return;
-        string key = reward.Product.recruitIcon;
-        if (reward.Product.kind == ShopProductKind.Spell && resources.TryGetSpell(reward.Product.contentId, out var spell))
+        if (!resources) return;
+        string key = reward.Hero ? reward.Hero.IconKey : reward.Product?.recruitIcon;
+        if (reward.Product != null && reward.Product.kind == ShopProductKind.Spell &&
+            resources.TryGetSpell(reward.Product.contentId, out var spell))
             key = spell.IconKey;
         if (string.IsNullOrEmpty(key)) return;
         icon.texture = ShopSpriteTexture(resources.GetSprite(key));
@@ -358,6 +378,7 @@ public sealed partial class FairyGuiShopBridge
         var persistence = info.GetComponent<UserGlobalInfoPersistence>();
         if (persistence != null && !persistence.IsLoaded) return;
         bool video = offer.payment == ShopGiftPackCatalog.Payment.Video;
+        bool free = offer.payment == ShopGiftPackCatalog.Payment.Free;
         string issue = info.GiftPurchaseIssue(offer, choice);
         if (issue == null && offer.ChooseOne && !choice.HasValue)
         {
@@ -367,10 +388,15 @@ public sealed partial class FairyGuiShopBridge
             });
             return;
         }
-        string title = issue ?? (video ? "看完视频领取礼包" : "确认购买礼包");
+        string title = issue ?? (free ? "确认领取礼包" : video ? "看完视频领取礼包" : "确认购买礼包");
         string detail = offer.title + "\n" + (choice.HasValue ? "所选奖励：" + choice.Value.Label : offer.RewardText);
+        if (choice.HasValue && choice.Value.Hero)
+        {
+            var hero = choice.Value.Hero;
+            detail += "\n" + (hero.HeroRule ? hero.HeroRule.Description : hero.HeroDescription);
+        }
         if (!string.IsNullOrWhiteSpace(offer.description)) detail += "\n" + offer.description;
-        string currency = video ? null : offer.payment == ShopGiftPackCatalog.Payment.Gold
+        string currency = video || free ? null : offer.payment == ShopGiftPackCatalog.Payment.Gold
             ? ShopSecondaryDialogs.Gold : ShopSecondaryDialogs.Diamond;
         ShopSecondaryDialogs.Confirm(_giftPage, title, detail, () =>
         {
@@ -401,6 +427,6 @@ public sealed partial class FairyGuiShopBridge
             }
             if (video) DouyinRewardedVideoAd.ShowWithResult(offer.VideoPlacement, Grant);
             else Grant(true);
-        }, currency, offer.Price, issue == null, gift: true, videoAction: video ? "看广告领取" : null);
+        }, currency, offer.Price, issue == null, gift: true, videoAction: free ? "免费领取" : video ? "看广告领取" : null);
     }
 }

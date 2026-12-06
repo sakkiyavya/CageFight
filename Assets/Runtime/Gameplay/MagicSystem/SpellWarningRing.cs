@@ -16,8 +16,8 @@ public sealed class SpellWarningRing : MonoBehaviour
     float previousProgress = -1f;
     Vector3 previousScale;
 
-    internal static SpellWarningRing CreateGround() =>
-        Create(null, null, SortingLayer.NameToID("OnMap"), -1);
+    internal static SpellWarningRing CreateGround(Transform parent = null) =>
+        Create(parent, null, SortingLayer.NameToID("OnMap"), -1);
 
     public static SpellWarningRing Create(Transform parent, Material sharedMaterial, int sortingLayerID, int sortingOrder)
     {

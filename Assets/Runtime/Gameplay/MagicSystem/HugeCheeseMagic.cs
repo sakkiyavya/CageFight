@@ -27,6 +27,7 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
     readonly HashSet<GameObjectProperty> recipients = new HashSet<GameObjectProperty>();
     readonly List<Delivery> flights = new List<Delivery>(8);
     CheesePressVisual press;
+    SpellWarningRing launchWarning;
     SpriteRenderer sprite;
     float start, nextDraw;
     int casterSide;
@@ -49,6 +50,8 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
         casterSide = caster.Side;
         start = nextDraw = Time.time;
         playing = true;
+        if (!launchWarning) launchWarning = SpellWarningRing.CreateGround(transform);
+        launchWarning.Draw(target, WarningRadii, 1f);
         press.Begin(sprite);
     }
 
@@ -60,6 +63,7 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
         if (!launched && age >= CheesePressVisual.EjectTime)
         {
             launched = true;
+            launchWarning.Hide();
             Launch();
             press.Eject();
             nextDraw = Time.time;
@@ -108,6 +112,7 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
     void OnDisable()
     {
         playing = launched = false;
+        if (launchWarning) launchWarning.Hide();
         flights.Clear();
     }
 }

@@ -275,6 +275,9 @@ public class CharacterAI : MonoBehaviour
             // 保证命中判定成立且视觉上正面命中——否则“攻击范围判定通过但攻击物够不到目标”
             // 会表现为互相背身空 A。
             ProjectileDirector director = projectile.GetComponent<ProjectileDirector>();
+            if (director && !borrowedAim.HasValue && ds is BuildingPierceProjectile && target &&
+                target.TryGetComponent(out Collider2D buildingHitbox) && buildingHitbox.enabled)
+                borrowedAim = buildingHitbox.bounds.center;
             if (contactStrike && borrowedAim.HasValue)
             {
                 Vector3 offset = projectile.TryGetComponent(out Collider2D hitbox)

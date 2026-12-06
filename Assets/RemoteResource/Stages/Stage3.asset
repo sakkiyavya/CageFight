@@ -15,108 +15,100 @@ MonoBehaviour:
   stageId: 3
   chapterId: 1
   stageType: 0
-  DefenseTime: 140
+  DefenseTime: 105
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: 1530857509, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: -1073133994, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -1926494488, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: 1104108523, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
+  friendlyMainBaseStartLevel: 1
+  freeFriendlyMainBaseUpgrade: 0
+  disableHeroSummoning: 1
   prefabs:
-  - Mouse Base1
-  - Mouse Barracks1
-  - Mouse Dark barracks1
-  - Mouse Sentry tower1
   - Cat Base1
   - Cat Barracks1
   - Cat Dark barracks1
   - Cat Sentry tower1
-  - Boulder
-  - Bullet-Boulder
-  - Flame cat
-  - Bullet-Flame cat
-  audios:
-  - Boulder1
-  - Boulder2
-  - Flame cat1 A
+  - Mouse Base1
+  - Mouse Barracks1
+  - Mouse Dark barracks1
+  - Mouse Sentry tower1
+  audios: []
   textures: []
   animationClips: []
-  animatorControllers:
-  - Boulder AC
-  - Flame cat AC
-  sprites:
-  - Boulder-attack 1_0
-  - Flame cat-attack_2
+  animatorControllers: []
+  sprites: []
   useIncomeCurve: 1
   guideDialogues:
   - avatarSpriteKey: Guide_8
-    text: "\u770B\u5230\u4E86\u5417\uFF1F\u8FD9\u5BB6\u4F19\u4F1A\u6572\u4F60\u95F7\u68CD\uFF0C\u522B\u7ED9\u6572\u6655\u4E86"
-    audioKey: DabaDoctor talk1
-  baseGoldPerSecond: 100
-  incomeGrowth:
-  - startTime: 60
-    endTime: 200
-    stepInterval: 10
-    stepAmount: 5
+    text: "三星矿工头躲在后排。先揍挡在他前面的。"
+    audioKey:
+  battleGuideDialogues:
+  - avatarSpriteKey: Guide_8
+    text: "点「升级」，再点兵营上的金币，解锁后排兵种。"
+    audioKey:
+  - avatarSpriteKey: Guide_8
+    text: "一营出前排，一营出远程。星级认兵种，兵营等级管出兵。"
+    audioKey:
+  baseGoldPerSecond: 110
+  incomeGrowth: []
   hasPlayerStartGold: 1
-  playerStartGold: 2000
-  enemyBarracksLevel: 3
-  enemyDarkBarracksLevel: 2
-  enemySentryTowerLevel: 2
+  playerStartGold: 9300
+  enemyBarracksLevel: 1
+  enemyDarkBarracksLevel: 1
+  enemySentryTowerLevel: 1
   enemyDefenseMagicLevel: 1
   enemyAttackMagicLevel: 1
-  enemyBaseDistance: 60
+  enemyBaseDistance: 46
   enemyTeams:
   - teamId: 2
     raceId: mouse_race_1
     engineer:
-      character: {fileID: 11400000, guid: c745029733633a44e87fab2ab0c8d4c9, type: 2}
-      spawnDelay: 18
-      engineerLevel: 3
-      weaponIndex: 2
-      weaponLevel: 2
+      character: {fileID: 11400000, guid: 21fa41c755eeaed4c96aeec22f423f85, type: 2}
+      spawnDelay: 3
+      engineerLevel: 1
+      weaponIndex: 0
+      weaponLevel: 1
       useInnateSpell: 0
       spell1: {fileID: 0}
       spell2: {fileID: 0}
-    startGold: 3000
-    baseGoldPerSecond: 100
-    incomeGrowth:
-    - startTime: 0
-      endTime: 100
-      stepInterval: 10
-      stepAmount: 10
-    reserve: 0
-    defenseSpendRatio: 0.4
-    surplusSeconds: 10
+    startGold: 9400
+    baseGoldPerSecond: 114
+    incomeGrowth: []
+    reserve: 5
+    defenseSpendRatio: 0
+    surplusSeconds: 3
     strategy: 2
-    threatThreshold: 500
-    defendRadius: 12
-    homeGridPosition: {x: 60, y: 3}
+    darkTechAdvanceSeconds: 0
+    threatThreshold: 300
+    defendRadius: 10
+    homeGridPosition: {x: 46, y: 3}
     buildSlots:
     - buildingType: 1
-      gridPosition: {x: 58, y: 6}
-    - buildingType: 1
-      gridPosition: {x: 57, y: 3}
-    - buildingType: 1
-      gridPosition: {x: 55, y: 6}
-    - buildingType: 3
-      gridPosition: {x: 52, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 52, y: 2}
-    randomizeBuildOrder: 1
-    buildGapRange: {x: 1.5, y: 5}
-    positionJitter: 1
-    maxBarracks: 3
+      gridPosition: {x: 29, y: 3}
+    randomizeBuildOrder: 0
+    buildGapRange: {x: 1, y: 2}
+    positionJitter: 0
+    maxBarracks: 1
     maxDarkBarracks: 0
-    maxSentries: 2
+    maxSentries: 0
     troopUnlocks:
-    - troop: {fileID: 11400000, guid: 1325a0c91aad48e9bdddb408f92f6c4d, type: 2}
+    - troop: {fileID: 11400000, guid: c80465553d454c0ab887a8044cd63821, type: 2}
       unlockTime: 0
       preferred: 0
-    - troop: {fileID: 11400000, guid: 3ddbfbadf61c4b6b824c6e639df0af3e, type: 2}
-      unlockTime: 20
+    - troop: {fileID: 11400000, guid: 278325967edcda5429ae294ac904c073, type: 2}
+      unlockTime: 9
+      preferred: 0
+    - troop: {fileID: 11400000, guid: 9cb6e31f0a0d47c4b47a7277d5336d66, type: 2}
+      unlockTime: 14
       preferred: 1
+  trialTroops:
+  - {fileID: 11400000, guid: 0a6cd193cd6c49c0ba305251867c928c, type: 2}
+  - {fileID: 11400000, guid: 9cb6e31f0a0d47c4b47a7277d5336d66, type: 2}
+  - {fileID: 11400000, guid: 4d02fcf9ec994e84830f377f51e2419d, type: 2}
+  - {fileID: 11400000, guid: 54c13ad2457044b9a160e3fbf9f26b4e, type: 2}
   globalRules: []
   victoryGoldBars: 30
   victoryDiamonds: 20
@@ -125,7 +117,7 @@ MonoBehaviour:
   normalVictoryDiamonds: 10
   attackTimeLimit: 0
   bossTimeLimit: 0
-  bossPrefabKey: 
+  bossPrefabKey:
   bossGridPosition: {x: 0, y: 0}
   references:
     version: 2

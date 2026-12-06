@@ -71,6 +71,12 @@ public sealed class UnstableOreSpectacle : MonoBehaviour
         float age = Time.time - burstAt;
         if (exploded && age >= BurstLife) { active = false; mesh.Hide(); return; }
         mesh.Begin();
+        if (!exploded)
+        {
+            float charge = landed ? Mathf.Clamp01((Time.time - touchdownAt) / SnapTime) : 0f;
+            mesh.GroundRim(landing, SpellWarningFootprint.GroundRadii(radius),
+                Alpha(Spark, Mathf.Lerp(.64f, .98f, charge)));
+        }
         if (exploded)
         {
             Blast(age);

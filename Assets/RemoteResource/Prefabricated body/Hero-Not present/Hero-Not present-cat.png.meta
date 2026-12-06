@@ -138,6 +138,48 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: GuluFace
+      rect:
+        serializedVersion: 2
+        x: 1118
+        y: 449
+        width: 526
+        height: 526
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64c65fe4f32549d1ac23d9a41e754dc7
+      internalID: 511004103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NianGaoFace
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 392
+        width: 572
+        height: 572
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64c65fe4f32549d1ac23d9a41e754dc8
+      internalID: 511004104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -149,6 +191,8 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
+      GuluFace: 511004103
+      NianGaoFace: 511004104
       Hero-Not present-cat_0: 603117173
       Hero-Not present-cat_1: 61538643
   mipmapLimitGroupName: 

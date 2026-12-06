@@ -44,6 +44,7 @@ public static class MenuDependenciesMigration
         if(data==null){data=ScriptableObject.CreateInstance<FairyGuiMenuData>();AssetDatabase.CreateAsset(data,configPath);}
         data.bookCatalog=AssetDatabase.LoadAssetAtPath<BookCatalog>("Assets/Resource/LocalResource/Book/BookCatalog.asset");
         data.fontAsset=AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>("Assets/Resource/LocalResource/Font/SourceHanSansSC-Bold SDF.asset");
+        data.dialogueBubble = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resource/LocalResource/UIImage/Guide Dialogue.png");
         var login=Resources.FindObjectsOfTypeAll<DailyLoginClaimButton>().FirstOrDefault(c=>c.gameObject.scene.IsValid());
         if(login!=null){var so=new SerializedObject(login);data.loginGoldReward=so.FindProperty("goldBarReward").intValue;data.loginDiamondReward=so.FindProperty("diamondReward").intValue;}
         var gold=Resources.FindObjectsOfTypeAll<RewardedGoldButton>().FirstOrDefault(c=>c.gameObject.scene.IsValid());

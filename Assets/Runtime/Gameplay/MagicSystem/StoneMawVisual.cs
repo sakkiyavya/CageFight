@@ -24,15 +24,17 @@ public sealed class StoneMawVisual : MonoBehaviour, ISpellCastGlyphArt
     readonly List<SpellVfxMesh> batches = new List<SpellVfxMesh>(1);
     SpriteRenderer legacy;
     Vector3 ground;
+    Vector2 warningRadii;
     float born, bite, nextBite, retreat, nextDraw;
     bool active;
 
-    public void Begin(Vector3 at, SpriteRenderer body)
+    public void Begin(Vector3 at, SpriteRenderer body, Vector2 radii)
     {
         if (!atlas || !body) return;
         legacy = body;
         legacy.forceRenderingOff = true;
         ground = at;
+        warningRadii = radii;
         born = Time.time;
         bite = float.NegativeInfinity;
         nextBite = retreat = float.PositiveInfinity;
@@ -85,6 +87,9 @@ public sealed class StoneMawVisual : MonoBehaviour, ISpellCastGlyphArt
             mesh.Begin();
             if (group == 0)
             {
+                if (now < retreat)
+                    mesh.GroundRim(ground, warningRadii, Alpha(Color.Lerp(Emerald, Hot, open),
+                        Mathf.Lerp(.55f, .94f, open)));
                 float sealedPose = 1f - Mathf.SmoothStep(0f, 1f, (age - .045f) / .085f);
                 float jawAlpha = opacity * (1f - sealedPose);
                 if (jawAlpha > .001f)

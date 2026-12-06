@@ -20,6 +20,9 @@ internal sealed class BattleHeroSelection : IDisposable
     private readonly GComponent previous;
     private readonly GComponent next;
     private int page;
+    private GComponent arrival;
+    private GTweener arrivalMotion;
+    internal bool ShowingArrival => arrivalMotion != null;
 
     internal bool IsOpen => MainBaseHeroSummoning.ActiveSelection == mainBase && mainBase;
 
@@ -28,7 +31,7 @@ internal sealed class BattleHeroSelection : IDisposable
         this.mainBase = mainBase;
         this.texture = texture;
 
-        foreach (var hero in mainBase.Heroes)
+        foreach (var hero in mainBase.AvailableHeroes)
             if (MainBaseHeroSummoning.IsConfiguredHero(hero) && !choices.Contains(hero)) choices.Add(hero);
 
         overlay.AddChild(shade);
@@ -51,7 +54,8 @@ internal sealed class BattleHeroSelection : IDisposable
         overlay.SetSize(size.x, size.y);
         if (shade.width != size.x || shade.height != size.y)
             shade.DrawRect(size.x, size.y, 0, Color.clear, new Color(0f, 0f, 0f, .7f));
-        FairyGuiViewport.FitCentered(panel, viewport, 1f);
+        if (ShowingArrival) FairyGuiViewport.FitCentered(arrival, viewport, 1f);
+        else FairyGuiViewport.FitCentered(panel, viewport, 1f);
     }
 
     private GComponent NavButton(string text, float x, int offset)
@@ -94,6 +98,7 @@ internal sealed class BattleHeroSelection : IDisposable
         card.SetXY(x, 96);
         card.SetSize(374, 294);
         bool offField = hero.HeroRule;
+        bool trial = MainBaseHeroSummoning.IsTrialHero(hero);
         var accent = offField ? new Color(.78f, .67f, .99f) : Gold;
         AddRect(card, 0, 0, 374, 294, new Color(.19f, .15f, .11f), accent);
 
@@ -109,17 +114,46 @@ internal sealed class BattleHeroSelection : IDisposable
         }
 
         Label(card, hero.DisplayName, 12, 105, 350, 42, 30, Cream);
-        Label(card, offField ? "不在场英雄 · 整局规则" : "实体英雄 · 立即出战", 12, 150, 350, 30, 21, accent);
+        string role = offField ? "不在场英雄 · 整局规则" : trial ? "本关试用 · 立即出战" : "实体英雄 · 立即出战";
+        Label(card, role, 12, 150, 350, 30, 21, accent);
         string effect = offField ? hero.HeroRule.Description : hero.HeroDescription;
         if (!string.IsNullOrEmpty(effect))
             Label(card, effect, 18, 187, 338, 54, 20, Cream, true);
 
         AddRect(card, 17, 247, 340, 36, new Color(.32f, .23f, .12f), accent);
-        Label(card, offField ? "选择并生效" : "选择并召唤", 17, 247, 340, 36, 20, Cream);
+        Label(card, offField ? "选择并生效" : trial ? "试用并召唤" : "选择并召唤", 17, 247, 340, 36, 20, Cream);
         card.onClick.Add(() =>
         {
             if (!mainBase.TrySummon(hero, out string failure)) status.text = failure;
+            else if (offField) ShowArrival(hero);
         });
+    }
+
+    private void ShowArrival(TroopDefinition hero)
+    {
+        overlay.touchable = false;
+        shade.visible = panel.visible = false;
+        arrival = new GComponent { name = "HeroArrival", touchable = false };
+        arrival.SetSize(460, 240);
+        overlay.AddChild(arrival);
+        var ribbon = new GComponent { touchable = false };
+        arrival.AddChild(ribbon);
+        AddRect(ribbon, 28, 127, 404, 82, new Color(.14f, .095f, .15f, .94f), Gold);
+        var figure = new GLoader { texture = texture(hero.HeroRule.Icon), fill = FillType.Scale,
+            align = AlignType.Center, verticalAlign = VertAlignType.Bottom, touchable = false };
+        ribbon.AddChild(figure);
+        figure.SetXY(145, -12);
+        figure.SetSize(170, 145);
+        Label(ribbon, hero.DisplayName, 32, 129, 396, 43, 32, Cream);
+        Label(ribbon, "英雄规则已生效", 32, 171, 396, 28, 19, Gold);
+        arrivalMotion = GTween.To(0f, 1f, 1.45f).SetEase(EaseType.Linear).SetIgnoreEngineTimeScale(true)
+            .OnUpdate(t =>
+            {
+                float p = t.value.x;
+                float rise = Mathf.SmoothStep(0f, 1f, p / .23f);
+                ribbon.y = 36f * (1f - rise);
+                ribbon.alpha = rise * Mathf.Clamp01((1f - p) / .23f);
+            }).OnComplete(() => arrivalMotion = null);
     }
 
     private static GGraph AddRect(GComponent parent, float x, float y, float width, float height, Color fill, Color border)
@@ -150,6 +184,7 @@ internal sealed class BattleHeroSelection : IDisposable
     public void Dispose()
     {
         if (IsOpen) MainBaseHeroSummoning.CancelSelection();
+        arrivalMotion?.Kill(false);
         overlay.Dispose();
     }
 }

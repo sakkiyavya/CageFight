@@ -44,7 +44,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
     [SerializeField, Tooltip("三角按钮相对排内位置的额外右移量（正值向右靠近图标排）")]
     private float triangleOffset = 20f;
 
-    private readonly float[] readyTimes = new float[3];
+    private readonly float[] readyTimes = new float[4];
     public float RemainingCooldown(int slot) => (uint)slot < readyTimes.Length
         ? Mathf.Max(0f,readyTimes[slot]-Time.time) : 0f;
     private readonly List<RectTransform> _slots = new List<RectTransform>();     // 活动栏位缓存（按子物体顺序）。
@@ -230,8 +230,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
         if (aimStripPreview) aimStripPreview.enabled = true;
 
         EngineerController engineer = aimEngineer;
-        Vector3 start = heldSpell ? heldSpell.AimOrigin(engineer) :
-            spell.AimFromGround ? engineer.transform.position : engineer.SpellPosition;
+        Vector3 start = heldSpell ? heldSpell.AimOrigin(engineer) : spell.AimOrigin(engineer);
         float distance = Mathf.Abs(start.z - worldCamera.transform.position.z);
         Vector3 raw = worldCamera.ScreenToWorldPoint(
             new Vector3(screenPoint.x, screenPoint.y, distance));
@@ -319,7 +318,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
             if (i < costBadges.Length && costBadges[i])
                 costBadges[i].SetActive(hasSpell);
             if (i < costTexts.Length && costTexts[i])
-                costTexts[i].text = hasSpell ? spell.GoldCost.ToString() : string.Empty;
+                costTexts[i].text = hasSpell ? EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost).ToString() : string.Empty;
 
             if (!icons[i]) continue;
 
@@ -431,10 +430,11 @@ public sealed class GameplaySpellBar : MonoBehaviour
     /// <summary>金币足够（或法术免费 / 金币系统未就绪）返回 true；不足时在工程师位置弹“金币不足”。</summary>
     private bool CanAfford(SpellDefinition spell, EngineerController engineer)
     {
-        if (spell.GoldCost <= 0 || Coins.Instance == null)
+        int cost = EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost);
+        if (cost <= 0 || Coins.Instance == null)
             return true;
 
-        if (Coins.Instance.CurrentCoins >= spell.GoldCost)
+        if (Coins.Instance.CurrentCoins >= cost)
             return true;
 
         if (DamageTextPool.Instance != null)
@@ -445,10 +445,11 @@ public sealed class GameplaySpellBar : MonoBehaviour
     /// <summary>施放成功后扣除该法术的金币消耗（0 消耗跳过）。</summary>
     private void ChargeGold(SpellDefinition spell)
     {
-        if (spell.GoldCost <= 0 || Coins.Instance == null)
+        int cost = EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost);
+        if (cost <= 0 || Coins.Instance == null)
             return;
 
-        Coins.Instance.ConsumeCoins(spell.GoldCost);
+        Coins.Instance.ConsumeCoins(cost);
     }
 
     private void DrawArc(Vector3 start, Vector3 end, float height)
@@ -461,8 +462,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
             for (int i = 0; i < pointCount; i++)
             {
                 float t = i / (pointCount - 1f);
-                Vector3 point = Vector3.Lerp(start, end, t) +
-                    Vector3.up * (4f * height * t * (1f - t));
+                Vector3 point = EngineerSpellCaster.ArcPoint(start, end, height, t);
                 point.z = -2f;
                 aimPreview.SetPosition(i, point);
             }

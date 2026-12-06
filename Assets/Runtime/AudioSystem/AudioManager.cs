@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// 音频管理器 — 全局单例
 /// 管理音乐通道（1个，渐变切换）和音效通道对象池（默认8个，上限16个）
-/// 音效通道每帧根据声源 X 轴距离实时更新音量（二次衰减）：
+/// 音效通道每帧根据声源 X 轴距离实时更新音量（默认二次衰减）：
 ///   距中心 0 → volume = 1；距中心 cullRadius（视野半宽 + 半屏宽）→ volume = 0 并立即回收。
 /// </summary>
 public class AudioManager : MonoBehaviour
@@ -28,8 +28,8 @@ public class AudioManager : MonoBehaviour
     // 活跃通道
     private readonly List<AudioSource> _activeChannels = new List<AudioSource>();    // 当前正在播放的音效通道。
     // 每个活跃通道的声源 Transform 与原始 volume（用于实时音量衰减与距离比较）
-    private readonly Dictionary<AudioSource, (Transform origin, float baseVolume, bool followPan)> _channelData
-        = new Dictionary<AudioSource, (Transform, float, bool)>();                         // 活跃通道到声源位置及原始音量的跟踪数据。
+    private readonly Dictionary<AudioSource, (Transform origin, float baseVolume, bool followPan, bool linearFalloff)> _channelData
+        = new Dictionary<AudioSource, (Transform, float, bool, bool)>();
 
     // ─────────────────────────────────────────────────────────
 
@@ -66,7 +66,7 @@ public class AudioManager : MonoBehaviour
         for (int i = _activeChannels.Count - 1; i >= 0; i--)
         {
             var ch = _activeChannels[i];
-            var (origin, baseVolume, followPan) = _channelData[ch];
+            var (origin, baseVolume, followPan, linearFalloff) = _channelData[ch];
 
             // 声源已销毁 或 播放结束 → 回收
             if (origin == null || !ch.isPlaying)
@@ -85,9 +85,9 @@ public class AudioManager : MonoBehaviour
                 continue;
             }
 
-            // 二次衰减：t = 1 - dx/cullRadius，volume = baseVolume * t²
+            // 世界音效默认按距离二次衰减，重点音效可用线性衰减。
             float t = 1f - dx / cullRadius;                                          // 归一化后的剩余可听比例。
-            ch.volume = baseVolume * t * t;
+            ch.volume = baseVolume * (linearFalloff ? t : t * t);
             if (followPan) ch.panStereo = ScreenPan(origin.position.x - camX, halfWidth);
         }
     }
@@ -179,7 +179,7 @@ public class AudioManager : MonoBehaviour
     /// <param name="channel">用于实际播放的池化音效通道。</param>
     /// <param name="request">提供音频片段、音量、音调和优先级的请求音频源。</param>
     /// <param name="origin">需要持续跟踪位置的原始声源对象。</param>
-    private void AssignAndPlay(AudioSource channel, AudioSource request, Transform origin, bool followPan)
+    private void AssignAndPlay(AudioSource channel, AudioSource request, Transform origin, bool followPan, bool linearFalloff)
     {
         channel.clip = request.clip;
         channel.volume = request.volume;
@@ -190,7 +190,7 @@ public class AudioManager : MonoBehaviour
         channel.panStereo = cam && origin ? ScreenPan(origin.position.x - cam.transform.position.x, cam.orthographicSize * cam.aspect) : 0f;
         channel.Play();
         _activeChannels.Add(channel);
-        _channelData[channel] = (origin, request.volume, followPan);
+        _channelData[channel] = (origin, request.volume, followPan, linearFalloff);
     }
 
     private static float ScreenPan(float offsetX, float halfWidth) =>
@@ -231,7 +231,7 @@ public class AudioManager : MonoBehaviour
         if (cam == null) return 0f;
         float camX = cam.transform.position.x;                                       // 摄像机水平坐标。
         float max = 0f;                                                              // 当前找到的最大水平距离。
-        foreach (var (origin, _, _) in _channelData.Values)
+        foreach (var (origin, _, _, _) in _channelData.Values)
         {
             if (origin == null) continue;
             float dx = Mathf.Abs(origin.position.x - camX);                          // 当前声源的水平距离。
@@ -358,13 +358,13 @@ public class AudioManager : MonoBehaviour
     /// <param name="priority">请求优先级，数值越小优先级越高。</param>
     /// <param name="origin">播放期间需要持续跟踪位置的声源变换。</param>
     /// <returns>请求是否获得通道并开始播放。</returns>
-    public bool PlayEffectAt(AudioSource source, uint priority, Transform origin, bool followPan = false)
+    public bool PlayEffectAt(AudioSource source, uint priority, Transform origin, bool followPan = false, bool linearFalloff = false)
     {
         Camera cam = MainCamera;
         float distance = cam != null && origin != null
             ? Vector3.Distance(origin.position, cam.transform.position)
             : 0f;
-        return PlayEffect(source, priority, distance, origin, followPan);
+        return PlayEffect(source, priority, distance, origin, followPan, linearFalloff);
     }
 
     /// <summary>
@@ -376,8 +376,11 @@ public class AudioManager : MonoBehaviour
     /// <param name="origin">播放期间需要持续跟踪位置的声源变换。</param>
     /// <param name="volume">播放音量（0-1）。</param>
     /// <param name="pitch">播放音调。</param>
+    /// <param name="followPan">是否按声源的屏幕位置调整左右声道。</param>
+    /// <param name="linearFalloff">使用线性衰减，让主音效在屏幕边缘更容易听清。</param>
     /// <returns>请求是否获得通道并开始播放。</returns>
-    public bool PlayEffectClip(AudioClip clip, uint priority, Transform origin, float volume = 1f, float pitch = 1f, bool followPan = false)
+    public bool PlayEffectClip(AudioClip clip, uint priority, Transform origin, float volume = 1f, float pitch = 1f,
+        bool followPan = false, bool linearFalloff = false)
     {
         if (clip == null)
             return false;
@@ -393,7 +396,7 @@ public class AudioManager : MonoBehaviour
         _requestCarrier.loop = false;
         _requestCarrier.playOnAwake = false;
 
-        return PlayEffectAt(_requestCarrier, priority, origin, followPan);
+        return PlayEffectAt(_requestCarrier, priority, origin, followPan, linearFalloff);
     }
 
     /// <summary>
@@ -405,7 +408,7 @@ public class AudioManager : MonoBehaviour
     /// <param name="distance">请求时声源与摄像机之间的距离，用于满载时的竞争判断。</param>
     /// <param name="origin">播放期间需要持续跟踪位置的声源变换。</param>
     /// <returns>请求是否获得通道并开始播放。</returns>
-    public bool PlayEffect(AudioSource source, uint priority, float distance, Transform origin, bool followPan = false)
+    public bool PlayEffect(AudioSource source, uint priority, float distance, Transform origin, bool followPan = false, bool linearFalloff = false)
     {
         if (source == null || source.clip == null) return false;
 
@@ -416,7 +419,7 @@ public class AudioManager : MonoBehaviour
             target.Stop();
             int idx = _activeChannels.IndexOf(target);                               // 被抢占通道的活跃列表索引。
             Recycle(target, idx);
-            AssignAndPlay(target, source, origin, followPan);
+            AssignAndPlay(target, source, origin, followPan, linearFalloff);
             return true;
         }
 
@@ -425,7 +428,7 @@ public class AudioManager : MonoBehaviour
         {
             AudioSource channel = GetIdleChannel();                                  // 分配给当前请求的空闲通道。
             if (channel == null) return false;
-            AssignAndPlay(channel, source, origin, followPan);
+            AssignAndPlay(channel, source, origin, followPan, linearFalloff);
             return true;
         }
 
@@ -440,7 +443,7 @@ public class AudioManager : MonoBehaviour
         {
             AudioSource channel = GetIdleChannel();                                  // 分配给高优先级请求的扩展通道。
             if (channel == null) return false;
-            AssignAndPlay(channel, source, origin, followPan);
+            AssignAndPlay(channel, source, origin, followPan, linearFalloff);
             return true;
         }
 
@@ -450,7 +453,7 @@ public class AudioManager : MonoBehaviour
         {
             AudioSource channel = GetIdleChannel();                                  // 分配给较近声源请求的扩展通道。
             if (channel == null) return false;
-            AssignAndPlay(channel, source, origin, followPan);
+            AssignAndPlay(channel, source, origin, followPan, linearFalloff);
             return true;
         }
 

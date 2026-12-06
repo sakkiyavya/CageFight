@@ -135,6 +135,9 @@ public sealed class ClockworkDancerVisual : MonoBehaviour, ISpellCastWindup
     {
         floor.Begin();
         Paint(floor, Shadow, new Vector2(75,16), ground + new Vector3(-.10f,.035f), 0f, 1.58f, 1f, Alpha(Color.white,fade));
+        if (!float.IsPositiveInfinity(nextBeat))
+            floor.GroundRim(ground, SpellWarningFootprint.GroundRadii(radius),
+                Alpha(new Color(.80f, .86f, .72f), .69f * fade));
         if (after < .34f)
         {
             float t = after / .34f;

@@ -70,6 +70,8 @@ public sealed class SpellDefinition : ScriptableObject
     public bool FaceEngineerDirection => faceEngineerDirection;
     public bool DragAim => dragAim;
     public bool AimFromGround => aimFromGround;
+    public Vector3 AimOrigin(EngineerController engineer) =>
+        aimFromGround ? engineer.transform.position : engineer.SpellPosition;
     public float MaxDistance => maxDistance;
     public float CastRangeFor(EngineerController caster) => maxDistance * caster.castRangeMultiplier;
     public float ArcHeight => arcHeight;

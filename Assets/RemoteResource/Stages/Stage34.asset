@@ -62,11 +62,12 @@ MonoBehaviour:
       character: {fileID: 11400000, guid: 51c72177127846e4db1c4fe50cb152aa, type: 2}
       spawnDelay: 18
       engineerLevel: 18
-      weaponIndex: 12
+      weaponIndex: 11
       weaponLevel: 14
       useInnateSpell: 0
       spell1: {fileID: 0}
       spell2: {fileID: 0}
+      spell3: {fileID: 11400000, guid: 2803e51b61c84c2186c715042f7d3901, type: 2}
     startGold: 8700
     baseGoldPerSecond: 100
     incomeGrowth:

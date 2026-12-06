@@ -24,6 +24,9 @@ public sealed class LoadoutSelectionOpenButton : MonoBehaviour, IPointerClickHan
         }
 
         PlayerLoadoutManager loadout = panel.Loadout;
-        panel.Open(loadout && loadout.TryGetGameplaySpell(1, out _) ? 1 : 0);
+        int last = (UserGlobalInfo.Instance?.SelectableSpellCount ?? 2) - 1;
+        int slot = 0;
+        while (slot < last && loadout && loadout.TryGetGameplaySpell(slot + 1, out _)) slot++;
+        panel.Open(slot);
     }
 }

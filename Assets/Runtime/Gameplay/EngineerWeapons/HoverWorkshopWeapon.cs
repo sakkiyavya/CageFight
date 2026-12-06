@@ -20,9 +20,11 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
     const float WaveRadius = 2.5f;
     const float WaveDelay = .19f;
     const float GroundAspect = .56f;
-    const float MaskGuardTime = .38f;
-    const float FanGuardTime = .76f;
-    const int MaskCapacity = 5;
+    const float MaskGuardTime = .34f;
+    const float FanGuardTime = .64f;
+    const float GuardMeleePushDistance = 1.55f;
+    const int MaskCapacity = 4;
+    const float MaskFireBonusPerAbsorption = .12f;
     const float FireTime = .42f;
     const float DefenseScale = 2f;
     const float FanWallDistance = 1.28f * DefenseScale;
@@ -67,8 +69,8 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
     int soundTake, audibleHits;
     bool axeSwept;
 
-    bool IsAxe => index == EngineerWeaponEquipment.RatchetAxeIndex;
-    bool IsKnife => index == EngineerWeaponEquipment.RailKnifeIndex;
+    bool IsAxe => axe != null;
+    bool IsKnife => knife != null;
     bool IsMask => index == EngineerWeaponEquipment.FurnaceMaskIndex;
     bool IsFan => index == EngineerWeaponEquipment.WindFanIndex;
     bool IsDefense => IsMask || IsFan;
@@ -313,24 +315,24 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
         target = null;
         targetCollider = null;
         attackOrigin = transform.position;
-        CreateDamage(index == EngineerWeaponEquipment.PressureHammerIndex);
+        CreateDamage(hammer != null);
 
-        switch (index)
+        switch (tuning)
         {
-            case EngineerWeaponEquipment.RatchetAxeIndex:
+            case UniversalEngineerWeaponSettings.RatchetAxe _:
                 Begin(Phase.Sweep, now);
                 nextAttack = now + tuning.cooldown;
                 strikeReach = AxeReach(0f);
                 effects.StartTrail();
                 break;
-            case EngineerWeaponEquipment.RailKnifeIndex:
+            case UniversalEngineerWeaponSettings.RailKnife _:
                 knifePosition = KnifeRail;
                 heading = ((Vector2)(aimPoint + Vector3.up * .38f - knifePosition)).normalized;
                 effects.StartTrail();
                 knifeDistance = tuning.range;
                 Begin(Phase.Outbound, now);
                 break;
-            case EngineerWeaponEquipment.PressureHammerIndex:
+            case UniversalEngineerWeaponSettings.PressureHammer _:
                 aimPoint = MapCells.Instance ? MapCells.Instance.ClampToMap(aimPoint) : aimPoint;
                 aimPoint.z = follow.z;
                 PlayTake(hammer.dropSounds, edgeAudio, tuning.shotSound, .52f, HammerFallTime);
@@ -513,7 +515,7 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
             if (forward > reach) { targetsAhead |= !struck.Contains(enemy); continue; }
             if (!struck.Add(enemy)) continue;
             Vector3 point = GroundPoint(enemy, collider);
-            var result = Hit(enemy, receiver, facing, 1f + .17f * (absorbed - 1));
+            var result = Hit(enemy, receiver, facing, 1f + MaskFireBonusPerAbsorption * (absorbed - 1));
             if (!isActiveAndEnabled) return;
             if (!result.missed && result.finalDamage > 0 && (!scorchPoint.HasValue || (point.x - scorchPoint.Value.x) * facing > 0f))
                 scorchPoint = point;
@@ -688,7 +690,7 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
                 effects.Strokes.Play(WeaponStroke.Pressure, collider.bounds.center, Vector2.right * outward,
                     1.12f, .26f, travel: .25f, aspect: 1.25f);
             if (enemy.blockHits > 0) continue;
-            float distanceToPush = 2.2f * enemy.repelTakenMultiplier / Mathf.Max(.1f, enemy.antiRepel);
+            float distanceToPush = GuardMeleePushDistance * enemy.repelTakenMultiplier / Mathf.Max(.1f, enemy.antiRepel);
             enemy.StartRepel(enemy.transform.position, outward * distanceToPush);
             if (distanceToPush > 0f && audibleHits++ == 0)
             {

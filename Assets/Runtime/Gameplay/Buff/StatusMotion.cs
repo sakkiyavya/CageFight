@@ -34,8 +34,7 @@ internal sealed partial class StatusMotion
         case Mark.Courage:Lift(false);break;
         case Mark.Guard:Metal(true);break;
         case Mark.Heal:Lift(true);break;
-        case Mark.Blood:Siphon(false);break;
-        case Mark.Nightmare:Siphon(true);break;
+        case Mark.Nightmare:Siphon();break;
         case Mark.Force:Push();break;
         case Mark.BorrowedLife:Souls();break;
         case Mark.Resin:Tar();break;
@@ -176,20 +175,18 @@ internal sealed partial class StatusMotion
         pen.Dart(V(-.095f, .095f), V(.19f, -.19f), 0f, width, tint);
     }
 
-    void Siphon(bool phantom)
+    void Siphon()
     {
-        if(phantom){
-            Spiral(true);
-            float phase=Loop(t*.89f);float size=.26f*Env(phase);
-            pen.Cel(3,V(-.29f+phase*.15f,.34f+.22f*phase),size,size,.55f-phase,.24f,phase*5,plum,violet,orchid);
-        }
-        for(int i=0;i<(phantom?3:5);i++){
+        Spiral(true);
+        float phase=Loop(t*.89f);float size=.26f*Env(phase);
+        pen.Cel(3,V(-.29f+phase*.15f,.34f+.22f*phase),size,size,.55f-phase,.24f,phase*5,plum,violet,orchid);
+        for(int i=0;i<3;i++){
             float p=Loop(t*(.78f+.27f*R(i))+R(i+2)),side=i%2==0?-1:1;
             Vector2 end=V(.008f,.46f),a=V(side*(.53f+.13f*R(i)),.27f+R(i)*.55f);
             Vector2 b=a+V(-side*.13f,.18f),c=end+V(side*.18f,-.19f);
             float st=Sat(p*1.42f-.41f),en=Sat(p*1.56f+.12f);
-            pen.Stroke(a,b,c,end,phantom?.034f:.037f,phantom?plum:wine,.98f,.80f,st,en,16);
-            pen.Stroke(a,b,c+V(0,.012f),end,phantom?.012f:.017f,phantom?orchid:coral,1,.81f,st,en,16);
+            pen.Stroke(a,b,c,end,.034f,plum,.98f,.80f,st,en,16);
+            pen.Stroke(a,b,c+V(0,.012f),end,.012f,orchid,1,.81f,st,en,16);
         }
     }
     void Push()

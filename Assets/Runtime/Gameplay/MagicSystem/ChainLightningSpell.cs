@@ -23,6 +23,7 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
     readonly ContactFilter2D filter = new ContactFilter2D { useTriggers = true };
     readonly Link[] links = new Link[MaxHits];
     ChainLightningVisual visual;
+    SpellWarningRing jumpWarning;
     EngineerController caster;
     int side, count;
     bool canJump;
@@ -204,6 +205,15 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
 
     void Draw()
     {
+        if (canJump)
+        {
+            if (!jumpWarning) jumpWarning = SpellWarningRing.CreateGround(transform);
+            Link last = links[count - 1];
+            jumpWarning.Draw(last.To.Feet, SpellWarningFootprint.GroundRadii(jumpRange),
+                Mathf.InverseLerp(0f, JumpDelay, Time.time - last.Started));
+        }
+        else if (jumpWarning) jumpWarning.Hide();
+
         visual.Begin();
         for (int i = 0; i < count; i++)
         {
@@ -221,6 +231,7 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
         contacts.Clear();
         hit.Clear();
         System.Array.Clear(links, 0, links.Length);
+        if (jumpWarning) jumpWarning.Hide();
         visual?.Hide();
     }
 

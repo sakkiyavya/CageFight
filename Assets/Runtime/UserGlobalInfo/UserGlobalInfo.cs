@@ -55,12 +55,20 @@ public sealed class UserGlobalInfo : MonoBehaviour
     public int BrassKeyCount => Data.brassKeyCount;
     public int CrystalKeyCount => Data.crystalKeyCount;
     public int RewardedVideoCompletedCount => Data.rewardedVideoCompletedCount;
+    public const int CatRaceVideoGoal = 10;
+    internal IReadOnlyList<string> CatStarterTroopIds => Data.catStarterTroopIds;
+    public bool CatRaceUnlocked => RewardedVideoCompletedCount >= CatRaceVideoGoal;
+    public bool CanSelectRace(string raceId) =>
+        !string.Equals(raceId, "Cat", StringComparison.OrdinalIgnoreCase) || CatRaceUnlocked;
+    internal bool HasCatRaceHero(string id) => CatRaceUnlocked && IsTroopOwned(id)
+        && ShopProductCatalog.TryGetProduct("troop/" + id, out var product) && product.catStar == 7;
 
     internal void RecordRewardedVideoCompletion()
     {
         var profile = Data;
         if (profile.rewardedVideoCompletedCount == int.MaxValue) return;
         profile.rewardedVideoCompletedCount++;
+        GrantCatStartersIfNeeded();
         Changed?.Invoke();
     }
     public int GoldBarCount => Data.goldBarCount;
@@ -96,6 +104,24 @@ public sealed class UserGlobalInfo : MonoBehaviour
     public string SelectedRaceId => Data.selectedRaceId;
     public string SelectedSpellSlot1Id => Data.selectedSpellSlot1Id;
     public string SelectedSpellSlot2Id => Data.selectedSpellSlot2Id;
+    public bool HasMagicBackpack => EquippedEngineerWeaponIndex == EngineerWeaponEquipment.MagicBackpackIndex;
+    public int SelectableSpellCount => HasMagicBackpack ? 3 : 2;
+    public string SelectedSpellSlot3Id => HasMagicBackpack ? Data.selectedSpellSlot3Id : string.Empty;
+    public string EquippedSpellId(int slot) => slot switch
+    {
+        0 => SelectedSpellSlot1Id, 1 => SelectedSpellSlot2Id, 2 => SelectedSpellSlot3Id, _ => string.Empty
+    };
+
+    public bool SetBackpackSpell(string id)
+    {
+        id = NormalizeLoadoutId(id);
+        if (!HasMagicBackpack || !IsLoadoutIdValid(id) || id == Data.selectedSpellSlot3Id ||
+            (id.Length > 0 && (id == SelectedSpellSlot1Id || id == SelectedSpellSlot2Id))) return false;
+        Data.selectedSpellSlot3Id = id;
+        Changed?.Invoke();
+        return true;
+    }
+
     public string SelectedRaceMainBasePrefabKey => Data.selectedRaceMainBasePrefabKey;
     public StageType CurrentStageType => currentStageType;
 
@@ -124,6 +150,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         EnsureDataExists();
         NormalizeInspectorData();
+        GrantCatStartersIfNeeded();
     }
 
     private void OnDestroy()
@@ -297,7 +324,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
     internal bool CommitRecruitmentPurchase(ShopProductDefinition product)
     {
         if (product == null || product.kind != ShopProductKind.Troop || product.currency != ShopCurrency.Diamond
-            || product.recruitDiamondPrice <= 0 || IsTroopOwned(product.contentId)
+            || product.recruitDiamondPrice <= 0 || IsTroopOwned(product.contentId) || (product.catStar > 0 && !CatRaceUnlocked)
             || Data.diamondCount < product.recruitDiamondPrice)
             return false;
         Data.diamondCount -= product.recruitDiamondPrice;
@@ -313,6 +340,53 @@ public sealed class UserGlobalInfo : MonoBehaviour
     }
 
     public bool IsTroopOwned(string troopId) => IsProductOwned(ShopProductKind.Troop, troopId);
+
+    private void GrantCatStartersIfNeeded()
+    {
+        if (!CatRaceUnlocked || data.catStarterTroopIds?.Count > 0) return;
+        var owned = EnsureOwnedIds(ShopProductKind.Troop);
+        var draws = new List<string>(7);
+        for (int star = 1; star <= 7; star++)
+        {
+            var candidates = new List<string>();
+            foreach (var product in ShopProductCatalog.GetProducts(ShopProductKind.Troop))
+                if (product.catStar == star) candidates.Add(product.contentId);
+            if (candidates.Count == 0)
+            {
+                Debug.LogError($"猫族初始兵种缺少 {star} 星配置，未发放奖励。");
+                return;
+            }
+            // Preserve previously recruited troops and prefer a new one where possible.
+            if (candidates.Exists(id => !owned.Contains(id))) candidates.RemoveAll(owned.Contains);
+            draws.Add(candidates[UnityEngine.Random.Range(0, candidates.Count)]);
+        }
+        foreach (string id in draws)
+            if (!owned.Contains(id)) owned.Add(id);
+        data.catStarterTroopIds = draws;
+        DailyRecruitment.UpdateCatAvailability(this, data.dailyRecruitment);
+    }
+
+    internal List<ShopProductDefinition> CatChestPool()
+    {
+        var pool = new List<ShopProductDefinition>();
+        if (CatRaceUnlocked)
+            foreach (var product in ShopProductCatalog.GetProducts(ShopProductKind.Troop))
+                if (product.catStar > 0 && !IsTroopOwned(product.contentId)) pool.Add(product);
+        return pool;
+    }
+
+    internal ShopProductDefinition OpenCatChest(bool crystal)
+    {
+        if ((crystal ? CrystalKeyCount : BrassKeyCount) < 1) return null;
+        var pool = CatChestPool();
+        if (pool.Count == 0) return null;
+        var reward = pool[UnityEngine.Random.Range(0, pool.Count)];
+        EnsureOwnedIds(ShopProductKind.Troop).Add(reward.contentId);
+        if (crystal) data.crystalKeyCount--;
+        else data.brassKeyCount--;
+        SaveRecruitment();
+        return reward;
+    }
 
     public bool TryOwnTroop(string troopId) => TryOwnProduct(ShopProductKind.Troop, troopId);
 
@@ -346,11 +420,15 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     public bool OwnsGiftWeapon(int index) => Data.ownedEngineerWeaponIndices?.Contains(index) == true;
 
+    internal bool HasClaimedGiftPack(ShopGiftPackCatalog.Offer offer) =>
+        offer.HasOneTimeClaim && Data.claimedGiftPackIds?.Contains(offer.oneTimeClaimId) == true;
+
     internal string GiftPurchaseIssue(ShopGiftPackCatalog.Offer offer, ShopGiftPackCatalog.Reward? choice = null)
     {
         if (offer == null || !offer.visible || !offer.CanPurchase) return "礼包不可购买";
         var hint = offer.GetUnlockHint(this);
         if (hint != null) return hint;
+        if (HasClaimedGiftPack(offer)) return "礼包已领取";
         if (OwnsAllGiftRewards(offer)) return "奖励已全部拥有";
         int goldCost = offer.payment == ShopGiftPackCatalog.Payment.Gold ? offer.Price : 0;
         int gemCost = offer.payment == ShopGiftPackCatalog.Payment.Diamond ? offer.Price : 0;
@@ -374,7 +452,9 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     internal string GiftOptionIssue(ShopGiftPackCatalog.Offer offer, ShopGiftPackCatalog.Reward reward)
     {
-        if (reward.Product != null && IsProductOwned(reward.Product.kind, reward.Product.contentId) ||
+        if (reward.Product != null && reward.Product.catStar > 0 && !CatRaceUnlocked) return "请先解锁猫族";
+        if ((reward.Hero && IsTroopOwned(reward.Hero.Id)) ||
+            reward.Product != null && IsProductOwned(reward.Product.kind, reward.Product.contentId) ||
             reward.WeaponIndex >= 0 && OwnsGiftWeapon(reward.WeaponIndex)) return "已拥有";
         if (reward.Gold > 0 && (long)GoldBarCount + reward.Gold -
             (offer.payment == ShopGiftPackCatalog.Payment.Gold ? offer.Price : 0) > int.MaxValue) return "金条已达上限";
@@ -386,6 +466,9 @@ public sealed class UserGlobalInfo : MonoBehaviour
     internal bool OwnsAllGiftRewards(ShopGiftPackCatalog.Offer offer)
     {
         if (!offer.HasItems || offer.goldBars > 0 || offer.diamonds > 0) return false;
+        if (offer.HasHeroChoices)
+            foreach (var hero in offer.heroChoices)
+                if (!hero || !IsTroopOwned(hero.Id)) return false;
         if (offer.productIds != null)
             foreach (var id in offer.productIds)
                 if (!ShopProductCatalog.TryGetProduct(id, out var product) || !IsProductOwned(product.kind, product.contentId)) return false;
@@ -407,7 +490,11 @@ public sealed class UserGlobalInfo : MonoBehaviour
         foreach (var reward in offer.Rewards())
         {
             if (choice.HasValue && !reward.Equals(choice.Value)) continue;
-            if (reward.Product != null)
+            if (reward.Hero)
+            {
+                EnsureOwnedIds(ShopProductKind.Troop).Add(reward.Hero.Id);
+            }
+            else if (reward.Product != null)
             {
                 var product = reward.Product;
                 var owned = EnsureOwnedIds(product.kind);
@@ -426,6 +513,12 @@ public sealed class UserGlobalInfo : MonoBehaviour
                 profile.diamondCount += reward.Diamonds;
             }
             granted?.Add(reward);
+        }
+        if (offer.HasOneTimeClaim)
+        {
+            if (profile.claimedGiftPackIds == null) profile.claimedGiftPackIds = new List<string>();
+            profile.claimedGiftPackIds.Add(offer.oneTimeClaimId);
+            GetComponent<UserGlobalInfoPersistence>()?.SaveNow();
         }
         Changed?.Invoke();
         return true;
@@ -686,6 +779,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
         engineerId = NormalizeLoadoutId(engineerId);
         raceId = NormalizeLoadoutId(raceId);
+        if (!CanSelectRace(raceId)) return false;
         spellSlot1Id = NormalizeLoadoutId(spellSlot1Id);
         spellSlot2Id = NormalizeLoadoutId(spellSlot2Id);
         raceMainBasePrefabKey = NormalizeLoadoutId(raceMainBasePrefabKey);
@@ -712,6 +806,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
         data.selectedRaceId = raceId;
         data.selectedSpellSlot1Id = spellSlot1Id;
         data.selectedSpellSlot2Id = spellSlot2Id;
+        if (data.selectedSpellSlot3Id == spellSlot1Id || data.selectedSpellSlot3Id == spellSlot2Id)
+            data.selectedSpellSlot3Id = string.Empty;
         data.selectedRaceMainBasePrefabKey = raceMainBasePrefabKey;
         Changed?.Invoke();
         return true;
@@ -795,6 +891,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
         candidate.crystalKeyCount = Mathf.Max(0, candidate.crystalKeyCount);
         candidate.rewardedVideoCompletedCount = Mathf.Max(0, candidate.rewardedVideoCompletedCount);
         data = candidate;
+        GrantCatStartersIfNeeded();
+        if (!CatRaceUnlocked) DailyRecruitment.UpdateCatAvailability(this, data.dailyRecruitment);
         Changed?.Invoke();
         return true;
     }
@@ -920,10 +1018,19 @@ public sealed class UserGlobalInfo : MonoBehaviour
         return true;
     }
 
+    private static void RestoreAvailableRace(UserGlobalInfoData profile)
+    {
+        if (profile.rewardedVideoCompletedCount >= CatRaceVideoGoal ||
+            !string.Equals(profile.selectedRaceId, "Cat", StringComparison.OrdinalIgnoreCase)) return;
+        profile.selectedRaceId = "mouse_race_1";
+        profile.selectedRaceMainBasePrefabKey = "Mouse Base1";
+    }
+
     private static bool TryValidate(UserGlobalInfoData candidate, out string error)
     {
         candidate.selectedEngineerId = NormalizeLoadoutId(candidate.selectedEngineerId);
         candidate.selectedRaceId = NormalizeLoadoutId(candidate.selectedRaceId);
+        RestoreAvailableRace(candidate);
         candidate.selectedSpellSlot1Id = NormalizeLoadoutId(candidate.selectedSpellSlot1Id);
         candidate.selectedSpellSlot2Id = NormalizeLoadoutId(candidate.selectedSpellSlot2Id);
         candidate.selectedRaceMainBasePrefabKey =
@@ -1053,6 +1160,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
         data.selectedEngineerId = NormalizeLoadoutId(data.selectedEngineerId);
         data.selectedRaceId = NormalizeLoadoutId(data.selectedRaceId);
+        RestoreAvailableRace(data);
         data.selectedSpellSlot1Id = NormalizeLoadoutId(data.selectedSpellSlot1Id);
         data.selectedSpellSlot2Id = NormalizeLoadoutId(data.selectedSpellSlot2Id);
         data.selectedRaceMainBasePrefabKey =
@@ -1065,15 +1173,34 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     private static void RemoveRetiredSpells(UserGlobalInfoData save)
     {
+        save.engineerWeaponIndex = EngineerWeaponEquipment.MigrateIndex(save.engineerWeaponIndex);
+        var owned = save.ownedEngineerWeaponIndices;
+        if (owned != null && (owned.Contains(12) || owned.Contains(13)))
+        {
+            owned.RemoveAll(index => index == 12 || index == 13);
+            if (!owned.Contains(EngineerWeaponEquipment.MagicBackpackIndex)) owned.Add(EngineerWeaponEquipment.MagicBackpackIndex);
+        }
+        save.selectedSpellSlot3Id = NormalizeLoadoutId(save.selectedSpellSlot3Id);
+        if (!IsLoadoutIdValid(save.selectedSpellSlot3Id) || IsRetiredSpell(save.selectedSpellSlot3Id) ||
+            save.selectedSpellSlot3Id == save.selectedSpellSlot1Id || save.selectedSpellSlot3Id == save.selectedSpellSlot2Id)
+            save.selectedSpellSlot3Id = string.Empty;
         if (IsRetiredSpell(save.selectedSpellSlot1Id)) save.selectedSpellSlot1Id = string.Empty;
         if (IsRetiredSpell(save.selectedSpellSlot2Id)) save.selectedSpellSlot2Id = string.Empty;
         save.ownedSpellIds.RemoveAll(IsRetiredSpell);
+        MigrateNightmareBookEntry(save.bookOwnedIds);
+        MigrateNightmareBookEntry(save.bookUnlockedIds);
         save.bookOwnedIds?.RemoveAll(IsRetiredSpellCard);
         save.bookUnlockedIds?.RemoveAll(IsRetiredSpellCard);
     }
 
     private static bool IsRetiredSpell(string id) =>
         id == "ember_wheel" || id == "thunder_lance" || id == "crystal_axe";
+
+    private static void MigrateNightmareBookEntry(List<string> entries)
+    {
+        if (entries == null || entries.RemoveAll(id => id == "status.SuckBloodBuff") == 0) return;
+        if (!entries.Contains("status.PhantomNightmareBuff")) entries.Add("status.PhantomNightmareBuff");
+    }
 
     private static bool IsRetiredSpellCard(string id) =>
         id != null && id.StartsWith("spell.", StringComparison.Ordinal) && IsRetiredSpell(id.Substring(6));

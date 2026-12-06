@@ -74,7 +74,9 @@ public class CharacterHealth : MonoBehaviour, ICollide
     private readonly List<Func<Damage, int>> _damageModifiers = new List<Func<Damage, int>>(4);         // 入伤修正器：护盾吸收/减伤/反击，正式扣血前依序修正最终伤害。
     private readonly List<Func<BuffBase, bool>> _buffFilters = new List<Func<BuffBase, bool>>(4);       // 状态过滤器：免疫/转化，返回 true 表示已接管、不再施加。
     private GiantBuff _trainingGiant;
+    private RageBuff _trainingRage;
     private ConcentratedBuff _trainingConcentration;
+    private FalseLifeBuff _trainingFalseLife;
     private readonly List<Func<Damage, bool>> _deathRevivers = new List<Func<Damage, bool>>(4);         // 死亡复活器：假死/晶化复活，返回 true 表示已接管、跳过常规死亡。
 
     #region 生命周期与碰撞回调
@@ -220,6 +222,27 @@ public class CharacterHealth : MonoBehaviour, ICollide
     public bool ApplyBuff(BuffBase buff)
     {
         return ApplyBuff(buff, Damage.DefaultDamage);
+    }
+
+    internal void ApplyTrainedFalseLifeLayers(int layers)
+    {
+        if (!_trainingFalseLife)
+        {
+            _trainingFalseLife = gameObject.AddComponent<FalseLifeBuff>();
+            _trainingFalseLife.IsPermanent = true;
+        }
+        for (int i = 0; i < layers; i++)
+            ApplyBuff(_trainingFalseLife);
+    }
+
+    internal void ApplyTrainedRage()
+    {
+        if (!_trainingRage)
+        {
+            _trainingRage = gameObject.AddComponent<RageBuff>();
+            _trainingRage.IsPermanent = true;
+        }
+        ApplyBuff(_trainingRage);
     }
 
     internal void ApplyTrainedSizeBuff(int stacks)

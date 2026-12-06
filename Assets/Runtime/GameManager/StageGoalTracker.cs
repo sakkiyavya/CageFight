@@ -28,6 +28,9 @@ public sealed class StageGoalTracker : MonoBehaviour
     private bool _friendlyBaseDestroyed;
     private bool _enemyBaseSpawned;
     private bool _bossSpawned;
+    private bool _bossDefeated;
+    private int _bossHealthBeforeOverride;
+    private int _bossSpawnVersion;
     private float _levelStart;
     private float _timeLimit;
     public bool HasCountdown => _config != null && _timeLimit > 0f;
@@ -42,6 +45,7 @@ public sealed class StageGoalTracker : MonoBehaviour
     /// </summary>
     public void Setup(StageConfig config)
     {
+        UntrackBoss();
         LastEnemyMainBase = null;
         _displayedSeconds = -1;
         _timeLimit = 0f;
@@ -53,6 +57,7 @@ public sealed class StageGoalTracker : MonoBehaviour
         _boss = null;
         _bossHealth = null;
         _bossSpawned = false;
+        _bossDefeated = false;
 
         UntrackFriendlyBase();
         _friendlyBaseDestroyed = false;
@@ -83,6 +88,8 @@ public sealed class StageGoalTracker : MonoBehaviour
                 break;
             case UserGlobalInfo.StageType.Boss:
                 _timeLimit = Mathf.Max(0f, config.bossTimeLimit);
+                if (config.spawnEnemyBaseInBossStage)
+                    SpawnEnemyBase(config);
                 SpawnBoss(config);
                 break;
         }
@@ -96,6 +103,7 @@ public sealed class StageGoalTracker : MonoBehaviour
         _finished = true;
         _config = null;
         UntrackFriendlyBase();
+        UntrackBoss();
         _enemyBase = _boss = null;
         _enemyHealth = null;
         _bossHealth = null;
@@ -150,10 +158,8 @@ public sealed class StageGoalTracker : MonoBehaviour
                 break;
 
             case UserGlobalInfo.StageType.Boss:
-                bool bossDead = _bossSpawned &&
-                    (_bossHealth == null || _bossHealth.IsDead() ||
-                     !_boss.activeInHierarchy);
-                if (bossDead)
+                // 有复活机制的首领在复活期间也会暂时标记为死亡。
+                if (_bossSpawned && (_bossDefeated || !_boss || !_boss.activeInHierarchy))
                     FinishVictory();
                 break;
         }
@@ -175,7 +181,13 @@ public sealed class StageGoalTracker : MonoBehaviour
 
     private void OnFriendlyBaseDied(GameObject _) => _friendlyBaseDestroyed = true;
 
-    private void OnDestroy() => UntrackFriendlyBase();
+    private void OnBossDied(GameObject _) => _bossDefeated = true;
+
+    private void OnDestroy()
+    {
+        UntrackFriendlyBase();
+        UntrackBoss();
+    }
 
     private void UntrackFriendlyBase()
     {
@@ -235,10 +247,12 @@ public sealed class StageGoalTracker : MonoBehaviour
             0f);
 
         StageObjectInstantiator.ApplyEnemyLevels(_enemyBase, config);
+        if (config.enemyMainBaseStartLevel > 1 && _enemyBase.TryGetComponent(out BuildUP startingLevel))
+            startingLevel.SetStageStartLevel(config.enemyMainBaseStartLevel, false);
 
         _enemyHealth = _enemyBase.GetComponent<BuildingHealth>();
         if (_enemyHealth != null)
-            _enemyHealth.SetPercentHp(1f);   // 预摆建筑无施工流程，出生即满血。
+            _enemyHealth.SetPercentHp(config.enemyMainBaseStartHealth > 0f ? config.enemyMainBaseStartHealth : 1f);
 
         BuildingBase building = _enemyBase.GetComponent<BuildingBase>();
         if (building != null)
@@ -281,10 +295,21 @@ public sealed class StageGoalTracker : MonoBehaviour
             prop.defenseMagicLevel = Mathf.Max(1, config.enemyDefenseMagicLevel + levelBonus);
             prop.attackMagicLevel = Mathf.Max(1, config.enemyAttackMagicLevel + levelBonus);
             prop.barracksLevel = Mathf.Max(1, config.enemyBarracksLevel + levelBonus);
+            if (config.bossDamageMultiplier > 0f)
+                prop.damageMultiplier *= config.bossDamageMultiplier;
         }
 
-        if (_boss.TryGetComponent(out CharacterHealth bossHealth))
-            bossHealth.SetPercentHp(1f);
+        if (_boss.TryGetComponent(out _bossHealth))
+        {
+            _bossHealth.Died += OnBossDied;
+            if (config.bossHealthOverride > 0 && prop)
+            {
+                _bossHealthBeforeOverride = prop.BaseMaxHp;
+                _bossSpawnVersion = prop.SpawnVersion;
+                _bossHealth.SetMaxHp(config.bossHealthOverride);
+            }
+            _bossHealth.SetPercentHp(1f);
+        }
 
         Vector2Int occupy = prop != null ? prop.occupySpace : Vector2Int.one;
         _boss.transform.position = new Vector3(
@@ -292,9 +317,18 @@ public sealed class StageGoalTracker : MonoBehaviour
             config.bossGridPosition.y + occupy.y / 2f,
             0f);
 
-        _bossHealth = _boss.GetComponent<CharacterHealth>();
+        if (_boss.TryGetComponent(out CharacterBase character)) character.RefreshOccupancy();
         _bossSpawned = true;
         BookProgress.MarkEncountered(config.bossPrefabKey);
+    }
+
+    private void UntrackBoss()
+    {
+        if (_bossHealth) _bossHealth.Died -= OnBossDied;
+        if (_bossHealthBeforeOverride > 0 && _bossHealth && _boss &&
+            _boss.TryGetComponent(out GameObjectProperty prop) && prop.SpawnVersion == _bossSpawnVersion)
+            _bossHealth.SetMaxHp(_bossHealthBeforeOverride);
+        _bossHealthBeforeOverride = 0;
     }
 
     private static string FormatTime(float seconds)

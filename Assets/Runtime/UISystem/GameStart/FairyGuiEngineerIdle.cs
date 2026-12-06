@@ -64,7 +64,7 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             weapon.SetSize(isStorm ? 112f + StormHitPaddingX * 2f : 112f,
                 isStorm ? 76f + StormHitPaddingY * 2f : isSword ? 76f + SwordHitPadding * 2f : 76f);
             weaponBody.visible = index >= 0;
-            weaponPart.visible = index == 1 || index == 2;
+            weaponPart.visible = index == EngineerWeaponEquipment.StarterCannonIndex || index == 1 || index == 2;
             if (emptyWeaponEntry != null) emptyWeaponEntry.visible = index < 0;
             foreach (var shell in stormShells) if (shell != null) shell.visible = index == EngineerWeaponEquipment.StormOrbIndex;
             if (swordLight != null) swordLight.visible = index == EngineerWeaponEquipment.JadeSwordIndex;
@@ -85,8 +85,9 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                         }
                     }
                     break;
-                case 0:
-                    SetWeaponPart(weaponBody, "MagnetBody", 0, 12, 81, 56, 0);
+                case EngineerWeaponEquipment.StarterCannonIndex:
+                    SetWeaponPart(weaponBody, WeaponIcon(index), 8f, 7f, 62f, 61f, 0f);
+                    SetWeaponPart(weaponPart, StarterCannonBarrelIcon(), 47f, 25f, 50f, 25.5f, 0f);
                     break;
                 case 1:
                     SetWeaponPart(weaponBody, "RivetBody", 0, 7, 63, 64, 0);
@@ -108,18 +109,15 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                 case EngineerWeaponEquipment.SlagBlunderbussIndex:
                 case EngineerWeaponEquipment.PneumaticFistIndex:
                 case EngineerWeaponEquipment.CollapseWinchIndex:
-                case EngineerWeaponEquipment.RatchetAxeIndex:
-                case EngineerWeaponEquipment.RailKnifeIndex:
-                case EngineerWeaponEquipment.PressureHammerIndex:
+                case EngineerWeaponEquipment.MagicBackpackIndex:
                 case EngineerWeaponEquipment.FurnaceMaskIndex:
                 case EngineerWeaponEquipment.WindFanIndex:
                 case EngineerWeaponEquipment.SteamRotaryCannonIndex:
                     var artwork = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
                     const float weaponWidth = 98f;
                     float weaponHeight = artwork ? weaponWidth * artwork.height / artwork.width : 72f;
-                    float fit = index >= EngineerWeaponEquipment.RatchetAxeIndex ? Mathf.Min(1f, 76f / weaponHeight) : 1f;
-                    if (index == EngineerWeaponEquipment.RatchetAxeIndex || index == EngineerWeaponEquipment.PressureHammerIndex ||
-                        index == EngineerWeaponEquipment.FurnaceMaskIndex)
+                    float fit = index >= EngineerWeaponEquipment.MagicBackpackIndex ? Mathf.Min(1f, 76f / weaponHeight) : 1f;
+                    if (index == EngineerWeaponEquipment.FurnaceMaskIndex)
                     {
                         fit *= 1.30f;
                         weapon.SetSize(Mathf.Max(112f, weaponWidth * fit), Mathf.Max(76f, weaponHeight * fit));
@@ -242,7 +240,7 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
         loader.parent.GetChild(assemblyName)?.Dispose();
         loader.visible = true;
         if (loader.texture != body) loader.texture = body;
-        if (body == null && index >= 0)
+        if (body == null && index > EngineerWeaponEquipment.StarterCannonIndex)
             loader.url = "ui://cgshop01engweapon" + index;
         body = loader.texture;
         if (body == null) return Vector2.zero;
@@ -250,7 +248,7 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
         NTexture attachment;
         switch (index)
         {
-            case 0: attachment = WeaponTexture("ReturningWrench"); break;
+            case EngineerWeaponEquipment.StarterCannonIndex: attachment = StarterCannonBarrelIcon(); break;
             case 1: attachment = WeaponTexture("RivetBarrel"); break;
             case 2: attachment = WeaponTexture("BroomChimes"); break;
             case EngineerWeaponEquipment.StormOrbIndex:
@@ -283,7 +281,7 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             Layer("Body", body, 0f, 0f, 100f);
             switch (index)
             {
-                case 0: Layer("ReturningWrench", attachment, 38f, 0f, 81f, -90f); break;
+                case EngineerWeaponEquipment.StarterCannonIndex: Layer("CannonBarrel", attachment, 53f, 1f, 80f); break;
                 case 1: Layer("RivetBarrel", attachment, 72f, 0f, 108f); break;
                 case 2: Layer("BroomChimes", attachment, 5f, 26f, 46f); break;
                 case EngineerWeaponEquipment.StormOrbIndex:
@@ -308,8 +306,13 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
 
     public NTexture WeaponIcon(int index)
     {
+        if (index == EngineerWeaponEquipment.StarterCannonIndex)
+        {
+            var body = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
+            return body ? ConfigurableIcon(body) : null;
+        }
         if (!EngineerWeaponEquipment.IsUniversal(index))
-            return WeaponTexture(index == 0 ? "MagnetBody" : index == 1 ? "RivetBody" : index == 2 ? "BroomBody" : null);
+            return WeaponTexture(index == 1 ? "RivetBody" : index == 2 ? "BroomBody" : null);
         var art = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
         if (!art && index >= EngineerWeaponEquipment.SlagBlunderbussIndex) return null;
         if (!art) return WeaponTexture(index == EngineerWeaponEquipment.EchoBellIndex ? "EchoBell" :
@@ -317,6 +320,12 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             index == EngineerWeaponEquipment.JadeSwordIndex ? "JadeSword" :
             index == EngineerWeaponEquipment.StormOrbIndex ? "StormOrbCore" : "ShardFanClosed");
         return ConfigurableIcon(art);
+    }
+
+    NTexture StarterCannonBarrelIcon()
+    {
+        var art = UniversalEngineerWeaponSettings.Current.starterCannon?.barrelTexture;
+        return art ? ConfigurableIcon(art) : null;
     }
 
     NTexture ConfigurableIcon(Texture2D art)

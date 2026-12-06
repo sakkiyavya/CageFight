@@ -28,6 +28,8 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
     const float DumpRadius = 2.5f;
     const float HalfDumpAngleCosine = .5f;
     const float PlowReach = .8f;
+    const float PlowWidth = 1.35f;
+    const float PlowOffset = .35f;
 
     [SerializeField, Min(1)] int impactDamage = 16;
     [SerializeField, Min(1)] int dumpDamage = 32;
@@ -38,6 +40,8 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
     readonly HashSet<GameObjectProperty> hit = new HashSet<GameObjectProperty>();
     readonly List<GameObjectProperty> passengers = new List<GameObjectProperty>(Capacity);
     LastMinecartVisual visual;
+    SpellWarningRing trackWarning;
+    SpellRangeGeometry trackArea;
     GameObject caster;
     Vector3 start, destination, position;
     Vector2 direction;
@@ -67,6 +71,11 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
         elapsed = 0f;
         dumped = false;
         running = true;
+        Vector3 plowAxis = direction;
+        trackArea = SpellRangeGeometry.Lane(start + plowAxis * (PlowOffset - PlowReach),
+            destination + plowAxis * (PlowOffset + PlowReach), PlowWidth);
+        if (!trackWarning) trackWarning = SpellWarningRing.CreateGround(transform);
+        trackWarning.Draw(trackArea, 0f);
         visual.Begin(start, destination, direction, facing, DumpRadius);
     }
 
@@ -80,6 +89,8 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
         }
 
         elapsed += Time.deltaTime;
+        if (elapsed < WarningTime) trackWarning.Draw(trackArea, elapsed / WarningTime);
+        else if (elapsed - Time.deltaTime < WarningTime) trackWarning.Hide();
         float drive = Mathf.Clamp01((elapsed - WarningTime) / travelTime);
         float brake = Mathf.Max(0f, elapsed - WarningTime - travelTime);
         if (elapsed >= WarningTime && !dumped)
@@ -98,8 +109,8 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
 
     void Sweep(Vector3 from, Vector3 to)
     {
-        Vector2 center = (from + to) * .5f + (Vector3)(direction * .35f);
-        Vector2 size = new Vector2(Vector2.Distance(from, to) + PlowReach * 2f, 1.35f);
+        Vector2 center = (from + to) * .5f + (Vector3)(direction * PlowOffset);
+        Vector2 size = new Vector2(Vector2.Distance(from, to) + PlowReach * 2f, PlowWidth);
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         Physics2D.OverlapBox(center, size, angle, filter, colliders);
         int power = EngineerSpellCaster.ScaleDirectSpellDamage(side, impactDamage);
@@ -219,6 +230,7 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
         hit.Clear();
         colliders.Clear();
         caster = null;
+        if (trackWarning) trackWarning.Hide();
         if (visual) visual.Hide();
     }
 }

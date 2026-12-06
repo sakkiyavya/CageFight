@@ -74,10 +74,15 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
         return rotaryWorkbenchArt ? rotaryWorkbenchArt : BodyTexture(index);
     }
 
+    public Texture2D magicBackpackTexture;
+    public StarterCannon starterCannon = new StarterCannon { baseDamage = 6f, knockback = .20f };
+
     public Texture2D BodyTexture(int index)
     {
         return index switch
         {
+            EngineerWeaponEquipment.StarterCannonIndex => starterCannon?.bodyTexture,
+            EngineerWeaponEquipment.MagicBackpackIndex => magicBackpackTexture,
             EngineerWeaponEquipment.EchoBellIndex => bell.bodyTexture,
             EngineerWeaponEquipment.FireflyIndex => lantern.bodyTexture,
             EngineerWeaponEquipment.ShardFanIndex => fan.bodyTexture,
@@ -89,6 +94,17 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
             EngineerWeaponEquipment.SteamRotaryCannonIndex => steamRotaryCannon.bodyTexture,
             _ => WorkshopWeapon(index)?.bodyTexture
         };
+    }
+
+    [Serializable]
+    public sealed class StarterCannon : Common
+    {
+        public Texture2D barrelTexture, flashTexture;
+        public GameObject roundPrefab;
+        [Min(.01f)] public float cooldown = 1.35f;
+        [Min(.01f)] public float range = 6.8f;
+        [Min(.1f)] public float shotSpeed = 16f;
+        [Min(0)] public float damageMultiplier = 1.5f;
     }
 
     [Serializable]
@@ -245,15 +261,12 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
         public AudioClip[] railSounds, releaseSounds, outboundSounds, cutSounds, pierceSounds, turnSounds, inboundSounds, catchSounds;
     }
 
-    public RatchetAxe ratchetAxe = new RatchetAxe { range = 3.25f, chargeTime = .42f, cooldown = 2.25f, damageMultiplier = 1.08f, knockback = 1.5f };
-    public RailKnife railKnife = new RailKnife { range = 6.3f, chargeTime = .23f, cooldown = 1.7f, damageMultiplier = .86f, knockback = .35f };
     [Serializable]
     public sealed class PressureHammer : Workshop
     {
         public AudioClip[] liftSounds, valveSounds, dropSounds, impactSounds, outerSounds, aftershockSounds, retrieveSounds, seatSounds;
     }
 
-    public PressureHammer pressureHammer = new PressureHammer { range = 5.6f, chargeTime = .38f, cooldown = 2.7f, damageMultiplier = .78f, knockback = .85f };
     [Serializable]
     public sealed class FurnaceMask : Workshop
     {
@@ -271,9 +284,6 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
 
     public Workshop WorkshopWeapon(int index) => index switch
     {
-        EngineerWeaponEquipment.RatchetAxeIndex => ratchetAxe,
-        EngineerWeaponEquipment.RailKnifeIndex => railKnife,
-        EngineerWeaponEquipment.PressureHammerIndex => pressureHammer,
         EngineerWeaponEquipment.FurnaceMaskIndex => furnaceMask,
         EngineerWeaponEquipment.WindFanIndex => windFan,
         _ => null

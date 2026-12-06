@@ -86,12 +86,15 @@ public sealed class EnemyEngineerConfig
     public bool useInnateSpell = true;
     public SpellDefinition spell1;
     public SpellDefinition spell2;
+    public SpellDefinition spell3;
 
     public SpellDefinition GetSpell(int slot, ResourceManager resources)
     {
         if (slot == 0)
             return useInnateSpell && character && resources.TryGetSpell(character.InnateSpellId, out var innate) ? innate : null;
-        return slot == 1 ? spell1 : spell2;
+        if (slot == 1) return spell1;
+        if (slot == 2) return spell2;
+        return slot == 3 && EngineerWeaponEquipment.MigrateIndex(weaponIndex) == EngineerWeaponEquipment.MagicBackpackIndex ? spell3 : null;
     }
 }
 
@@ -176,10 +179,7 @@ public class GuideDialogueEntry
     public string audioKey = string.Empty;
 }
 
-/// <summary>
-/// 关卡配置的根数据结构（ScriptableObject）
-/// 这是编辑器和运行时唯一共享的核心数据源
-/// </summary>
+/// <summary>编辑器和运行时共享的关卡配置。</summary>
 [CreateAssetMenu(fileName = "NewStageConfig", menuName = "StageSystem/Stage Config")]
 public class StageConfig : ScriptableObject
 {
@@ -215,8 +215,15 @@ public class StageConfig : ScriptableObject
     [Tooltip("构建时从己方大本营标记自动扫描的占地区域左下网格坐标；运行时按实际占地尺寸换算为预制体中心位置。")]
     public Vector2Int friendlyMainBaseGridPosition;
 
+    [Range(1, 3)] public int friendlyMainBaseStartLevel = 1;
+    public bool freeFriendlyMainBaseUpgrade;
+    public bool disableHeroSummoning;
+    public bool heroTrialEnabled;
+
     public bool hasEnemyMainBaseGridPosition;
     public Vector2Int enemyMainBaseGridPosition;
+    [Range(.01f, 1f)] public float enemyMainBaseStartHealth = 1f;
+    [Range(1, 3)] public int enemyMainBaseStartLevel = 1;
     public bool hasPlayerSpawnGridPosition;
     public Vector2Int playerSpawnGridPosition;
 
@@ -292,6 +299,9 @@ public class StageConfig : ScriptableObject
     [Tooltip("本关敌方队伍配置（偶数队，最多 4 支）")]
     public List<EnemyTeamConfig> enemyTeams = new List<EnemyTeamConfig>();
 
+    [Tooltip("允许玩家在本局试训的兵种。仍须达到兵营等级和维护费条件。")]
+    public List<TroopDefinition> trialTroops = new List<TroopDefinition>();
+
     [Header("全局规则")]
     [Tooltip("本关生效的全局规则资产（可拖入多个）：局内显示其渲染图（点击弹出效果字幕），效果开局即生效")]
     [SerializeField] private List<GlobalRuleDefinition> globalRules = new List<GlobalRuleDefinition>();
@@ -345,5 +355,9 @@ public class StageConfig : ScriptableObject
 
     [Tooltip("Boss 出生左下基准网格坐标")]
     public Vector2Int bossGridPosition = Vector2Int.zero;
+    [Tooltip("同时生成敌方大本营供敌军发展兵线。Boss 关的胜利目标仍然是首领。")]
+    public bool spawnEnemyBaseInBossStage;
+    [Min(0)] public int bossHealthOverride;
+    [Min(.01f)] public float bossDamageMultiplier = 1f;
 }
 

@@ -10,6 +10,11 @@ public abstract class HeldEngineerSpell : MonoBehaviour, IEngineerAimedSpellInst
     public abstract void Hold(EngineerController engineer, SpellDefinition spell);
     public abstract void Suspend(bool value);
     public abstract bool TryLockAim(EngineerController engineer, SpellDefinition spell, Vector3 point);
+    public virtual bool TryLockEcho(EngineerController engineer, SpellDefinition spell, Vector3 origin, Vector3 point)
+    {
+        Hold(engineer, spell);
+        return TryLockAim(engineer, spell, point);
+    }
     public abstract bool Discharge(EngineerController engineer, SpellDefinition spell, Vector3 point);
     public abstract void CancelHold();
 

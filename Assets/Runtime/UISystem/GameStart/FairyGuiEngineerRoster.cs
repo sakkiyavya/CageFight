@@ -15,6 +15,7 @@ internal sealed class FairyGuiEngineerRoster
         public GButton Button;
         public string Name;
         public string Description;
+        public string InnateSpellName;
         public string FullArtUrl;
         public string PortraitUrl;
     }
@@ -88,6 +89,7 @@ internal sealed class FairyGuiEngineerRoster
                 Definition = definition,
                 Name = name,
                 Description = _catalog ? _catalog.GetEngineerDescription(definition.Id) : null,
+                InnateSpellName = FindSpellName(definition.InnateSpellId),
                 Button = UIPackage.CreateObject("MenuPanels", "EngineerRosterCard").asButton,
                 FullArtUrl = artIndex == 0 ? null : ArtPrefix + artIndex.ToString("D3"),
                 PortraitUrl = artIndex == 0 ? null : ArtPrefix + (artIndex + 1).ToString("D3")
@@ -113,6 +115,16 @@ internal sealed class FairyGuiEngineerRoster
     }
 
     Card FindCard(string id) => _cards.Find(card => card.Definition.Id == id);
+
+    string FindSpellName(string spellId)
+    {
+        if (!_catalog || string.IsNullOrEmpty(spellId)) return null;
+        string entryId = "spell." + spellId;
+        foreach (var entry in _catalog.Entries)
+            if (entry != null && entry.cardKind == BookCardKind.Spell && entry.id == entryId)
+                return entry.displayName;
+        return null;
+    }
 
     void Confirm()
     {
@@ -143,31 +155,12 @@ internal sealed class FairyGuiEngineerRoster
         var definition = _preview.Definition;
         SetArt(_previewArt, _preview.FullArtUrl, resources, definition, false);
         _previewName.text = _preview.Name;
-        string description = _preview.Description;
-        int starter = EngineerWeaponEquipment.StarterIndex(definition.Id);
-        if (starter >= 0)
-        {
-            _abilityLabel.text = "初始武器";
-            _abilityName.text = EngineerWeaponEquipment.Names[starter];
-            if (string.IsNullOrWhiteSpace(description))
-                description = starter switch
-                {
-                    0 => "扳手投出后会折返。",
-                    1 => "使用悬浮铆钉装置连续发射。",
-                    2 => "风刃可穿过多个敌人。",
-                    _ => EngineerWeaponEquipment.Description(starter)
-                };
-        }
-        else if (resources != null && resources.TryGetSpell(definition.InnateSpellId, out var spell))
-        {
-            _abilityLabel.text = "专属法术";
-            _abilityName.text = spell.DisplayName;
-        }
-        else
-        {
-            _abilityLabel.text = _abilityName.text = string.Empty;
-        }
-        _abilityDescription.text = description ?? string.Empty;
+        string spellName = _preview.InnateSpellName;
+        if (string.IsNullOrEmpty(spellName) && resources != null && resources.TryGetSpell(definition.InnateSpellId, out var spell))
+            spellName = spell.DisplayName;
+        _abilityLabel.text = string.IsNullOrEmpty(spellName) ? string.Empty : "专属法术";
+        _abilityName.text = spellName ?? string.Empty;
+        _abilityDescription.text = _preview.Description ?? string.Empty;
 
         bool equipped = definition.Id == _equippedId;
         _confirm.GetController("Equipped").selectedIndex = equipped ? 1 : 0;

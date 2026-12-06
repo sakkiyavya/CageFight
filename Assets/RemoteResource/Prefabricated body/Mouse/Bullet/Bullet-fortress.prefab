@@ -48,7 +48,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 5776716328276947799}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1b35876dcd906f84da90aa0bb3aa423f, type: 3}
+  m_Script: {fileID: 11500000, guid: 36a08a89b188e3440bec2e262de7ce41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   damage:
@@ -64,8 +64,8 @@ MonoBehaviour:
     buffs: []
   target: {fileID: 0}
   sustainTime: 2
-  collideTimes: 999
-  hasSubProjectile: 1
+  collideTimes: 1
+  hasSubProjectile: 0
   hitSoundKey: Hit
   hitAudio: {fileID: 0}
   hitVolume: 1

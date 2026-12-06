@@ -13,6 +13,7 @@ public sealed class AncientIceVisual : MonoBehaviour, ISpellCastWindup
     }
 
     const float Pixel = .0084f;
+    static readonly Vector2 WhiteUV = new Vector2(334.5f / 512f, 1f - 124.5f / 512f);
     static readonly Rect Shadow = new Rect(205, 461, 146, 38);
     static readonly Rect Frost = new Rect(3, 3, 248, 248);
     internal static readonly Rect Seat = new Rect(261, 2, 190, 99);
@@ -31,7 +32,7 @@ public sealed class AncientIceVisual : MonoBehaviour, ISpellCastWindup
         reference.forceRenderingOff = true;
         if (floor == null)
         {
-            floor = new SpellVfxMesh(transform, atlas, reference, -10, initialCapacity: 12);
+            floor = new SpellVfxMesh(transform, atlas, reference, -10, WhiteUV, initialCapacity: 120);
             sculpture = new SpellVfxMesh(transform, atlas, reference, 0, initialCapacity: 30);
         }
         ground = position;
@@ -73,6 +74,8 @@ public sealed class AncientIceVisual : MonoBehaviour, ISpellCastWindup
         Tile(floor, Frost, ground - Vector3.up * width * .5f, width, width, spread * (1f - melt));
         float contact = Mathf.Lerp(.33f, 1f, fall);
         Tile(floor, Shadow, ground + Vector3.down * .18f, 2.65f, .55f, contact * (1f - melt));
+        floor.GroundRim(ground, SpellWarningFootprint.GroundRadii(radius),
+            SpellVfxMesh.Alpha(new Color(.50f, .83f, .97f), .74f * (1f - melt)));
         floor.Submit();
 
         Vector3 root = ground + Vector3.up * (height - .17f * melt);

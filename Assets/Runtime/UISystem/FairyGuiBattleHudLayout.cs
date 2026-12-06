@@ -24,7 +24,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         public GImage frame;
         public GImage icon;
         public GImage cooldown;
-        public GTextField label;
+        public GTextField label, costLabel;
+        public int displayedCost = -1;
         public GGraph mask;
         public GComponent clip;
         public GObject hit;
@@ -59,7 +60,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private readonly Dictionary<int, NTexture> framedTextures = new Dictionary<int, NTexture>();
     private readonly GObject[] buildingArt = new GObject[3];
     private readonly GObject[] buildingHits = new GObject[3];
-    private readonly SpellSlot[] spellSlots = new SpellSlot[3];
+    private readonly SpellSlot[] spellSlots = new SpellSlot[4];
+    private readonly HashSet<GObject> spellControls = new HashSet<GObject>();
     private readonly GLoader[] ruleIcons = new GLoader[10];
     private readonly Rect firstRuleBounds;
     private readonly GGraph ruleCatcher;
@@ -81,7 +83,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private Vector2 stickOffset;
     private int displayedBalance = -1, displayedIncome = -1, displayedTimer = -1;
     public bool Expanded { get; private set; }
-    internal bool ModalOpen => settings.IsOpen || bookModal != null || heroSelection != null || FairyGuiBattleBridge.IsEntryGuideOpen;
+    internal bool ModalOpen => settings.IsOpen || bookModal != null || heroSelection?.IsOpen == true || FairyGuiBattleBridge.IsEntryGuideOpen;
 
     internal FairyGuiBattleHudLayout(FairyGuiBattleControls controls, FairyGuiSettingsPanel settings, Func<Sprite, NTexture> texture)
     {
@@ -186,7 +188,31 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             hit.visible = false;
         }
 
-        int[] spellIds = { 13, 17, 21 };
+        // Extend the spell column upward so the build fan can open to its left.
+        Vector2 backpackOffset = view.GetChild("SpellFrame1").xy - view.GetChild("SpellFrame3").xy;
+        GImage AddBackpackImage(string sourceName, string name)
+        {
+            var source = view.GetChild(sourceName).asImage;
+            var image = new GImage { name = name, texture = source.texture, color = source.color, touchable = false };
+            image.SetSize(source.width, source.height);
+            image.xy = source.xy + backpackOffset;
+            view.AddChild(image);
+            Remember(image);
+            return image;
+        }
+        AddBackpackImage("SpellFrame1", "SpellFrame4");
+        AddBackpackImage("Magic1_13", "Magic4_25");
+        AddBackpackImage("CooldownMask_14", "CooldownMask_26");
+        var originalLabel = view.GetChild("CooldownText1").asTextField;
+        var backpackLabel = new GTextField { name = "CooldownText4", touchable = false,
+            autoSize = AutoSizeType.None, textFormat = originalLabel.textFormat,
+            align = originalLabel.align, verticalAlign = originalLabel.verticalAlign };
+        backpackLabel.SetSize(originalLabel.width, originalLabel.height);
+        backpackLabel.xy = originalLabel.xy + backpackOffset;
+        view.AddChild(backpackLabel);
+        Remember(backpackLabel);
+
+        int[] spellIds = { 13, 17, 21, 25 };
         for (int i = 0; i < spellSlots.Length; i++)
         {
             int index = i;
@@ -206,7 +232,18 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             cooldown.fillClockwise = true;
             cooldown.sortingOrder = 1;
             label.sortingOrder = 2;
+            var costLabel = new GTextField { name = "SpellGold" + (i + 1), touchable = false,
+                autoSize = AutoSizeType.None, align = AlignType.Center, verticalAlign = VertAlignType.Middle,
+                sortingOrder = 2, visible = false };
+            costLabel.textFormat = new TextFormat { font = label.textFormat.font, size = 24,
+                color = new Color32(255, 224, 133, 255), outline = 2, outlineColor = Color.black };
+            var bounds = authored[frame];
+            costLabel.SetSize(bounds.width, 32);
+            costLabel.SetXY(bounds.x, bounds.yMax - 38);
+            view.AddChild(costLabel);
+            Remember(costLabel);
             var hit = CreateHit(view, "SpellInput" + i, authored[frame]);
+            spellControls.UnionWith(new GObject[] { frame, icon, cooldown, label, costLabel, hit });
             hit.rootContainer.hitArea = new EllipseMesh();
             hit.sortingOrder = 3;
             hit.onTouchBegin.Add(context => StartSpell(index, context));
@@ -214,7 +251,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             hit.onTouchEnd.Add(EndSpell);
             spellSlots[i] = new SpellSlot
             {
-                frame = frame, icon = icon, cooldown = cooldown, label = label, hit = hit, clip = clip, mask = mask
+                frame = frame, icon = icon, cooldown = cooldown, label = label, costLabel = costLabel, hit = hit, clip = clip, mask = mask
             };
         }
 
@@ -466,8 +503,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         viewport = safe;
         viewportScale = Mathf.Min(viewport.width / 1920f, viewport.height / 824f);
         float scale = viewportScale;
-        foreach (var pair in authored) ApplyRect(pair.Key, Fit(pair.Value));
-        foreach (var hit in hits) ApplyRect(hit.node, Fit(hit.design, hit.anchorLeft));
+        foreach (var pair in authored) ApplyRect(pair.Key, Fit(pair.Value, anchorBottom: spellControls.Contains(pair.Key)));
+        foreach (var hit in hits) ApplyRect(hit.node, Fit(hit.design, hit.anchorLeft, spellControls.Contains(hit.node)));
         foreach (var pair in fontSizes)
         {
             var format = pair.Key.textFormat;
@@ -488,12 +525,12 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         }
     }
 
-    private Rect Fit(Rect design, bool anchorLeft = false)
+    private Rect Fit(Rect design, bool anchorLeft = false, bool anchorBottom = false)
     {
         Rect area = viewport;
         float scale = viewportScale;
         float x = !anchorLeft && design.x > 960 ? area.xMax - (1920 - design.x) * scale : area.x + design.x * scale;
-        float y = design.y > 412 ? area.yMax - (824 - design.y) * scale : area.y + design.y * scale;
+        float y = anchorBottom || design.y > 412 ? area.yMax - (824 - design.y) * scale : area.y + design.y * scale;
         if (!anchorLeft && design.x == 840) x = area.center.x - design.width * scale * .5f;
         return new Rect(x, y, design.width * scale, design.height * scale);
     }
@@ -573,13 +610,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     private void UpdateHeroSelection()
     {
-        if (heroSelection != null && !heroSelection.IsOpen)
+        if (heroSelection != null && !heroSelection.IsOpen && !heroSelection.ShowingArrival)
         {
             heroSelection.Dispose();
             heroSelection = null;
         }
 
-        if (!ModalOpen && MainBaseHeroSummoning.TryBeginSelection() is MainBaseHeroSummoning source)
+        if (heroSelection == null && !ModalOpen && MainBaseHeroSummoning.TryBeginSelection() is MainBaseHeroSummoning source)
         {
             CancelTouches();
             CloseRule();
@@ -637,6 +674,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         SpellSlot slot = spellSlots[index];
         bool available = controls.Spells.TryGetSpell(index, out var definition);
         slot.hit.visible = available;
+        slot.costLabel.visible = available && UserGlobalInfo.Instance?.HasMagicBackpack == true;
+        if (slot.costLabel.visible)
+        {
+            int cost = EngineerWeaponEquipment.PlayerSpellCost(definition.GoldCost);
+            if (cost != slot.displayedCost) slot.costLabel.text = cost + " 金币";
+            slot.displayedCost = cost;
+        }
         string key = available ? definition.IconKey : null;
         if (slot.key != key)
         {
@@ -648,7 +692,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         if (sprite != slot.sprite || !available)
             slot.sprite = sprite;
         var art = slot.framedTexture ?? texture(slot.sprite);
-        slot.frame.visible = slot.framedTexture == null;
+        slot.frame.visible = slot.framedTexture == null && (index < 3 || UserGlobalInfo.Instance?.HasMagicBackpack == true);
         slot.icon.visible = slot.cooldown.visible = available && art != null;
         if (art != null)
         {
