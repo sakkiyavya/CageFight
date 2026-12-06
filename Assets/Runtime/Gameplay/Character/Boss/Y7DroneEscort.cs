@@ -11,9 +11,11 @@ public sealed class Y7DroneEscort : MonoBehaviour
     [SerializeField, Min(.1f)] private float guardRadius = 8f;
 
     private const float AttackInterval = 2.2f;
+    private const float GuardInterval = 1f;
     private const float ChargeStart = .76f;
     private const float BeamWidth = 1.2f;
     private const float BeamDuration = .36f;
+    private const float BeamGap = .08f;
     private const float BeamFadeTime = .16f;
     private static readonly int ASpeed = Animator.StringToHash("Y7ASpeed");
     private static readonly Color Red = new Color(1f, .10f, .17f);
@@ -35,10 +37,8 @@ public sealed class Y7DroneEscort : MonoBehaviour
     {
         internal SpriteRenderer body, glow;
         internal Beam shot, repair;
-        internal float cycle, flashUntil;
+        internal float flashUntil;
         internal Vector3 contact;
-        internal GameObjectProperty target;
-        internal int version;
     }
 
     private readonly Drone[] drones = new Drone[3];
@@ -50,6 +50,10 @@ public sealed class Y7DroneEscort : MonoBehaviour
     private Collider2D bossCollider;
     private Transform formation;
     private bool guarding;
+    private int nextDrone;
+    private float fireProgress;
+    private GameObjectProperty attackTarget;
+    private int attackTargetVersion;
     private float angle;
     private BossPaintPresentation paint;
     private float deathAge;
@@ -75,7 +79,7 @@ public sealed class Y7DroneEscort : MonoBehaviour
         guarding = false;
         angle = 0f;
         deathAge = 0f;
-        if (formation) ResetCycles();
+        if (formation) ResetFireSequence();
     }
 
     private void OnDisable()
@@ -100,7 +104,7 @@ public sealed class Y7DroneEscort : MonoBehaviour
             drone.shot = MakeBeam("攻击激光");
             drone.repair = MakeBeam("回复激光");
         }
-        ResetCycles();
+        ResetFireSequence();
     }
 
     private Beam MakeBeam(string label)
@@ -120,15 +124,16 @@ public sealed class Y7DroneEscort : MonoBehaviour
         return renderer;
     }
 
-    private void ResetCycles()
+    private void ResetFireSequence()
     {
+        nextDrone = 0;
+        fireProgress = 0f;
+        attackTarget = null;
+        attackTargetVersion = 0;
         for (int i = 0; i < drones.Length; i++)
         {
             var d = drones[i];
-            // Offset the emitters within a cycle so individual shots are readable.
-            d.cycle = (float)i / drones.Length;
             d.flashUntil = float.NegativeInfinity;
-            d.target = null;
             d.body.flipX = false;
             d.body.color = Color.white;
             d.body.transform.localRotation = Quaternion.identity;
@@ -166,7 +171,7 @@ public sealed class Y7DroneEscort : MonoBehaviour
         {
             guarding = true;
             attacks.SetCooldownOverride("A", 3f);
-            ResetCycles();
+            ResetFireSequence();
         }
         if (animator.isInitialized && animator.runtimeAnimatorController)
             animator.SetFloat(ASpeed, owner.AttackRateWithBonus(guarding ? .5f : 0f));
@@ -177,8 +182,22 @@ public sealed class Y7DroneEscort : MonoBehaviour
         angle = Mathf.Repeat(angle + dt * speed * .95f, 2f * Mathf.PI);
         formation.localScale = new Vector3(Mathf.Sign(transform.lossyScale.x), 1f, 1f);
         Vector3 center = bossCollider ? bossCollider.bounds.center : transform.position;
-        GameObjectProperty target = null;
-        if (!guarding && owner.target) owner.target.TryGetComponent(out target);
+        GameObjectProperty target = guarding ? null : GetAttackTarget();
+        float interval = (guarding ? GuardInterval : AttackInterval / speed) / drones.Length;
+        interval = Mathf.Max(interval, BeamDuration + BeamGap);
+        bool canFire = guarding || target;
+        if (canFire) fireProgress += dt / interval;
+
+        int activeDrone = nextDrone;
+        float charge = canFire ? Mathf.InverseLerp(ChargeStart, 1f, fireProgress) : 0f;
+        bool fire = canFire && fireProgress >= 1f;
+        if (fire)
+        {
+            // Advance only once, even when a long frame spans several firing windows.
+            fireProgress = 0f;
+            nextDrone = (nextDrone + 1) % drones.Length;
+        }
+
         for (int i = 0; i < drones.Length; i++)
         {
             var d = drones[i];
@@ -189,10 +208,18 @@ public sealed class Y7DroneEscort : MonoBehaviour
             d.body.sortingOrder = bossSprite.sortingOrder + (depth > .55f ? -1 : 2);
             d.glow.sortingOrder = d.body.sortingOrder + 1;
 
-            if (guarding)
-                UpdateGuard(d, center, dt);
-            else
-                UpdateAttack(d, target, dt * speed / AttackInterval);
+            SetCharge(d, i == activeDrone ? charge : 0f);
+            if (i == activeDrone && charge > 0f)
+            {
+                if (guarding)
+                {
+                    if (fire) FireGuard(d, center);
+                }
+                else
+                {
+                    AimAttack(d, target, fire);
+                }
+            }
             if (!isActiveAndEnabled || owner.isDead) return;
             if (Time.time < d.flashUntil)
             {
@@ -207,34 +234,30 @@ public sealed class Y7DroneEscort : MonoBehaviour
         }
     }
 
-    private void UpdateAttack(Drone d, GameObjectProperty target, float step)
+    private GameObjectProperty GetAttackTarget()
     {
-        bool valid = target && owner.target == target.gameObject && target.isActiveAndEnabled &&
+        GameObjectProperty target = null;
+        if (owner.target) owner.target.TryGetComponent(out target);
+        bool valid = target && target.isActiveAndEnabled &&
             !target.isDead && !target.isUntargetable && !TeamRules.IsSameAlliance(owner.side, target.side) &&
             BossAttackBehaviour.InAttackCells(owner, target);
-        if (!valid || d.target != target || d.version != target.SpawnVersion)
+        if (!valid || attackTarget != target || attackTargetVersion != target.SpawnVersion)
         {
-            d.target = valid ? target : null;
-            d.version = valid ? target.SpawnVersion : 0;
-            d.cycle = Mathf.Min(d.cycle, ChargeStart);
+            attackTarget = valid ? target : null;
+            attackTargetVersion = valid ? target.SpawnVersion : 0;
+            fireProgress = Mathf.Min(fireProgress, ChargeStart);
         }
+        return attackTarget;
+    }
 
-        if (!valid)
-        {
-            SetCharge(d, 0f);
-            return;
-        }
-        d.cycle += step;
-        SetCharge(d, Mathf.InverseLerp(ChargeStart, 1f, d.cycle));
-        if (d.cycle < ChargeStart) return;
-
+    private void AimAttack(Drone d, GameObjectProperty target, bool fire)
+    {
         var collider = target.GetComponent<Collider2D>();
         Vector3 aim = collider && collider.enabled ? collider.bounds.center : target.transform.position;
         float tilt = Mathf.Clamp((aim.y - d.body.transform.position.y) * 3f, -15f, 15f);
         d.body.flipX = aim.x < d.body.transform.position.x;
         d.body.transform.localRotation = Quaternion.Euler(0f, 0f, d.body.flipX ? -tilt : tilt);
-        if (d.cycle < 1f) return;
-        d.cycle %= 1f;
+        if (!fire) return;
         var receiver = target.GetComponent<ICollide>();
         if (receiver == null) return;
         var damage = Damage.DefaultDamage;
@@ -251,12 +274,8 @@ public sealed class Y7DroneEscort : MonoBehaviour
         if(paint && target && !target.isDead) BossPaintRecoil.Strike(target.gameObject,damage.collideDir<0,.26f,paint.SortingOrder);
     }
 
-    private void UpdateGuard(Drone d, Vector3 center, float dt)
+    private void FireGuard(Drone d, Vector3 center)
     {
-        d.cycle += dt;
-        SetCharge(d, Mathf.InverseLerp(ChargeStart, 1f, d.cycle));
-        if (d.cycle < 1f) return;
-        d.cycle %= 1f;
         if (!InterceptableFlight.TryIntercept(owner.side, center, guardRadius,
             d.body.transform.position, out d.contact)) return;
 

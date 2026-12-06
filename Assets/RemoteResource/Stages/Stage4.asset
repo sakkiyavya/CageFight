@@ -14,22 +14,54 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stageId: 4
   chapterId: 1
-  stageType: 1
-  DefenseTime: 0
+  stageType: 0
+  DefenseTime: 200
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: 741427972, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: 1104108523, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   - {fileID: -823088979, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: 92428464, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
-  friendlyMainBaseStartLevel: 1
-  freeFriendlyMainBaseUpgrade: 0
-  disableHeroSummoning: 1
-  enemyMainBaseStartHealth: 0.44
-  enemyMainBaseStartLevel: 2
   prefabs:
+  - Fork apprentice
+  - Bullet-Fork apprentice
+  - Cat Mom
+  - Lightning Cat
+  - Water breath cat
+  - Bullet-Water breath cat
+  - Cat Bonze
+  - Bullet-Cat Bonze
+  - Cat apprentice
+  - Bullet-Cat apprentice
+  - Iron Wall Guard
+  - Bullet-Iron Wall Guard
+  - Championship
+  - Bullet-Championship
+  - Great Master mirror
+  - Hungry
+  - Bullet-Hungry
+  - Cat Knight
+  - Bullet-Cat Knight
+  - Ruifa
+  - Cat Mix
+  - Bullet-Cat Mix
+  - Connect Master
+  - General Cat
+  - Bullet-General Cat
+  - Cat son
+  - Bullet-Cat son
+  - Messenger of order
+  - Cat dad
+  - Bullet-Cat dad
+  - Fat Cat
+  - Bullet-Fat Cat
+  - Cat addict
+  - Cat grass smoke
+  - Thunderstorm cat
+  - Dark cat
+  - Flame cat
+  - Bullet-Flame cat
   - Cat Base1
   - Cat Barracks1
   - Cat Dark barracks1
@@ -38,83 +70,172 @@ MonoBehaviour:
   - Mouse Barracks1
   - Mouse Dark barracks1
   - Mouse Sentry tower1
-  audios: []
+  audios:
+  - Cat mom1
+  - Cat son1
+  - Cat son2
+  - Connect Master1
+  - Dark cat1
+  - Fork apprentice1
+  - Fork apprentice2
+  - Fork apprentice3
+  - Hungry0
+  - Hungry1
+  - Hungry2
+  - Lightning Cat1
+  - Lightning Cat2
+  - Ruifa1
+  - Thunderstorm Cat Guard Surge
+  - Thunderstorm cat1 A
+  - Thunderstorm cat2 A
+  - Water breath cat1 A
+  - Water breath cat2 A
+  - Cat Bonze A
+  - Cat apprentice A
+  - Iron Wall Guard1
+  - Championship1
+  - Championship2
+  - Great Master mirror1 A
+  - Great Master mirror2 A
+  - Cat soldier A
+  - Cat Mix1
+  - General Cat A
+  - Messenger of order1
+  - Messenger of order2
+  - Cat dad1
+  - Fat Cat A
+  - Cat addict1 A
+  - Cat addict2 A
+  - Flame cat1 A
   textures: []
   animationClips: []
-  animatorControllers: []
-  sprites: []
+  animatorControllers:
+  - Fork apprentice AC
+  - Cat Mom AC
+  - Lightning Cat AC
+  - Water breath cat AC
+  - Cat Bonze AC
+  - Cat apprentice AC
+  - Iron Wall Guard AC
+  - Championship AC
+  - Great Master AC mirror
+  - Hungry AC
+  - Cat soldier AC
+  - Ruifa AC
+  - Cat Mix AC
+  - Connect Master AC
+  - General Cat AC
+  - Cat son AC
+  - Messenger of order AC
+  - Cat dad AC
+  - Fat Cat AC
+  - Cat addict AC
+  - Thunderstorm cat AC
+  - Dark cat AC
+  - Flame cat AC
+  sprites:
+  - Fork apprentice AP_11
+  - Cat Mom_0
+  - Lightning Cat_0
+  - Water breath cat-attack_0
+  - Cat Bonze_16
+  - Cat apprentice-attack_0
+  - Iron Wall Guard AP_0
+  - Championship AP_0
+  - Great Master mirror AP_0
+  - Hungry AP_0
+  - Cat soldier_0
+  - Ruifa AP_0
+  - Cat Mix AP _10
+  - Connect Master AP_15
+  - General Cat_0
+  - Cat son AP_2
+  - Messenger of order AP_0
+  - Cat dad AP_9
+  - Fat Cat_0
+  - Cat addict_9
+  - Thunderstorm cat_0
+  - Dark cat-attack_0
+  - Flame cat-attack_2
   useIncomeCurve: 1
   guideDialogues:
   - avatarSpriteKey: Guide_8
-    text: "今天换我们拆别人的窝。"
-    audioKey:
-  battleGuideDialogues:
-  - avatarSpriteKey: Guide_8
-    text: "先拆黑暗兵营，断四星不败的补兵。"
-    audioKey:
-  - avatarSpriteKey: Guide_8
-    text: "倒计时内拆掉右侧大本营，准时收工。"
-    audioKey:
-  baseGoldPerSecond: 135
-  incomeGrowth: []
+    text: "\u7559\u5FC3\u77FF\u5DE5\u9F20\u540E\u9762\uFF0C\u6709\u77F3\u5934\uFF01"
+    audioKey: DabaDoctor talk1
+  baseGoldPerSecond: 100
+  incomeGrowth:
+  - startTime: 0
+    endTime: 200
+    stepInterval: 20
+    stepAmount: 10
   hasPlayerStartGold: 1
-  playerStartGold: 7600
-  enemyBarracksLevel: 1
-  enemyDarkBarracksLevel: 1
-  enemySentryTowerLevel: 1
+  playerStartGold: 2000
+  enemyBarracksLevel: 3
+  enemyDarkBarracksLevel: 3
+  enemySentryTowerLevel: 3
   enemyDefenseMagicLevel: 1
   enemyAttackMagicLevel: 1
-  enemyBaseDistance: 35
+  enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
     raceId: mouse_race_1
     engineer:
       character: {fileID: 11400000, guid: 21fa41c755eeaed4c96aeec22f423f85, type: 2}
-      spawnDelay: 2
-      engineerLevel: 1
+      spawnDelay: 18
+      engineerLevel: 3
       weaponIndex: 0
-      weaponLevel: 1
+      weaponLevel: 2
       useInnateSpell: 0
       spell1: {fileID: 0}
       spell2: {fileID: 0}
-    startGold: 4600
-    baseGoldPerSecond: 75
-    incomeGrowth: []
-    reserve: 5
-    defenseSpendRatio: 0
-    surplusSeconds: 3
+    startGold: 3000
+    baseGoldPerSecond: 100
+    incomeGrowth:
+    - startTime: 0
+      endTime: 100
+      stepInterval: 10
+      stepAmount: 10
+    reserve: 0
+    defenseSpendRatio: 0.4
+    surplusSeconds: 10
     strategy: 2
-    darkTechAdvanceSeconds: 60
-    threatThreshold: 300
-    defendRadius: 10
-    homeGridPosition: {x: 35, y: 3}
+    darkTechAdvanceSeconds: 0
+    threatThreshold: 500
+    defendRadius: 12
+    homeGridPosition: {x: 60, y: 3}
     buildSlots:
-    - buildingType: 2
-      gridPosition: {x: 24, y: 3}
-    randomizeBuildOrder: 0
-    buildGapRange: {x: 1, y: 2}
-    positionJitter: 0
-    maxBarracks: 0
-    maxDarkBarracks: 1
-    maxSentries: 0
+    - buildingType: 1
+      gridPosition: {x: 58, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 57, y: 3}
+    - buildingType: 1
+      gridPosition: {x: 55, y: 6}
+    - buildingType: 3
+      gridPosition: {x: 52, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 52, y: 2}
+    randomizeBuildOrder: 1
+    buildGapRange: {x: 1.5, y: 5}
+    positionJitter: 1
+    maxBarracks: 3
+    maxDarkBarracks: 2
+    maxSentries: 2
     troopUnlocks:
-    - troop: {fileID: 11400000, guid: 881ab067d3ea4a71813003b32bc16446, type: 2}
+    - troop: {fileID: 11400000, guid: c80465553d454c0ab887a8044cd63821, type: 2}
       unlockTime: 0
+      preferred: 0
+    - troop: {fileID: 11400000, guid: 7a374a17331a45a59ffac658c78ddb0a, type: 2}
+      unlockTime: 35
       preferred: 1
-  trialTroops:
-  - {fileID: 11400000, guid: 0a6cd193cd6c49c0ba305251867c928c, type: 2}
-  - {fileID: 11400000, guid: 1dcc8a68ee6d41c88d3c618294578a0b, type: 2}
-  - {fileID: 11400000, guid: 5ff25f57930146fcb64ccb145840b7d4, type: 2}
-  - {fileID: 11400000, guid: 54c13ad2457044b9a160e3fbf9f26b4e, type: 2}
   globalRules: []
   victoryGoldBars: 30
   victoryDiamonds: 20
   customNormalReward: 1
   normalVictoryGoldBars: 20
   normalVictoryDiamonds: 10
-  attackTimeLimit: 165
+  attackTimeLimit: 0
   bossTimeLimit: 0
-  bossPrefabKey:
+  bossPrefabKey: 
   bossGridPosition: {x: 0, y: 0}
   references:
     version: 2
