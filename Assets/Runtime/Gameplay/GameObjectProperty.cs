@@ -13,14 +13,27 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     public Action OnMove;                                          // 移动时触发，在Move.AIBehaviour中调用
     [Header("对象种类")]
     public GameObjectType objectType;                              // 当前对象是角色还是建筑。
-    public int side = 0;                                           // 阵营编号，相同编号视为友方。
+    [FormerlySerializedAs("side"), SerializeField, InspectorName("Side")] private int teamSide;
+    public int side
+    {
+        get => teamSide;
+        set
+        {
+            if (teamSide == value) return;
+            teamSide = value;
+            if (troopHealth && isActiveAndEnabled) RefreshHeadquartersScale();
+        }
+    }
+
+    private CharacterHealth troopHealth;
+    private float headquartersScale = 1f;
 
     [Header("基础属性")]
     [FormerlySerializedAs("maxHp"), SerializeField] private int baseMaxHp = 100;
     public int maxHp { get => (int)Math.Min(int.MaxValue, (long)MaxHpWithoutAsh + AshHp); set => baseMaxHp = value; }
     internal int BaseMaxHp => baseMaxHp;
     internal int MaxHpWithoutAsh => baseMaxHp <= 0 ? 0 : (int)Math.Clamp(
-        (long)Mathf.Max(1, LevelScale.RoundStat(baseMaxHp * (1f + GiantHealth) * GlobalRuleManager.HealthMultiplier(side)))
+        (long)Mathf.Max(1, LevelScale.RoundStat(baseMaxHp * headquartersScale * (1f + GiantHealth) * GlobalRuleManager.HealthMultiplier(side)))
         + MaxHpTransfer, 1L, int.MaxValue);
     internal long MaxHpTransfer { get; set; }
     public int defense = 10;                                       // 物理防御力。
@@ -29,12 +42,13 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     [Header("攻击属性")]
     public bool isRemoteAtk = false;                               // 是否使用远程攻击。
     [FormerlySerializedAs("atk"), SerializeField] private int baseAtk = 10;
+    internal int BaseAttack => baseAtk;
     public int atk
     {
         get
         {
             int attack = Mathf.Max(0, LevelScale.RoundStat(baseAtk * (1f + ConcentratedAttack)) - LevelScale.RoundStat(baseAtk * DecadentAttack));
-            return LevelScale.RoundStat(attack * GlobalRuleManager.AttackMultiplier(side, objectType));
+            return LevelScale.RoundStat(attack * headquartersScale * GlobalRuleManager.AttackMultiplier(side, objectType));
         }
         set => baseAtk = value;
     }
@@ -52,7 +66,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     [FormerlySerializedAs("magicAtk"), SerializeField] private int baseMagicAtk = 5;
     public int magicAtk
     {
-        get => LevelScale.RoundStat(baseMagicAtk * GlobalRuleManager.AttackMultiplier(side, objectType));
+        get => LevelScale.RoundStat(baseMagicAtk * headquartersScale * GlobalRuleManager.AttackMultiplier(side, objectType));
         set => baseMagicAtk = value;
     }
     public float repel = 1;                                        // 攻击命中时施加的击退强度。
@@ -154,7 +168,33 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     private void OnEnable()
     {
         SpawnVersion++;
+        if (troopHealth)
+        {
+            headquartersScale = BattleHeadquarters.TroopMultiplier(BattleHeadquarters.Tier(side));
+            BattleHeadquarters.Changed += OnHeadquartersChanged;
+        }
         ResetRuntimeState();
+    }
+
+    private void OnDisable()
+    {
+        if (troopHealth) BattleHeadquarters.Changed -= OnHeadquartersChanged;
+    }
+
+    private void OnHeadquartersChanged(int changedSide)
+    {
+        if (changedSide == side || changedSide == 0) RefreshHeadquartersScale();
+    }
+
+    private void RefreshHeadquartersScale()
+    {
+        float next = BattleHeadquarters.TroopMultiplier(BattleHeadquarters.Tier(side));
+        if (next == headquartersScale) return;
+        int previousMax = maxHp;
+        headquartersScale = next;
+        if (previousMax <= 0 || currentHp <= 0) return;
+        int hp = Mathf.Clamp(LevelScale.RoundStat((float)((double)currentHp / previousMax * maxHp)), 1, maxHp);
+        troopHealth.SetHpKeepDeadState(hp);
     }
 
     internal int SpawnVersion { get; private set; }
@@ -168,6 +208,8 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     private void Awake()
     {
         battleBody = GetComponent<Rigidbody2D>();
+        if (TryGetComponent<CharacterBase>(out _) && !TryGetComponent<EngineerController>(out _))
+            troopHealth = GetComponent<CharacterHealth>();
         CaptureLevelBase();
     }
     #endregion

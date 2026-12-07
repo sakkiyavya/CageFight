@@ -16,7 +16,7 @@ MonoBehaviour:
   rivetPrefab: {fileID: 2680680819129024241, guid: 69790369f55e4224b233e9ccc7dcbe3f, type: 3}
   rivetBodyTexture: {fileID: 2800000, guid: 8510462ec41846f3922bdaaf36bb5e60, type: 3}
   starterCannon:
-    baseDamage: 6
+    baseDamage: 30
     bodyTexture: {fileID: 2800000, guid: 7b380993f84f45d988a7fcbc348a8415, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: cb20fb439c7277205cfe6e26072774ec, type: 3}
@@ -35,12 +35,13 @@ MonoBehaviour:
     barrelTexture: {fileID: 2800000, guid: 9d6f4a2e18b5465c9cc56fd62a450cfe, type: 3}
     flashTexture: {fileID: 2800000, guid: 68fcb3e63f944960825bc04958dd283a, type: 3}
     roundPrefab: {fileID: 7273340135851707533, guid: ca2aa858a93943439106df70a88c04a3, type: 3}
-    cooldown: 1.35
+    cooldown: 1
     range: 6.8
     shotSpeed: 16
-    damageMultiplier: 1.5
+    damageMultiplier: 1
   furnaceMask:
-    baseDamage: 32
+    bonusDamagePerAbsorption: 10
+    baseDamage: 70
     bodyTexture: {fileID: 2800000, guid: a45c8e4f308b4b868fcdf566b4a1c539, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: 3916a6042fae44059de88918b5470537, type: 3}
@@ -157,7 +158,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 83fffa4c98b34ff3828a285604d2c740, type: 3}
     - {fileID: 8300000, guid: 7164022f256842008d8730112b35c298, type: 3}
   steamRotaryCannon:
-    baseDamage: 7
+    baseDamage: 14
     bodyTexture: {fileID: 2800000, guid: dcdea2bc4f504235a34dd904b6eea29e, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: cb20fb439c7277205cfe6e26072774ec, type: 3}
@@ -185,7 +186,7 @@ MonoBehaviour:
     cooldown: 2
     damageMultiplier: 1
   collapseWinch:
-    baseDamage: 28
+    baseDamage: 80
     bodyTexture: {fileID: 2800000, guid: 6634c2529c42465d9d0f6f9cb53f9952, type: 3}
     projectileTexture: {fileID: 2800000, guid: 797463f41c5e450f8a8103cc5b31acbf, type: 3}
     shotSound: {fileID: 8300000, guid: 1531e318f58f4d058fec64db63343560, type: 3}
@@ -252,7 +253,7 @@ MonoBehaviour:
     cooldown: 2.95
     damageMultiplier: 1
   pneumaticFist:
-    baseDamage: 24
+    baseDamage: 80
     bodyTexture: {fileID: 2800000, guid: 2e08e28a68ae44d999145133590c79ac, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: d3dacbf3da6446749c3c58f521d2b612, type: 3}
@@ -307,11 +308,11 @@ MonoBehaviour:
     dashSpeed: 17
     returnTime: 0.32
     cooldown: 1.85
-    damageMultiplier: 1.5
-    collisionDamageMultiplier: 0.55
+    damageMultiplier: 1
+    collisionDamageMultiplier: 0.375
     minimumLaunchDistance: 1.1
   slagBlunderbuss:
-    baseDamage: 17
+    baseDamage: 70
     bodyTexture: {fileID: 2800000, guid: f0f88b57266f457a9c3d80381e7068d3, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: 2ea43cc4506849bfa7c42d5c88d2c0aa, type: 3}
@@ -369,7 +370,7 @@ MonoBehaviour:
     cooldown: 1.85
     damageMultiplier: 1
   stormOrb:
-    baseDamage: 17
+    baseDamage: 60
     bodyTexture: {fileID: 2800000, guid: 8979fce360624c4983f8207e6bc17547, type: 3}
     projectileTexture: {fileID: 2800000, guid: 914ed9b02f0e4a3aa2e48584fec1d667, type: 3}
     shotSound: {fileID: 8300000, guid: 887a901018f94cc4affc4324ab00aaf1, type: 3}
@@ -416,11 +417,11 @@ MonoBehaviour:
     Speed: 10
     chargeTime: 0.42
     Cooldown: 1.9
-    DamageMultiplier: 1.1
+    DamageMultiplier: 1
     collisionRadius: 0.16
     impactRadius: 1.35
   sword:
-    baseDamage: 16
+    baseDamage: 25
     bodyTexture: {fileID: 2800000, guid: f308b5267258419c977dd38044a58c7a, type: 3}
     projectileTexture: {fileID: 0}
     shotSound: {fileID: 8300000, guid: ba94e3f7150a4a4bb97e2c0850984cc9, type: 3}
@@ -473,14 +474,14 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 2b72101ab866424b9d2aaf404eb210ec, type: 3}
     Range: 5.8
     Cooldown: 1.9
-    DamageMultiplier: 0.75
-    finisherMultiplier: 1.5
+    DamageMultiplier: 1
+    finisherMultiplier: 2
     slashTime: 0.21
     chargeTime: 0.24
     collisionRadius: 0.45
     impactRadius: 1.15
   bell:
-    baseDamage: 10
+    baseDamage: 25
     bodyTexture: {fileID: 2800000, guid: 50e219fa8c8742d497d7f6a25b7422ff, type: 3}
     projectileTexture: {fileID: 2800000, guid: 15e9009146264c578c2fc57f32390894, type: 3}
     shotSound: {fileID: 8300000, guid: 25032f3bbe454384826fe45a7eeda699, type: 3}
@@ -525,7 +526,7 @@ MonoBehaviour:
     Cooldown: 2.6
     DamageMultiplier: 1
   lantern:
-    baseDamage: 20
+    baseDamage: 50
     bodyTexture: {fileID: 2800000, guid: bb027adfd688479fbed7f0b02ee78637, type: 3}
     projectileTexture: {fileID: 2800000, guid: e7e6086b6b3b466794f7bdaf895c6854, type: 3}
     shotSound: {fileID: 8300000, guid: ca854d02eba24413905d1cd0311d01a7, type: 3}
@@ -548,10 +549,10 @@ MonoBehaviour:
     JumpRange: 2.7
     Cooldown: 1.65
     FlightSpeed: 12
-    DamageMultiplier: 0.9
+    DamageMultiplier: 1
     DamageFalloff: 0.2
   fan:
-    baseDamage: 10
+    baseDamage: 30
     bodyTexture: {fileID: 2800000, guid: 565300b18e034f5bb367820958396701, type: 3}
     projectileTexture: {fileID: 2800000, guid: 503b2ed93ba44634aa55d5665e744a87, type: 3}
     shotSound: {fileID: 8300000, guid: 93fb2cece52849bda3d3d79dbdbfd274, type: 3}
@@ -575,4 +576,4 @@ MonoBehaviour:
     Cooldown: 1.65
     AngleStep: 9
     TurnSpeed: 720
-    DamageMultiplier: 0.9
+    DamageMultiplier: 1

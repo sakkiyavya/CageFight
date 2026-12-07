@@ -225,6 +225,7 @@ public class BuildUP : MonoBehaviour
         int oldHp = health ? health.HP : oldMaxHp;
         level++;
         ApplyLevel();
+        PublishHeadquartersTier();
         if (health && prop && prop.maxHp > 0)
         {
             int newHp = Mathf.Clamp(oldHp + prop.maxHp - oldMaxHp, 0, prop.maxHp);
@@ -481,6 +482,13 @@ public class BuildUP : MonoBehaviour
         level = Mathf.Clamp(initialLevel - 1, 0, levels.Length - 1);
         freeNextUpgrade = freeUpgrade;
         ApplyLevel();
+        PublishHeadquartersTier();
+    }
+
+    private void PublishHeadquartersTier()
+    {
+        if (prop && buildingBase && !buildingBase.IsPlacementPreview && TryGetComponent<MainBaseHeroSummoning>(out _))
+            BattleHeadquarters.Advance(prop.side, buildingBase.Level);
     }
 
     void PlayUpgradeSound()

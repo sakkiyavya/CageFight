@@ -102,7 +102,8 @@ public sealed class CageEnvoyFusion : BehaviourBase
                 float first = 0f, last = 0f;
                 foreach (var marker in clip.events)
                 {
-                    if (marker.functionName != nameof(CharacterAI.ShootProjectile)) continue;
+                    if (marker.functionName != nameof(CharacterAI.ShootProjectile) &&
+                        marker.functionName != nameof(TransparentAmbush.StrikeAmbush)) continue;
                     if (count == 0) first = marker.time;
                     last = marker.time;
                     count++;

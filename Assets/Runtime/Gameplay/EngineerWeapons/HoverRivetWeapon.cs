@@ -25,9 +25,9 @@ public sealed class HoverRivetWeapon : MonoBehaviour
     [Min(.02f)] public float scanInterval = .2f;
     [Min(1)] public int burstCount = 3;
     [Min(.02f)] public float shotInterval = .1f;
-    [Min(.05f)] public float burstCooldown = 1;
-    [Min(1)] public float baseDamage = EngineerWeaponEquipment.DefaultBaseDamage;
-    [Min(0)] public float damageMultiplier = .8f;
+    [Min(.05f)] public float burstCooldown = 1.5f;
+    [Min(1)] public float baseDamage = 19f;
+    [Min(0)] public float damageMultiplier = 1f;
     [Min(.1f)] public float projectileSpeed = 16;
     [Min(0)] public float knockback = .15f;
 

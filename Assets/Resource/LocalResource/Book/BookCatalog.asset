@@ -224,13 +224,13 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
+    repelText: 1.5
     quantityText: 3
     scopeText: 2
     timeText: 9
     weightText: 1
     coinText: 30
-    explainText: "\u8131\u62181.5s\u540E\u9690\u8EAB\u3002\u2014\u2014\n.......\u6253\u4F60......."
+    explainText: "\u8131\u6218 1.5 \u79D2\u540E\u9690\u8EAB\u3002\u653B\u51FB\u65F6\u9501\u5B9A\u4E00\u540D\u654C\u4EBA\uFF0C\u8D77\u8DF3\u540E\u6700\u591A\u8FFD\u6251 2.8 \u683C\uFF0C\u843D\u68D2\u91CD\u51FB\u5E76\u51FB\u9000\u76EE\u6807\u3002\u2014\u2014\n.......\u6253\u4F60......."
   - id: Dice hand
     cardKind: 0
     enemyPerformance: 
@@ -2628,7 +2628,7 @@ MonoBehaviour:
     enemyPerformance: 
     theatreCaption: 
     detailText: "\u89C6\u91CE\u8DDD\u79BB  4.8\n\u79FB\u52A8\u901F\u5EA6  4\n\u751F\u547D
-      \u8F83\u9AD8\n\u65BD\u6CD5\u8DDD\u79BB  90%\n\u4E13\u5C5E\u6CD5\u672F  \u9B54\u80FD\u5F15\u529B\u94BB"
+      \u9AD8\n\u65BD\u6CD5\u8DDD\u79BB  90%\n\u4E13\u5C5E\u6CD5\u672F  \u9B54\u80FD\u5F15\u529B\u94BB"
     statusPreview: {fileID: 0}
     displayName: "\u5DF4\u5DF4\u535A\u4F0A"
     categoryId: engineer
@@ -2706,8 +2706,8 @@ MonoBehaviour:
     cardKind: 3
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u89C6\u91CE\u8DDD\u79BB  4.6\n\u79FB\u52A8\u901F\u5EA6  5.1\n\u751F\u547D 
-      \u9AD8\n\u65BD\u6CD5\u8DDD\u79BB  75%\n\u4E13\u5C5E\u6CD5\u672F  \u6CD5\u529B\u65E0\u8FB9"
+    detailText: "\u89C6\u91CE\u8DDD\u79BB  4.6\n\u79FB\u52A8\u901F\u5EA6  5.1\n\u751F\u547D
+      \u8F83\u9AD8\n\u65BD\u6CD5\u8DDD\u79BB  75%\n\u4E13\u5C5E\u6CD5\u672F  \u6CD5\u529B\u65E0\u8FB9"
     statusPreview: {fileID: 0}
     displayName: "\u7F8A\u53EB\u517D"
     categoryId: engineer

@@ -34,6 +34,9 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
     float nextVolley, burstAt, nextTrail;
     bool positioned, volleyActive;
     Damage volleyDamage;
+    int secondShardDamage;
+    readonly Dictionary<(GameObjectProperty target, int spawn), int> volleyHits =
+        new Dictionary<(GameObjectProperty, int), int>();
 
     public static bool HasArt() => Tuning.bodyTexture && Tuning.projectileTexture;
 
@@ -72,6 +75,7 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
     void ResetVolley()
     {
         accents.Clear();
+        volleyHits.Clear();
         positioned = volleyActive = false;
         burstAt = float.NegativeInfinity;
         heading = Vector2.right;
@@ -202,12 +206,14 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
         nextVolley = now + Tuning.Cooldown;
         burstAt = now;
         volleyActive = true;
+        volleyHits.Clear();
         volleyDamage = Damage.DefaultDamage;
         volleyDamage.source = gameObject;
         volleyDamage.side = owner.Side;
         volleyDamage.type = DamageType.magic;
         volleyDamage.repel = Tuning.knockback;
         volleyDamage.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, Tuning.baseDamage, Tuning.DamageMultiplier);
+        secondShardDamage = EngineerWeaponEquipment.AttackDamage(stats.side, Tuning.baseDamage, Tuning.DamageMultiplier * .5f);
         int burstCount = Mathf.Clamp(Tuning.burstCount, 1, shards.Length);
         for (int i = 0; i < burstCount; i++)
         {
@@ -276,7 +282,12 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
         shard.impactUntil = now + ImpactDuration;
         shard.remaining = 0f;
         shard.body.enabled = false;
+        var key = (victim, victim.SpawnVersion);
+        volleyHits.TryGetValue(key, out int previousHits);
+        if (previousHits >= 2) return true;
+        volleyHits[key] = previousHits + 1;
         var damage = volleyDamage;
+        if (previousHits == 1) damage.initialDamage = secondShardDamage;
         damage.target = victim.gameObject;
         damage.collideDir = shard.direction.x < 0f ? -1 : 1;
         accents.strokes.Play(WeaponStroke.Crystal, shard.impactPoint, -shard.direction, .76f, .22f, travel: .24f, turn: 15f);

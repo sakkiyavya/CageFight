@@ -60,7 +60,8 @@ internal sealed class MeleeFeedbackBatch : MonoBehaviour
             lightAdded = heavyAdded = 0;
         }
 
-        bool detailed = style == TroopMeleeFeedback.Style.Shield || style == TroopMeleeFeedback.Style.Fist;
+        bool detailed = style == TroopMeleeFeedback.Style.Shield || style == TroopMeleeFeedback.Style.Fist ||
+            style == TroopMeleeFeedback.Style.Club;
         var mark = new Mark
         {
             style = style, cue = cue, position = position, facing = facing,
@@ -143,6 +144,7 @@ internal sealed class MeleeFeedbackBatch : MonoBehaviour
     {
         TroopMeleeFeedback.Style.Shield => new Color(.48f, .69f, .76f),
         TroopMeleeFeedback.Style.Fist => new Color(.91f, .51f, .25f),
+        TroopMeleeFeedback.Style.Club => new Color(.98f, .60f, .27f),
         TroopMeleeFeedback.Style.Staff => new Color(.89f, .71f, .44f),
         _ => new Color(.76f, .42f, .20f)
     };
@@ -155,6 +157,11 @@ internal sealed class MeleeFeedbackBatch : MonoBehaviour
         Vector2 start, control, end;
         switch (mark.style)
         {
+            case TroopMeleeFeedback.Style.Club:
+                start = new Vector2(-.31f, 1.73f);
+                control = new Vector2(1.84f, 1.72f);
+                end = new Vector2(1.22f, .10f);
+                break;
             case TroopMeleeFeedback.Style.Staff:
                 start = new Vector2(.21f, 1.71f);
                 control = new Vector2(1.51f, 1.51f);

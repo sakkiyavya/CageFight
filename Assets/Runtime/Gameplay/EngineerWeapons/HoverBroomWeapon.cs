@@ -27,9 +27,9 @@ public sealed class HoverBroomWeapon : MonoBehaviour
     [Min(.02f)] public float scanInterval = .2f;
     [Min(1)] public int burstCount = 1;
     [Min(.02f)] public float shotInterval = .1f;
-    [Min(.05f)] public float burstCooldown = 1.2f;
-    [Min(1)] public float baseDamage = EngineerWeaponEquipment.DefaultBaseDamage;
-    [Min(0)] public float damageMultiplier = 1.2f;
+    [Min(.05f)] public float burstCooldown = 1.05f;
+    [Min(1)] public float baseDamage = 30f;
+    [Min(0)] public float damageMultiplier = 1f;
     [Min(.1f)] public float projectileSpeed = 10;
     [Min(0)] public float knockback = .15f;
 

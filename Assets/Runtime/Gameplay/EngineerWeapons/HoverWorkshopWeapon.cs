@@ -24,7 +24,6 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
     const float FanGuardTime = .64f;
     const float GuardMeleePushDistance = 1.55f;
     const int MaskCapacity = 4;
-    const float MaskFireBonusPerAbsorption = .12f;
     const float FireTime = .42f;
     const float DefenseScale = 2f;
     const float FanWallDistance = 1.28f * DefenseScale;
@@ -483,7 +482,7 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
         attackOrigin = transform.position;
         heading = new Vector2(facing, 0f);
         effects.Strokes.Play(WeaponStroke.Ember, MaskMouth(GuardPosition), heading, 1.3f, .30f, StrokeMotion.Sweep, .63f, 48f * facing);
-        CreateDamage(true);
+        CreateDamage(true, mask.baseDamage + mask.bonusDamagePerAbsorption * (absorbed - 1));
         scorchPoint = null;
         scorched = false;
         PlayTake(mask.igniteSounds, edgeAudio, tuning.hitSound, .75f);
@@ -515,7 +514,7 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
             if (forward > reach) { targetsAhead |= !struck.Contains(enemy); continue; }
             if (!struck.Add(enemy)) continue;
             Vector3 point = GroundPoint(enemy, collider);
-            var result = Hit(enemy, receiver, facing, 1f + MaskFireBonusPerAbsorption * (absorbed - 1));
+            var result = Hit(enemy, receiver, facing);
             if (!isActiveAndEnabled) return;
             if (!result.missed && result.finalDamage > 0 && (!scorchPoint.HasValue || (point.x - scorchPoint.Value.x) * facing > 0f))
                 scorchPoint = point;
@@ -529,7 +528,7 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
         }
     }
 
-    void CreateDamage(bool magic)
+    void CreateDamage(bool magic, float? baseDamage = null)
     {
         struck.Clear();
         secondWave.Clear();
@@ -537,7 +536,7 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
         shot.source = gameObject;
         shot.side = owner.Side;
         shot.type = magic ? DamageType.magic : DamageType.normal;
-        shot.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, tuning.baseDamage, tuning.damageMultiplier);
+        shot.initialDamage = EngineerWeaponEquipment.AttackDamage(stats.side, baseDamage ?? tuning.baseDamage, tuning.damageMultiplier);
         shot.repel = tuning.knockback;
         shot.swingAim = new AttackAim();
     }

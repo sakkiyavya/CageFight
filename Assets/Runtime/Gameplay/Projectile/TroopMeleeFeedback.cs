@@ -4,7 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(GameObjectProperty))]
 public sealed class TroopMeleeFeedback : MonoBehaviour
 {
-    public enum Style { Pick, Staff, Shield, Fist }
+    public enum Style { Pick, Staff, Shield, Fist, Club }
 
     [SerializeField] private Style style;
     [SerializeField] private Material material;

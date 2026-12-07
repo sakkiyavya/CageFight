@@ -77,7 +77,7 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
     public Texture2D magicBackpackTexture;
     public HoverRivetWeapon rivetPrefab;
     public Texture2D rivetBodyTexture;
-    public StarterCannon starterCannon = new StarterCannon { baseDamage = 6f, knockback = .20f };
+    public StarterCannon starterCannon = new StarterCannon { baseDamage = 30f, knockback = .20f };
 
     public Texture2D BodyTexture(int index)
     {
@@ -104,10 +104,10 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
     {
         public Texture2D barrelTexture, flashTexture;
         public GameObject roundPrefab;
-        [Min(.01f)] public float cooldown = 1.35f;
+        [Min(.01f)] public float cooldown = 1f;
         [Min(.01f)] public float range = 6.8f;
         [Min(.1f)] public float shotSpeed = 16f;
-        [Min(0)] public float damageMultiplier = 1.5f;
+        [Min(0)] public float damageMultiplier = 1f;
     }
 
     [Serializable]
@@ -273,6 +273,7 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
     [Serializable]
     public sealed class FurnaceMask : Workshop
     {
+        [Min(0f)] public float bonusDamagePerAbsorption = 10f;
         public AudioClip[] braceSounds, repelSounds, swallowSounds, igniteSounds, breathSounds, scorchSounds, embersSounds, settleSounds;
     }
 

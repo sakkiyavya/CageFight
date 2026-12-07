@@ -113,25 +113,39 @@ internal sealed class HoverStarterCannon : MonoBehaviour
     bool AcquireTarget(float now)
     {
         float radiusSquared = tuning.range * tuning.range;
-        if (hurtbox && hurtbox.enabled && target && target.SpawnVersion == targetVersion &&
+        bool valid = hurtbox && hurtbox.enabled && target && target.SpawnVersion == targetVersion &&
             HoverRivetWeapon.IsEnemy(target, owner.Side) &&
-            ((Vector2)(hurtbox.bounds.center - follow)).sqrMagnitude <= radiusSquared)
-            return true;
+            ((Vector2)(hurtbox.bounds.center - follow)).sqrMagnitude <= radiusSquared;
+        if (now < nextScan) return valid;
 
+        nextScan = now + tuning.scanInterval;
+        int power = EngineerWeaponEquipment.AttackDamage(stats.side, tuning.baseDamage, tuning.damageMultiplier);
+        bool hasFinisher = false;
+        float closest = float.PositiveInfinity;
         target = null;
         hurtbox = null;
-        if (now < nextScan) return false;
-        nextScan = now + tuning.scanInterval;
         Physics2D.OverlapCircle(follow, tuning.range, tuning.TargetFilter(), nearby);
         foreach (var candidate in nearby)
         {
             var unit = candidate.GetComponentInParent<GameObjectProperty>();
-            if (!HoverRivetWeapon.IsEnemy(unit, owner.Side) || unit.GetComponent<ICollide>() == null) continue;
+            if (!HoverRivetWeapon.IsEnemy(unit, owner.Side) || !unit.TryGetComponent(out ICollide receiver)) continue;
             Collider2D bounds = unit.GetComponent<BoxCollider2D>();
             if (!bounds || !bounds.enabled) bounds = candidate;
             float distance = ((Vector2)(bounds.bounds.center - follow)).sqrMagnitude;
-            if (distance >= radiusSquared) continue;
-            radiusSquared = distance;
+            if (distance > radiusSquared) continue;
+
+            int hp = receiver switch
+            {
+                BuildingHealth building => building.HP,
+                EngineerController engineer => engineer.CurrentHp,
+                _ => unit.currentHp
+            };
+            bool finisher = hp > 0 && !unit.ActiveShield &&
+                !(receiver is CharacterHealth health && (health.IsReforming || health.EffectReceiver)) &&
+                hp <= DamageComputor.EstimateNormalHit(power, stats, unit);
+            if (hasFinisher && !finisher || finisher == hasFinisher && distance >= closest) continue;
+            hasFinisher = finisher;
+            closest = distance;
             hurtbox = bounds;
             target = unit;
             targetVersion = unit.SpawnVersion;

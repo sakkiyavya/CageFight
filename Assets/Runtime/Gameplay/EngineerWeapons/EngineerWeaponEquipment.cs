@@ -14,7 +14,7 @@ public static class EngineerWeaponEquipment
     public const int CollapseWinchIndex = 10;
     public const string CollapseWinchName = "坍缩绞盘";
     public const int MagicBackpackIndex = 11;
-    public const int MagicBackpackDiscountPercent = 5;
+    public const int MagicBackpackDiscountPercent = 10;
     public const int FurnaceMaskIndex = 14;
     public const int WindFanIndex = 15;
     public const int SteamRotaryCannonIndex = 16;
@@ -26,7 +26,7 @@ public static class EngineerWeaponEquipment
 
     public static string Description(int index) => index switch
     {
-        StarterCannonIndex => "无人机瞄准附近敌人，每次发射一枚炮弹，命中时造成伤害和轻微击退。",
+        StarterCannonIndex => "每秒发射一枚炮弹，优先瞄准一炮可击败的敌人，命中时造成轻微击退。",
         RivetIndex => "锁定附近敌人，短间隔连续发射三枚铆钉。",
         EchoBellIndex => "铃声卷起飞叶，飞向附近敌人。",
         FireflyIndex => "放出萤火，搜寻附近敌人。",
@@ -53,12 +53,15 @@ public static class EngineerWeaponEquipment
     {
         int weaponLevel = side == 1 && UserGlobalInfo.Instance != null
             ? UserGlobalInfo.Instance.EngineerWeaponLevel : TeamCommander.GetForSide(side)?.EngineerWeaponLevel ?? 1;
-        return AttackDamage(baseDamage, multiplier, weaponLevel);
+        return AttackDamage(baseDamage, multiplier, weaponLevel, BattleHeadquarters.Tier(side));
     }
 
-    public static int AttackDamage(float baseDamage, float multiplier, int weaponLevel)
+    public static int AttackDamage(float baseDamage, float multiplier, int weaponLevel) =>
+        AttackDamage(baseDamage, multiplier, weaponLevel, 1);
+
+    public static int AttackDamage(float baseDamage, float multiplier, int weaponLevel, int headquartersTier)
     {
-        float damage = baseDamage * multiplier;
+        float damage = baseDamage * multiplier * BattleHeadquarters.WeaponMultiplier(headquartersTier);
         if (weaponLevel != 1) damage *= 1f + DamageBonusPercent(weaponLevel) / 100f;
         return damage >= int.MaxValue ? int.MaxValue : Mathf.Max(1, Mathf.RoundToInt(damage));
     }

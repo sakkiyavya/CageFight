@@ -27,8 +27,8 @@ public sealed class HoverWrenchWeapon : MonoBehaviour
     [Min(.02f)] public float scanInterval = .2f;
     [Min(1)] public int burstCount = 1;
     [Min(.02f)] public float shotInterval = .1f;
-    [Min(.05f)] public float burstCooldown = .6f;
-    [Min(1)] public float baseDamage = EngineerWeaponEquipment.DefaultBaseDamage;
+    [Min(.05f)] public float burstCooldown = .85f;
+    [Min(1)] public float baseDamage = 40f;
     [Min(0)] public float damageMultiplier = 1f;
     [Min(.1f)] public float projectileSpeed = 9;
     [Min(0)] public float knockback = .15f;

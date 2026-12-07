@@ -295,7 +295,7 @@ public class Hungry : BehaviourBase
         if (!_baseCached)
         {
             _baseMaxHp = _prop.BaseMaxHp;
-            _baseAtk = _prop.atk;
+            _baseAtk = _prop.BaseAttack;
             _baseCached = true;
         }
 

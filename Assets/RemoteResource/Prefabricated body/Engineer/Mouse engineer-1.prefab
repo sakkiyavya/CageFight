@@ -5318,7 +5318,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   moveSpeed: 4.4
-  maxHp: 2000
+  maxHp: 1400
   antiRepel: 3
   cameraViewSize: 5
   castRangeMultiplier: 1
@@ -5439,8 +5439,8 @@ MonoBehaviour:
   burstCount: 1
   shotInterval: 0.1
   burstCooldown: 0.85
-  baseDamage: 18
-  damageMultiplier: 0.8
+  baseDamage: 40
+  damageMultiplier: 1
   projectileSpeed: 9
   knockback: 0.15
 --- !u!114 &3244017590978678342

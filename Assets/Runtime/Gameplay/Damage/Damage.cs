@@ -147,19 +147,32 @@ public static class DamageComputor
             f.finalDamage = Mathf.Max(0, Mathf.RoundToInt(attack * multiplier));
         }
 
+        f.finalDamage = ApplyMitigation(f.finalDamage, targetProp);
+        return f;
+    }
+
+    // Normal-hit estimate for targeting, without rolling RNG or invoking on-hit effects.
+    internal static int EstimateNormalHit(int power, GameObjectProperty source, GameObjectProperty target)
+    {
+        float multiplier = source.damageMultiplier * (1f + source.AngerDamageBonus) * target.damageTakenMultiplier;
+        return ApplyMitigation(Mathf.Max(0, LevelScale.RoundStat(power * multiplier)), target);
+    }
+
+    private static int ApplyMitigation(int damage, GameObjectProperty targetProp)
+    {
         // 目标免伤（护甲 Buff 提供）：在全部乘算修正后直接扣除，最低为 0。
         if (targetProp != null && targetProp.armor > 0)
-            f.finalDamage = Mathf.Max(0, f.finalDamage - targetProp.armor);
+            damage = Mathf.Max(0, damage - targetProp.armor);
 
         // 目标最终伤害减免（勇气 Buff 提供）：在结算最后按比例乘算，最低为 0。
         if (targetProp != null && targetProp.damageReduction > 0f)
-            f.finalDamage = Mathf.Max(0, Mathf.RoundToInt(f.finalDamage * (1f - targetProp.damageReduction)));
+            damage = Mathf.Max(0, Mathf.RoundToInt(damage * (1f - targetProp.damageReduction)));
 
         // 坚毅格挡：目标还有格挡次数时，本次伤害变为 1 点（层消耗与击退免疫由 CharacterHealth 处理）。
         if (targetProp != null && targetProp.blockHits > 0)
-            f.finalDamage = 1;
+            damage = 1;
 
-        return f;
+        return damage;
     }
     #endregion
 }

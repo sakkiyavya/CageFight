@@ -57,6 +57,7 @@ GameObject:
   - component: {fileID: -2565879884675300157}
   - component: {fileID: -8018675625598911181}
   - component: {fileID: -9038941436206921483}
+  - component: {fileID: 5916042770301008135}
   m_Layer: 0
   m_Name: Transparent
   m_TagString: Untagged
@@ -277,6 +278,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Behaviours:
+  - {fileID: 5916042770301008135}
   - {fileID: 8031438739752018319}
   - {fileID: 5709349628209483919}
   - {fileID: 2535978420109911614}
@@ -569,6 +571,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stealthDelay: 1.5
   stealthAlpha: 0.35
+--- !u!114 &5916042770301008135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7263268245366708561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e836aa2eba5949f2917cbc423285ddf9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  leapDistance: 2.8
+  strikeReach: 1.1
+  repelMultiplier: 1.5
+  impactMaterial: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
 --- !u!1001 &649104590446771048
 PrefabInstance:
   m_ObjectHideFlags: 0

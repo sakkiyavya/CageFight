@@ -100,6 +100,7 @@ public static class GlobalRuleManager
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     internal static void EndMatch()
     {
+        BattleHeadquarters.Reset();
         activeRules.Clear();
         activeIds.Clear();
         enemyHealthMultiplier = enemyAttackMultiplier = 1f;
