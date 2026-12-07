@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Mouse engineer's pooled-projectile companion. World offset never flips with the owner.</summary>
-[DefaultExecutionOrder(100), DisallowMultipleComponent, RequireComponent(typeof(EngineerController))]
+/// <summary>Engineer weapon with pooled projectiles. World offset never flips with the owner.</summary>
+[DefaultExecutionOrder(100), DisallowMultipleComponent]
 public sealed class HoverRivetWeapon : MonoBehaviour
 {
     [Header("外观与资源")]
@@ -49,9 +49,9 @@ public sealed class HoverRivetWeapon : MonoBehaviour
 
     void Awake()
     {
-        owner = GetComponent<EngineerController>();
-        stats = GetComponent<GameObjectProperty>();
-        ownerRenderer = GetComponent<SpriteRenderer>();
+        owner = GetComponentInParent<EngineerController>();
+        stats = owner.GetComponent<GameObjectProperty>();
+        ownerRenderer = owner.GetComponent<SpriteRenderer>();
         if (visualRoot) renderers = visualRoot.GetComponentsInChildren<SpriteRenderer>(true);
         if (barrel) barrelRest = barrel.localPosition;
     }
@@ -111,7 +111,7 @@ public sealed class HoverRivetWeapon : MonoBehaviour
         if (Time.deltaTime <= 0f ||
             !EngineerWeaponEquipment.TryArmFirstAttack(ref nextShot, burstCooldown)) return;
 
-        Vector3 desired = transform.position + (Vector3)followOffset;
+        Vector3 desired = owner.transform.position + (Vector3)followOffset;
         desired.y += Mathf.Sin(Time.time * bobFrequency * Mathf.PI * 2) * bobHeight;
         // Compensation keeps the companion stable when the owner squashes or scales negatively.
         Vector3 parentScale = visualRoot.parent ? visualRoot.parent.lossyScale : Vector3.one;

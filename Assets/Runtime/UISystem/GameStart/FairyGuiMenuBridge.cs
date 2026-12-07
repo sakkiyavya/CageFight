@@ -222,7 +222,8 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         description.autoSize = AutoSizeType.Shrink;
         var equip = panel.GetChild("EquipWeapon").asButton;
         ApplyWeaponEquipPlate(equip);
-        int optionCount = EngineerWeaponEquipment.SelectableIndices.Length;
+        var weaponIndices = EngineerWeaponEquipment.SelectableIndices;
+        int optionCount = weaponIndices.Length;
         if (catalog.numChildren < optionCount)
         {
             var first = catalog.GetChildAt(0);
@@ -240,13 +241,12 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         catalog.EnsureBoundsCorrect();
         var options = catalog.GetChildren();
 
-        int SlotIndex(int slot) => EngineerWeaponEquipment.SelectableIndices[slot];
 
         void RefreshSelection()
         {
             for (int i = 0; i < options.Length; i++)
             {
-                int index = SlotIndex(i);
+                int index = weaponIndices[i];
                 SetLoadoutMarker(options[i].asCom, "Focus", index == selected);
                 SetLoadoutMarker(options[i].asCom, "FocusRule", index == selected);
                 SetLoadoutMarker(options[i].asCom, "Equipped", index == user.EquippedEngineerWeaponIndex);
@@ -274,7 +274,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
 
         for (int i = 0; i < Mathf.Min(options.Length, optionCount); i++)
         {
-            int option = SlotIndex(i);
+            int option = weaponIndices[i];
             var button = options[i].asButton;
             button.title = EngineerWeaponEquipment.Names[option];
             if (button.GetChild("Equipped") is GTextField equippedLabel)

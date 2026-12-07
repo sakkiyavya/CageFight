@@ -115,6 +115,9 @@ public sealed class BattleSceneEditorWindow : EditorWindow
         if (EditorGUI.EndChangeCheck())
             size.vector2IntValue = new Vector2Int(Mathf.Max(1, nextSize.x), Mathf.Max(1, nextSize.y));
         EditorGUILayout.PropertyField(serialized.FindProperty("horizontalMargin"), new GUIContent("左右镜头留白（每侧格数）"));
+        string prefix = chapter == 2 ? "chapterTwo" : "chapterOne";
+        EditorGUILayout.PropertyField(serialized.FindProperty(prefix + "Left"), new GUIContent("左侧前景"));
+        EditorGUILayout.PropertyField(serialized.FindProperty(prefix + "Right"), new GUIContent("右侧前景"));
         serialized.ApplyModifiedProperties();
     }
 
@@ -190,6 +193,11 @@ public sealed class BattleSceneEditorWindow : EditorWindow
             Rect ground = Rect.MinMaxRect(grid.xMin - margin, grid.yMin, grid.xMax + margin, grid.yMax);
             if (road) GUI.DrawTexture(ground, road, ScaleMode.StretchToFill);
             EditorGUI.DrawRect(grid, new Color(.06f, .08f, .1f, .27f));
+            Rect preview = Rect.MinMaxRect(canvas.xMin, canvas.yMin, canvas.xMax, grid.yMax);
+            GUI.BeginGroup(preview);
+            DrawForeground(preview.size, false);
+            DrawForeground(preview.size, true);
+            GUI.EndGroup();
             DrawGridLines(grid, size, cellSize);
         }
 
@@ -202,6 +210,20 @@ public sealed class BattleSceneEditorWindow : EditorWindow
             HandleMapInput(grid, size, cellSize);
         }
         GUI.Label(new Rect(canvas.x + 8, canvas.yMax - 23, canvas.width - 16, 20), $"可用网格 {size.x} × {size.y}　｜　左右各留 {settings.HorizontalMargin:0.##} 格镜头空间");
+    }
+
+    private void DrawForeground(Vector2 viewSize, bool right)
+    {
+        Sprite sprite = settings.ForegroundFor(chapter, right);
+        if (!sprite) return;
+        Rect target = BattleForegroundFollow.CornerRect(viewSize, sprite, right);
+        target.y = viewSize.y - target.yMax;
+        var source = UnityEditor.Sprites.SpriteUtility.GetSpriteTexture(sprite, false);
+        if (!source) return;
+        Rect pixels = sprite.rect;
+        var uv = new Rect(pixels.x / source.width, pixels.y / source.height,
+            pixels.width / source.width, pixels.height / source.height);
+        GUI.DrawTextureWithTexCoords(target, source, uv, true);
     }
 
     private static void DrawGridLines(Rect grid, Vector2Int size, float step)

@@ -42,7 +42,7 @@ public sealed class CompanionFeedback : MonoBehaviour
 
     void Awake()
     {
-        strokes = new WeaponStrokePlayer(body.parent, GetComponent<SpriteRenderer>());
+        strokes = new WeaponStrokePlayer(body.parent, GetComponentInParent<SpriteRenderer>());
         bodyRest = body.localPosition;
         partRest = movingPart.localPosition;
         if (dock) { dockRest = dock.localPosition; dockRotation = dock.localRotation; }
@@ -101,7 +101,7 @@ public sealed class CompanionFeedback : MonoBehaviour
             {
                 float strength = Mathf.Max(charge * .55f, catchAge < .16f ? (1 - catchAge / .16f) * .8f : 0);
                 magneticArc.enabled = strength > .02f;
-                var reference = GetComponent<SpriteRenderer>();
+                var reference = GetComponentInParent<SpriteRenderer>();
                 if (reference)
                 {
                     magneticArc.sortingLayerID = reference.sortingLayerID;
@@ -208,7 +208,7 @@ public sealed class CompanionFeedback : MonoBehaviour
     void Emit(Vector3 point, Vector2 direction, int count, float strength)
     {
         if (!accents) return;
-        var source = GetComponent<SpriteRenderer>();
+        var source = GetComponentInParent<SpriteRenderer>();
         var renderer = accents.GetComponent<ParticleSystemRenderer>();
         renderer.sortingLayerID = source.sortingLayerID; renderer.sortingOrder = source.sortingOrder + 15;
         for (int i = 0; i < count; i++)

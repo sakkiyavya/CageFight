@@ -146,7 +146,7 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             center.x = Mathf.Max(center.x, button.x + actorHit.rect.xMax + weapon.actualWidth * .5f + 10f);
         float bob = index < 0 ? 0f : Mathf.Sin(t * 4.8f) * 4f * weapon.scaleY;
         weapon.SetXY(center.x - weapon.actualWidth * .5f, center.y - weapon.actualHeight * .5f + bob);
-        if (EngineerWeaponEquipment.IsUniversal(index))
+        if (EngineerWeaponEquipment.IsUniversal(index) && index != EngineerWeaponEquipment.RivetIndex)
             weaponBody.rotation = (index == EngineerWeaponEquipment.JadeSwordIndex ? -22f : 0f) + Mathf.Sin(t * 4.2f) * 5f;
         if (index == EngineerWeaponEquipment.JadeSwordIndex) UpdateSwordLight(t);
         if (index == EngineerWeaponEquipment.StormOrbIndex) UpdateStormShells(t);

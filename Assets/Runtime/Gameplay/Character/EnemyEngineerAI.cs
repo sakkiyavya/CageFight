@@ -106,7 +106,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
             range = broom.range;
             index = 2;
         }
-        else if (TryGetComponent(out HoverRivetWeapon rivet) && rivet.enabled)
+        else if (GetComponentInChildren<HoverRivetWeapon>() is HoverRivetWeapon rivet && rivet.isActiveAndEnabled)
         {
             range = rivet.range;
             index = 1;

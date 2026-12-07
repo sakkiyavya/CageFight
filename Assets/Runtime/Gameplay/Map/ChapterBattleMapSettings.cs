@@ -8,6 +8,13 @@ public sealed class ChapterBattleMapSettings : ScriptableObject
     [SerializeField] private Vector2Int chapterOne = new Vector2Int(72, 8);
     [SerializeField] private Vector2Int chapterTwo = new Vector2Int(96, 8);
 
+    [SerializeField] private Sprite chapterOneLeft, chapterOneRight;
+    [SerializeField] private Sprite chapterTwoLeft, chapterTwoRight;
+
+    public Sprite ForegroundFor(int chapter, bool right) => chapter == 2
+        ? (right ? chapterTwoRight : chapterTwoLeft)
+        : (right ? chapterOneRight : chapterOneLeft);
+
     [SerializeField, Min(0f)] private float horizontalMargin = 10f;
     public float HorizontalMargin => Mathf.Max(0f, horizontalMargin);
 

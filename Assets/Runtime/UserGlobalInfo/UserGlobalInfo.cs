@@ -93,7 +93,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     public void SetEngineerWeapon(int weaponIndex)
     {
-        if (weaponIndex != 0 && !EngineerWeaponEquipment.IsUniversal(weaponIndex)) return;
+        if (weaponIndex != EngineerWeaponEquipment.StarterCannonIndex && !EngineerWeaponEquipment.IsUniversal(weaponIndex)) return;
         if (EquippedEngineerWeaponIndex == weaponIndex) return;
         Data.engineerWeaponIndex = weaponIndex;
         Data.useEchoBell = false;

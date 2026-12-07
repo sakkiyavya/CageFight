@@ -75,12 +75,15 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
     }
 
     public Texture2D magicBackpackTexture;
+    public HoverRivetWeapon rivetPrefab;
+    public Texture2D rivetBodyTexture;
     public StarterCannon starterCannon = new StarterCannon { baseDamage = 6f, knockback = .20f };
 
     public Texture2D BodyTexture(int index)
     {
         return index switch
         {
+            EngineerWeaponEquipment.RivetIndex => rivetBodyTexture,
             EngineerWeaponEquipment.StarterCannonIndex => starterCannon?.bodyTexture,
             EngineerWeaponEquipment.MagicBackpackIndex => magicBackpackTexture,
             EngineerWeaponEquipment.EchoBellIndex => bell.bodyTexture,

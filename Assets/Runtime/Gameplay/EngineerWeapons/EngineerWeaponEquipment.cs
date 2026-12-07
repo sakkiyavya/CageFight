@@ -3,6 +3,7 @@ using UnityEngine;
 public static class EngineerWeaponEquipment
 {
     public const int StarterCannonIndex = 0;
+    public const int RivetIndex = 1;
     public const int EchoBellIndex = 3;
     public const int FireflyIndex = 4;
     public const int ShardFanIndex = 5;
@@ -26,6 +27,7 @@ public static class EngineerWeaponEquipment
     public static string Description(int index) => index switch
     {
         StarterCannonIndex => "无人机瞄准附近敌人，每次发射一枚炮弹，命中时造成伤害和轻微击退。",
+        RivetIndex => "锁定附近敌人，短间隔连续发射三枚铆钉。",
         EchoBellIndex => "铃声卷起飞叶，飞向附近敌人。",
         FireflyIndex => "放出萤火，搜寻附近敌人。",
         ShardFanIndex => "展开晶扇，扇形发射晶片。",
@@ -61,7 +63,7 @@ public static class EngineerWeaponEquipment
         return damage >= int.MaxValue ? int.MaxValue : Mathf.Max(1, Mathf.RoundToInt(damage));
     }
 
-    public static readonly int[] SelectableIndices = { 0, 3, 4, 5, 6, 7, 8, 9, 10, MagicBackpackIndex, 14, 15, 16 };
+    public static readonly int[] SelectableIndices = { 0, RivetIndex, 3, 4, 5, 6, 7, 8, 9, 10, MagicBackpackIndex, 14, 15, 16 };
 
     public static int MigrateIndex(int index) => index == 12 || index == 13 ? MagicBackpackIndex : index;
 
@@ -71,7 +73,7 @@ public static class EngineerWeaponEquipment
 
     public static int PlayerSpellCost(int cost) => SpellCost(cost, UserGlobalInfo.Instance?.EquippedEngineerWeaponIndex ?? 0);
 
-    public static bool IsUniversal(int index) => index >= EchoBellIndex && index < Names.Length && !string.IsNullOrEmpty(Names[index]);
+    public static bool IsUniversal(int index) => index == RivetIndex || (index >= EchoBellIndex && index < Names.Length && !string.IsNullOrEmpty(Names[index]));
 
     // A weapon can be enabled while the scene is still entering, or when a pooled
     // engineer returns. Start its first cooldown on the first playable frame.
@@ -84,11 +86,11 @@ public static class EngineerWeaponEquipment
         return true;
     }
 
-    // The stage editor uses these indices to identify prefab companions for enemy engineers.
+    // Identifies the companion authored on the engineer prefab.
     public static int StarterIndex(string engineerId) => engineerId switch
     {
         "mouse_engineer_1" => 0,
-        "Bababoyi" => 1,
+        "Bababoyi" => RivetIndex,
         "Broom cat" => 2,
         _ => -1
     };
@@ -164,12 +166,26 @@ public static class EngineerWeaponEquipment
         if (useStarterCannon && !cannon) cannon = engineer.gameObject.AddComponent<HoverStarterCannon>();
         if (cannon) cannon.enabled = useStarterCannon;
 
-        bool useStarter = !useStarterCannon && !useBackpack && !useEchoBell && !useFirefly && !useShardFan &&
+        bool useRivet = weaponIndex == RivetIndex;
+        var nativeRivet = engineer.GetComponent<HoverRivetWeapon>();
+        if (!nativeRivet)
+        {
+            var mounted = engineer.GetComponentInChildren<HoverRivetWeapon>(true);
+            if (!mounted && useRivet)
+            {
+                var prefab = UniversalEngineerWeaponSettings.Current.rivetPrefab;
+                if (prefab) mounted = Object.Instantiate(prefab, engineer.transform, false);
+                else useRivet = false;
+            }
+            if (mounted) mounted.gameObject.SetActive(useRivet);
+        }
+
+        bool useStarter = !useRivet && !useStarterCannon && !useBackpack && !useEchoBell && !useFirefly && !useShardFan &&
             !useJadeSword && !useStormOrb && !useSlagBlunderbuss && !usePneumaticFist && !useCollapseWinch &&
             !useWorkshopWeapon && !useRotary;
 
         if (engineer.TryGetComponent(out HoverWrenchWeapon wrench)) wrench.enabled = useStarter;
-        if (engineer.TryGetComponent(out HoverRivetWeapon rivet)) rivet.enabled = useStarter;
+        if (nativeRivet) nativeRivet.enabled = useRivet || useStarter;
         if (engineer.TryGetComponent(out HoverBroomWeapon broom)) broom.enabled = useStarter;
     }
 }

@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: UniversalEngineerWeaponSettings
   m_EditorClassIdentifier: 
   magicBackpackTexture: {fileID: 2800000, guid: 70e2ac1c1f914f808ede2125975790c5, type: 3}
+  rivetPrefab: {fileID: 2680680819129024241, guid: 69790369f55e4224b233e9ccc7dcbe3f, type: 3}
+  rivetBodyTexture: {fileID: 2800000, guid: 8510462ec41846f3922bdaaf36bb5e60, type: 3}
   starterCannon:
     baseDamage: 6
     bodyTexture: {fileID: 2800000, guid: 7b380993f84f45d988a7fcbc348a8415, type: 3}

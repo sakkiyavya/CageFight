@@ -14,6 +14,7 @@ public sealed class ChapterBattleEnvironment : MonoBehaviour
     private Vector2Int sceneGridSize;
     private Bounds sceneRoadBounds;
     private int appliedChapter;
+    private BattleForegroundFollow foreground;
 
     private void Awake() => Apply(1);
 
@@ -47,6 +48,12 @@ public sealed class ChapterBattleEnvironment : MonoBehaviour
         Sprite backdropSprite = second ? chapterTwoBackdrop : mineBackdrop;
         if (backdrop && backdropSprite && backdrop.sprite != backdropSprite)
             Fit(backdrop, backdropSprite, backdrop.bounds);
+
+        if (road && mapSettings)
+        {
+            if (!foreground) foreground = road.gameObject.AddComponent<BattleForegroundFollow>();
+            foreground.SetArt(mapSettings.ForegroundFor(chapter, false), mapSettings.ForegroundFor(chapter, true));
+        }
 
         if (appliedChapter != chapter)
         {
