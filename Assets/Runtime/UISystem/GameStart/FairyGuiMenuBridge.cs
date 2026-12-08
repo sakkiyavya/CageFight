@@ -210,6 +210,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             return;
         }
 
+        RenameWeaponHeading(panel);
         int selected = user.EquippedEngineerWeaponIndex;
         var catalog = panel.GetChild("Catalog").asCom;
         var scroll = catalog.scrollPane;
@@ -264,7 +265,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
                 }
             }
             Text(panel, "WeaponName", EngineerWeaponEquipment.Names[selected]);
-            Text(panel, "WeaponType", selected == EngineerWeaponEquipment.StarterCannonIndex ? "初始武器" : "通用武器");
+            Text(panel, "WeaponType", EngineerWeaponEquipment.IsStarter(selected) ? "初始武器" : "通用武器");
             description.text = EngineerWeaponEquipment.Description(selected);
             bool equipped = user.EquippedEngineerWeaponIndex == selected;
             equip.title = equipped ? "已装备" : "装备武器";
@@ -309,9 +310,18 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         else
             _view.AddChild(panel);
         RefreshSelection();
-        int selectedSlot = selected == 0 ? 0 : selected - EngineerWeaponEquipment.EchoBellIndex + 1;
-        if (selectedSlot < options.Length) scroll.ScrollToView(options[selectedSlot]);
+        int selectedSlot = Array.IndexOf(weaponIndices, selected);
+        if (selectedSlot >= 0 && selectedSlot < options.Length) scroll.ScrollToView(options[selectedSlot]);
         RefreshScrollbar();
+    }
+
+    static void RenameWeaponHeading(GComponent panel)
+    {
+        foreach (var child in panel.GetChildren())
+        {
+            if (child is GTextField label && label.text == "工程师武器") label.text = "武器";
+            else if (child is GComponent group) RenameWeaponHeading(group);
+        }
     }
 
     void ApplyWeaponEquipPlate(GButton button)

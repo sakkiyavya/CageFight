@@ -34,6 +34,7 @@ internal sealed class StatusEngravings : MonoBehaviour
     StatusMotion motion;
     BlindState blind;
     TransientAshState ash;
+    ArmorState armor;
     readonly float[] brokenAshPhases = new float[8];
     int brokenAshCount;
     float ashBreakEnd;
@@ -112,6 +113,7 @@ internal sealed class StatusEngravings : MonoBehaviour
         var fx = On(p);
         if (mark == Mark.Blind && !fx.blind) fx.blind = p.GetComponent<BlindState>();
         if (mark == Mark.Ash && !fx.ash) fx.ash = p.GetComponent<TransientAshState>();
+        if (mark == Mark.Armor && !fx.armor) fx.armor = p.GetComponent<ArmorState>();
         for (int i = 0; i < fx.sources.Count; i++)
             if (fx.sources[i].buff == source) { fx.Hit(mark); return; }
         fx.sources.Add(new Source { buff = source, mark = mark });
@@ -184,6 +186,7 @@ internal sealed class StatusEngravings : MonoBehaviour
                 if (mark == Mark.Blind && cue.sources == 0) continue;
                 score += 10f;
             }
+            if (cue.sources > 0 && (mark == Mark.Armor || mark == Mark.Guard)) score += 8f;
             if (cue.sources == 0) score -= .5f;
             for (int slot = 0; slot < visible.Length; slot++)
             {
@@ -203,7 +206,10 @@ internal sealed class StatusEngravings : MonoBehaviour
         mesh.SetSorting(body.sortingLayerID, body.sortingOrder+4);
         Bounds b = hitBox && hitBox.enabled ? hitBox.bounds : body.bounds;
         float h = Mathf.Clamp(b.size.y, .3f, 8f);
-        mesh.Begin(ash ? ash.LayerCount * StatusMotion.AshIndicesPerTrail : 0);
+        int armorLayers = armor ? armor.LayerCount : 0;
+        int guardLayers = owner.blockHits;
+        mesh.Begin((ash ? ash.LayerCount * StatusMotion.AshIndicesPerTrail : 0) +
+            armorLayers * StatusMotion.ArmorIndicesPerTrail + Mathf.Max(0, guardLayers - 1) * StatusMotion.GuardIndicesPerSpike);
         if (motion == null) motion = new StatusMotion(mesh);
         float dx=(transform.position.x-lastPosition.x)/Mathf.Max(.1f,h);
         lastPosition=transform.position;
@@ -224,7 +230,12 @@ internal sealed class StatusEngravings : MonoBehaviour
                 motion.DrawAsh(b, h, now, ash, brokenAshPhases, brokenAshCount, ashBreakEnd);
                 continue;
             }
-            motion.Draw(mark, now - cue.hit, now, opacity, b, h, owner.isFacingLeft ? -1f : 1f, lag, contactAge);
+            if (mark == Mark.Armor)
+            {
+                motion.DrawArmor(b, h, now, armorLayers, contactAge);
+                continue;
+            }
+            motion.Draw(mark, now - cue.hit, now, opacity, b, h, owner.isFacingLeft ? -1f : 1f, lag, contactAge, guardLayers);
         }
         mesh.Submit();
     }

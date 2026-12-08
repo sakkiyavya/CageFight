@@ -400,8 +400,9 @@ MonoBehaviour:
   slots:
   - attackName: C
     cooldown: 10
-    damagePercent: 10
-    damageType: 1
+    damagePercent: 0
+    fixedBaseDamage: 200
+    damageType: 0
     repelBonusPercent: 0
     maxHitTargets: 10
     hpBelowPercent: 65
@@ -414,7 +415,7 @@ MonoBehaviour:
     barragePrefabKey: Bullet-Y-3-2
   - attackName: A
     cooldown: 5
-    damagePercent: 100
+    damagePercent: 50
     damageType: 0
     repelBonusPercent: 0
     maxHitTargets: 6
@@ -428,7 +429,9 @@ MonoBehaviour:
     barragePrefabKey: Bullet-Y-3-1
   - attackName: B
     cooldown: 1.5
-    damagePercent: 50
+    fasterCooldownBelowHpPercent: 50
+    fasterCooldown: 1.15
+    damagePercent: 25
     damageType: 0
     repelBonusPercent: 50
     maxHitTargets: 2

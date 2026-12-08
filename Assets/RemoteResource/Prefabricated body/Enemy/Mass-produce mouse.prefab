@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 4469392214101886567}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1, y: 1, z: 0}
+  m_LocalPosition: {x: 0.7777778, y: 0.9777778, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -167,7 +167,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   objectType: 0
-  side: 0
+  teamSide: 0
   baseMaxHp: 150
   defense: 0
   magicDefense: 0

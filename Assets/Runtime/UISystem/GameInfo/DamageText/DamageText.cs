@@ -141,7 +141,9 @@ public class DamageText : MonoBehaviour
     }
 
     /// <summary>解析 number_0..number_9 贴图；全部缓存就绪后共享缓存，任一缺失返回 null（并一次性告警）。</summary>
-    private static Sprite[] ResolveDigitSprites()
+    internal static void PrewarmDigits() => ResolveDigitSprites(false);
+
+    private static Sprite[] ResolveDigitSprites(bool requestMissing = true)
     {
         if (_digitSprites != null)
             return _digitSprites;
@@ -155,6 +157,7 @@ public class DamageText : MonoBehaviour
             sprites[i] = ResourceManager.Instance.GetSprite("number_" + i);
             if (sprites[i] == null)
             {
+                if (!requestMissing) return null;
                 // 主动补加载（编辑器直取路径同步写入缓存；不依赖任何预载时机），下一次 Init 即命中。
                 ResourceManager.Instance.LoadExtraResourceAsync<Sprite>("number_" + i);
 
@@ -168,7 +171,7 @@ public class DamageText : MonoBehaviour
         }
 
         _digitSprites = sprites;
-        Debug.Log("[DamageText] 数字贴图 number_0..number_9 已就绪，跳字切换为贴图模式。");
+        if (requestMissing) Debug.Log("[DamageText] 数字贴图 number_0..number_9 已就绪，跳字切换为贴图模式。");
         return _digitSprites;
     }
 

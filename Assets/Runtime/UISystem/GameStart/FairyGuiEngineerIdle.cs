@@ -64,7 +64,7 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             weapon.SetSize(isStorm ? 112f + StormHitPaddingX * 2f : 112f,
                 isStorm ? 76f + StormHitPaddingY * 2f : isSword ? 76f + SwordHitPadding * 2f : 76f);
             weaponBody.visible = index >= 0;
-            weaponPart.visible = index == EngineerWeaponEquipment.StarterCannonIndex || index == 1 || index == 2;
+            weaponPart.visible = EngineerWeaponEquipment.IsStarter(index) || index == EngineerWeaponEquipment.RivetIndex;
             if (emptyWeaponEntry != null) emptyWeaponEntry.visible = index < 0;
             foreach (var shell in stormShells) if (shell != null) shell.visible = index == EngineerWeaponEquipment.StormOrbIndex;
             if (swordLight != null) swordLight.visible = index == EngineerWeaponEquipment.JadeSwordIndex;
@@ -131,7 +131,11 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                 case EngineerWeaponEquipment.EchoBellIndex:
                     SetWeaponPart(weaponBody, WeaponIcon(index), 23, 0, 60, 78, 0);
                     break;
-                case 2:
+                case EngineerWeaponEquipment.WrenchIndex:
+                    SetWeaponPart(weaponBody, "MagnetBody", 13, 3, 82, 64, 0);
+                    SetWeaponPart(weaponPart, "ReturningWrench", 68, 27, 35, 36, 90);
+                    break;
+                case EngineerWeaponEquipment.BroomIndex:
                     SetWeaponPart(weaponBody, "BroomBody", 0, 6, 105, 52, 0);
                     SetWeaponPart(weaponPart, "BroomChimes", 35, 40, 44, 30, 0);
                     weaponPart.SetPivot(.5f, .1f);
@@ -150,7 +154,7 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             weaponBody.rotation = (index == EngineerWeaponEquipment.JadeSwordIndex ? -22f : 0f) + Mathf.Sin(t * 4.2f) * 5f;
         if (index == EngineerWeaponEquipment.JadeSwordIndex) UpdateSwordLight(t);
         if (index == EngineerWeaponEquipment.StormOrbIndex) UpdateStormShells(t);
-        if (index == 2) weaponPart.rotation = Mathf.Sin(t * 3f) * 7f;
+        if (index == EngineerWeaponEquipment.BroomIndex) weaponPart.rotation = Mathf.Sin(t * 3f) * 7f;
     }
 
     void UpdateSwordLight(float elapsed)
@@ -250,7 +254,8 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
         {
             case EngineerWeaponEquipment.StarterCannonIndex: attachment = StarterCannonBarrelIcon(); break;
             case 1: attachment = WeaponTexture("RivetBarrel"); break;
-            case 2: attachment = WeaponTexture("BroomChimes"); break;
+            case EngineerWeaponEquipment.BroomIndex: attachment = WeaponTexture("BroomChimes"); break;
+            case EngineerWeaponEquipment.WrenchIndex: attachment = WeaponTexture("ReturningWrench"); break;
             case EngineerWeaponEquipment.StormOrbIndex:
                 var shell = UniversalEngineerWeaponSettings.Current.stormOrb.shellTexture;
                 attachment = shell ? ConfigurableIcon(shell) : null;
@@ -283,7 +288,8 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             {
                 case EngineerWeaponEquipment.StarterCannonIndex: Layer("CannonBarrel", attachment, 53f, 1f, 80f); break;
                 case 1: Layer("RivetBarrel", attachment, 72f, 0f, 108f); break;
-                case 2: Layer("BroomChimes", attachment, 5f, 26f, 46f); break;
+                case EngineerWeaponEquipment.BroomIndex: Layer("BroomChimes", attachment, 5f, 26f, 46f); break;
+                case EngineerWeaponEquipment.WrenchIndex: Layer("ReturningWrench", attachment, 38f, 0f, 67f, 90f); break;
                 case EngineerWeaponEquipment.StormOrbIndex:
                     for (int i = 0; i < UniversalEngineerWeaponSettings.StormOrb.ShellCount; i++)
                     {
@@ -311,8 +317,9 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             var body = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
             return body ? ConfigurableIcon(body) : null;
         }
-        if (!EngineerWeaponEquipment.IsUniversal(index))
-            return WeaponTexture(index == 1 ? "RivetBody" : index == 2 ? "BroomBody" : null);
+        if (index == EngineerWeaponEquipment.WrenchIndex) return WeaponTexture("MagnetBody");
+        if (index == EngineerWeaponEquipment.BroomIndex) return WeaponTexture("BroomBody");
+        if (!EngineerWeaponEquipment.IsUniversal(index)) return null;
         var art = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
         if (!art && index >= EngineerWeaponEquipment.SlagBlunderbussIndex) return null;
         if (!art) return WeaponTexture(index == EngineerWeaponEquipment.EchoBellIndex ? "EchoBell" :

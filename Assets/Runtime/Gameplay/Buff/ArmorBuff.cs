@@ -7,7 +7,7 @@ using UnityEngine;
 /// 免伤在伤害结算（DamageComputor）的乘算修正之后直接扣除，最低为 0。
 /// 数值只跟随“创造者单位等级”（施法者单位自身的等级，通过 GetCreatorLevel 接缝读取；
 /// 等级系统未建成前返回 0，即每层恰好 baseArmor 点免伤），不受局外玩家魔法等级影响。
-/// 拥有护甲期间（任意层数激活）目标图像显示蓝色渐变呼吸光效，与层数无关。
+/// 每层护甲显示一条绕身的蓝色尾迹，层数由状态管理器提供。
 /// 仅新增本脚本即可生效，不改动任何既有脚本。
 /// </summary>
 public class ArmorBuff : BuffBase
@@ -122,7 +122,7 @@ public class ArmorBuff : BuffBase
 
 /// <summary>
 /// 目标身上的护甲层管理器：无限叠加、每层独立到期，总免伤按各层相加后写入目标属性，
-/// 同时驱动目标图像的蓝色渐变呼吸表现（任意层激活即呼吸）。
+/// 同时提供真实层数供绕身尾迹表现读取。
 /// </summary>
 internal class ArmorState : MonoBehaviour
 {
@@ -135,6 +135,7 @@ internal class ArmorState : MonoBehaviour
     }
 
     private readonly List<Layer> layers = new List<Layer>();
+    internal int LayerCount => layers.Count;
 
     private GameObjectProperty prop;
 

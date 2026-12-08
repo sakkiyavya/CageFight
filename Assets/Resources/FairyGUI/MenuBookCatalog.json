@@ -412,7 +412,7 @@
             "timeText": "9",
             "weightText": "1",
             "coinText": "30",
-            "explainText": "受到的所有dbuff转化为“护甲”3s。——\n科技改变生活。"
+            "explainText": "受到减益时，有 50% 概率将其转为一层持续 3 秒的护甲，可叠加。——\n科技改变生活。"
         },
         {
             "id": "Boulder",
@@ -504,7 +504,7 @@
             "timeText": "9",
             "weightText": "1",
             "coinText": "30",
-            "explainText": "具有近战刺伤能力，仅会攻击建筑。"
+            "explainText": "攻城兵种，优先锁定敌方建筑，没有建筑时转攻敌方单位。炮弹贯穿沿途敌人并造成伤害，撞到首座敌方建筑时爆炸，额外造成50%炮弹伤害。车体碰撞造成少量伤害并击退敌方兵种，冷却0.4秒。"
         },
         {
             "id": "Crystallized giant beast",
@@ -826,7 +826,7 @@
             "timeText": "",
             "weightText": "",
             "coinText": "",
-            "explainText": "每秒+1“创伤”（最高5层）。每层增伤35%。——\n禁忌魔法..."
+            "explainText": "常驻1层「虚魇之力」，受到的创伤伤害减半。每秒自叠1层创伤（最多5层），攻击时每层增伤35%。"
         },
         {
             "id": "Water_breath_cat_38",

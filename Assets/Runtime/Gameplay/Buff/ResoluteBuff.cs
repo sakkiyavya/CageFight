@@ -7,8 +7,7 @@ using UnityEngine;
 /// 层默认不被时间消耗（duration 为 0 时永久存在，直到被伤害消耗殆尽）；
 /// 配置 duration &gt; 0 时层也会随时间逐层到期。
 /// 无等级成长、无音效。
-/// 视觉：目标图像重心 y 轴上方 1 格处出现一个棱形透明白色呼吸护盾
-/// （贴图直接使用 UnitVisualFollower 预制体自带图片，不再按资源键解析），每叠加一层按配置比例变大。
+/// 视觉：一层保留普通盾弧；之后每多一层，盾弧外侧增加一个尖刺。
 /// 仅新增本脚本即可生效，不改动任何既有脚本。
 /// </summary>
 public class ResoluteBuff : BuffBase
@@ -96,8 +95,7 @@ public class ResoluteBuff : BuffBase
 
 /// <summary>
 /// 目标身上的坚毅层管理器：层数即剩余格挡次数（写入 prop.blockHits，
-/// 由 CharacterHealth 受伤时消耗），驱动棱形透明白色呼吸护盾视觉，
-/// 护盾缩放随层数累加变大。
+/// 由 CharacterHealth 受伤时消耗），状态特效以剩余次数绘制盾面尖刺。
 /// </summary>
 internal class ResoluteState : MonoBehaviour
 {

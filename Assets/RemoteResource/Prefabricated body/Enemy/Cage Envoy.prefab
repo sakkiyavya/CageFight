@@ -444,8 +444,8 @@ Transform:
   m_LocalScale: {x: 1.65, y: 1.65, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3174000139561287845}
   - {fileID: 531480981613348250}
+  - {fileID: 3174000139561287845}
   - {fileID: 8285447685142178049}
   - {fileID: 8054488783179493272}
   - {fileID: 547949440291470371}
@@ -889,7 +889,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   slots:
   - attackName: Collapse
-    cooldown: 0
+    cooldown: 8
     damagePercent: 0
     damageType: 0
     repelBonusPercent: 0
@@ -898,7 +898,7 @@ MonoBehaviour:
     hpStrictlyBelow: 0
     hpAbovePercent: 0
     requiresFlag: EnvoyCollapseReady
-    allowWithoutTarget: 1
+    allowWithoutTarget: 0
     clearFlagOnFire: 1
     attackDuration: 0
     barragePrefabKey: 
@@ -932,6 +932,7 @@ MonoBehaviour:
     barragePrefabKey: 
   - attackName: Pull
     cooldown: 7.1
+    extraForwardTargetCells: 4
     damagePercent: 0
     damageType: 0
     repelBonusPercent: 0
@@ -1556,11 +1557,11 @@ Transform:
   m_GameObject: {fileID: 1240408870063921826}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 3, z: 0}
-  m_LocalScale: {x: 0.54, y: 0.47, z: 1}
+  m_LocalPosition: {x: -0.6969697, y: 3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 302919684702949688}
+  m_Father: {fileID: 2629836480002228136}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &6092379727972571500
 SpriteRenderer:
@@ -1602,7 +1603,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 495858691
   m_SortingLayer: 3
-  m_SortingOrder: 35
+  m_SortingOrder: 0
   m_Sprite: {fileID: 741059581, guid: 8e8a6431b4c9aa14ebbf9bb2708cf033, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -1640,11 +1641,11 @@ Transform:
   m_GameObject: {fileID: 2182609093758205197}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 3, z: 0}
-  m_LocalScale: {x: 0.54, y: 0.47, z: 1}
+  m_LocalPosition: {x: -1.1363637, y: 3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 302919684702949688}
+  m_Father: {fileID: 2629836480002228136}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &5048212626342478266
 SpriteRenderer:
@@ -1686,7 +1687,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 495858691
   m_SortingLayer: 3
-  m_SortingOrder: 34
+  m_SortingOrder: 0
   m_Sprite: {fileID: -1687411502, guid: 8e8a6431b4c9aa14ebbf9bb2708cf033, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0

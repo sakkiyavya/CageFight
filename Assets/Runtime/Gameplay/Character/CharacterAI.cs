@@ -235,8 +235,35 @@ public class CharacterAI : MonoBehaviour
             return;
         }
 
-        LaunchAttack(atkPrefab, _prop.target, _prop.atk, _prop.repel);
+        if (atkPrefab.TryGetComponent(out FollowerProjectile follower) && follower.ContactMelee)
+        {
+            if (!TryGetFollowerContact(out GameObject target, out Vector3 impact)) return;
+            LaunchAttack(atkPrefab, target, _prop.atk, _prop.repel, borrowedAim: impact, contactStrike: true);
+        }
+        else
+            LaunchAttack(atkPrefab, _prop.target, _prop.atk, _prop.repel);
         _prop.OnAtt?.Invoke();
+    }
+
+    private bool TryGetFollowerContact(out GameObject target, out Vector3 impact)
+    {
+        target = _prop.target;
+        impact = default;
+        if (_prop.isDead || !target || !target.TryGetComponent(out GameObjectProperty enemy) ||
+            !enemy.isActiveAndEnabled || enemy.isDead || enemy.isUntargetable ||
+            TeamRules.IsSameAlliance(_prop.side, enemy.side))
+            return false;
+
+        // Match the ordinary melee start gate and check again at the animation hit frame.
+        RectInt ownCells = CharacterBase.OccupiedCells(_prop);
+        RectInt enemyCells = CharacterBase.OccupiedCells(enemy);
+        bool faceLeft = enemyCells.xMin == ownCells.xMin ? _prop.isFacingLeft : enemyCells.xMin < ownCells.xMin;
+        if (!CharacterBase.AttackCells(ownCells.min, _prop.occupySpace, _prop.atkRange, faceLeft).Overlaps(enemyCells))
+            return false;
+
+        impact = target.TryGetComponent(out Collider2D hitbox) && hitbox.enabled
+            ? hitbox.bounds.center : target.transform.position;
+        return true;
     }
 
     internal GameObject ResolveAttackPrefab() => attackPrefabOverride ? attackPrefabOverride :
@@ -269,6 +296,7 @@ public class CharacterAI : MonoBehaviour
                 ds.target = target;
                 ds.damage.type = DamageType.normal;
                 if (ds is FollowerProjectile follower) follower.BindShooter(_prop);
+                if (ds is ForkApprenticeProjectile forkStrike) forkStrike.BindShooter(_prop);
             }
 
             // 近战类攻击物（无追踪组件、无刚体自驱、非召唤单位）：直接放到目标身上并转向朝敌，

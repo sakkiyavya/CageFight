@@ -9,6 +9,7 @@ using UnityEngine;
 /// 形成“以持续流血换取高增伤”的攻强机制。
 /// 通过 Update 计时自叠创伤、OnAtt 事件接入增伤，仅新增本脚本即可生效。
 /// </summary>
+[RequireComponent(typeof(InnateNightmarePower))]
 public class ForkApprentice : BehaviourBase
 {
     [Header("自叠创伤")]
@@ -42,10 +43,14 @@ public class ForkApprentice : BehaviourBase
         timer = 0f;
         if (_prop != null)
             _prop.OnAtt += HandleAttack;
+        if (_health != null)
+            _health.RegisterDamageModifier(ReduceTraumaDamage);
     }
 
     private void OnDisable()
     {
+        if (_health != null)
+            _health.UnregisterDamageModifier(ReduceTraumaDamage);
         if (_prop != null)
         {
             _prop.OnAtt -= HandleAttack;
@@ -86,6 +91,9 @@ public class ForkApprentice : BehaviourBase
         _health.ApplyBuff(_trauma);
         return false;
     }
+
+    private static int ReduceTraumaDamage(Damage damage) =>
+        damage.isTraumaTick ? Mathf.RoundToInt(damage.finalDamage * 0.5f) : damage.finalDamage;
 
     /// <summary>
     /// 攻击时：按自身当前创伤层数设置增伤（除旧乘新，与其他增伤共存）。

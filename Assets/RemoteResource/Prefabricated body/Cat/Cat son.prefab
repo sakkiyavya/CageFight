@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 4678518131069200873}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1, y: 1, z: 0}
+  m_LocalPosition: {x: 0.8888889, y: 1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -137,6 +137,7 @@ MonoBehaviour:
   audioKey6: 
   audioKey7: 
   audioKey8: 
+  preserveSlotIndices: 0
 --- !u!212 &1876220151257281008
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -368,14 +369,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   objectType: 2
-  side: 1
-  maxHp: 170
+  teamSide: 1
+  baseMaxHp: 170
   defense: 0
   magicDefense: 0
   isRemoteAtk: 0
-  atk: 34
-  atkRate: 1
-  magicAtk: 10
+  baseAtk: 34
+  baseAtkRate: 1
+  baseMagicAtk: 10
   repel: 0.5
   antiRepel: 1
   atkRange: {x: 1, y: 1}
@@ -388,12 +389,12 @@ MonoBehaviour:
   blockHits: 0
   repelTakenMultiplier: 1
   healTakenMultiplier: 1
-  missChance: 0
+  _statusMissChance: 0
   baseMissChance: 0
   barSustainTime: 2
   buildTime: 3
-  moveSpeed: 2.4
-  suckBlood: 0
+  baseMoveSpeed: 2.4
+  baseSuckBlood: 0
   currentHp: 0
   isDead: 0
   isUntargetable: 0
@@ -417,6 +418,7 @@ MonoBehaviour:
   attackMagicLevel: 1
   troopTag: 0
   threatScore: 1
+  giantBracePose: {fileID: 0}
 --- !u!114 &4280194160107035424
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -436,6 +438,7 @@ MonoBehaviour:
   - {fileID: 8597236890020657521}
   - {fileID: 8858818479953690098}
   shootPoint: {fileID: 6539900770608628136}
+  attackPrefabOverride: {fileID: 0}
 --- !u!114 &6668343674119772517
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -448,6 +451,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce0d6604d233cf346a21b17638040c09, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  mirrorAttackRange: 0
 --- !u!114 &5305747841624794882
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -463,6 +467,7 @@ MonoBehaviour:
   HpBarUp: {fileID: 0}
   HpBarBottom: {fileID: 0}
   alwaysShowBar: 0
+  customDeathPresentation: 0
   jellyRepelReference: 1
   jellyMaxFactor: 3
   deathAngularSpeed: 180

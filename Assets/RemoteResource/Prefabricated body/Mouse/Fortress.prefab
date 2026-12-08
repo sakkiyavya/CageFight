@@ -532,7 +532,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   collisionDamagePercent: 0.01
-  collisionInterval: 1
+  collisionInterval: 0.4
+  collisionRepel: 2
 --- !u!1 &5433203752273418549
 GameObject:
   m_ObjectHideFlags: 0
@@ -951,7 +952,7 @@ PrefabInstance:
     m_TransformParent: {fileID: 1421487697307447002}
     m_Modifications:
     - target: {fileID: 7383497471313140455, guid: befdb84e27fced9488bc5fdf6a2acbd2, type: 3}
-      propertyPath: onlyBuildings
+      propertyPath: preferBuildings
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 510794879075809389, guid: befdb84e27fced9488bc5fdf6a2acbd2, type: 3}

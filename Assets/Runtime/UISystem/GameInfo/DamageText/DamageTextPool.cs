@@ -33,16 +33,13 @@ public class DamageTextPool : MonoBehaviour
             return;
         }
 
-        // 预热：经 GameObjectPool 创建并立即归还指定数量的跳字实例。
-        if (damageTextPrefab != null && GameObjectPool.Instance != null)
-        {
-            for (int i = 0; i < initialSize; i++)
-            {
-                GameObject obj = GameObjectPool.Instance.Get(damageTextPrefab);
-                obj.SetActive(false);
-                GameObjectPool.Instance.Release(obj);
-            }
-        }
+    }
+
+    internal void WarmInstances()
+    {
+        var pool = GameObjectPool.Instance;
+        if (pool && damageTextPrefab)
+            pool.WarmIdle(damageTextPrefab, initialSize);
     }
 
     /// <summary>
@@ -51,6 +48,7 @@ public class DamageTextPool : MonoBehaviour
     /// </summary>
     private void Start()
     {
+        WarmInstances();
         if (ResourceManager.Instance != null)
         {
             for (int i = 0; i < 10; i++)

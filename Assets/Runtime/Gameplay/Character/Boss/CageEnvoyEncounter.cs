@@ -11,10 +11,14 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
     internal const string HarvestFlag = "EnvoyHarvestReady";
     internal const string UndertowFlag = "EnvoyUndertowReady";
     private const string BossKey = "Cage Envoy";
-    private const float CollapseWindup = 1.05f;
+    private const float CollapseWindup = 3f;
+    private const float PaintedCollapseWindup = 1.05f;
+    private const float CollapseDamageFactor = .75f;
     private const float RitualDuration = 4f;
     private const float CollapseAftershock = .62f;
     private static readonly Vector2 CollapseRadii = new Vector2(4.1f, 2.35f);
+    private static readonly Vector2 CollapseHitRadii = CollapseRadii * .55f;
+    private static readonly Color CollapseWarning = new Color(1f, .43f, .14f);
     private static readonly Vector2 SummonRadii = new Vector2(4.4f, 2.15f);
     private static readonly int PullSpeed = Animator.StringToHash("PullSpeed");
 
@@ -23,7 +27,7 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
     [SerializeField] private CageEnvoyMothArt _mothArt;
     private CageEnvoyMothPlayer _seal, _cocoon, _portal, _apparition, _wick;
     private float _collapseFacing, _ritualFacing, _wickStart;
-    private bool _wasCasting;
+    private bool _wasCasting, _showHealthBarOnSpawn;
     [SerializeField] private LineRenderer[] _soulTrails;
 
     private readonly HashSet<GameObject> _candidates = new HashSet<GameObject>();
@@ -37,8 +41,6 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
     private BossBlackboard _blackboard;
     private BossAttackBehaviour _attacks;
     private Animator _animator;
-    private SpriteRenderer _hpFill;
-    private SpriteRenderer _hpFrame;
     private CageEnvoyBarrier _wall;
     private CageEnvoyFusion _fusion;
     private CageEnvoyVfx _effects;
@@ -57,8 +59,7 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
         _blackboard = GetComponent<BossBlackboard>();
         _attacks = GetComponent<BossAttackBehaviour>();
         _animator = GetComponent<Animator>();
-        if (_health.HpBarUp) _hpFill = _health.HpBarUp.GetComponent<SpriteRenderer>();
-        if (_health.HpBarBottom) _hpFrame = _health.HpBarBottom.GetComponent<SpriteRenderer>();
+
         var body = GetComponent<SpriteRenderer>();
         Material material = _soulTrails.Length > 0 ? _soulTrails[0].sharedMaterial : body.sharedMaterial;
         _effects = new CageEnvoyVfx(transform, material, body.sortingLayerID, 14);
@@ -86,6 +87,7 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
         _summonFlash = float.NegativeInfinity;
         _enraged = false;
         _wasCasting = false;
+        _showHealthBarOnSpawn = _health.alwaysShowBar;
         _wickStart = float.NegativeInfinity;
         _harvestDone = false;
         _nextHarvestScan = 0f;
@@ -140,7 +142,11 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
     private void LateUpdate()
     {
         if (_unit.isDead) return;
-        PositionHealthBar();
+        if (_showHealthBarOnSpawn)
+        {
+            _showHealthBarOnSpawn = false;
+            _health.SetHpbar();
+        }
         bool casting = _attacks.IsExecutingAttack;
         if (casting && !_wasCasting)
         {
@@ -170,7 +176,9 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
         if (_sealStart >= 0f)
         {
             float age = Time.time - _sealStart;
-            _seal.Show(Clip.Collapse, age, _collapseOrigin, _collapseFacing);
+            float paintAge = age < CollapseWindup ? age * (PaintedCollapseWindup / CollapseWindup) :
+                PaintedCollapseWindup + age - CollapseWindup;
+            _seal.Show(Clip.Collapse, paintAge, _collapseOrigin, _collapseFacing);
             if (age >= CollapseWindup + CollapseAftershock + .25f)
             {
                 _seal.Hide();
@@ -213,10 +221,11 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
         _wall.AdvanceFrom(_unit, start, facing);
     }
 
-    /// <summary>75% 生命阶段只施放一次，先把附近单位收拢，再结算中心爆发。</summary>
+    /// <summary>75% 生命以下，先收拢附近单位并标记落点，三秒后结算爆发。</summary>
     public void BeginCollapse()
     {
-        if (_unit.isDead) return;
+        if (_unit.isDead || _collapseStart >= 0f) return;
+        _blackboard.SetFlag(CollapseFlag, false);
         Vector3 origin = transform.position;
         Vector3 desired = _unit.target ? _unit.target.transform.position : origin + Facing() * 3.3f;
         _collapseOrigin = Vector3.MoveTowards(origin, desired, 6.25f);
@@ -251,7 +260,17 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
                 p = next;
             }
         }
-        if (age >= CollapseWindup + CollapseAftershock) _collapseStart = -1f;
+        if (!_collapseHit)
+            _effects.Orbit(_collapseOrigin, CollapseHitRadii, 0f, 24, CollapseWarning,
+                Mathf.Lerp(.38f, .96f, Mathf.Clamp01(age / CollapseWindup)), .065f);
+        else
+            _effects.Burst(_collapseOrigin, age - CollapseWindup, CollapseAftershock,
+                CollapseHitRadii, CollapseWarning, 16);
+        if (age >= CollapseWindup + CollapseAftershock)
+        {
+            _collapseStart = -1f;
+            _blackboard.SetFlag(CollapseFlag, true);
+        }
     }
 
     private void GatherCollapse(bool hit)
@@ -264,8 +283,8 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
             Vector2 offset = (Vector2)target.transform.position - center;
             if (hit)
             {
-                if ((offset / (CollapseRadii * .38f)).sqrMagnitude <= 1f)
-                    Hit(_unit, target, Mathf.RoundToInt(_unit.atk * 2.20f), DamageType.magic);
+                if ((offset / CollapseHitRadii).sqrMagnitude <= 1f)
+                    Hit(_unit, target, Mathf.Max(1, Mathf.RoundToInt(_unit.atk * CollapseDamageFactor)), DamageType.magic);
             }
             else if ((offset / CollapseRadii).sqrMagnitude <= 1f)
                 TryMove(target, Vector3.MoveTowards(target.transform.position, _collapseOrigin, 3.65f), .70f);
@@ -434,22 +453,6 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
     }
 
     private Vector3 Facing() => _unit.isFacingLeft ? Vector3.left : Vector3.right;
-
-    private void PositionHealthBar()
-    {
-        if (!_hpFill || !_hpFrame) return;
-        if (!_hpFill.gameObject.activeSelf || !_hpFrame.gameObject.activeSelf) _health.SetHpbar();
-        Vector3 center = transform.position + Vector3.up * 4.95f;
-        bool flip = transform.lossyScale.x < 0f;
-        _hpFrame.flipX = flip;
-        _hpFill.flipX = flip;
-        Bounds frame = _hpFrame.sprite.bounds;
-        Bounds fill = _hpFill.sprite.bounds;
-        float frameScale = Mathf.Abs(_hpFrame.transform.lossyScale.x);
-        float fillScale = Mathf.Abs(_hpFill.transform.lossyScale.x);
-        _hpFrame.transform.position = center - Vector3.right * (frame.center.x * frameScale);
-        _hpFill.transform.position = center - Vector3.right * (.5f * fill.size.x * .54f + fill.min.x * fillScale);
-    }
 
     private static void PlaceArt(SpriteRenderer art, Vector3 position, Vector2 worldSize, bool flip, float alpha)
     {

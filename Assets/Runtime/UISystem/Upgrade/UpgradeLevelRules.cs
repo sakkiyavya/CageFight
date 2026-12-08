@@ -63,7 +63,7 @@ public static class UpgradeLevelRules
     internal static void ConfirmWeaponUpgrade(object source, System.Action<bool> completed)
     {
         var info = UserGlobalInfo.Instance;
-        if (info != null) Confirm(source, WorkshopUpgrade.Weapon, info.EngineerWeaponLevel, "工程师武器", completed);
+        if (info != null) Confirm(source, WorkshopUpgrade.Weapon, info.EngineerWeaponLevel, "武器", completed);
     }
 
     private static void Confirm(object source, WorkshopUpgrade item, int level, string name, System.Action<bool> completed)

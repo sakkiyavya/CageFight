@@ -77,6 +77,7 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
         for (int i = 0; i < _impactTimes.Length; i++) _impactTimes[i] = float.NegativeInfinity;
         transform.SetPositionAndRotation(start, Quaternion.identity);
         InterceptFlights(start, start);
+        SweepDeparture();
     }
 
     private void LateUpdate()
@@ -158,6 +159,23 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
         }
     }
 
+    private void SweepDeparture()
+    {
+        // The moving shield starts beyond the boss's feet. Catch units already
+        // overlapping the boss or in either adjacent column at release time.
+        RectInt cells = CharacterBase.OccupiedCells(Owner);
+        cells.xMin--;
+        cells.xMax++;
+        CageEnvoyEncounter.CollectUnits(Owner.side, cells.min, cells.max - Vector2Int.one, _candidates, _engineers);
+        foreach (var candidate in _candidates)
+        {
+            if (!CageEnvoyEncounter.TryGetHostile(Owner.side, candidate, out var victim) ||
+                !cells.Overlaps(CharacterBase.OccupiedCells(victim))) continue;
+            float offset = (victim.transform.position.x - Owner.transform.position.x) * _direction;
+            StrikeUnit(victim, true, true, offset < -.05f ? -_direction : _direction);
+        }
+    }
+
     private void SweepUnits(Vector2 start, Vector2 end)
     {
         Vector2 frontMin = Vector2.Min(start, end);
@@ -168,20 +186,26 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
         {
             if (!CageEnvoyEncounter.TryGetHostile(Owner.side, candidate, out var victim)) continue;
             Vector2 position = victim.transform.position;
-            int spawn = victim.SpawnVersion;
-            if (Inside(position, frontMin, frontMax, DamageHalfSize) &&
-                (!_damaged.TryGetValue(victim, out int damagedSpawn) || damagedSpawn != spawn))
-            {
-                _damaged[victim] = spawn;
-                CageEnvoyEncounter.Hit(Owner, victim, Mathf.Max(1, Mathf.RoundToInt(Owner.atk * .11f)), DamageType.magic);
-            }
-            if (victim.isDead || !Inside(position, frontMin, frontMax, HalfSize) ||
-                (_pushed.TryGetValue(victim, out int pushedSpawn) && pushedSpawn == spawn)) continue;
-            Vector3 destination = victim.transform.position + Vector3.right * (_direction * PushDistance);
-            _pushed[victim] = spawn;
-            MarkImpact(victim.transform.position);
-            CageEnvoyEncounter.TryMove(victim, destination, .33f);
+            StrikeUnit(victim, Inside(position, frontMin, frontMax, DamageHalfSize),
+                Inside(position, frontMin, frontMax, HalfSize), _direction);
         }
+    }
+
+    private void StrikeUnit(GameObjectProperty victim, bool damage, bool push, int direction)
+    {
+        int spawn = victim.SpawnVersion;
+        if (damage && (!_damaged.TryGetValue(victim, out int damagedSpawn) || damagedSpawn != spawn))
+        {
+            _damaged[victim] = spawn;
+            CageEnvoyEncounter.Hit(Owner, victim, Mathf.Max(1, Mathf.RoundToInt(Owner.atk * .11f)), DamageType.magic);
+        }
+        if (!push || !victim || !victim.isActiveAndEnabled || victim.isDead || victim.SpawnVersion != spawn ||
+            (_pushed.TryGetValue(victim, out int pushedSpawn) && pushedSpawn == spawn)) return;
+
+        Vector3 contact = victim.transform.position;
+        _pushed[victim] = spawn;
+        MarkImpact(contact);
+        CageEnvoyEncounter.TryMove(victim, contact + Vector3.right * (direction * PushDistance), .33f);
     }
 
     private static bool Inside(Vector2 position, Vector2 min, Vector2 max, Vector2 radius) =>

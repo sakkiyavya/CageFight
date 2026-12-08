@@ -472,7 +472,7 @@ MonoBehaviour:
     requiresFlag: DarkMageSummon
     allowWithoutTarget: 1
     clearFlagOnFire: 1
-    attackDuration: 10.17
+    attackDuration: 15.17
     barragePrefabKey: 
   - attackName: ClockSeal
     cooldown: 26
@@ -580,7 +580,7 @@ MonoBehaviour:
   _boltKey: Dark Mage Bolt
   _flashSlow: {fileID: 1575529912202756626}
   _clockStop: {fileID: 4899481728706024075}
-  _ritualSeconds: 10
+  _ritualSeconds: 15
   _flashLength: 18
   _flashHalfWidth: 0.56
   _flashDamage: 0.84

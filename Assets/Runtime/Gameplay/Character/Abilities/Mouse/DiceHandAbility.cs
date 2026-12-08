@@ -29,6 +29,9 @@ public class DiceHandAbility : BehaviourBase
     private RageBuff _rage;                  // 运行时创建的狂暴实例。
     private int _lastRoll = 1;               // 上一次骰子点数，用于还原倍率。
 
+    // DamageComputor reads the shooter's live multiplier at impact, not a per-projectile snapshot.
+    internal int CurrentRoll => _lastRoll;
+
     /// <summary>经 CharacterAI 调度初始化：依赖已在 Awake 缓存，此处仅兜底补齐。</summary>
     public override void Init(GameObject self, GameObjectProperty prop, CharacterHealth health)
     {
@@ -47,6 +50,8 @@ public class DiceHandAbility : BehaviourBase
     #region 生命周期与回调
     private void Awake()
     {
+        DiceHandFacePool.Warm();
+        WarmUnitFeedback(gameObject, ResourceManager.Instance);
         _prop = GetComponent<GameObjectProperty>();
         _health = GetComponent<CharacterHealth>();
 
@@ -55,6 +60,34 @@ public class DiceHandAbility : BehaviourBase
         _decadent.duration = decadentDuration;
         _rage = gameObject.AddComponent<RageBuff>();
         _rage.SetDuration(rageDuration);
+    }
+
+    internal const string ProjectileKey = "Bullet-Dice hand";
+    private const string AttackSoundKey = "Dice hand1";
+
+    internal static void WarmBattle(ResourceManager resources)
+    {
+        if (!resources) return;
+        GameObject projectile = resources.GetGameObject(ProjectileKey);
+        if (!projectile) return;
+        DiceHandFacePool.Warm();
+        if (GameObjectPool.Instance) GameObjectPool.Instance.WarmIdle(projectile, 4);
+        WarmUnitFeedback(resources.GetGameObject("Dice hand"), resources);
+    }
+
+    private static void WarmUnitFeedback(GameObject unit, ResourceManager resources)
+    {
+        if (resources) WarmAudioData(resources.GetAudio(AttackSoundKey));
+        if (unit && unit.TryGetComponent(out TabletopAttackFeedback feedback))
+        {
+            WarmAudioData(feedback.releaseSound);
+            WarmAudioData(feedback.impactSound);
+        }
+    }
+
+    internal static void WarmAudioData(AudioClip clip)
+    {
+        if (clip && clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
     }
 
     private void OnEnable()

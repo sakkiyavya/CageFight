@@ -39,6 +39,13 @@ internal sealed class CelBrush
     internal void Chip(Vector2 center, Vector2 right, Vector2 up, Color tint) =>
         Plate(center - right, center + up, center + right, center - up, tint);
 
+    internal void RibbonSegment(Vector2 from, Vector2 to, float fromWidth, float toWidth, Color start, Color end)
+    {
+        start.a *= opacity;
+        end.a *= opacity;
+        mesh.Strip(W(from), W(to), height * fromWidth, height * toWidth, start, end);
+    }
+
     internal void Light(Vector2 p,float radius,Color tint,float alpha)
     {
         tint.a=alpha*opacity;

@@ -218,13 +218,13 @@ MonoBehaviour:
   baseMaxHp: 290
   defense: 0
   magicDefense: 5
-  isRemoteAtk: 1
+  isRemoteAtk: 0
   baseAtk: 48
   atkRate: 1
   magicAtk: 5
   repel: 1
   antiRepel: 1
-  atkRange: {x: 4, y: 2}
+  atkRange: {x: 2, y: 3}
   atkObj: Bullet-Eternal follow
   damageMultiplier: 1
   damageTakenMultiplier: 1

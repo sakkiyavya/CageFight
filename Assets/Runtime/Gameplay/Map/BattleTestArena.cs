@@ -66,6 +66,117 @@ public sealed partial class BattleTestArena : MonoBehaviour
     private bool editingRosterSearch;
 
 
+
+    private const int SpellTestSide = 1;
+    private SpellDefinition[] testSpells = Array.Empty<SpellDefinition>();
+    private SpellDefinition selectedTestSpell;
+    private readonly List<EngineerController> spellTestCasters = new List<EngineerController>();
+    private Coroutine spellLoad;
+    private string spellTestStatus = "选择法术，再点击战场。";
+
+    private void LoadTestSpells()
+    {
+        testSpells = AssetDatabase.FindAssets("t:SpellDefinition", new[] { "Assets" })
+            .Select(guid => AssetDatabase.LoadAssetAtPath<SpellDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
+            .Where(spell => spell && !string.IsNullOrWhiteSpace(spell.CastPrefabKey))
+            .OrderBy(spell => spell.DisplayName, StringComparer.Ordinal)
+            .ThenBy(spell => spell.Id, StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    private void RequestTestSpell(Vector2 screenPoint)
+    {
+        if (!selectedTestSpell || !battleCamera || !grid || preparing || spellLoad != null) return;
+        Vector3 target = battleCamera.ScreenToWorldPoint(new Vector3(screenPoint.x, screenPoint.y, -battleCamera.transform.position.z));
+        target.z = 0f;
+        if (target.x < 0 || target.x >= grid.width || target.y < 0 || target.y >= grid.height)
+        {
+            spellTestStatus = "请点击战场范围内。";
+            return;
+        }
+        spellLoad = StartCoroutine(CastTestSpell(selectedTestSpell, target));
+    }
+
+    private IEnumerator CastTestSpell(SpellDefinition spell, Vector3 target)
+    {
+        spellTestStatus = "正在加载 " + spell.DisplayName;
+        try
+        {
+            var resources = ResourceManager.Instance;
+            yield return resources.PreloadGameObjectWithDependencies(spell.CastPrefabKey);
+            var prefab = resources.GetGameObject(spell.CastPrefabKey);
+            if (!prefab)
+            {
+                spellTestStatus = "法术资源未加载：" + spell.CastPrefabKey;
+                yield break;
+            }
+            if (spell.DeliveryType == SpellDeliveryType.DirectSpawn &&
+                !prefab.TryGetComponent<ISpellWarningSequence>(out _))
+            {
+                yield return resources.PreloadGameObjectWithDependencies("Cast spell");
+                if (!resources.GetGameObject("Cast spell"))
+                {
+                    spellTestStatus = "缺少施法动画资源。";
+                    yield break;
+                }
+            }
+
+            // Keep one invisible source per cast so ongoing effects keep their original origin.
+            bool needsApproach = spell.DragAim && (!prefab.TryGetComponent<GoatProfessorSpell>(out _));
+            Vector3 origin = target;
+            if (needsApproach)
+                origin.x = Mathf.Max(.05f, target.x - Mathf.Min(2f, spell.MaxDistance * .5f));
+            EngineerController caster = CreateTestSpellCaster(origin);
+            bool cast = spell.DragAim ? EngineerSpellCaster.Cast(spell, caster, target) :
+                EngineerSpellCaster.Cast(spell, caster);
+            if (cast) spellTestCasters.Add(caster);
+            else
+            {
+                caster.gameObject.SetActive(false);
+                Destroy(caster.gameObject);
+            }
+            spellTestStatus = cast ? "已施放 " + spell.DisplayName + (paused ? "（恢复后结算）" : "") :
+                "无法施放：请检查目标阵营和落点。";
+        }
+        finally { spellLoad = null; }
+    }
+
+    private EngineerController CreateTestSpellCaster(Vector3 origin)
+    {
+        var host = new GameObject("TEXT 左方法术来源");
+        host.SetActive(false);
+        host.transform.SetParent(transform, false);
+        host.transform.position = origin;
+        host.AddComponent<SpriteRenderer>();
+        host.AddComponent<BoxCollider2D>().enabled = false;
+        var property = host.AddComponent<GameObjectProperty>();
+        property.side = SpellTestSide;
+        var caster = host.AddComponent<EngineerController>();
+        caster.buildingHealParticles = false;
+        caster.buildingHealPercentPerSecond = 0f;
+        caster.buildingHealRadius = 0f;
+        host.SetActive(true);
+        property.isUntargetable = true;
+        return caster;
+    }
+
+    private void ClearTestSpells()
+    {
+        if (spellLoad != null)
+        {
+            StopCoroutine(spellLoad);
+            spellLoad = null;
+        }
+        foreach (var caster in spellTestCasters)
+        {
+            if (!caster) continue;
+            caster.gameObject.SetActive(false);
+            Destroy(caster.gameObject);
+        }
+        spellTestCasters.Clear();
+        spellTestStatus = "选择法术，再点击战场。";
+    }
+
     private void Start()
     {
         previousTimeScale = Time.timeScale;
@@ -84,6 +195,10 @@ public sealed partial class BattleTestArena : MonoBehaviour
         environment.Apply(chapter);
         CenterCamera();
 
+        LoadTestSpells();
+        RefilterSpells();
+        for (int i = 0; i < 10; i++)
+            ResourceManager.Instance.LoadExtraResourceAsync<Sprite>("number_" + i);
         units = LoadUnits();
         BuildLibrary();
         if (units.Length == 0)
@@ -346,6 +461,27 @@ public sealed partial class BattleTestArena : MonoBehaviour
             }
 
             ClearRound();
+            int messengers = leftPlan.Concat(rightPlan).Count(p => p.Prefab.GetComponent<MessengerOfOrder>());
+            if (messengers > 0)
+            {
+                // Both ward prefab keys were loaded as dependencies of the selected unit.
+                MessengerOfOrder.WarmDefaultFields(resources, Mathf.Clamp(messengers * 3 + 1, 4, 24));
+            }
+
+            bool hasDiceHand = resources.GetGameObject(DiceHandAbility.ProjectileKey) &&
+                leftPlan.Concat(rightPlan).Any(p => p.Prefab.GetComponent<DiceHandAbility>());
+            if (hasDiceHand) DiceHandAbility.WarmBattle(resources);
+            if (messengers > 0 || hasDiceHand)
+            {
+                for (int digit = 0; digit < 10; digit++)
+                {
+                    string key = "number_" + digit;
+                    if (!resources.GetSprite(key)) yield return resources.LoadRegisteredSprite(key);
+                }
+                DamageText.PrewarmDigits();
+                if (DamageTextPool.Instance) DamageTextPool.Instance.WarmInstances();
+            }
+
             Spawn(left, leftPlan, 1);
             Spawn(right, rightPlan, 2);
             paused = false;
@@ -413,6 +549,7 @@ public sealed partial class BattleTestArena : MonoBehaviour
 
     private void ClearRound()
     {
+        ClearTestSpells();
         if (GameObjectPool.Instance) GameObjectPool.Instance.ReleaseAllActive();
         left.AliveCandidates.Clear();
         right.AliveCandidates.Clear();

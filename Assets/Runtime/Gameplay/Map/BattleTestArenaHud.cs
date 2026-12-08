@@ -114,7 +114,8 @@ public sealed partial class BattleTestArena
             }
             DrawDock(w, h);
             if (showViewOptions && battleCamera) DrawViewOptions();
-            editingRosterSearch = controlsVisible && GUI.GetNameOfFocusedControl() == "ArenaSearch";
+            string focused = GUI.GetNameOfFocusedControl();
+            editingRosterSearch = controlsVisible && (focused == "ArenaSearch" || focused == "ArenaSpellSearch");
         }
         finally { GUI.enabled = enabled; GUI.matrix = original; }
     }
@@ -154,6 +155,12 @@ public sealed partial class BattleTestArena
         if (Button(new Rect(309, 13, 114, 32), controlsVisible ? "收起编队" : "展开编队", Slate))
         {
             controlsVisible = !controlsVisible;
+            GUI.FocusControl(null);
+        }
+        if (Button(new Rect(437, 13, 114, 32), spellTab ? "返回兵种库" : "法术测试", spellTab ? Blue : Slate))
+        {
+            spellTab = !spellTab;
+            controlsVisible = true;
             GUI.FocusControl(null);
         }
         Rect perf = new Rect(w - 413, 8, 403, 53);
@@ -221,7 +228,9 @@ public sealed partial class BattleTestArena
         float width = Mathf.Max(151, visible * 86 + 12);
         float x = enemy ? w - width - 10 : 10;
         float y = !enemy && showViewOptions ? 146 : 69;
-        Panel(new Rect(x, y, width, 140), Ink, enemy ? Red : Blue);
+        Rect roster = new Rect(x, y, width, 140);
+        if (enemy) rightRosterRect = roster; else leftRosterRect = roster;
+        Panel(roster, Ink, enemy ? Red : Blue);
         Fill(new Rect(x + 1, y + 1, width - 2, 29), enemy ? Red : Blue);
         string label = enemy ? "右队" : "左队";
         if (team.AliveCandidates.Count > 0) label += " · 存活 " + Alive(team);
@@ -257,6 +266,76 @@ public sealed partial class BattleTestArena
         GUI.enabled = true;
     }
 
+
+    private bool spellTab;
+    private string spellQuery = "";
+    private int spellPage;
+    private SpellDefinition[] spellResults = Array.Empty<SpellDefinition>();
+
+    private void RefilterSpells()
+    {
+        string term = spellQuery.Trim();
+        spellResults = testSpells.Where(spell =>
+            (spell.DisplayName ?? "").IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ||
+            (spell.Id ?? "").IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0).ToArray();
+        spellPage = 0;
+    }
+    private Rect leftRosterRect, rightRosterRect;
+
+    private void DrawSpellLibrary(Rect area)
+    {
+        GUI.Label(new Rect(area.x, area.y, 205, 32), "法术测试 · 左队", heading);
+        GUI.SetNextControlName("ArenaSpellSearch");
+        string next = GUI.TextField(new Rect(area.x + 205, area.y, 190, 31), spellQuery, searchStyle);
+        if (next != spellQuery) { spellQuery = next; RefilterSpells(); }
+        var results = spellResults;
+        int columns = Mathf.Max(1, Mathf.FloorToInt((area.width - 72f) / 130f));
+        int pageSize = columns * 2;
+        int pages = Mathf.Max(1, Mathf.CeilToInt(results.Length / (float)pageSize));
+        spellPage = Mathf.Clamp(spellPage, 0, pages - 1);
+        float width = (area.width - 72f) / columns;
+        for (int i = 0; i < pageSize && spellPage * pageSize + i < results.Length; i++)
+        {
+            var spell = results[spellPage * pageSize + i];
+            Rect slot = new Rect(area.x + i % columns * width, area.y + 39 + i / columns * 33, width - 5, 30);
+            if (Button(slot, string.IsNullOrWhiteSpace(spell.DisplayName) ? spell.Id : spell.DisplayName,
+                    selectedTestSpell == spell ? Blue : Slate))
+            {
+                selectedTestSpell = spell;
+                spellTestStatus = "已选 " + spell.DisplayName + " · 点击战场施放（左队）";
+                GUI.FocusControl(null);
+            }
+        }
+        float px = area.xMax - 67;
+        GUI.Label(new Rect(px, area.y + 36, 67, 25), $"{spellPage + 1} / {pages}", caption);
+        GUI.enabled = spellPage > 0;
+        if (Button(new Rect(px, area.y + 63, 31, 30), "‹", Slate)) spellPage--;
+        GUI.enabled = spellPage + 1 < pages;
+        if (Button(new Rect(px + 35, area.y + 63, 31, 30), "›", Slate)) spellPage++;
+        GUI.enabled = true;
+        string hint = results.Length == 0 ? "没有匹配的法术" : spellTestStatus;
+        GUI.Label(new Rect(area.x, area.y + 110, area.width, 22), hint, small);
+    }
+
+    private void HandleSpellAim(float dockY)
+    {
+        if (!spellTab || !controlsVisible || !selectedTestSpell || preparing || spellLoad != null) return;
+        var input = Event.current;
+        if (input.type == EventType.KeyDown && input.keyCode == KeyCode.Escape)
+        {
+            selectedTestSpell = null;
+            spellTestStatus = "已取消选中。";
+            input.Use();
+            return;
+        }
+        if (input.type != EventType.MouseDown || input.button != 0) return;
+        Vector2 point = input.mousePosition;
+        if (point.y < 66f || point.y >= dockY || leftRosterRect.Contains(point) || rightRosterRect.Contains(point) ||
+            (showViewOptions && new Rect(10, 53, 420, 88).Contains(point))) return;
+        RequestTestSpell(Input.mousePosition);
+        input.Use();
+    }
+
     private void DrawDock(float w, float h)
     {
         float height = controlsVisible ? Mathf.Clamp(h * .32f, 177, 215) : 52;
@@ -264,6 +343,11 @@ public sealed partial class BattleTestArena
         Panel(new Rect(6, y, w - 12, height), Ink, Border);
         float actionX = w - 181;
         if (!controlsVisible) actionX = w - 425;
+        else if (spellTab)
+        {
+            DrawSpellLibrary(new Rect(18, y + 7, actionX - 32, height - 14));
+            Fill(new Rect(actionX - 6, y + 8, 1, height - 16), Border);
+        }
         else
         {
             GUI.Label(new Rect(18, y + 5, 82, 36), "兵种库", heading);
@@ -283,6 +367,7 @@ public sealed partial class BattleTestArena
             Fill(new Rect(actionX - 6, y + 8, 1, height - 16), Border);
         }
         DrawActions(actionX, y, height, controlsVisible);
+        HandleSpellAim(y);
     }
 
     private void UnitName(Rect rect, Unit unit)

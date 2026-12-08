@@ -57,6 +57,7 @@ GameObject:
   - component: {fileID: -306475536045062548}
   - component: {fileID: -5471661539227956369}
   - component: {fileID: -910000000000000402}
+  - component: {fileID: -910000000000000403}
   m_Layer: 0
   m_Name: Fork apprentice
   m_TagString: Untagged
@@ -572,6 +573,23 @@ MonoBehaviour:
   traumaDuration: 5
   maxTraumaLayers: 5
   damagePerLayer: 0.35
+--- !u!114 &-910000000000000403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6843808784318265901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31850f4a6c7f4077a74fccd9131cec5e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  buffApplyTime: 0
+  baseSuck: 0.03
+  levelSuck: 0.003
+  duration: 10
+  startingLayers: 1
 --- !u!1001 &4481158841398645630
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -84,7 +84,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
     {
         get
         {
-            if (EngineerWeaponEquipment.IsUniversal(Data.engineerWeaponIndex))
+            if (EngineerWeaponEquipment.IsUniversal(Data.engineerWeaponIndex) ||
+                Data.engineerWeaponIndex == EngineerWeaponEquipment.WrenchIndex || Data.engineerWeaponIndex == EngineerWeaponEquipment.BroomIndex)
                 return Data.engineerWeaponIndex;
             return Data.useEchoBell
                 ? EngineerWeaponEquipment.EchoBellIndex : 0;
@@ -93,7 +94,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     public void SetEngineerWeapon(int weaponIndex)
     {
-        if (weaponIndex != EngineerWeaponEquipment.StarterCannonIndex && !EngineerWeaponEquipment.IsUniversal(weaponIndex)) return;
+        if (!EngineerWeaponEquipment.IsSelectable(weaponIndex)) return;
         if (EquippedEngineerWeaponIndex == weaponIndex) return;
         Data.engineerWeaponIndex = weaponIndex;
         Data.useEchoBell = false;

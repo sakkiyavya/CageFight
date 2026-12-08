@@ -76,6 +76,8 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
 
     public Texture2D magicBackpackTexture;
     public HoverRivetWeapon rivetPrefab;
+    public HoverWrenchWeapon wrenchPrefab;
+    public HoverBroomWeapon broomPrefab;
     public Texture2D rivetBodyTexture;
     public StarterCannon starterCannon = new StarterCannon { baseDamage = 30f, knockback = .20f };
 

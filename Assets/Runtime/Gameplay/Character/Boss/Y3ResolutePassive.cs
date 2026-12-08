@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Y-3 每隔一段战斗时间获得一批独立计时的坚毅层。</summary>
+/// <summary>Y-3 血量低于 70% 时才周期获得坚毅；回到 70% 时收起自身的护盾。</summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CharacterHealth), typeof(GameObjectProperty))]
 public sealed class Y3ResolutePassive : MonoBehaviour
@@ -15,7 +15,9 @@ public sealed class Y3ResolutePassive : MonoBehaviour
     private CharacterHealth health;
     private GameObjectProperty prop;
     private ResoluteBuff source;
+    private const int EnableBelowHpPercent = 70;
     private float nextTick;
+    private bool granting;
 
     private void Awake()
     {
@@ -24,12 +26,29 @@ public sealed class Y3ResolutePassive : MonoBehaviour
         source = gameObject.AddComponent<ResoluteBuff>();
     }
 
-    private void OnEnable() => nextTick = Time.time + Mathf.Max(.05f, interval);
+    private void OnEnable()
+    {
+        granting = false;
+        nextTick = 0f;
+    }
 
     private void Update()
     {
+        bool belowThreshold = !prop.isDead &&
+            (long)prop.currentHp * 100 < (long)prop.maxHp * EnableBelowHpPercent;
+        if (!belowThreshold)
+        {
+            if (granting) StopGranting();
+            return;
+        }
+
         float now = Time.time;
-        if (prop.isDead || now < nextTick) return;
+        if (!granting)
+        {
+            granting = true;
+            nextTick = now;
+        }
+        if (now < nextTick) return;
 
         float period = Mathf.Max(.05f, interval);
         nextTick += (1f + Mathf.Floor((now - nextTick) / period)) * period;
@@ -38,8 +57,11 @@ public sealed class Y3ResolutePassive : MonoBehaviour
             health.ApplyBuff(source);
     }
 
-    private void OnDisable()
+    private void OnDisable() => StopGranting();
+
+    private void StopGranting()
     {
+        granting = false;
         if (source) source.ClearFrom(prop);
     }
 

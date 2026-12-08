@@ -16,7 +16,8 @@ public sealed class DarkMageEncounter : MonoBehaviour
     [SerializeField, ResourceKey(typeof(GameObject))] private string _boltKey = "Dark Mage Bolt";
     [SerializeField] private DarkMageDebuff _flashSlow;
     [SerializeField] private DarkMageDebuff _clockStop;
-    [SerializeField, Min(1)] private float _ritualSeconds = 10f;
+    [SerializeField, Min(1)] private float _ritualSeconds = 15f;
+    private const int CompanionHpPercent = 160;
     [SerializeField, Min(1)] private float _flashLength = 18f;
     [SerializeField, Min(.1f)] private float _flashHalfWidth = .56f;
     [SerializeField, Min(0)] private float _flashDamage = .84f;
@@ -132,7 +133,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         }
     }
 
-    /// <summary>仪式循环的首帧，只启动一次十秒计时。</summary>
+    /// <summary>仪式循环的首帧，只启动一次召唤计时。</summary>
     public void BeginRitual()
     {
         if (!CanAct || _companion || _ritualStart >= 0f) return;
@@ -430,8 +431,10 @@ public sealed class DarkMageEncounter : MonoBehaviour
         _companion = instance.GetComponent<DarkBarrierBeast>();
         _companionHealth = instance.GetComponent<CharacterHealth>();
         _companion.Bind(_owner, this, _effects);
+        int summonMaxHp = (int)System.Math.Min(int.MaxValue, ((long)_owner.maxHp * CompanionHpPercent + 50) / 100);
+        _companionHealth.RestoreFullHpWithSummonSnapshot(summonMaxHp);
+        _companionHealth.SetHpbar();
         if (_visuals) _visuals.Summoned(_companion);
-        _companionHealth.SetPercentHp(1f);
         _companionHealth.Died += OnCompanionDied;
         _wardActive = true;
         _health.SetEffectReceiver(_companionHealth);

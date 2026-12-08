@@ -4,7 +4,7 @@ using UnityEngine;
 [DisallowMultipleComponent, RequireComponent(typeof(CharacterHealth))]
 public sealed class InnateNightmarePower : PhantomNightmareBuff
 {
-    const int StartingLayers = 4;
+    [SerializeField, Min(1)] private int startingLayers = 4;
     CharacterHealth health;
     GameObjectProperty unit;
     bool granted;
@@ -36,7 +36,7 @@ public sealed class InnateNightmarePower : PhantomNightmareBuff
     {
         if (granted || unit.isDead) return;
         granted = true;
-        for (int i = 0; i < StartingLayers; i++) health.ApplyBuff(this);
+        for (int i = 0; i < startingLayers; i++) health.ApplyBuff(this);
     }
 
     internal void HealFromDamage(int damage)

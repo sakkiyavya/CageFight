@@ -21,7 +21,7 @@ internal sealed partial class StatusMotion
     static float Sin(float a)=>Mathf.Sin(a);
     static float Ease(float a)=>a*a*(3-2*a);
     public StatusMotion(SpellVfxMesh m){pen=new CelBrush(m);}
-    public void Draw(Mark m,float pulse,float now,float alpha,Bounds b,float h,float face,float lag,float contact)
+    public void Draw(Mark m,float pulse,float now,float alpha,Bounds b,float h,float face,float lag,float contact,int guardLayers)
     {
         age=pulse;t=now;impact=contact;drag=lag;
         pen.Place(new Vector3(b.center.x,b.min.y,b.center.z),h,face,alpha);
@@ -30,9 +30,8 @@ internal sealed partial class StatusMotion
         case Mark.Rage:Wind();break;
         case Mark.Precision:Focus();break;
         case Mark.Concentration:Spiral(false);break;
-        case Mark.Armor:Metal(false);break;
         case Mark.Courage:Lift(false);break;
-        case Mark.Guard:Metal(true);break;
+        case Mark.Guard:Guard(guardLayers);break;
         case Mark.Heal:Lift(true);break;
         case Mark.Nightmare:Siphon();break;
         case Mark.Force:Push();break;
@@ -100,32 +99,95 @@ internal sealed partial class StatusMotion
             pen.Roll(V(0,.46f),r,ang,phantom?-3.65f:4.3f,.016f+.018f*(1-p),j==0?orchid:violet,Env(p),.86f);
         }
     }
-    void Metal(bool shield)
+    internal const int ArmorIndicesPerTrail = 120;
+    internal const int GuardIndicesPerSpike = 12;
+    static readonly Color OrbitTail = C(0x307dff), OrbitHead = C(0xc6f7ff);
+
+    internal void DrawArmor(Bounds bounds, float height, float now, int layers, float contactAge)
     {
-        float z=Sat(impact/.4f),impactFlash=1-z;
-        if(shield){
-            // Two unequal brush strokes wrap around the impact, sweep through it, then split.
-            float p=Loop(t*.61f);
-            float a=.40f+.56f*impactFlash;
-            Vector2 low=V(-.01f,.045f),high=V(-.035f,1.02f);
-            pen.Stroke(low,V(.55f,.14f),V(.52f,.85f),high,.023f+.032f*impactFlash,iron,a,.46f,.06f,.92f,23);
-            pen.Stroke(low,V(.56f,.15f),V(.51f,.84f),high,.011f+.017f*impactFlash,blue,a,.54f,0,.86f,23);
-            pen.Stroke(low,V(.57f,.16f),V(.50f,.85f),high,.013f,ice,.85f,.75f,Sat(p-.30f),p,15);
-            if(impactFlash>0)pen.Roll(V(.28f,.49f),.08f+.16f*z,-.6f+z*2f,4.6f,.031f*impactFlash,ice,impactFlash,.83f);
-        }else{
-            float p=Loop(t*.78f);
-            pen.Stroke(V(.15f,.28f),V(.32f,.37f),V(.35f,.54f),V(.17f,.69f),.019f,iron,.76f,.33f);
-            pen.Stroke(V(.15f,.28f),V(.32f,.37f),V(.35f,.54f),V(.17f,.69f),.010f,blue,.95f,.42f,Sat(p-.36f),p);
+        if (layers <= 0) return;
+        pen.Place(new Vector3(bounds.center.x, bounds.min.y, bounds.center.z), height, 1f);
+        const int steps = 10;
+        const float turn = Mathf.PI * 2f;
+        float baseRadius = Mathf.Max(.38f, bounds.extents.x / height + .10f);
+        float pitch = turn / layers;
+        float sweep = Mathf.Min(2.12f, pitch * .78f);
+        float flash = Sat(1f - contactAge / .18f);
+        float width = Mathf.Lerp(.021f, .010f, Sat((layers - 3f) / 12f));
+
+        for (int i = 0; i < layers; i++)
+        {
+            float angle = now * 2.45f + i * pitch;
+            // A slight radial stagger keeps the bright heads separated in dense stacks.
+            float band = layers > 4 ? (i % 3) * .032f : 0f;
+            float radius = baseRadius + band;
+            Vector2 last = ArmorOrbitPoint(angle - sweep, radius, band);
+            Color previous = SpellVfxMesh.Alpha(OrbitTail, 0f);
+            float lastWidth = 0f;
+            for (int j = 1; j <= steps; j++)
+            {
+                float u = j / (float)steps;
+                Vector2 point = ArmorOrbitPoint(angle - sweep * (1f - u), radius, band);
+                float glow = u * u;
+                Color tint = SpellVfxMesh.Alpha(Color.Lerp(OrbitTail, OrbitHead, glow), glow * (.86f + .14f * flash));
+                float currentWidth = width * u;
+                pen.RibbonSegment(last, point, lastWidth, currentWidth, previous, tint);
+                last = point;
+                previous = tint;
+                lastWidth = currentWidth;
+            }
+            pen.Light(last, width * 3.2f, OrbitTail, .54f + .36f * flash);
+            pen.Chip(last, V(width * .92f, 0f), V(0f, width * .92f), OrbitHead);
         }
-        if(impactFlash<=0)return;
-        float snap=Sat(1-impact/.15f);
-        pen.Cel(4,V(.25f,.49f),.50f*snap,(shield?.46f:.31f)*snap,-.26f,.15f,impact*22,
-            shield?blue:flame,shield?ice:gold,paper,snap);
-        pen.Light(V(.29f,.52f),.22f*snap,shield?blue:gold,.53f*snap);
-        Vector2 center=V(.28f,.51f);pen.Flash(center,.31f*impactFlash,-.72f,shield?turq:gold,paper,impactFlash);
-        for(int i=0;i<8;i++){
-            Vector2 dir=D((R(i+3)-.45f)*3.1f),at=center+dir*(.05f+z*(.15f+.34f*R(i)))+V(0,-.17f*z*z);
-            pen.Dart(at,dir*(.035f+.12f*impactFlash),.016f,.012f*impactFlash,shield?ice:gold,impactFlash);
+    }
+
+    static Vector2 ArmorOrbitPoint(float angle, float radius, float band) =>
+        V(radius * Mathf.Cos(angle), .50f + (.33f + band * .58f) * Sin(angle));
+
+    void Guard(int layers)
+    {
+        float z = Sat(impact / .4f), impactFlash = 1 - z;
+        float p = Loop(t * .61f);
+        float a = .40f + .56f * impactFlash;
+        Vector2 low = V(-.01f, .045f), high = V(-.035f, 1.02f);
+        Vector2 knee = V(.55f, .14f), shoulder = V(.52f, .85f);
+        pen.Stroke(low,knee,shoulder,high,.023f+.032f*impactFlash,iron,a,.46f,.06f,.92f,23);
+        pen.Stroke(low,V(.56f,.15f),V(.51f,.84f),high,.011f+.017f*impactFlash,blue,a,.54f,0,.86f,23);
+        pen.Stroke(low,V(.57f,.16f),V(.50f,.85f),high,.013f,ice,.85f,.75f,Sat(p-.30f),p,15);
+        DrawGuardSpikes(low, knee, shoulder, high, Mathf.Max(0, layers - 1), impactFlash);
+
+        if (impactFlash <= 0f) return;
+        pen.Roll(V(.28f,.49f),.08f+.16f*z,-.6f+z*2f,4.6f,.031f*impactFlash,ice,impactFlash,.83f);
+        float snap = Sat(1 - impact / .15f);
+        pen.Cel(4,V(.25f,.49f),.50f*snap,.46f*snap,-.26f,.15f,impact*22,blue,ice,paper,snap);
+        pen.Light(V(.29f,.52f),.22f*snap,blue,.53f*snap);
+        Vector2 center = V(.28f,.51f);
+        pen.Flash(center,.31f*impactFlash,-.72f,turq,paper,impactFlash);
+        for (int i = 0; i < 8; i++)
+        {
+            Vector2 dir = D((R(i+3)-.45f)*3.1f);
+            Vector2 at = center + dir*(.05f+z*(.15f+.34f*R(i))) + V(0,-.17f*z*z);
+            pen.Dart(at,dir*(.035f+.12f*impactFlash),.016f,.012f*impactFlash,ice,impactFlash);
+        }
+    }
+
+    void DrawGuardSpikes(Vector2 a, Vector2 b, Vector2 c, Vector2 d, int count, float flash)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            float u = Mathf.Lerp(.19f, .81f, (i + 1f) / (count + 1f)), v = 1f - u;
+            Vector2 root = v*v*v*a + 3f*v*v*u*b + 3f*v*u*u*c + u*u*u*d;
+            Vector2 tangent = (v*v*(b-a) + 2f*v*u*(c-b) + u*u*(d-c)).normalized;
+            Vector2 outward = V(tangent.y, -tangent.x);
+            float halfBase = Mathf.Min(.060f, .24f / (count + 1f));
+            float length = Mathf.Max(.046f, Mathf.Min(.16f, .58f / (count + 1f)));
+            Vector2 tip = root + outward * length;
+            Vector2 ridge = root + outward * (length * .29f);
+            Vector2 back = root - outward * .013f;
+            Color dark = SpellVfxMesh.Alpha(iron, .87f + .13f * flash);
+            Color light = SpellVfxMesh.Alpha(Color.Lerp(blue, ice, .52f + flash * .35f), .94f);
+            pen.Plate(back - tangent * halfBase, tip, ridge, back, dark);
+            pen.Plate(back, ridge, tip, back + tangent * halfBase, light);
         }
     }
     void Lift(bool heal)

@@ -99,6 +99,7 @@ public class DamageSource : MonoBehaviour
         bool captureHit = CaptureResolvedHit;
         Vector3 contact = damagingHit != null || captureHit ? collision.ClosestPoint(transform.position) : default;
         int previousHp = captureHit && c is CharacterHealth character ? character.HP : 0;
+        bool consumesHit = PrepareImpact(c, ref impactDamage);
         Damage result = c.OnCollide(impactDamage);
         if (damagingHit != null && result.finalDamage > 0 && !result.missed) damagingHit(contact);
         HitConfirmed?.Invoke(collision.ClosestPoint(transform.position));
@@ -108,7 +109,8 @@ public class DamageSource : MonoBehaviour
         if (impact != null)
             impact.OnProjectileDamageTriggered(collision.transform.position);
         // DamageTextPool.Instance.ShowDamage(damage, collision.transform.position + Vector3.up);
-        _remainCollideTime--;
+        if (consumesHit)
+            _remainCollideTime--;
         
         bool lastHit = _remainCollideTime == 0;
         if (captureHit)
@@ -118,6 +120,8 @@ public class DamageSource : MonoBehaviour
     }
 
     protected virtual bool CanHit(ICollide receiver) => true;
+    // A piercing impact may adjust its damage and leave the terminal hit budget untouched.
+    protected virtual bool PrepareImpact(ICollide receiver, ref Damage impact) => true;
     protected virtual bool CaptureResolvedHit => false;
     protected virtual void OnHitResolved(ICollide receiver, Damage result, int previousHp, Vector3 contact, bool lastHit) { }
     protected virtual void FinishHitLimit() => GameObjectPool.Instance.Release(gameObject);

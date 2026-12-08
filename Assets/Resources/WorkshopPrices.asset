@@ -100,22 +100,22 @@ MonoBehaviour:
     - level: 3
       cost: 130
     - level: 4
-      cost: 195
+      cost: 150
     - level: 5
-      cost: 285
+      cost: 180
     - level: 6
-      cost: 405
+      cost: 240
     - level: 7
-      cost: 560
+      cost: 310
     - level: 8
-      cost: 750
+      cost: 400
     tiers:
     - level: 9
-      cost: 800
+      cost: 430
     - level: 15
-      cost: 900
+      cost: 490
     - level: 20
-      cost: 1000
+      cost: 550
   attackMagic:
     baseCost: 100
     overrides:

@@ -424,11 +424,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectType: 2
   side: 1
-  maxHp: 26000
+  maxHp: 8667
   defense: 0
   magicDefense: 0
   isRemoteAtk: 0
-  atk: 700
+  atk: 70
   atkRate: 1
   magicAtk: 0
   repel: 1
@@ -604,7 +604,7 @@ MonoBehaviour:
   attackPunishDuration: 5
   movePunishPrefabKey: move punish
   movePunishDuration: 3
-  moveZoneOffset: {x: 0, y: 1.2, z: 0}
+  zoneGap: 0.25
   punishRadius: 3
   punishTickInterval: 0.3
   coldDuration: 7

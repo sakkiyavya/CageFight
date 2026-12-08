@@ -5,6 +5,7 @@ public class FindEnemy : BehaviourBase
 {
     [SerializeField] private bool excludeBuildings;
     [SerializeField] private bool onlyBuildings;
+    [SerializeField] private bool preferBuildings;
     [SerializeField, Min(.5f)] private float rescanInterval = 2.5f;
 
     private readonly List<GameObjectProperty> engineers = new List<GameObjectProperty>();
@@ -48,8 +49,18 @@ public class FindEnemy : BehaviourBase
         foreach (GameObjectProperty candidate in engineers)
             Consider(prop, position, candidate, ref nearest, ref distance);
 
+        if (preferBuildings && !excludeBuildings)
+        {
+            GameObject mainBase = TeamRules.IsEnemySide(prop.side)
+                ? StageObjectInstantiator.LastFriendlyMainBase
+                : StageGoalTracker.LastEnemyMainBase;
+            if (mainBase && mainBase.TryGetComponent(out GameObjectProperty baseProp))
+                Consider(prop, position, baseProp, ref nearest, ref distance);
+        }
+
         int switchMargin = blockedByEnemy ? 0 : 5;
-        if (nearest && (!hasTarget || distance + switchMargin < DistanceTo(position, current)))
+        if (nearest && (!hasTarget || TargetPriority(nearest) > TargetPriority(current) ||
+            (TargetPriority(nearest) == TargetPriority(current) && distance + switchMargin < DistanceTo(position, current))))
             prop.target = nearest.gameObject;
 
         if (!prop.target)
@@ -74,10 +85,19 @@ public class FindEnemy : BehaviourBase
             return;
 
         int candidateDistance = DistanceTo(position, candidate);
-        if (candidateDistance >= distance) return;
+        if (nearest)
+        {
+            int priority = TargetPriority(candidate);
+            int bestPriority = TargetPriority(nearest);
+            if (priority < bestPriority || (priority == bestPriority && candidateDistance >= distance))
+                return;
+        }
         nearest = candidate;
         distance = candidateDistance;
     }
+
+    private int TargetPriority(GameObjectProperty target) =>
+        preferBuildings && !excludeBuildings && (target.objectType & GameObjectType.Building) != 0 ? 1 : 0;
 
     private bool IsEnemy(GameObjectProperty self, GameObjectProperty other)
     {

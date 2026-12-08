@@ -700,6 +700,10 @@ public class ResourceManager : MonoBehaviour
         }
 
         if (generation != _stageGeneration) yield break;
+        MessengerOfOrder.WarmDefaultFields(this, 4);
+        DiceHandAbility.WarmBattle(this);
+        DamageText.PrewarmDigits();
+        if (DamageTextPool.Instance) DamageTextPool.Instance.WarmInstances();
         CurrentState = ResourceState.LoadComplete;
         Debug.Log("[ResourceManager] 关卡预加载完成！");
         OnLoadComplete?.Invoke();

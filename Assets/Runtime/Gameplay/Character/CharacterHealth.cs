@@ -588,6 +588,18 @@ public class CharacterHealth : MonoBehaviour, ICollide
         ApplyBarVisual();
     }
 
+    /// <summary>召唤瞬间按已结算的最大生命快照出生，避免重复套用阵营等生命倍率。</summary>
+    internal void RestoreFullHpWithSummonSnapshot(int maxHp)
+    {
+        if (!_prop) return;
+
+        maxHp = Mathf.Max(1, maxHp);
+        _prop.MaxHpTransfer = 0;
+        _prop.maxHp = maxHp;
+        _prop.MaxHpTransfer = (long)maxHp - _prop.maxHp;
+        RestoreFullHp();
+    }
+
     internal void TransferMaxHpTo(CharacterHealth recipient, int amount)
     {
         if (!recipient || recipient == this || recipient.IsReforming || recipient._prop.isDead)

@@ -7,7 +7,8 @@ internal sealed class CageEnvoyUndertow
 {
     internal const float Duration = 6f;
     private const float Interval = 2f;
-    private const float Length = 10.5f;
+    private const float Length = 14f;
+    private const float PullDistanceMultiplier = 4f / 3f;
     private const float HalfWidth = 1.05f;
     private const float TravelTime = 1.66f;
     private readonly GameObjectProperty _owner;
@@ -130,7 +131,7 @@ internal sealed class CageEnvoyUndertow
             CageEnvoyEncounter.Hit(_owner, unit, Mathf.Max(1, Mathf.RoundToInt(_owner.atk * .42f)), DamageType.magic);
             Vector3 stop = _owner.transform.position + (Vector3)_axis * 1.35f;
             if (!unit.isDead)
-                CageEnvoyEncounter.TryMove(unit, Vector3.MoveTowards(unit.transform.position, stop, enraged ? 3.25f : 2.75f), .42f);
+                CageEnvoyEncounter.TryMove(unit, Vector3.MoveTowards(unit.transform.position, stop, (enraged ? 3.25f : 2.75f) * PullDistanceMultiplier), .42f);
         }
     }
 }

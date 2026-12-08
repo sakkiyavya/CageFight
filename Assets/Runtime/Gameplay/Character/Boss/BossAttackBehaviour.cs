@@ -20,8 +20,16 @@ public sealed class BossAttackBehaviour : BehaviourBase
         public string attackName = "A";
         [Min(0f), Tooltip("冷却（秒）")]
         public float cooldown = 3f;
+        [Range(0, 100), Tooltip("血量严格低于此百分比才启用加速冷却；0 = 不启用。")]
+        public int fasterCooldownBelowHpPercent;
+        [Min(0f), Tooltip("低血量阶段的冷却秒数。")]
+        public float fasterCooldown;
+        [Min(0), Tooltip("本槽额外允许的前方索敌格数；0 = 沿用首领的普遍索敌范围。")]
+        public int extraForwardTargetCells;
         [Min(0), Tooltip("伤害 = 自身 atk × percent%")]
         public int damagePercent = 100;
+        [Min(0), Tooltip("固定基础伤害；0 = 沿用自身攻击力百分比。")]
+        public int fixedBaseDamage;
         [Tooltip("本槽弹幕使用的伤害类型。")]
         public DamageType damageType;
         [Min(0), Tooltip("相对基础击退的额外百分比；0 = 沿用基础击退")]
@@ -198,11 +206,24 @@ public sealed class BossAttackBehaviour : BehaviourBase
     }
 
     internal static bool InAttackCells(GameObjectProperty owner, GameObjectProperty target)
+        => InAttackCells(owner, target, 0);
+
+    private static bool InAttackCells(GameObjectProperty owner, GameObjectProperty target, int extraForward)
     {
         Vector2Int min = owner.atkRangeMin;
         Vector2Int max = owner.atkRangeMax;
+        if (owner.isFacingLeft) min.x -= extraForward;
+        else max.x += extraForward;
         RectInt cells = CharacterBase.OccupiedCells(target);
         return cells.xMin <= max.x && cells.xMax > min.x && cells.yMin <= max.y && cells.yMax > min.y;
+    }
+
+    private bool CanTarget(AttackSlot slot, bool inRange)
+    {
+        if (inRange || slot.allowWithoutTarget) return true;
+        return slot.extraForwardTargetCells > 0 && _prop.target &&
+            _prop.target.TryGetComponent(out GameObjectProperty target) &&
+            InAttackCells(_prop, target, slot.extraForwardTargetCells);
     }
 
     /// <summary>按优先级选择第一个条件满足的攻击槽；无满足返回 null。</summary>
@@ -213,9 +234,9 @@ public sealed class BossAttackBehaviour : BehaviourBase
 
         foreach (AttackSlot slot in slots)
         {
-            if (slot == null || slot.parameterHash == 0 || (!inRange && !slot.allowWithoutTarget))
+            if (slot == null || slot.parameterHash == 0 || (!CanTarget(slot, inRange)))
                 continue;
-            if (Time.time < slot.lastCastTime + (slot.cooldownOverride ?? slot.cooldown))
+            if (Time.time < slot.lastCastTime + ResolveCooldown(slot, _prop.currentHp, _prop.maxHp))
                 continue;
             if (slot.hpBelowPercent > 0)
             {
@@ -231,6 +252,15 @@ public sealed class BossAttackBehaviour : BehaviourBase
             return slot;
         }
         return null;
+    }
+
+    private static float ResolveCooldown(AttackSlot slot, int hp, int maxHp)
+    {
+        if (slot.cooldownOverride.HasValue) return slot.cooldownOverride.Value;
+        return slot.fasterCooldownBelowHpPercent > 0 &&
+            (long)hp * 100 < (long)maxHp * slot.fasterCooldownBelowHpPercent
+            ? Mathf.Min(slot.cooldown, slot.fasterCooldown)
+            : slot.cooldown;
     }
 
     /// <summary>开始指定槽位的攻击：置位对应动画 Bool、关闭移动参数并记录开火时间。</summary>
@@ -375,7 +405,9 @@ public sealed class BossAttackBehaviour : BehaviourBase
         DamageSource ds = projectile.GetComponent<DamageSource>();
         if (ds != null)
         {
-            ds.damage.initialDamage = Mathf.RoundToInt(_prop.atk * slot.damagePercent / 100f);
+            ds.damage.initialDamage = slot.fixedBaseDamage > 0
+                ? slot.fixedBaseDamage
+                : Mathf.RoundToInt(_prop.atk * slot.damagePercent / 100f);
             ds.damage.source = gameObject;
             ds.damage.side = _prop.side;
             ds.damage.repel = _prop.repel * (1f + slot.repelBonusPercent / 100f);

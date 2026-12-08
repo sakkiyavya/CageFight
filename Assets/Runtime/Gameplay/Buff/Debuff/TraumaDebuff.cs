@@ -253,6 +253,7 @@ internal class TraumaState : MonoBehaviour
         tickDamage.collideDir = 1;
         tickDamage.repel = 0f;
         tickDamage.buffs = null;
+        tickDamage.isTraumaTick = true;
 
         int previousHp = health ? health.HP : 0;
         collide.OnCollide(tickDamage);

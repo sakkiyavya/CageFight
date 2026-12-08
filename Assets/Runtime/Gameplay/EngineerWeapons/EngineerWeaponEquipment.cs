@@ -4,6 +4,7 @@ public static class EngineerWeaponEquipment
 {
     public const int StarterCannonIndex = 0;
     public const int RivetIndex = 1;
+    public const int BroomIndex = 2;
     public const int EchoBellIndex = 3;
     public const int FireflyIndex = 4;
     public const int ShardFanIndex = 5;
@@ -18,15 +19,18 @@ public static class EngineerWeaponEquipment
     public const int FurnaceMaskIndex = 14;
     public const int WindFanIndex = 15;
     public const int SteamRotaryCannonIndex = 16;
+    public const int WrenchIndex = 17;
     public static readonly string[] Names =
     {
         "单发小炮", "铆钉发射器", "扫帚", "回声菇铃", "跳萤灯", "裂晶扇", "流光飞剑", "缚雷球",
-        "熔渣火铳", "气压铁拳", CollapseWinchName, "魔法背包", string.Empty, string.Empty, "吞焰鬼面", "风栅折扇", "蒸汽转管机炮"
+        "熔渣火铳", "气压铁拳", CollapseWinchName, "魔法背包", string.Empty, string.Empty, "吞焰鬼面", "风栅折扇", "蒸汽转管机炮", "扳手"
     };
 
     public static string Description(int index) => index switch
     {
         StarterCannonIndex => "每秒发射一枚炮弹，优先瞄准一炮可击败的敌人，命中时造成轻微击退。",
+        WrenchIndex => "投出回旋扳手，扳手飞出后返回。",
+        BroomIndex => "挥动扫帚，向附近的敌人发出风刃。",
         RivetIndex => "锁定附近敌人，短间隔连续发射三枚铆钉。",
         EchoBellIndex => "铃声卷起飞叶，飞向附近敌人。",
         FireflyIndex => "放出萤火，搜寻附近敌人。",
@@ -40,7 +44,7 @@ public static class EngineerWeaponEquipment
         FurnaceMaskIndex => "弹开近身敌人，吞下弹幕后喷出大片火浪。",
         WindFanIndex => "张开风墙，弹开近身敌人，吹偏来袭弹幕。",
         SteamRotaryCannonIndex => "炮管预转后连续扫射，停火时排出蒸汽。",
-        _ => "使用当前工程师的初始武器。"
+        _ => "暂无武器说明。"
     };
 
     public const float DefaultBaseDamage = 4f;
@@ -66,7 +70,12 @@ public static class EngineerWeaponEquipment
         return damage >= int.MaxValue ? int.MaxValue : Mathf.Max(1, Mathf.RoundToInt(damage));
     }
 
-    public static readonly int[] SelectableIndices = { 0, RivetIndex, 3, 4, 5, 6, 7, 8, 9, 10, MagicBackpackIndex, 14, 15, 16 };
+    public static readonly int[] SelectableIndices = { StarterCannonIndex, WrenchIndex, BroomIndex, RivetIndex, EchoBellIndex, FireflyIndex, ShardFanIndex,
+        JadeSwordIndex, StormOrbIndex, SlagBlunderbussIndex, PneumaticFistIndex, CollapseWinchIndex,
+        MagicBackpackIndex, FurnaceMaskIndex, WindFanIndex, SteamRotaryCannonIndex };
+
+    public static bool IsStarter(int index) => index == StarterCannonIndex || index == WrenchIndex || index == BroomIndex;
+    public static bool IsSelectable(int index) => IsStarter(index) || IsUniversal(index);
 
     public static int MigrateIndex(int index) => index == 12 || index == 13 ? MagicBackpackIndex : index;
 
@@ -76,7 +85,7 @@ public static class EngineerWeaponEquipment
 
     public static int PlayerSpellCost(int cost) => SpellCost(cost, UserGlobalInfo.Instance?.EquippedEngineerWeaponIndex ?? 0);
 
-    public static bool IsUniversal(int index) => index == RivetIndex || (index >= EchoBellIndex && index < Names.Length && !string.IsNullOrEmpty(Names[index]));
+    public static bool IsUniversal(int index) => index == RivetIndex || (index >= EchoBellIndex && index <= SteamRotaryCannonIndex && !string.IsNullOrEmpty(Names[index]));
 
     // A weapon can be enabled while the scene is still entering, or when a pooled
     // engineer returns. Start its first cooldown on the first playable frame.
@@ -94,7 +103,7 @@ public static class EngineerWeaponEquipment
     {
         "mouse_engineer_1" => 0,
         "Bababoyi" => RivetIndex,
-        "Broom cat" => 2,
+        "Broom cat" => BroomIndex,
         _ => -1
     };
 
@@ -183,12 +192,32 @@ public static class EngineerWeaponEquipment
             if (mounted) mounted.gameObject.SetActive(useRivet);
         }
 
-        bool useStarter = !useRivet && !useStarterCannon && !useBackpack && !useEchoBell && !useFirefly && !useShardFan &&
+        var settings = UniversalEngineerWeaponSettings.Current;
+        var wrench = engineer.GetComponent<HoverWrenchWeapon>();
+        var broom = engineer.GetComponent<HoverBroomWeapon>();
+        bool useWrench = playerStarter && weaponIndex == WrenchIndex;
+        bool useBroom = playerStarter && weaponIndex == BroomIndex;
+        SetMountedStarter(engineer, wrench, settings.wrenchPrefab, useWrench);
+        SetMountedStarter(engineer, broom, settings.broomPrefab, useBroom);
+
+        bool useStarter = !playerStarter && !useRivet && !useStarterCannon && !useBackpack && !useEchoBell && !useFirefly && !useShardFan &&
             !useJadeSword && !useStormOrb && !useSlagBlunderbuss && !usePneumaticFist && !useCollapseWinch &&
             !useWorkshopWeapon && !useRotary;
 
-        if (engineer.TryGetComponent(out HoverWrenchWeapon wrench)) wrench.enabled = useStarter;
+        if (wrench) wrench.enabled = useWrench || useStarter;
         if (nativeRivet) nativeRivet.enabled = useRivet || useStarter;
-        if (engineer.TryGetComponent(out HoverBroomWeapon broom)) broom.enabled = useStarter;
+        if (broom) broom.enabled = useBroom || useStarter;
+    }
+
+    static void SetMountedStarter<T>(EngineerController owner, T native, T prefab, bool selected) where T : Behaviour
+    {
+        T mounted = null;
+        foreach (Transform child in owner.transform)
+        {
+            if (child.TryGetComponent(out mounted)) break;
+        }
+        bool useMounted = selected && !native;
+        if (useMounted && !mounted && prefab) mounted = Object.Instantiate(prefab, owner.transform, false);
+        if (mounted) mounted.gameObject.SetActive(useMounted);
     }
 }

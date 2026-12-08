@@ -62,6 +62,21 @@ public class GameObjectPool : MonoBehaviour
         }
     }
 
+    /// <summary>只补齐空闲实例下限；可在创建时准备表现，不触发战斗逻辑。</summary>
+    internal void WarmIdle(GameObject prefab, int targetCount, System.Action<GameObject> prepare = null)
+    {
+        if (_isDestroying || !prefab || targetCount <= 0) return;
+        EnsurePoolExists(prefab);
+
+        int missing = targetCount - _pools[prefab].Count;
+        for (int i = 0; i < missing; i++)
+        {
+            GameObject instance = CreateNewInstance(prefab);
+            try { prepare?.Invoke(instance); }
+            finally { RecycleToPool(prefab, instance); }
+        }
+    }
+
     /// <summary>
     /// 从指定预制体的对象池中取出并激活一个实例；池为空时会自动创建新实例。
     /// </summary>

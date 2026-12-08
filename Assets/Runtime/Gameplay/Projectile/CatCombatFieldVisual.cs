@@ -27,11 +27,23 @@ internal sealed class CatCombatFieldVisual : MonoBehaviour
         if (oldSprite) spriteWasEnabled = oldSprite.enabled;
     }
 
-    internal bool Begin(float size, float opacity, float lifetime = 0f)
+    internal bool PrepareMesh()
     {
         if (!material) return false;
         mesh ??= CatAttackArt.Create(transform, material, oldSprite, style == Style.ThunderGuard ? 1 : 0);
-        if (oldSprite) oldSprite.enabled = false;
+        return true;
+    }
+
+    internal bool Begin(float size, float opacity, float lifetime = 0f)
+    {
+        if (!PrepareMesh()) return false;
+        if (oldSprite)
+        {
+            // Messenger sets the Map sort layer before Begin, after the mesh may have been prepared.
+            if (style == Style.AttackWard || style == Style.MoveWard)
+                mesh.SetSorting(oldSprite.sortingLayerID, oldSprite.sortingOrder);
+            oldSprite.enabled = false;
+        }
         radius = Mathf.Max(.1f, size);
         intensity = opacity;
         duration = lifetime;

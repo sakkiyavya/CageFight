@@ -45,6 +45,7 @@ public struct Damage
     [NonSerialized] internal GroundLaunch groundLaunch;
     [NonSerialized] internal bool hasCustomHitVisual;
     [NonSerialized] internal bool affectsAlliances;
+    [NonSerialized] internal bool isTraumaTick;
     public bool missed;                // 本次伤害是否因未命中（目盲）而落空。
     public int collideDir;             // 命中方向，通常以 -1 或 1 表示左右。
 

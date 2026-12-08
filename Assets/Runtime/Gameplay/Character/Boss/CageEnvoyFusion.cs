@@ -17,6 +17,7 @@ public sealed class CageEnvoyFusion : BehaviourBase
     private static readonly Color Frost = new Color(.66f,.91f,1f), Rose = new Color(1f,.66f,.60f);
 
     internal const int MaxSouls = 3;
+    private const float SummonerHealthFraction = .07f;
     private static readonly int AttackBool = Animator.StringToHash("IsAtt");
     private static readonly int SoulBounds = Shader.PropertyToID("_SoulBounds");
     private static readonly int SoulState = Shader.PropertyToID("_SoulState");
@@ -45,7 +46,7 @@ public sealed class CageEnvoyFusion : BehaviourBase
         internal bool IsRemote, ContactStrike, WeaponReady;
         internal Vector3 Origin;
         internal Vector2Int Range;
-        internal int Attack, MaxHp, Shots, Remaining;
+        internal int Attack, Shots, Remaining;
         internal float Repel, Cycle, Gap, Next, FlightReach;
     }
 
@@ -128,7 +129,6 @@ public sealed class CageEnvoyFusion : BehaviourBase
             Origin = donor.transform.position + Vector3.up * .85f,
             Range = new Vector2Int(Mathf.Clamp(donor.atkRange.x, 1, 12), Mathf.Clamp(donor.atkRange.y, 1, 5)),
             Attack = Mathf.Clamp(Mathf.RoundToInt(40f + 1.10f * donor.atk), 55, 410),
-            MaxHp = Mathf.Min(2600, donor.maxHp),
             Repel = donor.repel,
             Cycle = Mathf.Clamp(clipSeconds / Mathf.Max(.75f, donor.atkRate), .84f, 3.8f),
             Gap = gap,
@@ -147,14 +147,12 @@ public sealed class CageEnvoyFusion : BehaviourBase
         transform.SetPositionAndRotation(position, Quaternion.identity);
 
         _count = Mathf.Clamp(sampleCount, 0, MaxSouls);
-        int maxHp = 7600;
         Vector2Int reach = new Vector2Int(2, 2);
         Array.Copy(samples, _souls, _count);
 
         for (int i = 0; i < _count; i++)
         {
             ref Soul soul = ref _souls[i];
-            maxHp += soul.MaxHp;
             ResolveSoulWeapon(ref soul);
             reach = Vector2Int.Max(reach, soul.Range);
             soul.Next = Time.time + .38f;
@@ -171,8 +169,7 @@ public sealed class CageEnvoyFusion : BehaviourBase
             echo.enabled = true;
         }
         _unit.atkRange = reach;
-        _health.SetMaxHp(maxHp);
-        _health.RestoreFullHp();
+        _health.RestoreFullHpWithSummonSnapshot(Mathf.RoundToInt(owner.maxHp * SummonerHealthFraction));
         _flashAt = Time.time;
         _surgeUntil = Time.time + 5f;
         BookProgress.MarkEncountered("Cage Envoy Fusion");
