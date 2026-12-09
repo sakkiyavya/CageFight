@@ -49,8 +49,10 @@ public sealed partial class DarkMageVisuals : MonoBehaviour
     private Animator anim;
     private GameObjectProperty owner;
     private Vector2 size, pivot, center, gate, hand, beamRoot, beamAim;
-    private float ritual, birth, clock, flash, ritualDuration, beamRange;
+    private float ritual, birth, clock, flash, ritualDuration;
     private int shot;
+    private readonly List<(Vector2 root, Vector2 aim, float started, float length)> blackFlashes =
+        new List<(Vector2, Vector2, float, float)>(9);
     private bool ward, stopped;
     private Transform muzzle;
     private DarkBarrierBeast companionPrefab;
@@ -154,6 +156,7 @@ public sealed partial class DarkMageVisuals : MonoBehaviour
     {
         stopped = false;
         shot = 0;
+        blackFlashes.Clear();
         ritual = birth = clock = flash = float.NegativeInfinity;
         ward = false;
         world.SetActive(true);
@@ -178,6 +181,7 @@ public sealed partial class DarkMageVisuals : MonoBehaviour
     {
         ClosePassage();
         stopped = true;
+        blackFlashes.Clear();
         ReleaseBeast();
         for (int i = bolts.Count - 1; i >= 0; i--)
             if (bolts[i])
@@ -270,8 +274,8 @@ public sealed partial class DarkMageVisuals : MonoBehaviour
     {
         beamRoot = origin;
         beamAim = aim;
-        beamRange = length;
         flash = Time.time;
+        blackFlashes.Add((origin, aim, flash, length));
     }
 
     internal void RegisterBolt(DarkMageBoltTrail bolt)
@@ -310,6 +314,8 @@ public sealed partial class DarkMageVisuals : MonoBehaviour
         else
         {
             float at = track.duration * (track.loop ? Repeat(state.normalizedTime, 1f) : Clamp01(state.normalizedTime));
+            if (state.shortNameHash == StaffBlast && encounter.IsImbalanceActive)
+                at = Min(track.duration, .75f + .063f * Clamp01((Time.time - flash) / .12f));
             int k = 0;
             while (k + 1 < track.frames.Length && track.times[k + 1] <= at)
                 k++;
@@ -357,7 +363,14 @@ public sealed partial class DarkMageVisuals : MonoBehaviour
         DrawRitual(foot, time, sinceBirth);
         if (state.shortNameHash == StaffBlast && now - flash > .80f)
             DarkMageHexCombat.Telegraph(air, muzzle ? (Vector2)muzzle.position : foot + Vector2.up * 1.25f, owner.isFacingLeft ? Vector2.left : Vector2.right, state.normalizedTime * 1.5f);
-        DarkMageHexCombat.Staff(air, beamRoot, beamAim, now - flash, beamRange);
+        for (int j = blackFlashes.Count - 1; j >= 0; j--)
+        {
+            if (now - blackFlashes[j].started >= DarkMageHexCombat.StaffFlashLife)
+                blackFlashes.RemoveAt(j);
+        }
+        // Draw oldest first so the full new flash sits over earlier fading rays.
+        foreach (var ray in blackFlashes)
+            DarkMageHexCombat.Staff(air, ray.root, ray.aim, now - ray.started, ray.length);
         DarkMageHexCombat.Clock(ground, center, now - clock);
         foreach (var bolt in bolts)
             DarkMageHexCombat.Bolt(air, bolt.transform.position, bolt.transform.right, now - bolt.Started, bolt.Ordinal);

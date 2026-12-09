@@ -54,13 +54,13 @@ public sealed class DarkMageEffects : MonoBehaviour
     }
 
     /// <summary>在出手位置显示短促而极长的黑闪。</summary>
-    public void ShowFlash(Vector2 origin, Vector2 direction, float length)
+    public void ShowFlash(Vector2 origin, Vector2 direction, float length, bool scatter = false)
     {
         _flashStart = Time.time;
         _flashOrigin = origin;
         _flashDirection = direction;
         _flashRange = length;
-        PlaySound(_flashSound, 24u, .86f);
+        PlaySound(_flashSound, 24u, scatter ? .48f : .86f, scatter ? 1.12f : 1f);
     }
 
     internal void PlayBoltSound(int volleyIndex) =>

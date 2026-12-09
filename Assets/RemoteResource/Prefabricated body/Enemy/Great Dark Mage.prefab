@@ -490,6 +490,9 @@ MonoBehaviour:
     barragePrefabKey: 
   - attackName: StaffBlast
     cooldown: 5.8
+    fasterCooldownBelowHpPercent: 70
+    fasterCooldown: 4.06
+    rampCooldownBelowHpThreshold: 1
     damagePercent: 0
     damageType: 0
     repelBonusPercent: 0
@@ -504,6 +507,9 @@ MonoBehaviour:
     barragePrefabKey: 
   - attackName: Arc
     cooldown: 3.1
+    fasterCooldownBelowHpPercent: 70
+    fasterCooldown: 2.17
+    rampCooldownBelowHpThreshold: 1
     damagePercent: 0
     damageType: 0
     repelBonusPercent: 0
@@ -579,6 +585,10 @@ MonoBehaviour:
   _muzzle: {fileID: 2832297604829670191}
   _boltKey: Dark Mage Bolt
   _flashSlow: {fileID: 1575529912202756626}
+  _imbalanceSlow: {fileID: 1575529912202756627}
+  _imbalanceBelowHpPercent: 45
+  _imbalanceChance: 0.3
+  _imbalanceDamage: 0.18
   _clockStop: {fileID: 4899481728706024075}
   _ritualSeconds: 15
   _flashLength: 18
@@ -1060,6 +1070,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7302956955935561284}
   - component: {fileID: 1575529912202756626}
+  - component: {fileID: 1575529912202756627}
   m_Layer: 0
   m_Name: "\u9ED1\u95EA\u9EBB\u75F9"
   m_TagString: Untagged
@@ -1096,6 +1107,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buffApplyTime: 0
   _duration: 3
+  _stopTime: 0
+--- !u!114 &1575529912202756627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4391329647967519814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b389924fbf4c443aa2c60813c639c072, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  buffApplyTime: 0
+  _duration: 1
   _stopTime: 0
 --- !u!1 &4394976757362759410
 GameObject:

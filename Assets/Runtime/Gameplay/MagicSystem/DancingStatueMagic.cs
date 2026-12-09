@@ -7,9 +7,9 @@ public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInst
 
     [SerializeField] ParalysisDebuff paralysisBuff;
     [SerializeField] SpriteRenderer body;
-    [SerializeField, Min(.1f)] float radius = 3.5f;
-    [SerializeField, Min(.1f)] float duration = 5f;
-    [SerializeField, Min(.05f)] float tickInterval = 1f;
+    [SerializeField, Min(.1f)] float radius = 6.3f;
+    [SerializeField, Min(.1f)] float duration = 8.5f;
+    [SerializeField, Min(.05f)] float tickInterval = 1.3f;
     [SerializeField, Min(.05f)] float fadeOutTime = .45f;
     [SerializeField] LayerMask targetLayers = ~0;
 

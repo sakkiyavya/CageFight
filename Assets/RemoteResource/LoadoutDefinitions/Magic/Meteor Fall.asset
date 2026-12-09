@@ -15,7 +15,7 @@ MonoBehaviour:
   id: meteor_fall
   displayName: 天陨
   iconKey: Meteor Fall Icon
-  cooldown: 30
+  cooldown: 20
   description: 陨石从左上方斜砸落点，火浪贴地扩散。中心敌人受到高额魔法伤害，外围敌人受伤，轻型敌人被向外震飞。
   goldCost: 250
   castPrefabKey: Meteor Fall Spell

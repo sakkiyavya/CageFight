@@ -208,6 +208,13 @@ public sealed class BookController : MonoBehaviour
         if (entry == null)
             return;
 
+        if (entry.IsHeroEntry && entry.ConfiguredEditorAvatar &&
+            slotIndex >= 0 && slotIndex < _slotImages.Count && _slotImages[slotIndex] != null)
+        {
+            _slotImages[slotIndex].sprite = entry.ConfiguredEditorAvatar;
+            return;
+        }
+
         // 优先按资源键经框架加载（构建环境唯一路径）；编辑器下键为空时用拖拽预览图。
         if (!string.IsNullOrEmpty(entry.avatarSpriteKey) && ResourceManager.Instance != null)
         {

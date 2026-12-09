@@ -118,10 +118,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 6686671311617844648}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b15a110f7c2f764499d58539fdc6ed34, type: 3}
+  m_Script: {fileID: 11500000, guid: 680133ae2eac4a7bbd8309e5a0d60e8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  duration: 5
+  duration: 8
 --- !u!114 &7350000000000000005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -136,6 +136,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   traumaBuff: {fileID: 7350000000000000004}
   radius: 4.5
+  depthRatio: 0.31
   duration: 5
   tickInterval: 0.5
   fallbackTimeout: 10

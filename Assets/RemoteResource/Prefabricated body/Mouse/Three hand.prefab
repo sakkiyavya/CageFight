@@ -342,8 +342,8 @@ MonoBehaviour:
   blockHits: 0
   repelTakenMultiplier: 1
   healTakenMultiplier: 1
-  missChance: 0
-  baseMissChance: 0
+  missChance: 0.8
+  baseMissChance: 0.8
   barSustainTime: 2
   buildTime: 3
   moveSpeed: 2
@@ -555,9 +555,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee490820527261144b98c41153ab9c70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  comboCount: 6
-  comboMultiplier: 3
-  stealHpPercent: 0.01
+  thirdStrikeMultiplier: 1.5
+  lifeStealPercent: 0.3
 --- !u!1001 &4001067467459517357
 PrefabInstance:
   m_ObjectHideFlags: 0

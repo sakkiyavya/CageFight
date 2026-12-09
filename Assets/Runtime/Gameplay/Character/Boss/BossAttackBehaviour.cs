@@ -24,6 +24,8 @@ public sealed class BossAttackBehaviour : BehaviourBase
         public int fasterCooldownBelowHpPercent;
         [Min(0f), Tooltip("低血量阶段的冷却秒数。")]
         public float fasterCooldown;
+        [Tooltip("从低血量阈值开始线性加速，耗尽生命时达到配置的最短冷却。")]
+        public bool rampCooldownBelowHpThreshold;
         [Min(0), Tooltip("本槽额外允许的前方索敌格数；0 = 沿用首领的普遍索敌范围。")]
         public int extraForwardTargetCells;
         [Min(0), Tooltip("伤害 = 自身 atk × percent%")]
@@ -72,12 +74,25 @@ public sealed class BossAttackBehaviour : BehaviourBase
     private Transform _shootPoint;
     private BossBlackboard _blackboard;
     private AttackSlot _activeSlot;
+    private Func<float, bool> _attackContinuation;
     private float _activeAnimationTime;
     private bool _enteredAttackState;
     private string _lastFailReason;
     private BossPaintPresentation _paint;
 
     internal bool IsExecutingAttack => _activeSlot != null;
+
+    internal bool IsExecutingAttackNamed(string attackName) => _activeSlot?.attackName == attackName;
+
+    // The active attack owns follow-up frames; returning true keeps the slot and animation claimed.
+    internal bool TryContinueAttack(string attackName, Func<float, bool> advance)
+    {
+        if (!IsExecutingAttackNamed(attackName) || _attackContinuation != null || advance == null) return false;
+        _attackContinuation = advance;
+        return true;
+    }
+
+    private void OnDisable() => _attackContinuation = null;
 
     internal void SetCooldownOverride(string attackName, float? seconds)
     {
@@ -93,6 +108,7 @@ public sealed class BossAttackBehaviour : BehaviourBase
             _activeSlot.parameterHash != 0)
             _animator.SetBool(_activeSlot.parameterHash, false);
         _activeSlot = null;
+        _attackContinuation = null;
         _lastFailReason = null;
         if (slots != null)
         {
@@ -144,6 +160,7 @@ public sealed class BossAttackBehaviour : BehaviourBase
         if (_animator && _configuredController != _animator.runtimeAnimatorController)
         {
             _activeSlot = null;
+            _attackContinuation = null;
             prop.isAttack = false;
             ConfigureAnimations(self);
         }
@@ -157,7 +174,13 @@ public sealed class BossAttackBehaviour : BehaviourBase
         // 攻击进行中：到时长收尾前一直接管（无打断规则）。
         if (_activeSlot != null)
         {
-            if (HasFinishedAttack(_activeSlot))
+            bool finished = HasFinishedAttack(_activeSlot);
+            if (_attackContinuation != null)
+            {
+                if (_prop.IsDarkTimeStopped || _attackContinuation(Time.deltaTime)) return true;
+                _attackContinuation = null;
+            }
+            if (finished)
                 EndAttack();
             return true;
         }
@@ -257,10 +280,14 @@ public sealed class BossAttackBehaviour : BehaviourBase
     private static float ResolveCooldown(AttackSlot slot, int hp, int maxHp)
     {
         if (slot.cooldownOverride.HasValue) return slot.cooldownOverride.Value;
-        return slot.fasterCooldownBelowHpPercent > 0 &&
-            (long)hp * 100 < (long)maxHp * slot.fasterCooldownBelowHpPercent
-            ? Mathf.Min(slot.cooldown, slot.fasterCooldown)
-            : slot.cooldown;
+        long threshold = (long)maxHp * slot.fasterCooldownBelowHpPercent;
+        long current = (long)hp * 100;
+        if (threshold <= 0 || current >= threshold) return slot.cooldown;
+
+        float fastest = Mathf.Min(slot.cooldown, slot.fasterCooldown);
+        return slot.rampCooldownBelowHpThreshold
+            ? Mathf.Lerp(slot.cooldown, fastest, (threshold - current) / (float)threshold)
+            : fastest;
     }
 
     /// <summary>开始指定槽位的攻击：置位对应动画 Bool、关闭移动参数并记录开火时间。</summary>
@@ -291,6 +318,7 @@ public sealed class BossAttackBehaviour : BehaviourBase
     {
         AttackSlot slot = _activeSlot;
         _activeSlot = null;
+        _attackContinuation = null;
         if (_paint) _paint.Finish();
         if (slot == null)
             return;

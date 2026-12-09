@@ -57,6 +57,7 @@ public static class StageProgression
 
     public static bool CanEnter(UserGlobalInfo info, int stageId, bool masterMode)
     {
+        if (LocalContentPreview.Active) return IsPlayableStage(stageId);
         return masterMode
             ? IsMasterUnlocked(info, stageId)
             : IsNormalUnlocked(info, stageId);

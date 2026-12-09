@@ -175,13 +175,35 @@ public sealed class FairyGuiBookPresenter
     }
 #endif
 
-    Sprite Resolve(string key, Sprite fallback)
+    Sprite Resolve(string key, Sprite fallback, bool refreshOnLoad = false)
     {
         var resources = ResourceManager.Instance;
         if (!resources || string.IsNullOrEmpty(key)) return fallback;
         Sprite sprite = resources.GetSprite(key);
-        if (!sprite && loading.Add(key)) resources.LoadExtraResourceAsync<Sprite>(key, _ => {});
+        if (!sprite && loading.Add(key))
+        {
+            // Editor/registry cache hits can complete inline: bind them without refreshing recursively.
+            bool requesting = true;
+            resources.LoadExtraResourceAsync<Sprite>(key, loaded =>
+            {
+                if (!loaded) return;
+                if (refreshOnLoad) loading.Remove(key);
+                if (requesting) sprite = loaded;
+                else if (refreshOnLoad && !unitDetail.isDisposed && unitDetail.parent?.onStage == true) Refresh();
+            });
+            requesting = false;
+        }
         return sprite ? sprite : fallback;
+    }
+
+    NTexture ResolveAvatar(TroopTheatreBook theatre, BookEntry entry)
+    {
+        var published = theatre.PublishedArt(entry, true);
+        if (published != null) return published;
+        Sprite configured = entry.IsHeroEntry ? entry.ConfiguredEditorAvatar : null;
+        Sprite fallback = theatre.IsStatus && entry.statusPreview ? entry.statusPreview : entry.AvatarEditorFallback;
+        return texture(previewSprite?.Invoke(entry, true) ?? (configured ? configured : null) ??
+            Resolve(entry.avatarSpriteKey, fallback, entry.IsHeroEntry));
     }
 
     public void Refresh()
@@ -235,22 +257,38 @@ public sealed class FairyGuiBookPresenter
         {
             BookEntry entry = first + i < end ? entries[first + i] : null;
             bool available = entry != null && unlocked(entry);
-            NTexture avatar = null;
-            if (available)
-                avatar = theatre.PublishedArt(entry, true) ?? texture(entry.heroPortrait ? entry.heroPortrait : previewSprite?.Invoke(entry, true) ?? Resolve(entry.avatarSpriteKey,
-                    theatre.IsStatus && entry.statusPreview ? entry.statusPreview : entry.AvatarEditorFallback));
+            NTexture avatar = available ? ResolveAvatar(theatre, entry) : null;
             theatre.SetSlot(i, entry, available, entry == selected, avatar, available && owned(entry));
         }
         var roleArt = theatre.PublishedArt(selected, false);
         Sprite role = null;
-        bool hasIdle = selected != null && theatre.IsTroop && (selected.id == "Mouse eyes" ||
+        bool showCage = CageEnvoyBookExhibit.Matches(selected);
+        bool hasIdle = !showCage && selected != null && theatre.IsTroop && (selected.id == "Mouse eyes" ||
             !string.IsNullOrEmpty(UIPackage.GetItemURL("MenuPanels", "Figure_" + selected.prefabKey)));
         if (roleArt == null && selected != null && (showTheatreDetails || !hasIdle))
         {
-            role = selected.heroRule ? selected.RoleEditorFallback : previewSprite?.Invoke(selected, false) ?? Resolve(selected.roleSpriteKey, theatre.IsStatus && selected.statusPreview ? selected.statusPreview : selected.RoleEditorFallback);
+            role = selected.heroRule ? selected.RoleEditorFallback : previewSprite?.Invoke(selected, false) ?? Resolve(selected.roleSpriteKey, theatre.IsStatus && selected.statusPreview ? selected.statusPreview : selected.RoleEditorFallback, showCage);
             roleArt = texture(role);
         }
-        theatre.Show(selected, roleArt, page + 1, PageCount, showTheatreDetails);
+        NTexture cageProp = null, cageBarrier = null;
+        NTexture[] cageAttackFrames = null;
+        if (showCage && !showTheatreDetails)
+        {
+            Sprite cageFallback = null;
+            foreach (var item in source)
+            {
+                if (item?.roleSpriteKey != CageEnvoyBookExhibit.CageSpriteKey) continue;
+                cageFallback = item.RoleEditorFallback;
+                break;
+            }
+            cageProp = texture(Resolve(CageEnvoyBookExhibit.CageSpriteKey, cageFallback, true));
+            cageBarrier = texture(Resolve(CageEnvoyBookExhibit.BarrierSpriteKey, null, true));
+            var frameKeys = CageEnvoyBookExhibit.AttackFrameKeys;
+            cageAttackFrames = new NTexture[frameKeys.Length];
+            for (int i = 0; i < frameKeys.Length; i++)
+                cageAttackFrames[i] = texture(Resolve(frameKeys[i], null, true));
+        }
+        theatre.Show(selected, roleArt, page + 1, PageCount, showTheatreDetails, cageProp, cageAttackFrames, cageBarrier);
         if (showTheatreDetails && selected != null)
         {
             if (selected.IsReferenceCard)

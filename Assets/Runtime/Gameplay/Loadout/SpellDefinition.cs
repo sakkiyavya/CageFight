@@ -21,6 +21,7 @@ public sealed class SpellDefinition : ScriptableObject
     [ResourceKey(typeof(Sprite))]
     [SerializeField] private string iconKey;
     [SerializeField, Min(0f)] private float cooldown = 5f;
+    [SerializeField, Min(1)] private int maxCharges = 1;
     [Header("说明")]
     [SerializeField, TextArea(3, 10)]
     [Tooltip("商店法术页右侧花纹框里的详细文本。留空时只显示冷却/消耗等数值行；可视化编辑工具后续写入这里。")]
@@ -61,6 +62,7 @@ public sealed class SpellDefinition : ScriptableObject
     public string IconKey => iconKey;
     public string Description => description;
     public float Cooldown => cooldown;
+    public int MaxCharges => Mathf.Max(1, maxCharges);
     public int GoldCost => Mathf.Max(0, goldCost);
     public string CastPrefabKey => castPrefabKey;
     public SpellDeliveryType DeliveryType => deliveryType;
@@ -99,4 +101,54 @@ public sealed class SpellDefinition : ScriptableObject
             warningCircleKey = editorWarningCircle.name;
     }
 #endif
+}
+
+/// <summary>Battle-local, sequential recharge shared by both spell casters.</summary>
+internal struct SpellChargeState
+{
+    SpellDefinition equipped;
+    int charges;
+    float rechargeAt;
+
+    void Refresh(SpellDefinition spell, float now)
+    {
+        if (equipped != spell)
+        {
+            equipped = spell;
+            charges = spell.MaxCharges;
+            rechargeAt = 0f;
+        }
+
+        if (spell.Cooldown <= 0f)
+        {
+            charges = spell.MaxCharges;
+            rechargeAt = 0f;
+            return;
+        }
+        while (charges < spell.MaxCharges && rechargeAt <= now)
+        {
+            charges++;
+            rechargeAt = charges == spell.MaxCharges ? 0f : rechargeAt + spell.Cooldown;
+        }
+    }
+
+    internal int Count(SpellDefinition spell, float now)
+    {
+        Refresh(spell, now);
+        return charges;
+    }
+
+    internal float RemainingCooldown(SpellDefinition spell, float now)
+    {
+        Refresh(spell, now);
+        return charges > 0 ? 0f : Mathf.Max(0f, rechargeAt - now);
+    }
+
+    internal void Spend(SpellDefinition spell, float now)
+    {
+        Refresh(spell, now);
+        if (charges <= 0 || spell.Cooldown <= 0f) return;
+        if (charges == spell.MaxCharges) rechargeAt = now + spell.Cooldown;
+        charges--;
+    }
 }

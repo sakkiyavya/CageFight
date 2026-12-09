@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: "\u9ED1\u6697\u6C72\u53D6"
   iconKey: Dark Drain Icon
   cooldown: 24
-  description: "拖拽选定落点，生成半径约 6.2 × 2.45 格的漩涡，4 秒内收缩。敌方兵种首次入阵获得两层黏黏，最多承受 6 次、每次 12 点法术伤害。黑法妖以实际汲取量的 200% 作为生命上限，自带4层常驻「虚魇之力」，扑击按实际伤害吸血。扑击会向目标跃进，体型随剩余生命变化，未受其他伤害或治疗时约 20 秒耗尽生命。"
-  goldCost: 120
+  description: "\u751f\u6210\u6a2a\u5411\u534a\u5f84\u7ea6 8.68 \u683c\u3001\u7eb5\u5411\u534a\u5f84\u7ea6 3.43 \u683c\u7684\u6536\u7f29\u6f29\u6da1\uff0c\u6301\u7eed 6 \u79d2\uff0c\u5171 7 \u6b21\u6c72\u53d6\uff0c\u6bcf\u6b21 12 \u70b9\u57fa\u7840\u9b54\u6cd5\u4f24\u5bb3\u3002\u654c\u5175\u9996\u6b21\u5165\u9635\u83b7\u5f97\u4e24\u5c42\u9ecf\u9ecf\u3002\u7ed3\u675f\u540e\u6309\u5b9e\u9645\u6c72\u53d6\u91cf\u53ec\u5524\u9ed1\u6cd5\u5996\uff0c\u9ed1\u6cd5\u5996\u751f\u547d\u4e0a\u9650\u4e3a\u5b9e\u9645\u6c72\u53d6\u91cf\u7684 200%\u3002"
+  goldCost: 400
   castPrefabKey: Dark Drain Spell
   deliveryType: 1
   directCastTime: 0.18

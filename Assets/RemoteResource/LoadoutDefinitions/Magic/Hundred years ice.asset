@@ -15,9 +15,9 @@ MonoBehaviour:
   id: hundred_years_ice
   displayName: "\u5343\u5E74\u8001\u51B0"
   iconKey: Ice Relic
-  cooldown: 8
-  description: 
-  goldCost: 100
+  cooldown: 20
+  description: "\u51b0\u533a\u6301\u7eed 7 \u79d2\u3002\u5185\u5708\u692d\u5706\u6a2a\u3001\u7eb5\u534a\u5f84\u7ea6 4.5 \u00d7 1.4 \u683c\uff0c\u6bcf 0.5 \u79d2\u53e0 1 \u5c42\u5bd2\u51b7\uff1b\u6de1\u96fe\u5916\u5708\u6a2a\u3001\u7eb5\u534a\u5f84\u7ea6 9 \u00d7 2.79 \u683c\uff0c\u6bcf\u79d2\u53e0 1 \u5c42\u3002\u4e24\u5708\u4e0d\u4f1a\u91cd\u590d\u53e0\u52a0\uff0c\u6bcf\u5c42\u72ec\u7acb\u6301\u7eed 9 \u79d2\uff0c\u6ee1 10 \u5c42\u51bb\u7ed3\u3002"
+  goldCost: 300
   castPrefabKey: Hundred years ice
   deliveryType: 1
   directCastTime: 0.68

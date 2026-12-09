@@ -77,12 +77,17 @@ public sealed class BookEntry
     [TextArea(3, 8)]
     public string explainText = string.Empty;
 
-    /// <summary>使用编辑器预览图，或在构建中使用不在场英雄的规则画像。</summary>
+    public bool IsHeroEntry => heroRule || heroPortrait || !string.IsNullOrEmpty(heroTroopId);
+
+    /// <summary>The sprite explicitly picked for the book slot, not the theatre figure.</summary>
 #if UNITY_EDITOR
-    public Sprite AvatarEditorFallback => heroPortrait ? heroPortrait : avatarSprite ? avatarSprite : heroRule ? heroRule.Icon : null;
+    public Sprite ConfiguredEditorAvatar => avatarSprite;
 #else
-    public Sprite AvatarEditorFallback => heroPortrait ? heroPortrait : heroRule ? heroRule.Icon : null;
+    public Sprite ConfiguredEditorAvatar => null;
 #endif
+
+    public Sprite AvatarEditorFallback => ConfiguredEditorAvatar ? ConfiguredEditorAvatar :
+        heroPortrait ? heroPortrait : heroRule ? heroRule.Icon : null;
 
     /// <summary>使用编辑器预览立绘，或在构建中使用不在场英雄的规则画像。</summary>
 #if UNITY_EDITOR
@@ -231,7 +236,7 @@ public static class BookProgress
         if (entry == null || string.IsNullOrEmpty(entry.id))
             return false;
 
-        if (entry.IsReferenceCard) return true;
+        if (entry.IsReferenceCard || LocalContentPreview.Active) return true;
         if (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsBookEntryUnlocked(entry.id))
             return true;
 

@@ -16,7 +16,7 @@ public sealed class HealingCircleSpell : MonoBehaviour, IEngineerAimedSpellInsta
     const float Flatten = .18f;
 
     [SerializeField] Material effectMaterial;
-    [SerializeField, Min(.1f)] float radius = 3.6f;
+    [SerializeField, Min(.1f)] float radius = 6.12f;
     [SerializeField, Min(1)] int healingPerPulse = 20;
 
     readonly List<Collider2D> contacts = new List<Collider2D>(32);

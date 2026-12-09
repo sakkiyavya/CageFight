@@ -4,12 +4,14 @@ using static DarkMageInk;
 
 internal static class DarkMageHexCombat
 {
+    internal const float StaffFlashLife = .76f;
+
     public static void Staff(DarkMageInk g, Vector2 o, Vector2 aim, float age, float range)
     {
-        if (age < 0 || age > .76f)
+        if (age < 0 || age >= StaffFlashLife)
             return;
         var n = perp(aim);
-        float v = Clamp01(age / .76f), life = 1 - v;
+        float v = Clamp01(age / StaffFlashLife), life = 1 - v;
         float reach = range * SmoothStep(.06f, 1, Clamp01(age / .095f)), pulse = Sin(PI * Pow(v, .63f));
         Vector2 tip = o + aim * reach;
         System.Func<float, float, float> rough = (x, offset) =>

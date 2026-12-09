@@ -9,7 +9,7 @@ public sealed class Y3SupportDrone : MonoBehaviour
     [SerializeField] private Vector2 hoverOffset = new Vector2(-2.45f, 2.3f);
     [SerializeField, Min(.1f)] private float shotInterval = 5f;
     [SerializeField, Min(.1f)] private float supportInterval = 10f;
-    [SerializeField, Range(0f, 1f)] private float healFraction = .015f;
+    [SerializeField, Range(0f, 1f)] private float healFraction = .0075f;
 
     private const float PulseDuration = 1.5f;
     private static readonly Color CleanseGreen = new Color(.06f, 1f, .32f);

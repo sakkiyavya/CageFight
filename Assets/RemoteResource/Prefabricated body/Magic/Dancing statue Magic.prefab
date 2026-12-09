@@ -113,9 +113,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   paralysisBuff: {fileID: 7340000000000000002}
   body: {fileID: 3854385577037633772}
-  radius: 3.5
-  duration: 5
-  tickInterval: 1
+  radius: 6.3
+  duration: 8.5
+  tickInterval: 1.3
   fadeOutTime: 0.45
 --- !u!114 &814785020123244401
 MonoBehaviour:

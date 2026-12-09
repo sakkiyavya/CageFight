@@ -4,11 +4,11 @@ using UnityEngine;
 [RequireComponent(typeof(StickyDebuff))]
 public sealed class DarkDrainSpell : MonoBehaviour, IEngineerDirectSpellInstance, ISpellLandingPoint, ISpellWarningArea
 {
-    private const float ContractionTime = 4f;
+    private const float ContractionTime = 6f;
     private const float ScanPeriod = .12f;
     private const float FirstPulse = .4f;
-    private const float PulsePeriod = .65f;
-    private const int PulseCount = 6;
+    private const float PulsePeriod = .85f;
+    private const int PulseCount = 7;
     private const int PulseDamage = 12;
     internal const int GrowthReference = 180;
     private static readonly int VortexProgress = Shader.PropertyToID("_VortexProgress");
@@ -27,7 +27,7 @@ public sealed class DarkDrainSpell : MonoBehaviour, IEngineerDirectSpellInstance
     private int side, absorbed, pulses, defenseMagicLevel;
     private bool running, faceLeft;
 
-    public Vector2 WarningRadii => new Vector2(6.2f, 2.45f);
+    public Vector2 WarningRadii => new Vector2(8.68f, 3.43f);
 
     private void Awake()
     {

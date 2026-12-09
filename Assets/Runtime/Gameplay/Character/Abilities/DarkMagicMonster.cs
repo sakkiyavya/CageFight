@@ -9,6 +9,8 @@ public sealed class DarkMagicMonster : MonoBehaviour
     private const float PounceDuration = .13f;
     private const float FlashTime = .3f;
     private static readonly int AttackSpeed = Animator.StringToHash("AttackSpeed");
+    private static readonly int AttackFlag = Animator.StringToHash("IsAtt");
+    private static readonly int MoveState = Animator.StringToHash("Base Layer.Move");
 
     [SerializeField] private SpriteRenderer arrivalFlash;
 
@@ -17,6 +19,10 @@ public sealed class DarkMagicMonster : MonoBehaviour
     private InnateNightmarePower nightmare;
     private Animator animator;
     private SpriteRenderer body;
+    private SpriteRenderer echo;
+
+    private Sprite echoSprite;
+    private float echoSeed;
     private double born;
     private float initialScale;
     private int initialHp;
@@ -30,6 +36,17 @@ public sealed class DarkMagicMonster : MonoBehaviour
         nightmare = GetComponent<InnateNightmarePower>();
         animator = GetComponent<Animator>();
         body = GetComponent<SpriteRenderer>();
+        if (!body) return;
+
+        // Share the original sprite material and let Unity bind the current frame's atlas and alpha.
+        // The separate renderer leaves the body's combat-status material untouched.
+        var ghost = new GameObject("Dark Drain Distortion Echo");
+        ghost.layer = body.gameObject.layer;
+        ghost.transform.SetParent(body.transform, false);
+        echo = ghost.AddComponent<SpriteRenderer>();
+        echo.enabled = false;
+        if (body.sharedMaterial) echo.sharedMaterial = body.sharedMaterial;
+        echoSeed = Mathf.Repeat(GetInstanceID() * .713f, 19f);
     }
 
     internal void Summon(Vector3 position, int side, bool faceLeft, int absorption, int defenseMagicLevel)
@@ -54,12 +71,16 @@ public sealed class DarkMagicMonster : MonoBehaviour
         unit.ApplyFacingToScale();
         initialScale = Mathf.Lerp(.95f, 1.6f, strength);
         unit.SetScaleAnimationFactor(initialScale);
+        unit.isAttack = false;
+        animator.SetBool(AttackFlag, false);
         animator.SetFloat(AttackSpeed, unit.atkRate);
+        animator.Play(MoveState, 0, 0f);
         initialHp = unit.maxHp;
         decayed = 0;
         born = Time.timeAsDouble;
         summoned = true;
         DrawArrival(0f);
+        DrawEcho(0f);
     }
 
     internal void HealFromPounce(int damage)
@@ -98,6 +119,7 @@ public sealed class DarkMagicMonster : MonoBehaviour
         {
             summoned = false;
             DrawArrival(FlashTime);
+            DrawEcho(FlashTime);
             return;
         }
 
@@ -120,6 +142,31 @@ public sealed class DarkMagicMonster : MonoBehaviour
         }
 
         DrawArrival((float)age);
+        DrawEcho((float)age);
+    }
+
+    private void DrawEcho(float age)
+    {
+        if (!echo || !body) return;
+        echo.enabled = summoned && !unit.isDead && body.enabled && body.sprite;
+        if (!echo.enabled) return;
+
+        if (echoSprite != body.sprite)
+        {
+            echoSprite = body.sprite;
+            echo.sprite = echoSprite;
+        }
+        echo.flipX = body.flipX;
+        echo.flipY = body.flipY;
+        echo.sortingLayerID = body.sortingLayerID;
+        echo.sortingOrder = body.sortingOrder + 1;
+        float phase = age * 6.4f + echoSeed;
+        float bend = Mathf.Sin(phase);
+        float sway = Mathf.Sin(phase * .73f + 1.7f);
+        echo.transform.localPosition = new Vector3(.055f * sway, .025f * bend, 0f);
+        echo.transform.localRotation = Quaternion.Euler(0f, 0f, sway * 8f);
+        echo.transform.localScale = new Vector3(1.02f - .13f * bend, 1.04f + .16f * bend, 1f);
+        echo.color = new Color(.79f, .60f, 1f, (.36f + .10f * bend) * body.color.a);
     }
 
     private void DrawArrival(float age)
@@ -132,7 +179,7 @@ public sealed class DarkMagicMonster : MonoBehaviour
         arrivalFlash.flipX = body.flipX;
         arrivalFlash.flipY = body.flipY;
         arrivalFlash.sortingLayerID = body.sortingLayerID;
-        arrivalFlash.sortingOrder = body.sortingOrder + 1;
+        arrivalFlash.sortingOrder = body.sortingOrder + 2;
         arrivalFlash.color = new Color(.9f, .81f, 1f, 1f - Mathf.SmoothStep(0f, 1f, age / FlashTime));
     }
 
@@ -141,6 +188,12 @@ public sealed class DarkMagicMonster : MonoBehaviour
         summoned = false;
         DrawArrival(FlashTime);
         if (arrivalFlash) arrivalFlash.sprite = null;
+        if (echo)
+        {
+            echo.enabled = false;
+            echo.sprite = null;
+            echoSprite = null;
+        }
         if (unit) unit.SetScaleAnimationFactor(1f);
     }
 }

@@ -10,7 +10,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
     readonly SpellDefinition[] spells = new SpellDefinition[4];
     readonly Aim[] aim = new Aim[4];
     int equippedWeapon;
-    readonly float[] readyAt = new float[4];
+    readonly SpellChargeState[] spellCharges = new SpellChargeState[4];
     readonly List<GameObjectProperty> troops = new List<GameObjectProperty>();
     readonly List<GameObjectProperty> hostiles = new List<GameObjectProperty>();
     Vector2 destination, home, breachPosition;
@@ -82,7 +82,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
             var spell = loadout.GetSpell(i, resources);
             // 同一法术只有一份冷却，即便重复配置也只装备一次。
             ai.spells[i] = System.Array.IndexOf(ai.spells, spell, 0, i) < 0 ? spell : null;
-            ai.readyAt[i] = Time.time;
+            ai.spellCharges[i] = default;
             var executor = spell ? resources.GetGameObject(spell.CastPrefabKey) : null;
             ai.aim[i] = executor && executor.TryGetComponent<HealingCircleSpell>(out _) ? Aim.WoundedAlly :
                 executor && executor.TryGetComponent<HugeCheeseMagic>(out _) ? Aim.Ally :
@@ -162,7 +162,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
         {
             int slot = (nextSlot + i) % spells.Length;
             var spell = spells[slot];
-            if (!spell || Time.time < readyAt[slot] || gold < EngineerWeaponEquipment.SpellCost(spell.GoldCost, equippedWeapon)) continue;
+            if (!spell || spellCharges[slot].Count(spell, Time.time) == 0 || gold < EngineerWeaponEquipment.SpellCost(spell.GoldCost, equippedWeapon)) continue;
             float range = spell.CastRangeFor(Controller);
             float rangeSquared = range * range;
             GameObjectProperty target = opponent;
@@ -181,7 +181,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
                 continue;
             if (!EngineerSpellCaster.Cast(spell, Controller, target.transform.position)) continue;
             team.TrySpendGold(EngineerWeaponEquipment.SpellCost(spell.GoldCost, equippedWeapon));
-            readyAt[slot] = Time.time + spell.Cooldown;
+            spellCharges[slot].Spend(spell, Time.time);
             nextSlot = (slot + 1) % spells.Length;
             break;
         }

@@ -76,7 +76,8 @@ public sealed class FairyGuiChapterSelect : IDisposable
         if(loader!=null)foreach(var config in loader.AllConfigs)
             if(UnityEngine.Mathf.Max(1,config.chapterId)==selected+1){available=true;break;}
         bool locked = available && !ChapterUnlocked(selected+1);
-        if (locked) status.text="通关鼠族普通第10关后解锁猫族";
+        if (available && LocalContentPreview.Active) status.text="测试预览（不存档）";
+        else if (locked) status.text="通关鼠族普通第10关后解锁猫族";
         else if (available && selected+1==StageProgression.CatChapter) status.text="猫族战役已开放";
         else status.text=available?"已开放":"暂无关卡";
         available &= !locked;
@@ -89,7 +90,7 @@ public sealed class FairyGuiChapterSelect : IDisposable
         return target >= 0 && target * 3 < (loader?.ChapterCount ?? 2);
     }
 
-    static bool ChapterUnlocked(int chapter) => chapter != StageProgression.CatChapter ||
+    static bool ChapterUnlocked(int chapter) => LocalContentPreview.Active || chapter != StageProgression.CatChapter ||
         StageProgression.IsCatCampaignOpen(UserGlobalInfo.Instance);
     string Title(int index)=>index<numbers.Length?numbers[index]+" "+titles[index]:"第"+(index+1)+"章";
     void Turn(int delta)

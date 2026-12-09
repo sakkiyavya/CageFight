@@ -221,7 +221,9 @@ public class CharacterAI : MonoBehaviour
     /// 从资源缓存和对象池取得攻击预制体，在发射点生成投射物，
     /// 写入攻击力、阵营、击退、来源和目标后发布攻击事件。
     /// </summary>
-    public void ShootProjectile()
+    public void ShootProjectile() => ShootProjectileScaled(1f);
+
+    internal void ShootProjectileScaled(float attackMultiplier, int strikeMultiplier = 1, ThreeHandAbility lifeStealOwner = null)
     {
         if (_prop == null || (_health && _health.IsReforming) || _prop.MinecartCarrier || CollapseWinch ||
             (!attackPrefabOverride && string.IsNullOrEmpty(_prop.atkObj))) return;
@@ -235,35 +237,99 @@ public class CharacterAI : MonoBehaviour
             return;
         }
 
+        int attack = attackMultiplier == 1f ? _prop.atk : Mathf.RoundToInt(_prop.atk * attackMultiplier);
+        if (strikeMultiplier > 1) attack = (int)System.Math.Min(int.MaxValue, (long)attack * strikeMultiplier);
         if (atkPrefab.TryGetComponent(out FollowerProjectile follower) && follower.ContactMelee)
         {
             if (!TryGetFollowerContact(out GameObject target, out Vector3 impact)) return;
-            LaunchAttack(atkPrefab, target, _prop.atk, _prop.repel, borrowedAim: impact, contactStrike: true);
+            LaunchAttack(atkPrefab, target, attack, _prop.repel, borrowedAim: impact, contactStrike: true);
         }
         else
-            LaunchAttack(atkPrefab, _prop.target, _prop.atk, _prop.repel);
+            LaunchAttack(atkPrefab, _prop.target, attack, _prop.repel, lifeStealOwner: lifeStealOwner);
         _prop.OnAtt?.Invoke();
     }
 
+    private HashSet<GameObject> _followerContactCandidates;
+    private List<GameObjectProperty> _followerHostileEngineers;
+
     private bool TryGetFollowerContact(out GameObject target, out Vector3 impact)
     {
-        target = _prop.target;
+        target = null;
         impact = default;
-        if (_prop.isDead || !target || !target.TryGetComponent(out GameObjectProperty enemy) ||
-            !enemy.isActiveAndEnabled || enemy.isDead || enemy.isUntargetable ||
-            TeamRules.IsSameAlliance(_prop.side, enemy.side))
-            return false;
+        if (_prop.isDead) return false;
 
-        // Match the ordinary melee start gate and check again at the animation hit frame.
         RectInt ownCells = CharacterBase.OccupiedCells(_prop);
-        RectInt enemyCells = CharacterBase.OccupiedCells(enemy);
-        bool faceLeft = enemyCells.xMin == ownCells.xMin ? _prop.isFacingLeft : enemyCells.xMin < ownCells.xMin;
-        if (!CharacterBase.AttackCells(ownCells.min, _prop.occupySpace, _prop.atkRange, faceLeft).Overlaps(enemyCells))
-            return false;
+        GameObject locked = _prop.target;
+        if (locked && locked.TryGetComponent(out GameObjectProperty enemy) && IsFollowerContactTarget(enemy))
+        {
+            RectInt enemyCells = CharacterBase.OccupiedCells(enemy);
+            bool faceLeft = enemyCells.xMin == ownCells.xMin ? _prop.isFacingLeft : enemyCells.xMin < ownCells.xMin;
+            if (CharacterBase.AttackCells(ownCells.min, _prop.occupySpace, _prop.atkRange, faceLeft).Overlaps(enemyCells))
+                target = locked;
+        }
 
+        // If the locked target left during the wind-up, finish the same swing against
+        // one enemy in the current facing's melee cells. Do not retarget the AI itself.
+        if (!target)
+            target = FindFollowerContactFallback(ownCells);
+
+        if (!target) return false;
         impact = target.TryGetComponent(out Collider2D hitbox) && hitbox.enabled
             ? hitbox.bounds.center : target.transform.position;
         return true;
+    }
+
+    private GameObject FindFollowerContactFallback(RectInt ownCells)
+    {
+        if (_prop.atkRange.x <= 0 || _prop.atkRange.y <= 0) return null;
+
+        RectInt range = CharacterBase.AttackCells(ownCells.min, _prop.occupySpace, _prop.atkRange, _prop.isFacingLeft);
+        GameObjectProperty nearest = null;
+        float bestDistance = float.PositiveInfinity;
+        var map = MapCells.Instance;
+        if (map)
+        {
+            _followerContactCandidates ??= new HashSet<GameObject>();
+            map.CollectOccupiersInBounds(range.min, range.max - Vector2Int.one, _followerContactCandidates);
+            foreach (GameObject candidate in _followerContactCandidates)
+                if (candidate && candidate.TryGetComponent(out GameObjectProperty unit)) Consider(unit);
+            _followerContactCandidates.Clear();
+        }
+
+        // Engineers can be targetable without registering grid occupancy.
+        _followerHostileEngineers ??= new List<GameObjectProperty>();
+        TeamCommander.CollectHostileEngineers(_prop.side, _followerHostileEngineers);
+        foreach (GameObjectProperty engineer in _followerHostileEngineers)
+            Consider(engineer);
+        _followerHostileEngineers.Clear();
+        return nearest ? nearest.gameObject : null;
+
+        void Consider(GameObjectProperty candidate)
+        {
+            if (!IsFollowerContactTarget(candidate) || !range.Overlaps(CharacterBase.OccupiedCells(candidate)))
+                return;
+
+            float distance = ((Vector2)(candidate.transform.position - transform.position)).sqrMagnitude;
+            if (!nearest || distance < bestDistance ||
+                (distance == bestDistance && candidate.GetInstanceID() < nearest.GetInstanceID()))
+            {
+                nearest = candidate;
+                bestDistance = distance;
+            }
+        }
+    }
+
+    private bool IsFollowerContactTarget(GameObjectProperty candidate)
+    {
+        if (!candidate || !candidate.isActiveAndEnabled || candidate.isDead || candidate.isUntargetable ||
+            TeamRules.IsSameAlliance(_prop.side, candidate.side))
+            return false;
+
+        if (candidate.TryGetComponent(out CharacterHealth health))
+            return !health.IsDead() && !health.IsReforming;
+        if (candidate.TryGetComponent(out BuildingHealth building))
+            return !building.IsDead();
+        return candidate.TryGetComponent<EngineerController>(out _);
     }
 
     internal GameObject ResolveAttackPrefab() => attackPrefabOverride ? attackPrefabOverride :
@@ -271,7 +337,8 @@ public class CharacterAI : MonoBehaviour
 
     /// <summary>通过同一个发射入口创建攻击物，供具有多个攻击通道的角色重用。</summary>
     internal void LaunchAttack(GameObject atkPrefab, GameObject target, int attack, float repel,
-        float muzzleOffset = 0f, Vector3? borrowedAim = null, bool contactStrike = false)
+        float muzzleOffset = 0f, Vector3? borrowedAim = null, bool contactStrike = false,
+        ThreeHandAbility lifeStealOwner = null)
     {
         if (!atkPrefab || !GameObjectPool.Instance) return;
         GameObject projectile = GameObjectPool.Instance.Get(atkPrefab);                 // 从对象池取得的投射物实例。
@@ -297,6 +364,7 @@ public class CharacterAI : MonoBehaviour
                 ds.damage.type = DamageType.normal;
                 if (ds is FollowerProjectile follower) follower.BindShooter(_prop);
                 if (ds is ForkApprenticeProjectile forkStrike) forkStrike.BindShooter(_prop);
+                if (ds is ThreeHandProjectile handStrike) handStrike.BindStrike(_prop, lifeStealOwner);
             }
 
             // 近战类攻击物（无追踪组件、无刚体自驱、非召唤单位）：直接放到目标身上并转向朝敌，

@@ -10,7 +10,11 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
     internal const float TailDrop = 1.84f;
     internal const float TailImpact = 2.00f;
     internal const float EndTime = 2.62f;
-    [SerializeField, Min(1)] int breachDamage = 28, tailDamage = 62;
+    const float BreachRepel = 2f;
+    const float BreachArcMultiplier = 1.35f;
+    const float TailSquashDuration = 4f;
+    const float TailSquashScaleY = .8f;
+    [SerializeField, Min(1)] int breachDamage = 28, tailDamage = 124;
     [SerializeField, Min(.1f)] float tailRadius = 2f;
     readonly List<Collider2D> contacts = new List<Collider2D>(32);
     readonly HashSet<GameObjectProperty> hit = new HashSet<GameObjectProperty>();
@@ -233,14 +237,27 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
             damage.initialDamage = power;
             damage.type = DamageType.magic;
             damage.collideDir = axis.x < 0 ? -1 : 1;
-            damage.repel = lift ? 1f : 0f;
+            damage.repel = lift ? BreachRepel : 0f;
             var result = receiver.OnCollide(damage);
-            if (!lift || result.missed || result.finalDamage <= 0 || unit.isDead || !unit.isRepel) continue;
+            if (result.missed || result.finalDamage <= 0 || unit.isDead) continue;
+            if (!breach)
+            {
+                // Reuse the same timed, stacking squash effect used by squash projectiles.
+                if ((unit.objectType & GameObjectType.Character) != 0 &&
+                    (unit.objectType & GameObjectType.Building) == 0 && unit.TryGetComponent<CharacterHealth>(out _))
+                {
+                    if (!unit.TryGetComponent<SquashedVisualState>(out var squash))
+                        squash = unit.gameObject.AddComponent<SquashedVisualState>();
+                    squash.AddLayer(TailSquashDuration, TailSquashScaleY);
+                }
+                continue;
+            }
+            if (!lift || !unit.isRepel) continue;
             // Let the unit's normal knockback update own the flight and its cleanup.
             Vector3 close = Vector3.ClampMagnitude(unit.repelStart - landing, tailRadius * .45f);
             unit.repelEnd = ClampToMap(landing + close);
             unit.repelEnd.z = unit.repelStart.z;
-            unit.repelControl = (unit.repelStart + unit.repelEnd) * .5f + Vector3.up * Mathf.Clamp(viewHeight * .48f, 3.8f, 5.6f);
+            unit.repelControl = (unit.repelStart + unit.repelEnd) * .5f + Vector3.up * (Mathf.Clamp(viewHeight * .48f, 3.8f, 5.6f) * BreachArcMultiplier);
             unit.repelDuration = Mathf.Max(.12f, TailImpact - elapsed - .05f);
         }
     }

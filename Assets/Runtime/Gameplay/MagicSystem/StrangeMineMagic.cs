@@ -1,149 +1,108 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Strange mine Magic 释放型法术执行器（原地生成，控制类）：
-/// - 与冰冻法术同款拖动瞄准释放（DirectSpawn，带施法前动画）；
-/// - 三阶段动画：入场播放 "Strange mine"，释放阶段循环 "Strange mine2"，
-///   退场播放 "Strange mine3" 后回收；
-/// - 释放阶段每 tickInterval（默认 0.5 秒）对范围内敌方施加一层“创伤”
-///   （TraumaDebuff，经 CharacterHealth.ApplyBuff 统一入口施加并登记）；
-/// - 兜底超时防动画卡死。
-/// 实现 IEngineerDirectSpellInstance，由 EngineerSpellCaster 以对象池方式生成。
-/// </summary>
+// Direct-spawn mineral. The jaw emits four swept ground fissures per bite, on a scattered ellipse;
+// none of the intervening ground acts as a persistent damage field.
 [RequireComponent(typeof(Animator))]
-public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea
+public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstance
 {
-    public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(radius);
-
-    [SerializeField] private TraumaDebuff traumaBuff;       // 施加的创伤实例（预制体上预配置）。
-    [SerializeField, Min(0.1f)] private float radius = 4.5f; // 创伤范围。
-    [SerializeField, Min(0.1f)] private float duration = 5f; // 释放阶段持续秒（入场/退场不计入）。
-    [SerializeField, Min(0.05f)] private float tickInterval = 0.5f; // 每 0.5 秒施加一层创伤。
+    [SerializeField] private TraumaDebuff traumaBuff;
+    [SerializeField, Min(.1f)] private float radius = 4.5f; // Horizontal ellipse radius.
+    [SerializeField, Range(.05f, 1f)] private float depthRatio = .31f;
+    [SerializeField, Min(.1f)] private float duration = 5f;
+    [SerializeField, Min(.05f)] private float tickInterval = .5f;
     [SerializeField] private LayerMask targetLayers = ~0;
-    [SerializeField, Min(0.5f)] private float fallbackTimeout = 10f; // 动画卡死兜底回收秒。
+    [SerializeField, Min(.5f)] private float fallbackTimeout = 10f;
 
-    private readonly List<Collider2D> hitBuffer = new List<Collider2D>(32);
-    private readonly HashSet<GameObjectProperty> affected = new HashSet<GameObjectProperty>();
+    const float ContactRadius = .30f;
+    const float BlastRadius = .80f;
+    const float MaxFlightTime = .45f;
+    const int BlastDamage = 10;
+    const int FissureCount = 4;
+    const float ScatterJitter = 15f;
 
-    private enum Phase { Idle, Enter, Active, Exit }
+    readonly List<RaycastHit2D> hits = new List<RaycastHit2D>(16);
+    readonly List<Collider2D> splash = new List<Collider2D>(16);
+    readonly HashSet<GameObjectProperty> damaged = new HashSet<GameObjectProperty>();
+    readonly bool[] travelling = new bool[FissureCount];
+    readonly Vector2[] waveOffsets = new Vector2[FissureCount];
+    readonly Vector3[] previous = new Vector3[FissureCount];
 
-    private Animator animator;
-    private int side;
-    private Phase phase;
-    private float phaseEndsAt;
-    private float nextTick;
-    private float startedAt;
+    enum Phase { Idle, Enter, Active, Exit }
+    Animator animator;
+    Phase phase;
+    float phaseEndsAt, nextTick, startedAt, waveStartedAt;
+    StoneMawVisual visual;
+    SpriteRenderer body;
+    ContactFilter2D filter;
+    EngineerController caster;
+    BuffBase[] payload;
+    int side;
 
-    private StoneMawVisual visual;
-    private SpriteRenderer body;
-
-    private void Awake()
+    void Awake()
     {
         TryGetComponent(out visual);
         animator = GetComponent<Animator>();
         body = GetComponent<SpriteRenderer>();
-        if (traumaBuff == null)
-            traumaBuff = GetComponent<TraumaDebuff>();
+        if (!traumaBuff) traumaBuff = GetComponent<TraumaDebuff>();
+        if (traumaBuff) payload = new BuffBase[] { traumaBuff };
+        filter = new ContactFilter2D { useTriggers = true };
+        filter.SetLayerMask(targetLayers);
     }
 
-    private void OnEnable()
+    public void Initialize(EngineerController engineer, SpellDefinition definition, Vector3 target)
     {
-        // 池化复用入口：重置阶段与表现。
-        phase = Phase.Idle;
-        if (animator != null)
-            animator.enabled = false;
-    }
-
-    /// <summary>
-    /// 由 EngineerSpellCaster 调用：落点原地生成，进入入场动画。
-    /// </summary>
-    public void Initialize(EngineerController caster, SpellDefinition definition, Vector3 target)
-    {
-        if (!caster || !traumaBuff || !IsPooled())
+        if (!engineer || !traumaBuff || !GameObjectPool.Instance ||
+            GameObjectPool.Instance.GetPrefab(gameObject) == null)
         {
             gameObject.SetActive(false);
             return;
         }
 
+        caster = engineer;
+        side = engineer.Side;
         transform.position = target;
-        if (visual) visual.Begin(target, body, WarningRadii);
-        side = caster.Side;
+        if (visual) visual.Begin(target, body);
         startedAt = Time.time;
-
-        EnterPhase();
-    }
-
-    /// <summary>入场阶段：播放 "Strange mine"（时长按片段实际长度）。</summary>
-    private void EnterPhase()
-    {
         phase = Phase.Enter;
-        float clipLength = 0.68f;
-        if (animator != null)
-        {
-            animator.enabled = true;
-            animator.Rebind();
-            animator.Play("Strange mine", 0, 0f);
-            clipLength = Mathf.Max(0.05f, animator.GetCurrentAnimatorStateInfo(0).length);
-        }
-        phaseEndsAt = Time.time + clipLength;
+        animator.enabled = true;
+        animator.Rebind();
+        animator.Play("Strange mine", 0, 0f);
+        phaseEndsAt = Time.time + Mathf.Max(.05f, animator.GetCurrentAnimatorStateInfo(0).length);
     }
 
-    /// <summary>释放阶段：控制器入场过渡已进入 "Strange mine2"（循环播放），开始按间隔施加创伤。</summary>
-    private void StartActivePhase()
+    void Update()
     {
-        phase = Phase.Active;
-        // 不再重新 Play：mine → mine2 的控制器过渡自动完成，mine2 状态循环播放。
-        phaseEndsAt = Time.time + duration;
-        nextTick = Time.time + tickInterval;
-        if (visual) visual.Anticipate(nextTick);
-    }
-
-    /// <summary>退场阶段：生效结束，播放 "Strange mine3"（时长按片段实际长度）。</summary>
-    private void StartExitPhase()
-    {
-        phase = Phase.Exit;
-        if (visual) visual.Retreat();
-
-        float clipLength = 1.02f;
-        if (animator != null)
-        {
-            animator.Rebind();
-            animator.Play("Strange mine3", 0, 0f);
-            clipLength = Mathf.Max(0.05f, animator.GetCurrentAnimatorStateInfo(0).length);
-        }
-        phaseEndsAt = Time.time + clipLength;
-    }
-
-    private void Update()
-    {
-        if (phase == Phase.Idle)
-            return;
-
-        // 兜底：动画卡死时安全回收。
-        if (Time.time - startedAt >= fallbackTimeout)
+        if (phase == Phase.Idle || Time.deltaTime <= 0f) return;
+        float now = Time.time;
+        if (now - startedAt >= fallbackTimeout)
         {
             Release();
             return;
         }
 
-        if (Time.time < phaseEndsAt)
+        AdvanceWave(now);
+        if (phase == Phase.Active && now < phaseEndsAt && now >= nextTick)
         {
-            if (phase == Phase.Active && Time.time >= nextTick)
-            {
-                nextTick += tickInterval;
-                ApplyTrauma();
-            }
-            return;
+            nextTick = now + tickInterval;
+            BeginWave(now);
         }
+        if (now < phaseEndsAt) return;
 
         switch (phase)
         {
             case Phase.Enter:
-                StartActivePhase();
+                phase = Phase.Active;
+                phaseEndsAt = now + duration;
+                nextTick = now + tickInterval;
+                if (visual) visual.Anticipate(nextTick);
                 break;
             case Phase.Active:
-                StartExitPhase();
+                phase = Phase.Exit;
+                if (visual) visual.Retreat();
+                animator.Rebind();
+                animator.Play("Strange mine3", 0, 0f);
+                phaseEndsAt = now + Mathf.Max(.75f, animator.GetCurrentAnimatorStateInfo(0).length);
                 break;
             case Phase.Exit:
                 Release();
@@ -151,44 +110,113 @@ public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstan
         }
     }
 
-    /// <summary>
-    /// 对范围内敌方施加一层创伤（经生命框架统一入口 ApplyBuff + 登记 currentDebuff）。
-    /// </summary>
-    private void ApplyTrauma()
+    void BeginWave(float now)
     {
-        affected.Clear();
-        if (visual) visual.BeginBite();
-        var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
-        filter.SetLayerMask(targetLayers);
-        int count = Physics2D.OverlapCircle(transform.position, radius, filter, hitBuffer);
-        for (int i = 0; i < count; i++)
+        waveStartedAt = now;
+        damaged.Clear();
+        // Rotate the four sectors every bite, then jitter independently within each
+        // sector so the pattern avoids the same fixed lanes without clumping.
+        float rotation = Random.Range(0f, 360f);
+        for (int i = 0; i < FissureCount; i++)
         {
-            Collider2D hit = hitBuffer[i];
-            if (!hit) continue;
-            var target = hit.GetComponentInParent<GameObjectProperty>();
-            if (!target || target.isDead || TeamRules.IsSameAlliance(target.side, side) || !affected.Add(target))
-                continue;
-            if (target.TryGetComponent<CharacterHealth>(out var health) && health.ApplyBuff(traumaBuff) && visual)
-                visual.AddTarget(target.transform.position);
+            float angle = (rotation + i * (360f / FissureCount) +
+                Random.Range(-ScatterJitter, ScatterJitter)) * Mathf.Deg2Rad;
+            Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * depthRatio) * radius;
+            waveOffsets[i] = offset;
+            travelling[i] = true;
+            previous[i] = transform.position;
+            if (visual) visual.SetFissure(i, previous[i], offset.normalized, 0f);
         }
         if (visual) visual.Bite(nextTick < phaseEndsAt ? nextTick : float.PositiveInfinity);
     }
 
-    private void Release()
+    void AdvanceWave(float now)
     {
-        phase = Phase.Idle;
-        hitBuffer.Clear();
-        affected.Clear();
-        GameObjectPool pool = GameObjectPool.Instance;
-        if (pool != null)
-            pool.Release(gameObject);
-        else
-            gameObject.SetActive(false);
+        float flightTime = Mathf.Min(tickInterval, MaxFlightTime);
+        float fraction = Mathf.Clamp01((now - waveStartedAt) / flightTime);
+        for (int i = 0; i < FissureCount; i++)
+        {
+            if (!travelling[i]) continue;
+            Vector2 offset = waveOffsets[i];
+            Vector2 axis = offset.normalized;
+            Vector3 end = transform.position + (Vector3)(offset * fraction);
+            Vector3 start = previous[i];
+            float travel = Vector2.Distance(end, start);
+            if (travel <= .0001f) continue;
+
+            Physics2D.CircleCast(start, ContactRadius, axis, filter, hits, travel);
+            float nearest = float.PositiveInfinity;
+            GameObjectProperty direct = null;
+            foreach (var hit in hits)
+            {
+                if (hit.distance >= nearest) continue;
+                var candidate = Target(hit.collider);
+                if (!candidate || damaged.Contains(candidate)) continue;
+                direct = candidate;
+                nearest = hit.distance;
+            }
+            if (direct)
+            {
+                Blast(start + (Vector3)(axis * nearest), axis, direct);
+                travelling[i] = false;
+            }
+            else if (fraction >= 1f)
+                travelling[i] = false;
+
+            if (visual) visual.SetFissure(i, end, axis, travelling[i] ? Vector2.Distance(end, transform.position) : 0f);
+            previous[i] = end;
+        }
     }
 
-    private bool IsPooled()
+    GameObjectProperty Target(Collider2D contact)
     {
-        GameObjectPool pool = GameObjectPool.Instance;
-        return pool != null && pool.GetPrefab(gameObject) != null;
+        if (!contact) return null;
+        var unit = contact.GetComponentInParent<GameObjectProperty>();
+        return unit && unit.isActiveAndEnabled && !unit.isDead && !unit.isUntargetable &&
+               !TeamRules.IsSameAlliance(unit.side, side) && unit.TryGetComponent<CharacterHealth>(out _)
+            ? unit : null;
+    }
+
+    void Blast(Vector3 point, Vector2 axis, GameObjectProperty direct)
+    {
+        if (visual) visual.ShowBlast(point);
+        Strike(direct, axis);
+        Physics2D.OverlapCircle(point, BlastRadius, filter, splash);
+        foreach (var contact in splash)
+        {
+            var unit = Target(contact);
+            if (unit) Strike(unit, axis);
+        }
+    }
+
+    void Strike(GameObjectProperty unit, Vector2 axis)
+    {
+        if (!unit || unit.isDead || !damaged.Add(unit) || !unit.TryGetComponent<ICollide>(out var receiver)) return;
+        var damage = Damage.DefaultDamage;
+        damage.source = caster ? caster.gameObject : null;
+        damage.target = unit.gameObject;
+        damage.side = side;
+        damage.type = DamageType.magic;
+        damage.initialDamage = BlastDamage;
+        damage.collideDir = Mathf.Abs(axis.x) > .01f ? (axis.x < 0f ? -1 : 1) : 1;
+        damage.buffs = payload;
+        receiver.OnCollide(damage);
+    }
+
+    void Release()
+    {
+        if (GameObjectPool.Instance) GameObjectPool.Instance.Release(gameObject);
+        else gameObject.SetActive(false);
+    }
+
+    void OnDisable()
+    {
+        phase = Phase.Idle;
+        if (animator) animator.enabled = false;
+        caster = null;
+        hits.Clear();
+        splash.Clear();
+        damaged.Clear();
+        System.Array.Clear(travelling, 0, travelling.Length);
     }
 }

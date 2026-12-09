@@ -67,6 +67,7 @@ internal sealed class TroopTheatreBook
     {
         var faction = stage.GetController("Faction");
         if (faction == null) return;
+        _scenery?.Set(category);
         heading.text = category == "chicken" ? "鸡族" : "羊族";
         if (faction.selectedPage == category) return;
         Stop();
@@ -95,11 +96,13 @@ internal sealed class TroopTheatreBook
     GComponent heroStage;
     GLoader heroFigure;
     HeroPaperMotion heroMotion;
+    CageEnvoyBookExhibit cageExhibit;
     Transition action, greeting;
     internal string LayoutPage { get; }
     internal bool HasRosterDetailLayout => LayoutPage == "Mouse" || LayoutPage == "Cat";
     readonly GButton[] slots = new GButton[Capacity];
     readonly GComponent stage;
+    readonly BookFactionScenery _scenery;
     readonly GLoader actor;
     internal bool IsTroop => LayoutPage == "Mouse" || LayoutPage == "Cat" || LayoutPage == "Enemy" || LayoutPage == "Faction";
     FairyGuiPackageLoader.MotionLease motionLease;
@@ -124,6 +127,8 @@ internal sealed class TroopTheatreBook
         actor = stage.GetChild("Actor").asLoader;
         if (IsSpell) spellExhibit = new BookSpellExhibit(stage);
         else FairyGuiBookArt.Apply(stage.GetChild("Floor"), "Floor");
+        if (layoutPage == "Enemy" || layoutPage == "Faction")
+            _scenery = new BookFactionScenery(stage, layoutPage == "Faction");
         if (IsStatus) statusMotion = new BookStatusMotion(actor);
         performer = stage.GetController("Performer");
         title = spread.GetChild("Name").asTextField;
@@ -165,6 +170,7 @@ internal sealed class TroopTheatreBook
         spread.onRemovedFromStage.Add(() =>
         {
             stage.GetTransition("RaiseStage").Stop(true, false);
+            _scenery?.Stop();
             ReleaseMotion();
             unfoldRoster?.Stop(true, false);
             lastPage = 0;
@@ -272,8 +278,9 @@ internal sealed class TroopTheatreBook
         slot.title = unlocked ? entry.displayName : "";
     }
 
-    internal void Show(BookEntry entry, NTexture role, int page, int total, bool stats)
+    internal void Show(BookEntry entry, NTexture role, int page, int total, bool stats, NTexture cageProp = null, NTexture[] cageAttackFrames = null, NTexture cageBarrier = null)
     {
+        if (LayoutPage == "Enemy") _scenery?.Set("en");
         pager.text = page + " / " + total;
         bool returningFromCard = !stats && !stage.visible;
         stage.visible = !stats;
@@ -315,7 +322,14 @@ internal sealed class TroopTheatreBook
         }
         bool changed = shown != entry;
         if (changed || stats) ReleaseMotion();
-        if (IsSpell)
+        bool showCage = LayoutPage == "Enemy" && CageEnvoyBookExhibit.Matches(entry);
+        if (showCage)
+        {
+            actor.texture = null;
+            if (cageExhibit == null) cageExhibit = new CageEnvoyBookExhibit(stage);
+            cageExhibit.Show(role, cageProp, cageAttackFrames, cageBarrier, !stats);
+        }
+        else if (IsSpell)
         {
             spellExhibit.Show(entry?.id, role);
         }
@@ -373,13 +387,15 @@ internal sealed class TroopTheatreBook
         {
             raised = true;
             if (!IsSpell && !IsStatus) stage.GetTransition("RaiseStage").Play();
+            _scenery?.Raise();
             changed = true;
         }
         if (changed || returningFromCard)
         {
             if (IsTroop)
             {
-                if (entry != null && entry.heroRule) heroMotion.Play(entry.heroTroopId);
+                if (showCage) cageExhibit.Play();
+                else if (entry != null && entry.heroRule) heroMotion.Play(entry.heroTroopId);
                 else if (entry != null && pose != "Eyes")
                     body.ShowIdle(FigureLoader(), entry.prefabKey);
             }
@@ -393,6 +409,7 @@ internal sealed class TroopTheatreBook
     {
         Stop();
         if (heroStage != null) heroStage.visible = false;
+        cageExhibit?.Hide();
         body.Clear();
         if (pose == "Eyes" && !stage.isDisposed)
             stage.GetChild("Eyes").asLoader.url = "ui://cgpanl01msPose0";
@@ -444,6 +461,11 @@ internal sealed class TroopTheatreBook
             factionAccent?.Play();
         }
         if (shown == null) return;
+        if (LayoutPage == "Enemy" && CageEnvoyBookExhibit.Matches(shown))
+        {
+            cageExhibit?.Play();
+            return;
+        }
         if (shown.heroRule && heroMotion != null)
         {
             heroMotion.Play(shown.heroTroopId);

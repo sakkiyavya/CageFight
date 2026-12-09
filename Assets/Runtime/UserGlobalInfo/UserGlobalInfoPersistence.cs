@@ -56,7 +56,7 @@ public sealed class UserGlobalInfoPersistence : MonoBehaviour
     /// <summary>立即请求保存当前全局数据，供退出或显式提交入口调用。</summary>
     public void SaveNow()
     {
-        if (!IsLoaded || !isActive || SaveLoadManager.Instance == null) return;
+        if (LocalContentPreview.Active || !IsLoaded || !isActive || SaveLoadManager.Instance == null) return;
         // Let an in-flight write finish before requesting a new snapshot.
         if (saveRoutine != null) { savePending = true; saveUrgent = true; return; }
         saveRoutine = StartCoroutine(SaveRoutine(0f));
@@ -100,6 +100,7 @@ public sealed class UserGlobalInfoPersistence : MonoBehaviour
 
     private void HandleChanged()
     {
+        if (LocalContentPreview.Active) return;
         if (!IsLoaded || isLoading)
         {
             savePending = true;
@@ -124,7 +125,7 @@ public sealed class UserGlobalInfoPersistence : MonoBehaviour
     private IEnumerator SaveRoutine(float delay)
     {
         if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
-        if (!isActive || SaveLoadManager.Instance == null)
+        if (LocalContentPreview.Active || !isActive || SaveLoadManager.Instance == null)
         {
             saveRoutine = null;
             yield break;

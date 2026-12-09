@@ -23,20 +23,22 @@ public sealed class AncientIceVisual : MonoBehaviour, ISpellCastWindup
     static readonly Rect Middle = new Rect(260, 253, 141, 172);
     SpellVfxMesh floor, sculpture;
     Vector3 ground;
-    float radius, born, exit, exitDuration, nextDraw;
+    Vector2 coreRadii, fieldRadii;
+    float born, exit, exitDuration, nextDraw;
     bool landed;
 
-    public void Begin(Vector3 position, float range, SpriteRenderer reference)
+    public void Begin(Vector3 position, Vector2 innerRange, Vector2 outerRange, SpriteRenderer reference)
     {
         if (!reference || !atlas) return;
         reference.forceRenderingOff = true;
         if (floor == null)
         {
-            floor = new SpellVfxMesh(transform, atlas, reference, -10, WhiteUV, initialCapacity: 120);
+            floor = new SpellVfxMesh(transform, atlas, reference, -10, WhiteUV, initialCapacity: 240);
             sculpture = new SpellVfxMesh(transform, atlas, reference, 0, initialCapacity: 30);
         }
         ground = position;
-        radius = range;
+        coreRadii = innerRange;
+        fieldRadii = outerRange;
         born = Time.time;
         exit = nextDraw = float.PositiveInfinity;
         exitDuration = 1f;
@@ -70,12 +72,15 @@ public sealed class AncientIceVisual : MonoBehaviour, ISpellCastWindup
 
         float spread = Mathf.SmoothStep(0f, 1f, (age - .22f) / .66f);
         floor.Begin();
-        float width = 2f * radius * spread;
-        Tile(floor, Frost, ground - Vector3.up * width * .5f, width, width, spread * (1f - melt));
+        // Two layers of the same painted, flowing mist, projected onto the actual combat footprint.
+        Fog(fieldRadii * spread, .68f * spread * (1f - melt));
+        Fog(coreRadii * spread, .98f * spread * (1f - melt));
         float contact = Mathf.Lerp(.33f, 1f, fall);
         Tile(floor, Shadow, ground + Vector3.down * .18f, 2.65f, .55f, contact * (1f - melt));
-        floor.GroundRim(ground, SpellWarningFootprint.GroundRadii(radius),
-            SpellVfxMesh.Alpha(new Color(.50f, .83f, .97f), .74f * (1f - melt)));
+        floor.GroundRim(ground, fieldRadii,
+            SpellVfxMesh.Alpha(new Color(.50f, .83f, .97f), .22f * (1f - melt)));
+        floor.GroundRim(ground, coreRadii,
+            SpellVfxMesh.Alpha(new Color(.50f, .83f, .97f), .55f * (1f - melt)));
         floor.Submit();
 
         Vector3 root = ground + Vector3.up * (height - .17f * melt);
@@ -90,6 +95,9 @@ public sealed class AncientIceVisual : MonoBehaviour, ISpellCastWindup
         nextDraw = age >= 1.08f && float.IsPositiveInfinity(exit)
             ? float.PositiveInfinity : Time.time + 1f / 30f - .0001f;
     }
+
+    void Fog(Vector2 radii, float opacity) =>
+        Tile(floor, Frost, ground - Vector3.up * radii.y, 2f * radii.x, 2f * radii.y, opacity);
 
     void Blade(Rect tile, Vector3 root, float centerX, float width, float height, float footY, float age, float melt)
     {

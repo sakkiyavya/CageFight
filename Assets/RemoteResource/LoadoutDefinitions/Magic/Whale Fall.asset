@@ -15,9 +15,9 @@ MonoBehaviour:
   id: whale_fall
   displayName: 鲸落
   iconKey: Whale Fall Icon
-  cooldown: 15
-  description: 按住引鲸，拖动背鳍瞄准。松手时铁骨鲸沿途挑飞轻型敌人，鲸尾随后重击落点。
-  goldCost: 100
+  cooldown: 22
+  description: "\u94c1\u9aa8\u9cb8\u6cbf\u9014\u66f4\u5f3a\u529b\u5730\u6311\u98de\u8f7b\u578b\u654c\u5175\u3002\u9cb8\u5c3e\u91cd\u51fb\u843d\u70b9\uff0c\u9020\u6210 124 \u70b9\u57fa\u7840\u9b54\u6cd5\u4f24\u5bb3\uff0c\u5e76\u4f7f\u53d7\u5230\u5c3e\u51fb\u4f24\u5bb3\u7684\u5b58\u6d3b\u654c\u5175\u83b7\u5f97 1 \u5c42\u300c\u6241\u300d\uff0c\u6301\u7eed 4 \u79d2\u3002"
+  goldCost: 500
   castPrefabKey: Whale Fall Spell
   deliveryType: 0
   directCastTime: 0.68

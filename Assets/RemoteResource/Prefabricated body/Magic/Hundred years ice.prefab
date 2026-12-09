@@ -132,7 +132,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   buffApplyTime: 0
-  duration: 3
+  duration: 9
 --- !u!114 &4825479474946739272
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -147,9 +147,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   coldDebuff: {fileID: 4825479474946739271}
   body: {fileID: 8649189927603240179}
-  radius: 4.5
-  duration: 5
-  tickInterval: 0.3
+  radius: 9
+  innerRadius: 4.5
+  duration: 7
   targetLayers:
     serializedVersion: 2
     m_Bits: 4294967295

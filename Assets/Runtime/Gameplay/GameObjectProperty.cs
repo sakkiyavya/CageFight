@@ -484,7 +484,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
 
     internal void RestoreHitScale(Vector3 scale, int revision)
     {
-        if (ScaleRevision == revision) transform.localScale = scale;
+        if (ScaleRevision == revision) { scale.x = Mathf.Abs(scale.x) * (isFacingLeft ? -1f : 1f); transform.localScale = scale; }
         else ApplyManagedScale();
     }
 

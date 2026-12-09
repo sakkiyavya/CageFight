@@ -15,9 +15,9 @@ MonoBehaviour:
   id: brick_slam
   displayName: "\u4E00\u677F\u7816"
   iconKey: Brick Slam Icon
-  cooldown: 3
+  cooldown: 2
   description: "投出一块小板砖，落地碎裂，对附近敌人造成魔法伤害并轻微击退轻型敌人。"
-  goldCost: 25
+  goldCost: 20
   castPrefabKey: Brick Slam Spell
   deliveryType: 0
   directCastTime: 0.68

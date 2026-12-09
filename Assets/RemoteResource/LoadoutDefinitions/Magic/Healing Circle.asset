@@ -15,9 +15,9 @@ MonoBehaviour:
   id: healing_circle
   displayName: 治疗之环
   iconKey: Healing Circle Icon
-  cooldown: 16
-  description: 拖到地面生成持续3秒的治疗圈。圈内受伤的友军每秒恢复20点生命，离开范围便停止回血。
-  goldCost: 100
+  cooldown: 24
+  description: "\u6cbb\u7597\u5708\u7684\u6a2a\u5411\u534a\u5f84\u4e3a 6.12 \u683c\uff0c\u8986\u76d6\u5bbd\u6df1\u5747\u4e3a\u539f\u6765\u7684 1.7 \u500d\u3002\u5708\u5185\u53d7\u4f24\u53cb\u519b\u6bcf\u79d2\u6062\u590d 20 \u70b9\u751f\u547d\uff0c\u6301\u7eed 3 \u79d2\uff0c\u79bb\u5f00\u540e\u505c\u6b62\u6cbb\u7597\u3002"
+  goldCost: 200
   castPrefabKey: Healing Circle Spell
   deliveryType: 0
   directCastTime: 0.68

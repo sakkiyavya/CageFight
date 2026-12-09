@@ -44,9 +44,12 @@ public sealed class GameplaySpellBar : MonoBehaviour
     [SerializeField, Tooltip("三角按钮相对排内位置的额外右移量（正值向右靠近图标排）")]
     private float triangleOffset = 20f;
 
-    private readonly float[] readyTimes = new float[4];
-    public float RemainingCooldown(int slot) => (uint)slot < readyTimes.Length
-        ? Mathf.Max(0f,readyTimes[slot]-Time.time) : 0f;
+    private readonly SpellChargeState[] spellCharges = new SpellChargeState[4];
+    public float RemainingCooldown(int slot) => TryGetSpell(slot, out var spell)
+        ? spellCharges[slot].RemainingCooldown(spell, Time.time) : 0f;
+
+    internal int AvailableCharges(int slot) => TryGetSpell(slot, out var spell)
+        ? spellCharges[slot].Count(spell, Time.time) : 0;
     private readonly List<RectTransform> _slots = new List<RectTransform>();     // 活动栏位缓存（按子物体顺序）。
     private Vector3 aimPoint;
     private HeldEngineerSpell heldSpell;
@@ -65,7 +68,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
         CancelAim();
         var engineer = EngineerController.Active;
         if (engineer && engineer.TryGetComponent<SpellWarningCasting>(out var casting)) casting.CancelAll();
-        System.Array.Clear(readyTimes, 0, readyTimes.Length);
+        System.Array.Clear(spellCharges, 0, spellCharges.Length);
     }
     private bool cancelRequested;                                           // 当前指针是否位于取消区内。
     private Material aimPreviewInstance;
@@ -137,7 +140,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
             aimPreviewInstance.mainTextureOffset = aimTextureOffset +
                 new Vector2(Time.unscaledTime * aimFlowSpeed, 0f);
 
-        for (int i = 0; i < readyTimes.Length; i++)
+        for (int i = 0; i < spellCharges.Length; i++)
         {
             if (i >= cooldownMasks.Length || !cooldownMasks[i]) continue;
             if (!TryGetSpell(i, out SpellDefinition spell))
@@ -146,10 +149,15 @@ public sealed class GameplaySpellBar : MonoBehaviour
                 continue;
             }
 
+            if (spell.MaxCharges > 1 && i < costTexts.Length && costTexts[i])
+            {
+                string countAndCost = $"{AvailableCharges(i)}/{spell.MaxCharges} · {EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost)}";
+                if (costTexts[i].text != countAndCost) costTexts[i].text = countAndCost;
+            }
             cooldownMasks[i].enabled = true;
             float cooldown = spell.Cooldown;
             cooldownMasks[i].fillAmount = cooldown <= 0f ? 1f :
-                1f - Mathf.Clamp01((readyTimes[i] - Time.time) / cooldown);
+                1f - Mathf.Clamp01(spellCharges[i].RemainingCooldown(spell, Time.time) / cooldown);
         }
     }
 
@@ -166,7 +174,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
         if (!CanAfford(spell, engineer)) return;
         if (!EngineerSpellCaster.Cast(spell, engineer)) return;
         ChargeGold(spell);
-        readyTimes[slot] = Time.time + spell.Cooldown;
+        spellCharges[slot].Spend(spell, Time.time);
     }
 
     /// <summary>开始拖拽瞄准；调用方应在指针按下时调用。进入瞄准即显示取消区。</summary>
@@ -272,7 +280,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
         heldSpell = null;
         CancelAim();
         ChargeGold(spell);
-        readyTimes[slot] = Time.time + spell.Cooldown;
+        spellCharges[slot].Spend(spell, Time.time);
     }
 
     /// <summary>中断当前瞄准表现并隐藏取消区，不触发施法。</summary>
@@ -419,15 +427,14 @@ public sealed class GameplaySpellBar : MonoBehaviour
     {
         engineer = EngineerController.Active;
         spell = null;
-        return (uint)slot < readyTimes.Length && loadout && engineer &&
-            !engineer.IsStunned && Time.time >= readyTimes[slot] &&
-            loadout.TryGetGameplaySpell(slot, out spell);
+        return engineer && !engineer.IsStunned && TryGetSpell(slot, out spell) &&
+            spellCharges[slot].Count(spell, Time.time) > 0;
     }
 
     internal bool TryGetSpell(int slot, out SpellDefinition spell)
     {
         spell = null;
-        return (uint)slot < readyTimes.Length && loadout &&
+        return (uint)slot < spellCharges.Length && loadout &&
             loadout.TryGetGameplaySpell(slot, out spell);
     }
 

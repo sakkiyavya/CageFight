@@ -17,7 +17,7 @@ MonoBehaviour:
   iconKey: Meteor Ritual Icon
   cooldown: 48
   description: 拖拽标记大范围落点，地面法阵与空中引力环依次点亮。8 秒预警结束后陨石沿牵引线坠落，命中范围内敌我双方的兵种、建筑与工程师，施法者也会受伤。中心基础魔法伤害 1200，向边缘递减至 600。
-  goldCost: 650
+  goldCost: 800
   castPrefabKey: Fireball Spell
   deliveryType: 0
   directCastTime: 0.68

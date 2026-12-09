@@ -17,7 +17,13 @@ public sealed class DarkMageEncounter : MonoBehaviour
     [SerializeField] private DarkMageDebuff _flashSlow;
     [SerializeField] private DarkMageDebuff _clockStop;
     [SerializeField, Min(1)] private float _ritualSeconds = 15f;
-    private const int CompanionHpPercent = 160;
+    private const string StaffBlast = "StaffBlast";
+    private const float ImbalanceShotWindow = 2f;
+    private const float ImbalanceHalfAngle = 32f;
+    [SerializeField] private DarkMageDebuff _imbalanceSlow;
+    [SerializeField, Range(0, 100)] private int _imbalanceBelowHpPercent = 45;
+    [SerializeField, Range(0f, 1f)] private float _imbalanceChance = .30f;
+    [SerializeField, Min(0f)] private float _imbalanceDamage = .18f;
     [SerializeField, Min(1)] private float _flashLength = 18f;
     [SerializeField, Min(.1f)] private float _flashHalfWidth = .56f;
     [SerializeField, Min(0)] private float _flashDamage = .84f;
@@ -40,6 +46,12 @@ public sealed class DarkMageEncounter : MonoBehaviour
     private GameObjectProperty _owner;
     private Animator _animator;
     private DarkMageVisuals _visuals;
+    private BossAttackBehaviour _attacks;
+    private System.Func<float, bool> _advanceImbalance;
+    private readonly float[] _scatterAngles = new float[9];
+    private int _scatterCount, _nextScatter;
+    private float _scatterElapsed;
+    private Vector2 _scatterForward;
     private CharacterAI _ai;
     private CharacterBase _body;
     internal DarkMageRetreat Retreat { get; private set; }
@@ -53,6 +65,8 @@ public sealed class DarkMageEncounter : MonoBehaviour
     private float _ritualStart, _clockStart, _nextClockScan;
     private Vector2 _clockOrigin;
 
+    internal bool IsImbalanceActive => _scatterCount > 0;
+
     private bool CanAct => !_defeated && !_owner.IsDarkTimeStopped && Retreat == null;
 
     private void Awake()
@@ -61,6 +75,8 @@ public sealed class DarkMageEncounter : MonoBehaviour
         _health = GetComponent<CharacterHealth>();
         _owner = GetComponent<GameObjectProperty>();
         _animator = GetComponent<Animator>();
+        _attacks = GetComponent<BossAttackBehaviour>();
+        _advanceImbalance = AdvanceImbalance;
         _ai = GetComponent<CharacterAI>();
         _body = GetComponent<CharacterBase>();
         _visuals = GetComponent<DarkMageVisuals>();
@@ -70,6 +86,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
     private void OnEnable()
     {
         _defeated = _clockAvailable = false;
+        _scatterCount = 0;
         _resummonAt = -1f;
         _ritualStart = _clockStart = _nextClockScan = -1f;
         _blackboard.SetFlag(SummonFlag, true);
@@ -145,12 +162,54 @@ public sealed class DarkMageEncounter : MonoBehaviour
     /// <summary>法杖完全伸出时释放穿透式黑闪。</summary>
     public void OnStaffBlastFrame()
     {
-        if (!CanAct) return;
+        if (!CanAct || !_attacks || !_attacks.IsExecutingAttackNamed(StaffBlast) || _scatterCount > 0) return;
+        if (_imbalanceSlow && (long)_owner.currentHp * 100 < (long)_owner.maxHp * _imbalanceBelowHpPercent &&
+            Random.Range(0f, 1f) < _imbalanceChance && _attacks.TryContinueAttack(StaffBlast, _advanceImbalance))
+        {
+            _scatterCount = Random.Range(7, 10);
+            _nextScatter = 0;
+            _scatterElapsed = 0f;
+            _scatterForward = _owner.isFacingLeft ? Vector2.left : Vector2.right;
+            // Sample across the forward fan and shuffle the order instead of tracking any unit.
+            for (int i = 0; i < _scatterCount; i++)
+                _scatterAngles[i] = Mathf.Lerp(-ImbalanceHalfAngle, ImbalanceHalfAngle,
+                    (i + Random.value) / _scatterCount);
+            for (int i = _scatterCount - 1; i > 0; i--)
+            {
+                int swap = Random.Range(0, i + 1);
+                (_scatterAngles[i], _scatterAngles[swap]) = (_scatterAngles[swap], _scatterAngles[i]);
+            }
+            AdvanceImbalance(0f);
+            return;
+        }
+
+        FireBlackFlash(Aim(transform.position), _flashDamage, _flashSlow, false);
+    }
+
+    private bool AdvanceImbalance(float deltaSeconds)
+    {
+        if (!CanAct || _owner.isDead || _scatterCount == 0) return false;
+
+        _scatterElapsed += deltaSeconds;
+        while (_nextScatter < _scatterCount &&
+            _scatterElapsed >= ImbalanceShotWindow * _nextScatter / (_scatterCount - 1))
+        {
+            float radians = _scatterAngles[_nextScatter++] * Mathf.Deg2Rad;
+            Vector2 direction = _scatterForward * Mathf.Cos(radians) +
+                Vector2.Perpendicular(_scatterForward) * Mathf.Sin(radians);
+            FireBlackFlash(direction, _imbalanceDamage, _imbalanceSlow, true);
+        }
+        if (_nextScatter < _scatterCount) return true;
+        _scatterCount = 0;
+        return false;
+    }
+
+    private void FireBlackFlash(Vector2 direction, float scale, DarkMageDebuff slow, bool scatter)
+    {
         Vector2 feet = transform.position;
         Vector2 origin = _muzzle ? (Vector2)_muzzle.position : feet + Vector2.up * 1.2f;
-        Vector2 direction = Aim(feet);
         Vector2 end = feet + direction * _flashLength;
-        if (_effects) _effects.ShowFlash(origin, direction, _flashLength);
+        if (_effects) _effects.ShowFlash(origin, direction, _flashLength, scatter);
         if (_visuals) _visuals.Flash(origin, direction, _flashLength);
         Collect(Vector2.Min(feet, end) - Vector2.one, Vector2.Max(feet, end) + Vector2.one);
         foreach (var candidate in _candidates)
@@ -160,7 +219,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
             float distance = Vector2.Dot(offset, direction);
             if (distance < 0 || distance > _flashLength ||
                 (offset - direction * distance).sqrMagnitude > _flashHalfWidth * _flashHalfWidth) continue;
-            Hit(unit, _flashDamage, _flashSlow);
+            Hit(unit, scale, slow);
         }
     }
 
@@ -397,7 +456,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         var point = (Vector2)unit.transform.position + Vector2.up * (heavy ? .16f : .90f);
         var result = receiver.OnCollide(damage);
         if (_visuals && !result.missed && result.finalDamage > 0)
-            _visuals.Impact(point, heavy, status && status == _flashSlow);
+            _visuals.Impact(point, heavy, status && !status.StopsTime);
         if (!result.missed && !unit.isDead && status) ApplyStatus(unit, status);
     }
 
@@ -411,6 +470,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
     private void OnBossDied(GameObject boss)
     {
         _defeated = true;
+        _scatterCount = 0;
         EndRetreat();
         if (_visuals) _visuals.StopEffects();
         ClearCompanion(true);
@@ -431,8 +491,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         _companion = instance.GetComponent<DarkBarrierBeast>();
         _companionHealth = instance.GetComponent<CharacterHealth>();
         _companion.Bind(_owner, this, _effects);
-        int summonMaxHp = (int)System.Math.Min(int.MaxValue, ((long)_owner.maxHp * CompanionHpPercent + 50) / 100);
-        _companionHealth.RestoreFullHpWithSummonSnapshot(summonMaxHp);
+        _companionHealth.RestoreFullHpWithSummonSnapshot(_owner.maxHp);
         _companionHealth.SetHpbar();
         if (_visuals) _visuals.Summoned(_companion);
         _companionHealth.Died += OnCompanionDied;
@@ -449,6 +508,7 @@ public sealed class DarkMageEncounter : MonoBehaviour
         ClearCompanion(false);
         if (killed && !_defeated && !_owner.isDead)
         {
+            _scatterCount = 0;
             Retreat = new DarkMageRetreat(_owner);
             _ai.IsInPortalPassage = true;
         }

@@ -132,6 +132,7 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         if (_rewardGranted)
             return;
         _rewardGranted = true;
+        if (LocalContentPreview.Active) return;
 
         UserGlobalInfo info = UserGlobalInfo.Instance;
         SceneFSM fsm = SceneFSM.Instance;

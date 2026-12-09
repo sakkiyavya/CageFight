@@ -33,6 +33,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         public NTexture framedTexture;
         public string key;
         public int seconds = -1;
+        public int charges = -1;
     }
 
     private const int NoTouch = int.MinValue;
@@ -716,9 +717,11 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         slot.cooldown.color = Color.white;
         slot.cooldown.fillAmount = available && definition.Cooldown > 0 ? 1f - Mathf.Clamp01(remaining / definition.Cooldown) : 1f;
         int seconds = remaining > .05f ? Mathf.CeilToInt(remaining) : 0;
-        if (seconds == slot.seconds) return;
+        int charges = available && definition.MaxCharges > 1 ? controls.Spells.AvailableCharges(index) : -1;
+        if (seconds == slot.seconds && charges == slot.charges) return;
         slot.seconds = seconds;
-        slot.label.text = seconds > 0 ? seconds.ToString() : string.Empty;
+        slot.charges = charges;
+        slot.label.text = seconds > 0 ? seconds.ToString() : charges > 0 ? $"{charges}/{definition.MaxCharges}" : string.Empty;
     }
 
     private NTexture FramedSpell(string key)

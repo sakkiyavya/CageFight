@@ -734,7 +734,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
                         _hitEffectBasePosition.y + pulse * jellyAmplitude * jellyFactor,
                         transform.position.z);
                 transform.localScale = new Vector3(
-                    _hitEffectBaseScale.x * (1f - jelly * 0.14f),
+                    Mathf.Abs(_hitEffectBaseScale.x) * (_prop.isFacingLeft ? -1f : 1f) * (1f - jelly * 0.14f),
                     _hitEffectBaseScale.y * (1f + jelly * 0.22f),
                     _hitEffectBaseScale.z);
             }
