@@ -38,7 +38,7 @@ public sealed class CompanionFeedback : MonoBehaviour
     float shotAt = -100, dockAt = -100, lean;
     public int EmissionCount { get; private set; }
     public int AcceptedSounds { get; private set; }
-    public float ShotAge => Time.time - shotAt;
+    public float ShotAge => GlobalRuleManager.WeaponTime - shotAt;
 
     void Awake()
     {
@@ -66,15 +66,15 @@ public sealed class CompanionFeedback : MonoBehaviour
     }
     public void Pose(float charge, Vector3 followVelocity)
     {
-        if (Time.deltaTime <= 0) return;
-        strokes.Draw(Time.time);
+        if (GlobalRuleManager.WeaponDeltaTime <= 0) return;
+        strokes.Draw(GlobalRuleManager.WeaponTime);
         float age = ShotAge;
         float kick = age < .4f ? Mathf.Exp(-age * 14) : 0;
         float settle = age < .55f ? Mathf.Sin(age * 24) * Mathf.Exp(-age * 9) : 0;
-        float catchAge = Time.time - dockAt;
+        float catchAge = GlobalRuleManager.WeaponTime - dockAt;
         float catchKick = catchAge < .45f ? Mathf.Sin(catchAge * 22) * Mathf.Exp(-catchAge * 10) : 0;
-        lean = Mathf.Lerp(lean, Mathf.Clamp(-followVelocity.x * 2, -7, 7), 1 - Mathf.Exp(-Time.deltaTime * 8));
-        float idle = Mathf.Sin(Time.time * 2.1f) * 1.4f;
+        lean = Mathf.Lerp(lean, Mathf.Clamp(-followVelocity.x * 2, -7, 7), 1 - Mathf.Exp(-GlobalRuleManager.WeaponDeltaTime * 8));
+        float idle = Mathf.Sin(GlobalRuleManager.WeaponTime * 2.1f) * 1.4f;
         movingPart.localScale = Vector3.one;
         if (style == Style.Rivet)
         {
@@ -86,7 +86,7 @@ public sealed class CompanionFeedback : MonoBehaviour
             body.localRotation = Quaternion.Euler(0, 0, (idle + lean - charge * 17 + settle * 29) * motion);
             body.localPosition = bodyRest + new Vector3(-charge * .055f + kick * .06f, -charge * .025f) * motion;
             if (hanging) hanging.localRotation = Quaternion.Euler(0, 0,
-                (Mathf.Sin(Time.time * 2.6f - .6f) * 4 - lean * 1.5f + settle * 26) * motion);
+                (Mathf.Sin(GlobalRuleManager.WeaponTime * 2.6f - .6f) * 4 - lean * 1.5f + settle * 26) * motion);
         }
         else
         {
@@ -94,8 +94,8 @@ public sealed class CompanionFeedback : MonoBehaviour
             body.localPosition = bodyRest + Vector3.left * ((kick * .065f + catchKick * .045f) * motion);
             if (dock)
             {
-                dock.localPosition = dockRest + new Vector3(Mathf.Sin(Time.time * 65) * .009f * charge, 0);
-                dock.localRotation = dockRotation * Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 48) * charge * 2);
+                dock.localPosition = dockRest + new Vector3(Mathf.Sin(GlobalRuleManager.WeaponTime * 65) * .009f * charge, 0);
+                dock.localRotation = dockRotation * Quaternion.Euler(0, 0, Mathf.Sin(GlobalRuleManager.WeaponTime * 48) * charge * 2);
             }
             if (magneticArc)
             {
@@ -109,14 +109,14 @@ public sealed class CompanionFeedback : MonoBehaviour
                 }
                 magneticArc.startColor = magneticArc.endColor = new Color(.42f, .86f, .95f, strength);
                 for (int i = 0; i < 7; i++)
-                    magneticArc.SetPosition(i, new Vector3(i == 0 || i == 6 ? 0 : Mathf.Sin(i * 8 + Time.time * 28) * .035f, -.24f + i * .08f, 0));
+                    magneticArc.SetPosition(i, new Vector3(i == 0 || i == 6 ? 0 : Mathf.Sin(i * 8 + GlobalRuleManager.WeaponTime * 28) * .035f, -.24f + i * .08f, 0));
             }
         }
     }
     public void Fired() => Fired(true, true);
     internal void Fired(bool firstInBurst, bool lastInBurst)
     {
-        shotAt = Time.time;
+        shotAt = GlobalRuleManager.WeaponTime;
         if (style == Style.Magnet)
             strokes.Play(WeaponStroke.Magnet, muzzle.position, muzzle.right, .84f, .23f, StrokeMotion.Sweep, .34f);
         else if (style == Style.Broom)
@@ -155,7 +155,7 @@ public sealed class CompanionFeedback : MonoBehaviour
     public void Docked()
     {
         if (!isActiveAndEnabled || !muzzle || !muzzle.gameObject.activeInHierarchy) return;
-        dockAt = Time.time;
+        dockAt = GlobalRuleManager.WeaponTime;
         strokes.Play(WeaponStroke.Magnet, muzzle.position, muzzle.right, .93f, .24f, StrokeMotion.Contract, -.16f);
         Emit(muzzle.position, -muzzle.right, 7, 1f);
         if (wrenchSounds.catchSounds?.Length > 0) PlayWrench(wrenchSounds.catchSounds, muzzle);
@@ -180,7 +180,7 @@ public sealed class CompanionFeedback : MonoBehaviour
     void Play(AudioClip clip, float gain)
     {
         if (clip && AudioManager.Instance && AudioManager.Instance.PlayEffectClip(clip, 100, transform, gain,
-            1 + Mathf.Sin(Time.time * 19) * .035f)) AcceptedSounds++;
+            1 + Mathf.Sin(GlobalRuleManager.WeaponTime * 19) * .035f)) AcceptedSounds++;
     }
     public void Impact(Vector3 position, Vector2 direction)
     {

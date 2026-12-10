@@ -20,6 +20,7 @@ public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISp
     [SerializeField, Min(.1f)] float centerRadius = .95f;
     [SerializeField, Min(1)] int centerDamage = 65;
     [SerializeField, Min(1)] int edgeDamage = 35;
+    [SerializeField, Min(0)] int buildingEngineeringDamage;
     [SerializeField, Min(0f)] float launchForce = 2.8f;
 
     [SerializeField, Min(0f)] float launchArcHeight = 2.2f;
@@ -110,8 +111,11 @@ public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISp
             if (!contact) continue;
             var unit = contact.GetComponentInParent<GameObjectProperty>();
             if (!unit || !unit.isActiveAndEnabled || unit.isDead || unit.isUntargetable ||
-                TeamRules.IsSameAlliance(side, unit.side) || !struck.Add(unit) ||
-                !unit.TryGetComponent<ICollide>(out var receiver)) continue;
+                TeamRules.IsSameAlliance(side, unit.side) || struck.Contains(unit)) continue;
+            if (!unit.TryGetComponent<ICollide>(out var receiver) && !contact.TryGetComponent(out receiver))
+                receiver = unit.GetComponentInChildren<BuildingHealth>();
+            if (receiver == null) continue;
+            struck.Add(unit);
 
             Vector2 offset = unit.transform.position - landing;
             bool launch = CanLaunch(unit);
@@ -122,6 +126,7 @@ public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISp
             damage.side = side;
             damage.type = DamageType.magic;
             damage.initialDamage = offset.sqrMagnitude <= centerRadius * centerRadius ? center : edge;
+            damage.engineeringDamage = buildingEngineeringDamage;
             damage.collideDir = Mathf.Abs(offset.x) < .05f ? direction : (offset.x < 0f ? -1 : 1);
             damage.repel = launch ? launchForce : 0f;
             damage.useRepelPathOnDeath = launch;

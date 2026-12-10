@@ -16,8 +16,16 @@ public static class BookToolCompatibility
         var nodes=prefab.GetComponentsInChildren<Transform>(true);
         data.bookStarIcons=Enumerable.Range(1,7).Select(i=>nodes.First(n=>n.name==i.ToString()).GetComponentInChildren<Image>(true)?.sprite).ToArray();
         var races=nodes.First(n=>n.name=="Race");
-        data.bookRaceIcons=Enumerable.Range(0,races.childCount).Select(i=>new FairyGuiMenuData.BookRaceIcon{id=races.GetChild(i).name,sprite=races.GetChild(i).GetComponentInChildren<Image>(true)?.sprite}).ToArray();
-        if(data.bookStarIcons.Any(s=>s==null)||data.bookRaceIcons.Any(s=>s.sprite==null))throw new InvalidOperationException("Missing book style sprites");
+        var configured = data.bookRaceIcons;
+        data.bookRaceIcons = Enumerable.Range(0, races.childCount).Select(i =>
+        {
+            var node = races.GetChild(i);
+            return configured.FirstOrDefault(icon => icon.id == node.name && !string.IsNullOrEmpty(icon.spriteKey))
+                ?? new FairyGuiMenuData.BookRaceIcon { id = node.name, sprite = node.GetComponentInChildren<Image>(true)?.sprite };
+        }).ToArray();
+        if (data.bookStarIcons.Any(s => s == null) ||
+            data.bookRaceIcons.Any(icon => icon.sprite == null && string.IsNullOrEmpty(icon.spriteKey)))
+            throw new InvalidOperationException("Missing book style sprites");
         EditorUtility.SetDirty(data);AssetDatabase.SaveAssets();
     }
     public static void RunBatch()

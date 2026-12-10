@@ -14,6 +14,16 @@ public class GameObjectPool : MonoBehaviour
     private Transform _poolRoot;                                                                                   // 所有池化对象的根节点。
     private readonly HashSet<GameObject> _idleInstances = new HashSet<GameObject>();
     private bool _isDestroying;
+    internal event System.Action<GameObject> Releasing;
+
+    // Match setup can prepare actors that were pooled during an earlier match.
+    internal void PrepareIdle(System.Action<GameObject> prepare)
+    {
+        if (_isDestroying || prepare == null) return;
+        foreach (var queue in _pools.Values)
+            foreach (var instance in queue)
+                if (instance) prepare(instance);
+    }
 
     #region 生命周期与回调
     /// <summary>
@@ -242,6 +252,7 @@ public class GameObjectPool : MonoBehaviour
     {
         // Mark before OnDisable runs: cleanup callbacks may release the same object again.
         if (!_idleInstances.Add(obj)) return;
+        Releasing?.Invoke(obj);
         obj.SetActive(false);
         obj.transform.SetParent(_poolSubRoots[prefab]);
         _pools[prefab].Enqueue(obj);

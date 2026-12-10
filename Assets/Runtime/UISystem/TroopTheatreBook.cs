@@ -45,7 +45,9 @@ internal sealed class TroopTheatreBook
         if (LayoutPage == "Enemy")
         {
             int i = Array.IndexOf(EnemyIds, entry.prefabKey);
-            if (i < 0 || (portrait ? entry.avatarSpriteKey != EnemyAvatars[i] : entry.roleSpriteKey != EnemyRoles[i])) return null;
+            if (i < 0) return null;
+            string publishedKey = portrait ? EnemyAvatars[i] : EnemyRoles[i];
+            if (string.IsNullOrEmpty(publishedKey) || publishedKey != (portrait ? entry.avatarSpriteKey : entry.roleSpriteKey)) return null;
             return UIPackage.GetItemAssetByURL("ui://cgpanl01fo" + (portrait ? "Face" : "") + EnemyArt[i]) as NTexture;
         }
         if (!IsEngineer) return null;
@@ -58,7 +60,8 @@ internal sealed class TroopTheatreBook
     internal static readonly string[] EnemyIds = { "BabaDoctor Y-7", "Y-3", "Great Dark Mage", "Dark Magic Beast",
         "Family follow", "Mass-produce mouse", "BabaDoctor Believer", "Eternal follow" };
     static readonly string[] EnemyArt = { "Escort", "Deployment", "Clock", "Barrier", "Grapple", "March", "Volley", "Spectre" };
-    static readonly string[] EnemyAvatars = { "Enemy Troop UI_1", "Enemy Troop UI_0", "Book Avatar Great Dark Mage", "Book Avatar Dark Magic Beast",
+    // The barrier beast uses its standalone close-up. The published portrait shows the old full-body crop.
+    static readonly string[] EnemyAvatars = { "Enemy Troop UI_1", "Enemy Troop UI_0", "Book Avatar Great Dark Mage", null,
         "Enemy Troop UI_5", "Enemy Troop UI_7", "Enemy Troop UI_8", "Enemy Troop UI_6" };
     static readonly string[] EnemyRoles = { "BabaDoctor Y-7 AP_7", "Y-3 AP_0", "1111_0", "Dark Magic Beast AP_6",
         "Family follow_15", "Mass-produce mouse_7", "BabaDoctor Believer_0", "Eternal follow AP_0" };
@@ -107,6 +110,10 @@ internal sealed class TroopTheatreBook
     internal bool IsTroop => LayoutPage == "Mouse" || LayoutPage == "Cat" || LayoutPage == "Enemy" || LayoutPage == "Faction";
     FairyGuiPackageLoader.MotionLease motionLease;
     readonly BookTroopMotion body = new BookTroopMotion();
+    BookSpriteAttack spriteAttack;
+    bool eggFitted;
+    Vector2 eggActorXY, eggActorSize;
+    VertAlignType eggActorAlign;
     readonly GTextField title, quote, pager;
     readonly GObject hit, plate;
     readonly GButton viewInfo;
@@ -278,13 +285,13 @@ internal sealed class TroopTheatreBook
         slot.title = unlocked ? entry.displayName : "";
     }
 
-    internal void Show(BookEntry entry, NTexture role, int page, int total, bool stats, NTexture cageProp = null, NTexture[] cageAttackFrames = null, NTexture cageBarrier = null)
+    internal void Show(BookEntry entry, NTexture role, int page, int total, bool stats, NTexture[] cageAttackFrames = null, BookSpriteAttack.Frame[] attackFrames = null)
     {
         if (LayoutPage == "Enemy") _scenery?.Set("en");
         pager.text = page + " / " + total;
         bool returningFromCard = !stats && !stage.visible;
         stage.visible = !stats;
-        if (HasRosterDetailLayout)
+        if (HasRosterDetailLayout || LayoutPage == "Faction")
         {
             plate.visible = !stats;
             title.visible = !stats;
@@ -318,7 +325,8 @@ internal sealed class TroopTheatreBook
             title.text = entry != null ? entry.displayName + "   " + stars : "尚未发现";
             string description = entry?.explainText ?? "";
             int line = description.LastIndexOf('\n');
-            quote.text = entry == null ? "遇见兵种后收录" : entry.heroRule ? entry.theatreCaption : description.Substring(line + 1).Trim();
+            bool hasCaption = entry != null && (entry.heroRule || LayoutPage == "Faction" && !string.IsNullOrEmpty(entry.theatreCaption));
+            quote.text = entry == null ? "遇见兵种后收录" : hasCaption ? entry.theatreCaption : description.Substring(line + 1).Trim();
         }
         bool changed = shown != entry;
         if (changed || stats) ReleaseMotion();
@@ -327,7 +335,7 @@ internal sealed class TroopTheatreBook
         {
             actor.texture = null;
             if (cageExhibit == null) cageExhibit = new CageEnvoyBookExhibit(stage);
-            cageExhibit.Show(role, cageProp, cageAttackFrames, cageBarrier, !stats);
+            cageExhibit.Show(role, cageAttackFrames, !stats);
         }
         else if (IsSpell)
         {
@@ -357,6 +365,8 @@ internal sealed class TroopTheatreBook
             heroStage.visible = !stats;
         }
         else if (!body.Owns(actor) && actor.texture != role) actor.texture = role;
+        if (!stats && entry?.prefabKey == "Blast Egg") FitEggPortrait();
+        var attackProfile = BookSpriteAttack.For(entry);
         shown = entry;
         switch (entry?.id)
         {
@@ -377,6 +387,11 @@ internal sealed class TroopTheatreBook
             pose = !string.IsNullOrEmpty(entry.enemyPerformance) && performer.HasPage(entry.enemyPerformance)
                 && stage.GetTransition(entry.enemyPerformance) != null ? entry.enemyPerformance : "Unit";
         if (!IsSpell) performer.selectedPage = pose;
+        if (attackProfile != null && !stats)
+        {
+            spriteAttack ??= new BookSpriteAttack(stage, actor);
+            spriteAttack.Show(attackProfile, attackFrames);
+        }
         if (!stage.onStage || stats) return;
         if (!raised || lastPage != page)
         {
@@ -396,7 +411,7 @@ internal sealed class TroopTheatreBook
             {
                 if (showCage) cageExhibit.Play();
                 else if (entry != null && entry.heroRule) heroMotion.Play(entry.heroTroopId);
-                else if (entry != null && pose != "Eyes")
+                else if (entry != null && attackProfile == null && !eggFitted && pose != "Eyes")
                     body.ShowIdle(FigureLoader(), entry.prefabKey);
             }
             else if (!IsSpell) Replay();
@@ -405,11 +420,34 @@ internal sealed class TroopTheatreBook
 
     GLoader FigureLoader() => pose == "Apprentice" ? stage.GetChild("Apprentice").asLoader : actor;
 
+    void FitEggPortrait()
+    {
+        if (eggFitted) return;
+        eggFitted = true;
+        eggActorXY = actor.xy;
+        eggActorSize = actor.size;
+        eggActorAlign = actor.verticalAlign;
+        float center = actor.xMin + actor.width * .5f;
+        float foot = actor.yMin + actor.height * .95f;
+        actor.verticalAlign = VertAlignType.Bottom;
+        actor.SetSize(eggActorSize.x * .59f, eggActorSize.y * .59f);
+        actor.xMin = center - actor.width * .5f;
+        actor.yMin = foot - actor.height;
+    }
+
     internal void ReleaseMotion()
     {
         Stop();
         if (heroStage != null) heroStage.visible = false;
         cageExhibit?.Hide();
+        spriteAttack?.Clear();
+        if (eggFitted && !actor.isDisposed)
+        {
+            actor.SetSize(eggActorSize.x, eggActorSize.y);
+            actor.SetXY(eggActorXY.x, eggActorXY.y);
+            actor.verticalAlign = eggActorAlign;
+        }
+        eggFitted = false;
         body.Clear();
         if (pose == "Eyes" && !stage.isDisposed)
             stage.GetChild("Eyes").asLoader.url = "ui://cgpanl01msPose0";
@@ -466,6 +504,11 @@ internal sealed class TroopTheatreBook
             cageExhibit?.Play();
             return;
         }
+        if (BookSpriteAttack.For(shown) != null)
+        {
+            spriteAttack?.Play();
+            return;
+        }
         if (shown.heroRule && heroMotion != null)
         {
             heroMotion.Play(shown.heroTroopId);
@@ -473,6 +516,12 @@ internal sealed class TroopTheatreBook
         }
         if (IsTroop)
         {
+            if (eggFitted)
+            {
+                greeting = stage.GetTransition("Greet");
+                greeting?.Play();
+                return;
+            }
             if (string.IsNullOrEmpty(shown.prefabKey) || (pose != "Eyes" && !body.ShowIdle(FigureLoader(), shown.prefabKey)))
             {
                 greeting = stage.GetTransition("Greet");

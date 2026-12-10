@@ -13,6 +13,8 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
     public const int GoldVideoSupplyAmount = 100;
     public const int DiamondVideoSupplyAmount = 5;
     public const string AdventureRowId = "adventure";
+    public const string GoldenPickaxeClaimId = "mine_golden_pickaxe";
+    public const int GoldenPickaxeDiamondBonus = 5;
     public List<Section> sections = new List<Section>();
     private static ShopGiftPackCatalog loadedCatalog;
 
@@ -107,9 +109,10 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public readonly ShopProductDefinition Product;
         public readonly int WeaponIndex;
         public readonly TroopDefinition Hero;
+        public readonly bool GoldenPickaxe;
 
-        private Reward(int gold, int diamonds, ShopProductDefinition product, int weaponIndex, TroopDefinition hero = null)
-        { Gold = gold; Diamonds = diamonds; Product = product; WeaponIndex = weaponIndex; Hero = hero; }
+        private Reward(int gold, int diamonds, ShopProductDefinition product, int weaponIndex, TroopDefinition hero = null, bool goldenPickaxe = false)
+        { Gold = gold; Diamonds = diamonds; Product = product; WeaponIndex = weaponIndex; Hero = hero; GoldenPickaxe = goldenPickaxe; }
 
         internal static Reward GoldBars(int amount) => new Reward(amount, 0, null, -1);
         internal static Reward Gems(int amount) => new Reward(0, amount, null, -1);
@@ -117,7 +120,9 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         internal static Reward Weapon(int index) => new Reward(0, 0, null, index);
         internal static Reward HeroChoice(TroopDefinition hero) => new Reward(0, 0, null, -1, hero);
 
-        public string Label => Gold > 0 ? $"金条 ×{Gold:N0}" : Diamonds > 0 ? $"钻石 ×{Diamonds:N0}" :
+        internal static Reward MineUpgrade() => new Reward(0, 0, null, -1, goldenPickaxe: true);
+
+        public string Label => GoldenPickaxe ? $"矿洞钻石 +{GoldenPickaxeDiamondBonus}/小时" : Gold > 0 ? $"金条 ×{Gold:N0}" : Diamonds > 0 ? $"钻石 ×{Diamonds:N0}" :
             Hero ? Hero.DisplayName : Product != null ? Offer.ProductName(Product) : EngineerWeaponEquipment.Names[WeaponIndex];
     }
 
@@ -160,16 +165,21 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
 
         public bool HasHeroChoices => heroChoices?.Count > 0;
         public bool ChooseOne => HasHeroChoices || artwork == Artwork.DarkChoice || artwork == Artwork.WeaponChoice || artwork == Artwork.StandardChoice;
-        public bool HasItems => HasHeroChoices || (productIds?.Count ?? 0) + (weaponIndices?.Count ?? 0) > 0;
+        public bool GrantsGoldenPickaxe => oneTimeClaimId == GoldenPickaxeClaimId;
+        public bool HasItems => GrantsGoldenPickaxe || HasHeroChoices || (productIds?.Count ?? 0) + (weaponIndices?.Count ?? 0) > 0;
         public bool HasOneTimeClaim => !string.IsNullOrWhiteSpace(oneTimeClaimId);
         public int Price => payment == Payment.Gold ? goldPrice : payment == Payment.Diamond ? diamondPrice : 0;
-        public string VideoPlacement => RewardedAdSettings.Resolve(videoAdUnitId);
+        // The mine upgrade can reuse the existing home reward placement if no dedicated one is assigned.
+        public string VideoPlacement => RewardedAdSettings.Resolve(videoAdUnitId,
+            GrantsGoldenPickaxe ? RewardedAdSettings.Current?.homeGoldAdUnitId : null);
         public string PriceText => payment == Payment.Free ? "免费领取" :
-            payment == Payment.Video ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : "看视频领取") : Price == 0 ? "仅展示" :
-            $"{Price:N0} {(payment == Payment.Gold ? "金币" : "钻石")}";
+            payment == Payment.Video ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : GrantsGoldenPickaxe ? "看 1 次广告" : "看视频领取") : Price == 0 ? "仅展示" :
+            $"{Price:N0} {(payment == Payment.Gold ? "金条" : "钻石")}";
 
         public bool HasValidItems()
         {
+            if (GrantsGoldenPickaxe && (ChooseOne || goldBars != 0 || diamonds != 0 ||
+                (weaponIndices?.Count ?? 0) != 0 || (productIds?.Count ?? 0) != 0)) return false;
             if (HasHeroChoices)
             {
                 if (heroChoices.Count != 3 || unlockCondition != UnlockCondition.StageCleared || !HasOneTimeClaim ||
@@ -244,6 +254,7 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
 
         public IEnumerable<Reward> Rewards()
         {
+            if (GrantsGoldenPickaxe) yield return Reward.MineUpgrade();
             if (goldBars > 0) yield return Reward.GoldBars(goldBars);
             if (diamonds > 0) yield return Reward.Gems(diamonds);
             if (productIds != null)

@@ -18,7 +18,10 @@ public sealed class FairyGuiBookPresenter
     readonly List<BookEntry> entries = new List<BookEntry>();
     readonly HashSet<string> loading = new HashSet<string>();
     readonly TroopTheatreBook mouse, cat, spells, statuses, engineers, enemies, factions;
-    readonly Transition liftUnitCard, liftRosterCard, liftReferenceCard;
+    readonly Transition liftReferenceCard;
+    readonly FairyGuiBookCard.DescriptionViewport description;
+    GTweener unitCardTween;
+    BookEntry describedEntry;
     bool showTheatreDetails;
     string clickedBookmark;
     TroopTheatreBook ActiveTheatre
@@ -57,9 +60,12 @@ public sealed class FairyGuiBookPresenter
         category = book.GetController("Category");
         layout = book.GetController("Layout");
         unitDetail = book.GetChild("UnitDetail").asCom;
+        if (unitDetail.GetChild("Text__TMP_2") is GTextField attributesHeading)
+            attributesHeading.align = AlignType.Center;
+        if (unitDetail.GetChild("Text__TMP_4") is GTextField descriptionHeading)
+            descriptionHeading.align = AlignType.Center;
         reference = book.GetChild("ReferenceDetail").asCom;
-        liftUnitCard = book.GetTransition("LiftUnitCard");
-        liftRosterCard = book.GetTransition("LiftRosterCard");
+        description = new FairyGuiBookCard.DescriptionViewport(unitDetail);
         liftReferenceCard = book.GetTransition("LiftReferenceCard");
         unitDetail.onClick.Add(CloseDetail);
         reference.onClick.Add(CloseDetail);
@@ -85,6 +91,8 @@ public sealed class FairyGuiBookPresenter
         category.onChanged.Add(ResetPage);
         book.onRemovedFromStage.Add(() =>
         {
+            StopUnitCardLift();
+            describedEntry = null;
             visibleTheatre?.ReleaseMotion();
             visibleTheatre?.HighlightBookmark(null);
             visibleTheatre = null;
@@ -136,11 +144,55 @@ public sealed class FairyGuiBookPresenter
         Refresh();
         if (showTheatreDetails)
         {
-            var lift = selected.IsReferenceCard ? liftReferenceCard
-                : ActiveTheatre.HasRosterDetailLayout ? liftRosterCard : liftUnitCard;
-            lift?.Play();
+            if (selected.IsReferenceCard) liftReferenceCard?.Play();
+            else PlayUnitCardLift();
         }
     }
+
+
+    const float UnitCardMagnification = 1.2f;
+
+    Vector2 UnitCardRestPosition => ActiveTheatre.HasRosterDetailLayout
+        ? new Vector2(967, 226) : new Vector2(1027, 218);
+
+    void ApplyUnitCardLayout()
+    {
+        // Match the two authored variant scales, then enlarge the entire card, not just its portrait.
+        float scale = (ActiveTheatre.HasRosterDetailLayout ? 1.315f : 1f) * UnitCardMagnification;
+        unitDetail.SetScale(scale, scale);
+        if (unitCardTween == null)
+        {
+            var rest = UnitCardRestPosition;
+            unitDetail.SetXY(rest.x, rest.y);
+            unitDetail.alpha = 1;
+            unitDetail.rotation = 0;
+        }
+    }
+
+    void PlayUnitCardLift()
+    {
+        StopUnitCardLift();
+        var rest = UnitCardRestPosition;
+        PoseUnitCard(rest, 0);
+        unitCardTween = GTween.To(0, 1, 16f / 60f).SetEase(EaseType.QuadOut).SetIgnoreEngineTimeScale(true)
+            .OnUpdate(t => PoseUnitCard(rest, t.value.x))
+            .OnComplete(() => unitCardTween = null);
+    }
+
+    void PoseUnitCard(Vector2 rest, float progress)
+    {
+        float left = 1f - progress;
+        unitDetail.SetXY(rest.x + 14 * left, rest.y + 22 * left);
+        unitDetail.alpha = Mathf.Lerp(.32f, 1f, Mathf.Min(1, 1.6f * progress));
+        unitDetail.rotation = 2.1f * left;
+    }
+
+    void StopUnitCardLift()
+    {
+        unitCardTween?.Kill(false);
+        unitCardTween = null;
+    }
+
 
     void CloseDetail()
     {
@@ -175,7 +227,7 @@ public sealed class FairyGuiBookPresenter
     }
 #endif
 
-    Sprite Resolve(string key, Sprite fallback, bool refreshOnLoad = false)
+    Sprite Resolve(string key, Sprite fallback)
     {
         var resources = ResourceManager.Instance;
         if (!resources || string.IsNullOrEmpty(key)) return fallback;
@@ -187,9 +239,9 @@ public sealed class FairyGuiBookPresenter
             resources.LoadExtraResourceAsync<Sprite>(key, loaded =>
             {
                 if (!loaded) return;
-                if (refreshOnLoad) loading.Remove(key);
+                loading.Remove(key);
                 if (requesting) sprite = loaded;
-                else if (refreshOnLoad && !unitDetail.isDisposed && unitDetail.parent?.onStage == true) Refresh();
+                else if (!unitDetail.isDisposed && unitDetail.parent?.onStage == true) Refresh();
             });
             requesting = false;
         }
@@ -203,7 +255,7 @@ public sealed class FairyGuiBookPresenter
         Sprite configured = entry.IsHeroEntry ? entry.ConfiguredEditorAvatar : null;
         Sprite fallback = theatre.IsStatus && entry.statusPreview ? entry.statusPreview : entry.AvatarEditorFallback;
         return texture(previewSprite?.Invoke(entry, true) ?? (configured ? configured : null) ??
-            Resolve(entry.avatarSpriteKey, fallback, entry.IsHeroEntry));
+            Resolve(entry.avatarSpriteKey, fallback));
     }
 
     public void Refresh()
@@ -215,6 +267,8 @@ public sealed class FairyGuiBookPresenter
         var theatre = ActiveTheatre;
         if (visibleTheatre != theatre)
         {
+            StopUnitCardLift();
+            describedEntry = null;
             visibleTheatre?.ReleaseMotion();
             visibleTheatre?.HighlightBookmark(null);
             visibleTheatre = theatre;
@@ -248,8 +302,8 @@ public sealed class FairyGuiBookPresenter
         }
         if (!showTheatreDetails)
         {
-            liftUnitCard?.Stop(true, false);
-            liftRosterCard?.Stop(true, false);
+            StopUnitCardLift();
+            describedEntry = null;
             liftReferenceCard?.Stop(true, false);
         }
         layout.selectedPage = showTheatreDetails ? theatre.LayoutPage + "Stats" : theatre.LayoutPage;
@@ -263,32 +317,34 @@ public sealed class FairyGuiBookPresenter
         var roleArt = theatre.PublishedArt(selected, false);
         Sprite role = null;
         bool showCage = CageEnvoyBookExhibit.Matches(selected);
-        bool hasIdle = !showCage && selected != null && theatre.IsTroop && (selected.id == "Mouse eyes" ||
+        var attackProfile = BookSpriteAttack.For(selected);
+        bool hasIdle = !showCage && attackProfile == null && selected != null && theatre.IsTroop && (selected.id == "Mouse eyes" ||
             !string.IsNullOrEmpty(UIPackage.GetItemURL("MenuPanels", "Figure_" + selected.prefabKey)));
         if (roleArt == null && selected != null && (showTheatreDetails || !hasIdle))
         {
-            role = selected.heroRule ? selected.RoleEditorFallback : previewSprite?.Invoke(selected, false) ?? Resolve(selected.roleSpriteKey, theatre.IsStatus && selected.statusPreview ? selected.statusPreview : selected.RoleEditorFallback, showCage);
+            role = selected.heroRule ? selected.RoleEditorFallback : previewSprite?.Invoke(selected, false) ?? Resolve(selected.roleSpriteKey, theatre.IsStatus && selected.statusPreview ? selected.statusPreview : selected.RoleEditorFallback);
             roleArt = texture(role);
         }
-        NTexture cageProp = null, cageBarrier = null;
         NTexture[] cageAttackFrames = null;
         if (showCage && !showTheatreDetails)
         {
-            Sprite cageFallback = null;
-            foreach (var item in source)
-            {
-                if (item?.roleSpriteKey != CageEnvoyBookExhibit.CageSpriteKey) continue;
-                cageFallback = item.RoleEditorFallback;
-                break;
-            }
-            cageProp = texture(Resolve(CageEnvoyBookExhibit.CageSpriteKey, cageFallback, true));
-            cageBarrier = texture(Resolve(CageEnvoyBookExhibit.BarrierSpriteKey, null, true));
             var frameKeys = CageEnvoyBookExhibit.AttackFrameKeys;
             cageAttackFrames = new NTexture[frameKeys.Length];
             for (int i = 0; i < frameKeys.Length; i++)
-                cageAttackFrames[i] = texture(Resolve(frameKeys[i], null, true));
+                cageAttackFrames[i] = texture(Resolve(frameKeys[i], null));
         }
-        theatre.Show(selected, roleArt, page + 1, PageCount, showTheatreDetails, cageProp, cageAttackFrames, cageBarrier);
+        BookSpriteAttack.Frame[] attackFrames = null;
+        if (attackProfile != null && !showTheatreDetails)
+        {
+            var keys = attackProfile.Keys;
+            attackFrames = new BookSpriteAttack.Frame[keys.Length];
+            for (int i = 0; i < keys.Length; i++)
+            {
+                var frame = Resolve(keys[i], null);
+                if (frame) attackFrames[i] = new BookSpriteAttack.Frame(texture(frame), frame);
+            }
+        }
+        theatre.Show(selected, roleArt, page + 1, PageCount, showTheatreDetails, cageAttackFrames, attackFrames);
         if (showTheatreDetails && selected != null)
         {
             if (selected.IsReferenceCard)
@@ -298,7 +354,10 @@ public sealed class FairyGuiBookPresenter
             }
             else
             {
-                FairyGuiBookCard.Bind(unitDetail, selected, data, texture, role);
+                ApplyUnitCardLayout();
+                FairyGuiBookCard.BindRuntime(unitDetail, selected, data, texture, role, Resolve);
+                description.Bind(describedEntry != selected);
+                describedEntry = selected;
                 if (roleArt != null) unitDetail.GetChild("LiveRole").asLoader.texture = roleArt;
             }
         }

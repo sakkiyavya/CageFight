@@ -49,11 +49,11 @@ MonoBehaviour:
     stepAmount: 10
   hasPlayerStartGold: 1
   playerStartGold: 4000
-  enemyBarracksLevel: 13
-  enemyDarkBarracksLevel: 13
-  enemySentryTowerLevel: 13
-  enemyDefenseMagicLevel: 8
-  enemyAttackMagicLevel: 8
+  enemyBarracksLevel: 9
+  enemyDarkBarracksLevel: 9
+  enemySentryTowerLevel: 9
+  enemyDefenseMagicLevel: 3
+  enemyAttackMagicLevel: 3
   enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
@@ -128,10 +128,10 @@ MonoBehaviour:
       unlockTime: 155
       preferred: 1
   globalRules: []
-  victoryGoldBars: 80
+  victoryGoldBars: 104
   victoryDiamonds: 40
   customNormalReward: 1
-  normalVictoryGoldBars: 40
+  normalVictoryGoldBars: 53
   normalVictoryDiamonds: 20
   attackTimeLimit: 800
   bossTimeLimit: 0

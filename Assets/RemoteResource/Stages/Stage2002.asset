@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4ef6c8b64f543249a7d45a2148ddbf4, type: 3}
+  m_Name: Stage2002
+  m_EditorClassIdentifier:
+  stageId: 2002
+  chapterId: 3
+  stageType: 0
+  DefenseTime: 170
+  icon: {fileID: 0}
+  displayIcons:
+  - {fileID: -1175045800, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: -1973290680, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  objects: []
+  hasFriendlyMainBaseGridPosition: 1
+  friendlyMainBaseGridPosition: {x: 2, y: 6}
+  hasEnemyMainBaseGridPosition: 1
+  enemyMainBaseGridPosition: {x: 74, y: 6}
+  hasPlayerSpawnGridPosition: 1
+  playerSpawnGridPosition: {x: 39, y: 7}
+  prefabs:
+  - Cat Base1
+  - Cat Barracks1
+  - Cat Dark barracks1
+  - Cat Sentry tower1
+  - Mouse Base1
+  - Mouse Barracks1
+  - Mouse Dark barracks1
+  - Mouse Sentry tower1
+  audios: []
+  textures: []
+  animationClips: []
+  animatorControllers: []
+  sprites: []
+  useIncomeCurve: 1
+  guideDialogues: []
+  baseGoldPerSecond: 100
+  incomeGrowth:
+  - startTime: 0
+    endTime: 170
+    stepInterval: 10
+    stepAmount: 10
+  hasPlayerStartGold: 1
+  playerStartGold: 2500
+  enemyBarracksLevel: 9
+  enemyDarkBarracksLevel: 9
+  enemySentryTowerLevel: 9
+  enemyDefenseMagicLevel: 3
+  enemyAttackMagicLevel: 3
+  enemyBaseDistance: 60
+  enemyTeams:
+  - teamId: 2
+    raceId: Cat
+    engineer:
+      character: {fileID: 11400000, guid: 21fa41c755eeaed4c96aeec22f423f85, type: 2}
+      spawnDelay: 18
+      engineerLevel: 9
+      weaponIndex: 3
+      weaponLevel: 7
+      useInnateSpell: 0
+      spell1: {fileID: 0}
+      spell2: {fileID: 0}
+    startGold: 3200
+    baseGoldPerSecond: 145
+    incomeGrowth:
+    - startTime: 0
+      endTime: 170
+      stepInterval: 10
+      stepAmount: 13
+    reserve: 0
+    defenseSpendRatio: 0.4
+    surplusSeconds: 10
+    strategy: 2
+    darkTechAdvanceSeconds: 0
+    threatThreshold: 500
+    defendRadius: 12
+    homeGridPosition: {x: 74, y: 6}
+    buildSlots:
+    - buildingType: 1
+      gridPosition: {x: 72, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 71, y: 3}
+    - buildingType: 1
+      gridPosition: {x: 69, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 68, y: 3}
+    - buildingType: 1
+      gridPosition: {x: 66, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 65, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 63, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 62, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 60, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 59, y: 3}
+    - buildingType: 3
+      gridPosition: {x: 57, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 57, y: 2}
+    - buildingType: 3
+      gridPosition: {x: 57, y: 6}
+    - buildingType: 3
+      gridPosition: {x: 55, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 55, y: 2}
+    randomizeBuildOrder: 1
+    buildGapRange: {x: 1.5, y: 5}
+    positionJitter: 1
+    maxBarracks: 5
+    maxDarkBarracks: 5
+    maxSentries: 5
+    troopUnlocks:
+    - troop: {fileID: 11400000, guid: b04f301f7bbf438cb2ae8ead33256617, type: 2}
+      unlockTime: 0
+      preferred: 0
+    - troop: {fileID: 11400000, guid: 0b6a8c54f3fe45798899331118a955dd, type: 2}
+      unlockTime: 38
+      preferred: 1
+  globalRules: []
+  victoryGoldBars: 50
+  victoryDiamonds: 30
+  customNormalReward: 1
+  normalVictoryGoldBars: 20
+  normalVictoryDiamonds: 10
+  attackTimeLimit: 0
+  bossTimeLimit: 0
+  bossPrefabKey:
+  bossGridPosition: {x: 0, y: 0}
+  references:
+    version: 2
+    RefIds: []

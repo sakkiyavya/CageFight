@@ -105,5 +105,6 @@ public class UnitVisualFollower : MonoBehaviour
     {
         IsActive = false;
         _host = null;
+        if (_renderer != null) _renderer.sprite = _defaultSprite;
     }
 }

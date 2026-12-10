@@ -70,6 +70,10 @@ public class EnemyTroopUnlock
     [Tooltip("此关优先：勾选后本队会优先生产该兵种（关卡编辑器的「此关优先」列）")]
     [SerializeField] private bool preferred;
 
+    [Tooltip("全队同时部署上限：正在复苏的实例也计入，0 = 不限。仅用于本队本关训练。")]
+    [Min(0)] [SerializeField] private int maxDeployed;
+
+    public int MaxDeployed => maxDeployed;
     public TroopDefinition Troop => troop;
     public float UnlockTime => unlockTime;
     public bool Preferred => preferred;
@@ -154,6 +158,13 @@ public class EnemyTeamConfig
     [Tooltip("哨塔总数上限：槽位表用完后，回防/富余时在阵地锚点附近动态补建哨塔")]
     [Min(0)] public int maxSentries = 2;
 
+    [Header("大本营英雄")]
+    [Tooltip("三级大本营可召唤的敌方实体英雄（每局一次）；不填则不进行独立的升本与召唤计划。")]
+    public TroopDefinition headquartersHero;
+    [Min(0)] public float headquartersLevel2Time = 120f;
+    [Min(0)] public float headquartersLevel3Time = 180f;
+    [Min(0)] public float headquartersHeroTime = 195f;
+
     [Header("兵种")]
     [Tooltip("本队本局兵种白名单。留空时可训练常规兵营兵种。关卡限定敌兵需加入名单。启用时间为 0 时开局即可训练。")]
     public List<EnemyTroopUnlock> troopUnlocks = new List<EnemyTroopUnlock>();
@@ -194,6 +205,8 @@ public class StageConfig : ScriptableObject
 
     [Tooltip("防守关卡时限（秒）")]
     public float DefenseTime;
+    [Tooltip("坚守至倒计时结束才胜利；摧毁敌方大本营不提前结算。")]
+    public bool requireFullDefenseTime;
 
     [Tooltip("Stage icon.")]
     public Sprite icon;                                                    // 选关界面用于展示该关卡的图标。
@@ -214,6 +227,9 @@ public class StageConfig : ScriptableObject
 
     [Tooltip("构建时从己方大本营标记自动扫描的占地区域左下网格坐标；运行时按实际占地尺寸换算为预制体中心位置。")]
     public Vector2Int friendlyMainBaseGridPosition;
+
+    [Tooltip("开局已建好的己方哨塔网格位置（使用玩家种族及哨塔等级）。")]
+    public List<Vector2Int> friendlyStartingSentries = new List<Vector2Int>();
 
     [Range(1, 3)] public int friendlyMainBaseStartLevel = 1;
     public bool freeFriendlyMainBaseUpgrade;
@@ -346,8 +362,10 @@ public class StageConfig : ScriptableObject
     [Tooltip("进攻关时限（秒，0 = 不限时）：到点未摧毁敌方大本营即失败")]
     [Min(0)] public float attackTimeLimit = 180f;
 
-    [Tooltip("Boss 关倒计时显示（秒，0 = 不显示）：归零后继续战斗")]
-    [Min(0)] public float bossTimeLimit = 180f;
+    [HideInInspector] public float bossTimeLimit; // 旧关卡数据兼容；Boss 关不显示时限。
+
+    [Tooltip("首领登场前经过的局内秒数，0 = 开场立即登场")]
+    [Min(0)] public float bossSpawnDelay;
 
     [ResourceKey(typeof(GameObject))]
     [Tooltip("Boss 关的 Boss 预制体资源键（须登记 PrefabRegistry 并按关卡预载）")]

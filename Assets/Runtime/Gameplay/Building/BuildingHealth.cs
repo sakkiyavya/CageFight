@@ -214,7 +214,9 @@ public class BuildingHealth : MonoBehaviour, ICollide
             damage.finalDamage = 0;
             return damage;
         }
-        Damage d = DamageComputor.DamageCompute(damage);
+        var property = EnsureProp();
+        damage.target = property ? property.gameObject : gameObject;
+        Damage d = DamageComputor.DamageCompute(damage, property, true);
         if (IsDead() || _deathEffectCoroutine != null)
             return d;
 

@@ -6,7 +6,8 @@ using UnityEngine;
 public enum DamageType
 {
     normal = 0,
-    magic = 1,
+    magic = 1,       // Existing spell/skill classification, not the engineering stat.
+    engineering = 2, // Standalone building-only hit. Keep all existing serialized values.
 }
 
 /// <summary>
@@ -40,6 +41,7 @@ public struct Damage
     public int initialDamage;          // 进入防御、抗性等结算前的基础伤害值。
 
     public int finalDamage;            // 完成全部伤害修正后实际扣除的生命值。
+    [NonSerialized] internal int engineeringDamage; // Companion building-only power from a troop attack.
     [NonSerialized] internal AttackAim swingAim;
     [NonSerialized] internal bool useRepelPathOnDeath;
     [NonSerialized] internal GroundLaunch groundLaunch;
@@ -81,8 +83,34 @@ public static class DamageComputor
     /// </summary>
     /// <param name="sourceDamage">伤害源提供的原始伤害数据。</param>
     /// <returns>已经写入最终伤害值的计算结果副本。</returns>
+    public static bool HasBuildingTrait(GameObjectProperty target) =>
+        target && (target.objectType & GameObjectType.Building) != 0;
+
+    internal static bool IsEngineeringOnly(Damage hit) =>
+        hit.type == DamageType.engineering || (hit.initialDamage <= 0 && hit.engineeringDamage > 0);
+
+    internal static Damage ImmuneResult(Damage hit)
+    {
+        hit.finalDamage = 0;
+        hit.engineeringDamage = 0;
+        hit.repel = 0f;
+        hit.missed = false;
+        return hit;
+    }
+
     public static Damage DamageCompute(Damage sourceDamage)
     {
+        var go = sourceDamage.target;
+        var property = go ? go.GetComponentInParent<GameObjectProperty>() : null;
+        bool building = go && !go.GetComponentInParent<EngineerController>() &&
+            (HasBuildingTrait(property) || go.GetComponentInParent<BuildingHealth>());
+        return DamageCompute(sourceDamage, property, building);
+    }
+
+    internal static Damage DamageCompute(Damage sourceDamage, GameObjectProperty targetProp, bool building)
+    {
+        if (!building && IsEngineeringOnly(sourceDamage)) return ImmuneResult(sourceDamage);
+
         Damage f = sourceDamage;
         f.finalDamage = f.initialDamage;
         f.missed = false;
@@ -90,9 +118,7 @@ public static class DamageComputor
         GameObjectProperty sourceProp = f.source != null
             ? f.source.GetComponent<GameObjectProperty>()
             : null;
-        GameObjectProperty targetProp = f.target != null
-            ? f.target.GetComponent<GameObjectProperty>()
-            : null;
+
 
         AttackAim swing = f.swingAim;
         bool firstEvaluation = swing == null || !swing.resolved;
@@ -106,6 +132,7 @@ public static class DamageComputor
         }
 
         // Derived damage must not inherit this hit's aim state or death motion.
+        f.engineeringDamage = 0;
         f.swingAim = null;
         f.useRepelPathOnDeath = false;
         f.groundLaunch = default;
@@ -126,7 +153,7 @@ public static class DamageComputor
 
         float multiplier = 1f;
         if (sourceProp != null)
-            multiplier *= sourceProp.damageMultiplier * (1f + sourceProp.AngerDamageBonus);
+            multiplier *= GlobalRuleManager.DuelDamage(sourceProp) * sourceProp.damageMultiplier * (1f + sourceProp.AngerDamageBonus);
         if (targetProp != null)
             multiplier *= targetProp.damageTakenMultiplier;
 
@@ -136,27 +163,30 @@ public static class DamageComputor
             multiplier *= 2f;
         }
 
-        int attack = f.initialDamage;
+        bool engineeringOnly = f.type == DamageType.engineering;
+        int attack = engineeringOnly ? 0 : f.initialDamage;
         if (attack > 0 && sourceProp != null && sourceProp != targetProp && sourceProp.CrownConfused)
         {
             int upper = (int)Math.Min(int.MaxValue, 2L * attack);
-            int rolledAttack = UnityEngine.Random.Range(0, upper) + 1;
-            f.finalDamage = (int)Math.Clamp(Math.Round(rolledAttack * (double)multiplier), 0d, int.MaxValue);
-        }
-        else
-        {
-            f.finalDamage = Mathf.Max(0, Mathf.RoundToInt(attack * multiplier));
+            attack = UnityEngine.Random.Range(0, upper) + 1;
         }
 
-        f.finalDamage = ApplyMitigation(f.finalDamage, targetProp);
+        // Resolve both channels as one hit: shared crit, armor and resolve apply once.
+        double effectivePower = building
+            ? .5d * Math.Max(0, attack) + Math.Max(0, sourceDamage.engineeringDamage) +
+                (engineeringOnly ? Math.Max(0, f.initialDamage) : 0)
+            : attack;
+        f.finalDamage = ApplyMitigation(
+            (int)Math.Clamp(Math.Round(effectivePower * multiplier), 0d, int.MaxValue), targetProp);
         return f;
     }
 
     // Normal-hit estimate for targeting, without rolling RNG or invoking on-hit effects.
     internal static int EstimateNormalHit(int power, GameObjectProperty source, GameObjectProperty target)
     {
-        float multiplier = source.damageMultiplier * (1f + source.AngerDamageBonus) * target.damageTakenMultiplier;
-        return ApplyMitigation(Mathf.Max(0, LevelScale.RoundStat(power * multiplier)), target);
+        float multiplier = GlobalRuleManager.DuelDamage(source) * source.damageMultiplier * (1f + source.AngerDamageBonus) * target.damageTakenMultiplier;
+        float effectivePower = HasBuildingTrait(target) ? power * .5f : power;
+        return ApplyMitigation(Mathf.Max(0, LevelScale.RoundStat(effectivePower * multiplier)), target);
     }
 
     private static int ApplyMitigation(int damage, GameObjectProperty targetProp)
@@ -170,7 +200,7 @@ public static class DamageComputor
             damage = Mathf.Max(0, Mathf.RoundToInt(damage * (1f - targetProp.damageReduction)));
 
         // 坚毅格挡：目标还有格挡次数时，本次伤害变为 1 点（层消耗与击退免疫由 CharacterHealth 处理）。
-        if (targetProp != null && targetProp.blockHits > 0)
+        if (damage > 0 && targetProp != null && targetProp.blockHits > 0)
             damage = 1;
 
         return damage;

@@ -60,7 +60,7 @@ public sealed class HoverRivetWeapon : MonoBehaviour
     {
         feeding = false;
         target = null; targetCollider = null; velocity = Vector3.zero;
-        nextScan = Time.time; nextShot = float.PositiveInfinity; recoil = 0; flashUntil = -1;
+        nextScan = GlobalRuleManager.WeaponTime; nextShot = float.PositiveInfinity; recoil = 0; flashUntil = -1;
         shotsRemaining = ShotsFired = 0; positioned = false;
         if (flash) flash.enabled = false;
     }
@@ -108,11 +108,11 @@ public sealed class HoverRivetWeapon : MonoBehaviour
         bool alive = owner.enabled && !stats.isDead && owner.CurrentHp > 0;
         if (visualRoot.gameObject.activeSelf != alive) visualRoot.gameObject.SetActive(alive);
         if (!alive) { target = null; shotsRemaining = 0; feeding = false; return; }
-        if (Time.deltaTime <= 0f ||
+        if (GlobalRuleManager.WeaponDeltaTime <= 0f ||
             !EngineerWeaponEquipment.TryArmFirstAttack(ref nextShot, burstCooldown)) return;
 
         Vector3 desired = owner.transform.position + (Vector3)followOffset;
-        desired.y += Mathf.Sin(Time.time * bobFrequency * Mathf.PI * 2) * bobHeight;
+        desired.y += Mathf.Sin(GlobalRuleManager.WeaponTime * bobFrequency * Mathf.PI * 2) * bobHeight;
         // Compensation keeps the companion stable when the owner squashes or scales negatively.
         Vector3 parentScale = visualRoot.parent ? visualRoot.parent.lossyScale : Vector3.one;
         visualRoot.localScale = new Vector3(1 / SafeScale(parentScale.x), 1 / SafeScale(parentScale.y), 1);
@@ -131,26 +131,26 @@ public sealed class HoverRivetWeapon : MonoBehaviour
         if (owner.IsStunned)
         {
             target = null; shotsRemaining = 0;
-            nextShot = Time.time + burstCooldown;
+            nextShot = GlobalRuleManager.WeaponTime + burstCooldown;
         }
-        else if (!target && Time.time >= nextScan)
-        { nextScan = Time.time + scanInterval; FindTarget(); }
+        else if (!target && GlobalRuleManager.WeaponTime >= nextScan)
+        { nextScan = GlobalRuleManager.WeaponTime + scanInterval; FindTarget(); }
 
         Vector2 direction = targetCollider ? (Vector2)(targetCollider.bounds.center - barrelPivot.position) : Vector2.right;
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        float current = Mathf.MoveTowardsAngle(barrelPivot.eulerAngles.z, angle, turnSpeed * Time.deltaTime);
+        float current = Mathf.MoveTowardsAngle(barrelPivot.eulerAngles.z, angle, turnSpeed * GlobalRuleManager.WeaponDeltaTime);
         barrelPivot.rotation = Quaternion.Euler(0, 0, current);
-        recoil = Mathf.MoveTowards(recoil, 0, Time.deltaTime * .6f);
+        recoil = Mathf.MoveTowards(recoil, 0, GlobalRuleManager.WeaponDeltaTime * .6f);
         barrel.localPosition = barrelRest + Vector3.left * recoil;
-        if (flash) { flash.enabled = Time.time < flashUntil; flash.transform.localScale = Vector3.one * Mathf.Lerp(.7f, 1.15f, Mathf.Clamp01((flashUntil - Time.time) / .055f)); }
+        if (flash) { flash.enabled = GlobalRuleManager.WeaponTime < flashUntil; flash.transform.localScale = Vector3.one * Mathf.Lerp(.7f, 1.15f, Mathf.Clamp01((flashUntil - GlobalRuleManager.WeaponTime) / .055f)); }
         if (feedback)
         {
-            float feed = target && shotsRemaining == 0 ? Mathf.InverseLerp(.21f, .025f, nextShot - Time.time) : 0f;
+            float feed = target && shotsRemaining == 0 ? Mathf.InverseLerp(.21f, .025f, nextShot - GlobalRuleManager.WeaponTime) : 0f;
             if (feed > 0f && !feeding) feedback.FeedRivet();
             feeding = feed > 0f;
             feedback.Pose(feed, velocity);
         }
-        if (!owner.IsStunned && target && Time.time >= nextShot && Mathf.Abs(Mathf.DeltaAngle(current, angle)) < 8)
+        if (!owner.IsStunned && target && GlobalRuleManager.WeaponTime >= nextShot && Mathf.Abs(Mathf.DeltaAngle(current, angle)) < 8)
             Fire();
     }
 
@@ -171,8 +171,8 @@ public sealed class HoverRivetWeapon : MonoBehaviour
             projectileSpeed, range + 1, knockback, targetLayers);
         projectiles.Add(projectile);
         ShotsFired++; shotsRemaining--;
-        nextShot = Time.time + (shotsRemaining > 0 ? Mathf.Max(.02f, shotInterval) : Mathf.Max(.05f, burstCooldown));
-        recoil = .055f; flashUntil = Time.time + .055f;
+        nextShot = GlobalRuleManager.WeaponTime + (shotsRemaining > 0 ? Mathf.Max(.02f, shotInterval) : Mathf.Max(.05f, burstCooldown));
+        recoil = .055f; flashUntil = GlobalRuleManager.WeaponTime + .055f;
         if (flash) flash.enabled = true;
         feeding = false;
         if (feedback) feedback.Fired(firstInBurst, shotsRemaining == 0);

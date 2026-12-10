@@ -1,0 +1,774 @@
+fileFormatVersion: 2
+guid: 79f2d1527d7c3ee4586247d9bf57246e
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 132
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Run 01
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 878
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b2f6bec9bec9bb20800000000000000
+      internalID: 3150776711754740409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 02
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 878
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da1c17dbfb88470f0800000000000000
+      internalID: -1120120050209930835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 03
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 878
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f67012950c6fb6b50800000000000000
+      internalID: 6587630185948972911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 04
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 878
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c2553def3370ea10800000000000000
+      internalID: 1936674558169141957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 05
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 878
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee608fd43f48b4970800000000000000
+      internalID: 8740225682362599150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 06
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 730
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f5c445e8d310c260800000000000000
+      internalID: 7115709233525736946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 07
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 730
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19b06f2031a2fe7b0800000000000000
+      internalID: -5192885584192468079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 08
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 730
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c784356191740700800000000000000
+      internalID: 505653927454476229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 09
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 730
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bd0d958b057055b0800000000000000
+      internalID: -5381672862360990283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 10
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 730
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 694f94af2d014d4e0800000000000000
+      internalID: -1957921439670995818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 11
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 582
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f877ea6d7affc4bd0800000000000000
+      internalID: -2644457784846944369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 12
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 582
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75896a180971d0700800000000000000
+      internalID: 508088242380642391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 13
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 582
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1ad66f40f0724fe0800000000000000
+      internalID: -1206277572755269090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 14
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 582
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10e01a01956f7fe90800000000000000
+      internalID: -6991849034077893119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 15
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 582
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9a743b2ee44240c0800000000000000
+      internalID: -4593032880246719842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Run 16
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 94
+        width: 192
+        height: 144
+      alignment: 9
+      pivot: {x: 0.5, y: 0.097222224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d6b9e98d1588dc70800000000000000
+      internalID: 8996086617586906835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 01
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 414
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d99b96f3d73b0390800000000000000
+      internalID: -7851120141875308076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 02
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 414
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efb673486519db310800000000000000
+      internalID: 1422452858090384382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 03
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 414
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6bd951607a26d4b0800000000000000
+      internalID: -5416094839708460181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 04
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 414
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aab094a1ae5e70f00800000000000000
+      internalID: 1083087029031996330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 05
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 414
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 248b9cd74620c07b0800000000000000
+      internalID: -5256824034417854398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 06
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 414
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd5eb836365a801c0800000000000000
+      internalID: -4537194778285316645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 07
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 246
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dea3ae667a626870800000000000000
+      internalID: 8674612889163902676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 08
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 246
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0a6b957c783b9b60800000000000000
+      internalID: 7753853290648660493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 09
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 246
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b000b9dc9190c7c0800000000000000
+      internalID: -4053079561780330318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 10
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 246
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd01d273cd126dea0800000000000000
+      internalID: -5848449836391788324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 11
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 246
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e256d86cdccf35e80800000000000000
+      internalID: -8190925336527149778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Burst 12
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 246
+        width: 164
+        height: 164
+      alignment: 9
+      pivot: {x: 0.5, y: 0.065}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97dcb114de09a7560800000000000000
+      internalID: 7312316293663411577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shell
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 78
+        width: 120
+        height: 160
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 742a811920a7cc9c0800000000000000
+      internalID: -3905612625394228665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shadow
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 186
+        width: 128
+        height: 52
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2ca37a0132271630800000000000000
+      internalID: 3897621596536548394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Burst 01: -7851120141875308076
+      Burst 02: 1422452858090384382
+      Burst 03: -5416094839708460181
+      Burst 04: 1083087029031996330
+      Burst 05: -5256824034417854398
+      Burst 06: -4537194778285316645
+      Burst 07: 8674612889163902676
+      Burst 08: 7753853290648660493
+      Burst 09: -4053079561780330318
+      Burst 10: -5848449836391788324
+      Burst 11: -8190925336527149778
+      Burst 12: 7312316293663411577
+      Run 01: 3150776711754740409
+      Run 02: -1120120050209930835
+      Run 03: 6587630185948972911
+      Run 04: 1936674558169141957
+      Run 05: 8740225682362599150
+      Run 06: 7115709233525736946
+      Run 07: -5192885584192468079
+      Run 08: 505653927454476229
+      Run 09: -5381672862360990283
+      Run 10: -1957921439670995818
+      Run 11: -2644457784846944369
+      Run 12: 508088242380642391
+      Run 13: -1206277572755269090
+      Run 14: -6991849034077893119
+      Run 15: -4593032880246719842
+      Run 16: 8996086617586906835
+      Shadow: 3897621596536548394
+      Shell: -3905612625394228665
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

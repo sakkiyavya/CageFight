@@ -8,6 +8,165 @@ public sealed partial class FairyGuiShopBridge
     private readonly List<(ShopGiftPackCatalog.Offer Offer, GComponent Card, GButton Button, GTextField Condition)> _giftActions =
         new List<(ShopGiftPackCatalog.Offer, GComponent, GButton, GTextField)>();
     private GComponent _giftPage;
+    private readonly List<(GComponent Row, GObject Tag, GObject Heading)> _giftSections =
+        new List<(GComponent, GObject, GObject)>();
+    private readonly List<(GObject View, float Y)> _giftTail = new List<(GObject, float)>();
+    private float _giftTagY, _giftHeadingY, _giftRowY, _giftSectionSpacing;
+
+    private const int VeteranVideoGoal = 20;
+    private const int HeroVideoGoal = 50;
+    private GTextField _videoMilestoneProgress, _videoMilestoneAction;
+
+    private static ShopGiftPackCatalog.Offer VideoMilestoneOffer(UserGlobalInfo info, int goal)
+    {
+        if (goal != VeteranVideoGoal && goal != HeroVideoGoal) return null;
+        bool hero = goal == HeroVideoGoal;
+        var offer = new ShopGiftPackCatalog.Offer
+        {
+            title = hero ? "累计 50 次 · 英雄自选" : "累计 20 次 · 高星兵种自选",
+            artwork = ShopGiftPackCatalog.Artwork.StandardChoice,
+            payment = ShopGiftPackCatalog.Payment.Free,
+            unlockCondition = ShopGiftPackCatalog.UnlockCondition.RewardedVideos,
+            requiredVideoCount = goal,
+            oneTimeClaimId = hero ? "ad_milestone_50_hero" : "ad_milestone_20_troop",
+            goldBars = 0,
+            diamonds = 0
+        };
+        if (info == null) return offer;
+        foreach (var troop in ShopProductCatalog.GetProducts(ShopProductKind.Troop))
+        {
+            if (!troop.chestEligible || (troop.chestRaceId != "mouse_race_1" && troop.chestRaceId != "Cat") ||
+                !info.CanSelectRace(troop.chestRaceId) || info.IsTroopOwned(troop.contentId)) continue;
+            if (hero ? (troop.catStar != 7 || troop.chestRaceId != "Cat") :
+                (troop.chestStar < 5 || troop.chestStar > 6)) continue;
+            if (troop.recruitAfterStage > 0 && !info.IsStageCleared(troop.recruitAfterStage, false) &&
+                !info.IsStageCleared(troop.recruitAfterStage, true)) continue;
+            offer.productIds.Add(troop.productId);
+        }
+        return offer;
+    }
+
+    private GGraph _videoMilestoneFill;
+    private GLoader _videoMilestoneGold;
+    private GGraph _videoMilestoneBadge;
+    private readonly GGraph[] _videoMilestonePips = new GGraph[3];
+    private const float VideoTrackWidth = 298f;
+
+    private static GGraph MilestonePlate(GComponent host, string name, float x, float y, float w, float h,
+        Color fill, Color edge, bool round = false)
+    {
+        var result = new GGraph { name = name, touchable = false };
+        if (round) result.DrawEllipse(w, h, fill);
+        else result.DrawRect(w, h, edge.a > 0f ? 1 : 0, edge, fill);
+        result.SetXY(x, y);
+        host.AddChild(result);
+        return result;
+    }
+
+    private static GLoader MilestoneArt(GComponent host, string name, string asset, float x, float y, float w, float h,
+        FillType fill, int index = -1)
+    {
+        var art = new GLoader { name = name, url = "ui://cgshop01" + asset, fill = fill, touchable = false,
+            align = AlignType.Center, verticalAlign = VertAlignType.Middle };
+        art.SetXY(x, y);
+        art.SetSize(w, h);
+        if (index < 0) host.AddChild(art);
+        else host.AddChildAt(art, index);
+        return art;
+    }
+
+
+    private void LayoutVideoMilestoneEntry(GComponent page, float y, System.Func<bool> isSelected)
+    {
+        var row = new GComponent { name = "VideoMilestoneEntry" };
+        row.SetXY(8, y);
+        row.SetSize(1340, 93);
+        var brass = new Color32(207, 155, 82, 255);
+        var cream = new Color32(255, 230, 172, 255);
+        MilestonePlate(row, "Border", 0, 0, row.width, row.height, new Color32(66, 39, 23, 255), brass);
+        MilestonePlate(row, "Inset", 4, 4, row.width-8, row.height-8, new Color32(49, 28, 21, 255), new Color32(115, 73, 42, 255));
+        MilestonePlate(row, "TopTrim", 128, 8, 897, 1, new Color32(143, 99, 54, 255), Color.clear);
+        MilestonePlate(row, "BottomTrim", 128, 84, 897, 1, new Color32(112, 73, 41, 255), Color.clear);
+        MilestonePlate(row, "MedallionRim", 22, 9, 78, 76, brass, Color.clear, true);
+        MilestonePlate(row, "Medallion", 25, 12, 72, 70, new Color32(62, 34, 22, 255), Color.clear, true);
+        MilestoneArt(row, "RewardCrest", "giftart2", 33, 19, 56, 56, FillType.Scale);
+        foreach (float x in new[] { 9f, 1323f })
+            foreach (float screwY in new[] { 11f, 77f })
+                MilestonePlate(row, "BrassRivet", x, screwY, 7, 7, brass, Color.clear, true);
+
+        ShopSecondaryDialogs.MilestoneLabel(row, "Title", "累计观看奖励", 124, 8, 355, 44, 30, cream, AlignType.Left, true);
+        _videoMilestoneProgress = ShopSecondaryDialogs.MilestoneLabel(row, "Progress", "", 124, 50,
+            528, 33, 22, Color.white, AlignType.Left);
+        const float trackX = 685f;
+        MilestonePlate(row, "Track", trackX, 47, VideoTrackWidth, 6, new Color32(86, 57, 40, 255), new Color32(131, 88, 47, 255));
+        _videoMilestoneFill = MilestonePlate(row, "TrackFill", trackX + 1, 48, VideoTrackWidth-2, 4,
+            new Color32(250, 193, 88, 255), Color.clear);
+        int[] goals = { UserGlobalInfo.CatRaceVideoGoal, VeteranVideoGoal, HeroVideoGoal };
+        for (int i = 0; i < goals.Length; i++)
+        {
+            float cx = trackX + VideoTrackWidth * goals[i] / HeroVideoGoal;
+            _videoMilestonePips[i] = MilestonePlate(row, "Marker" + goals[i], cx-5, 45, 10, 10,
+                brass, Color.clear, true);
+            ShopSecondaryDialogs.MilestoneLabel(row, "Goal"+goals[i], goals[i].ToString(), cx-22, 16, 44, 27, 18,
+                cream, AlignType.Center);
+        }
+        ShopSecondaryDialogs.MilestoneLabel(row, "TrackCaption", "观看里程碑", 762, 56, 160, 26, 16, cream, AlignType.Center);
+        var button = ShopSecondaryDialogs.MilestoneButton(row, "View", "查看奖励", 1050, 18, 260, 57,
+            () =>
+            {
+                var info = _subscribedUserInfo;
+                if (!_shopVisible || !isSelected() || !info ||
+                    (_shopUserPersistence != null && !_shopUserPersistence.IsLoaded)) return;
+                ShopSecondaryDialogs.VideoMilestones(page, info,
+                    VideoMilestoneOffer(info, VeteranVideoGoal), VideoMilestoneOffer(info, HeroVideoGoal),
+                    offer => ConfirmGiftPack(offer, isSelected));
+            }, out _videoMilestoneAction, 25);
+        MilestoneArt(button, "WoodAction", "htabnorm", 0, 0, 260, 57, FillType.ScaleFree, 1);
+        _videoMilestoneGold = MilestoneArt(button, "GoldAction", "spbuyart", 0, 0, 260, 57, FillType.ScaleFree, 2);
+        _videoMilestoneBadge = MilestonePlate(button, "ReadyBadge", 231, 23, 10, 10, new Color32(130, 50, 23, 255), Color.clear, true);
+        page.AddChild(row);
+        RefreshVideoMilestoneEntry(_subscribedUserInfo);
+    }
+
+    private void RefreshVideoMilestoneEntry(UserGlobalInfo info)
+    {
+        if (_videoMilestoneProgress == null || _videoMilestoneProgress.isDisposed) return;
+        if (!info || (_shopUserPersistence != null && !_shopUserPersistence.IsLoaded))
+        {
+            _videoMilestoneProgress.text = "正在读取观看记录";
+            _videoMilestoneAction.text = "查看奖励";
+            PaintVideoMilestoneEntry(0, false);
+            return;
+        }
+        int watched = info.RewardedVideoCompletedCount;
+        int claimable = 0;
+        foreach (int goal in new[] { VeteranVideoGoal, HeroVideoGoal })
+            if (watched >= goal && info.GiftPurchaseIssue(VideoMilestoneOffer(info, goal)) == null) claimable++;
+        int next = watched < UserGlobalInfo.CatRaceVideoGoal ? UserGlobalInfo.CatRaceVideoGoal :
+            watched < VeteranVideoGoal ? VeteranVideoGoal : HeroVideoGoal;
+        _videoMilestoneProgress.text = watched >= HeroVideoGoal ? $"已完整观看 {watched} 次 · 全部达成" :
+            $"已完整观看 {watched} 次 · 距下一档还差 {next - watched} 次";
+        _videoMilestoneAction.text = claimable > 0 ? $"有 {claimable} 档可领" : "查看奖励";
+        PaintVideoMilestoneEntry(watched, claimable > 0);
+    }
+
+
+    private void PaintVideoMilestoneEntry(int watched, bool ready)
+    {
+        _videoMilestoneFill.width = (VideoTrackWidth - 2f) * Mathf.Clamp01((float)watched / HeroVideoGoal);
+        _videoMilestoneFill.visible = watched > 0;
+        for (int i = 0; i < _videoMilestonePips.Length; i++)
+        {
+            int goal = i == 0 ? UserGlobalInfo.CatRaceVideoGoal : i == 1 ? VeteranVideoGoal : HeroVideoGoal;
+            _videoMilestonePips[i].color = watched >= goal ? new Color32(255, 217, 129, 255) : new Color32(154, 111, 66, 255);
+        }
+        _videoMilestoneGold.visible = ready;
+        _videoMilestoneBadge.visible = ready;
+        var format = _videoMilestoneAction.textFormat;
+        format.color = ready ? new Color32(68, 34, 10, 255) : new Color32(255, 231, 179, 255);
+        _videoMilestoneAction.textFormat = format;
+    }
+
 
     private void BindGiftPacks()
     {
@@ -30,7 +189,14 @@ public sealed partial class FairyGuiShopBridge
         }
 
         if (catalog) LayoutGiftRows(catalog, page, IsGiftTabSelected);
-        else BindVideoSupplies(page, () => _shopVisible && IsGiftTabSelected());
+        else
+        {
+            float y = page.GetChild("VideoTag")?.y ?? 325f;
+            foreach (var name in new[] { "VideoTag", "VideoHeading", "VideoRow" })
+                if (page.GetChild(name) is GObject child) child.y += 109f;
+            LayoutVideoMilestoneEntry(page, y, IsGiftTabSelected);
+            BindVideoSupplies(page, () => _shopVisible && IsGiftTabSelected());
+        }
         categoryTabs.onChanged.Add(OnGiftTabChanged);
         homeTabs.onChanged.Add(OnGiftTabChanged);
     }
@@ -80,6 +246,10 @@ public sealed partial class FairyGuiShopBridge
 
         float spacing = video.y - adventure.y;
         float tagY = tag.y, headingY = heading.y, rowY = adventure.y;
+        _giftTagY = tagY;
+        _giftHeadingY = headingY;
+        _giftRowY = rowY;
+        _giftSectionSpacing = spacing;
         int line = 0;
         void Fill(GComponent row, string id)
         {
@@ -117,6 +287,7 @@ public sealed partial class FairyGuiShopBridge
             heading.text = catalog.adventureTitle;
             Fill(first, ShopGiftPackCatalog.AdventureRowId);
             page.AddChild(first);
+            _giftSections.Add((first, tag, heading));
             line++;
         }
         else first.Dispose();
@@ -140,14 +311,22 @@ public sealed partial class FairyGuiShopBridge
                 custom.SetXY(adventure.x, rowY + line * spacing);
                 Fill(custom, section.id);
                 page.AddChild(custom);
+                _giftSections.Add((custom, banner, title));
                 line++;
             }
 
+        LayoutVideoMilestoneEntry(page, tagY + line * spacing, isSelected);
+        _giftTail.Add((page.GetChild("VideoMilestoneEntry"), tagY));
         bool hasVideoOffers = byRow.ContainsKey(ShopGiftPackCatalog.VideoRowId);
         foreach (var name in new[] { "VideoTag", "VideoHeading", "VideoRow" })
         {
             var child = page.GetChild(name);
-            if (hasVideoOffers) child.y += (line - 1) * spacing;
+            if (hasVideoOffers)
+            {
+                float baseY = child.y - spacing + 109f;
+                child.y = baseY + line * spacing;
+                _giftTail.Add((child, baseY));
+            }
             else page.RemoveChild(child, true);
         }
         if (hasVideoOffers) Fill(video, ShopGiftPackCatalog.VideoRowId);
@@ -164,6 +343,7 @@ public sealed partial class FairyGuiShopBridge
     {
         var info = _subscribedUserInfo;
         bool loading = info == null || (_shopUserPersistence != null && !_shopUserPersistence.IsLoaded);
+        RefreshVideoMilestoneEntry(info);
         GComponent row = null;
         float nextX = 0;
         foreach (var (offer, card, button, condition) in _giftActions)
@@ -174,18 +354,31 @@ public sealed partial class FairyGuiShopBridge
                 nextX = 0;
             }
             string hint = offer.GetUnlockHint(info);
-            card.visible = !offer.hideUntilUnlocked || (!loading && hint == null);
+            bool redeemed = !loading && info.HasClaimedGiftPack(offer);
+            bool claimed = !loading && info.OwnsAllGiftRewards(offer);
+            card.visible = !redeemed && !claimed && (!offer.hideUntilUnlocked || (!loading && hint == null));
             if (!card.visible) { card.x = 0f; continue; }
             card.x = nextX;
             nextX += card.width + 22;
             if (offer.hideUntilUnlocked && offer.HasItems && card.GetChild("RewardPage0") == null)
                 DrawGiftRewardStrip(card, offer);
-            bool redeemed = !loading && info.HasClaimedGiftPack(offer);
-            bool claimed = !loading && info.OwnsAllGiftRewards(offer);
             condition.text = offer.UnlockConditionText(info);
-            button.title = hint != null ? "未解锁" : redeemed ? "已领取" : claimed ? "已拥有" : offer.PriceText;
-            button.enabled = hint == null && offer.CanPurchase && !loading && !claimed && !redeemed;
+            button.title = hint != null ? "未解锁" : offer.PriceText;
+            button.enabled = hint == null && offer.CanPurchase && !loading;
         }
+        float offset = 0f;
+        foreach (var section in _giftSections)
+        {
+            bool any = false;
+            for (int i = 0; i < section.Row.numChildren && !any; i++) any = section.Row.GetChildAt(i).visible;
+            section.Row.visible = section.Tag.visible = section.Heading.visible = any;
+            section.Row.y = _giftRowY + offset;
+            section.Tag.y = _giftTagY + offset;
+            section.Heading.y = _giftHeadingY + offset;
+            if (any) offset += _giftSectionSpacing;
+        }
+        foreach (var item in _giftTail) item.View.y = item.Y + offset;
+        _giftPage?.EnsureBoundsCorrect();
     }
 
     private void DrawGiftCard(GComponent card, ShopGiftPackCatalog.Offer offer, GObject artSource, Sprite artwork)
@@ -235,14 +428,15 @@ public sealed partial class FairyGuiShopBridge
         foreach (var reward in offer.Rewards())
         {
             var cell = new GComponent { name = "Reward", tooltips = reward.Label };
-            bool currency = reward.Gold > 0 || reward.Diamonds > 0;
+            bool currency = reward.Gold > 0 || reward.Diamonds > 0 || reward.GoldenPickaxe;
             float cellWidth = height;
             if (currency)
             {
                 var amount = RecruitLabel(cell, 33, 0, 1, height, 26, true);
                 amount.autoSize = AutoSizeType.Both;
                 amount.singleLine = true;
-                amount.text = "×" + Mathf.Max(reward.Gold, reward.Diamonds);
+                amount.text = reward.GoldenPickaxe ? $"+{ShopGiftPackCatalog.GoldenPickaxeDiamondBonus} / 小时" :
+                    "×" + Mathf.Max(reward.Gold, reward.Diamonds);
                 cellWidth = 36 + amount.textWidth;
                 amount.y = (height - amount.textHeight) * .5f;
             }
@@ -305,7 +499,7 @@ public sealed partial class FairyGuiShopBridge
     private void BindGiftRewardIcon(GLoader icon, ShopGiftPackCatalog.Reward reward)
     {
         if (!this) return;
-        if (reward.Gold > 0 || reward.Diamonds > 0)
+        if (reward.Gold > 0 || reward.Diamonds > 0 || reward.GoldenPickaxe)
         {
             icon.url = reward.Gold > 0 ? ShopSecondaryDialogs.Gold : ShopSecondaryDialogs.Diamond;
             return;
@@ -324,6 +518,11 @@ public sealed partial class FairyGuiShopBridge
         var resources = ResourceManager.Instance;
         if (!resources) return;
         string key = reward.Hero ? reward.Hero.IconKey : reward.Product?.recruitIcon;
+        if (string.IsNullOrEmpty(key) && reward.Product?.catStar == 7)
+        {
+            if (reward.Product.contentId == "gulu") key = "Cat Troop UI_23";
+            else if (reward.Product.contentId == "nian_gao") key = "Cat Troop UI_22";
+        }
         if (reward.Product != null && reward.Product.kind == ShopProductKind.Spell &&
             resources.TryGetSpell(reward.Product.contentId, out var spell))
             key = spell.IconKey;
@@ -367,6 +566,36 @@ public sealed partial class FairyGuiShopBridge
             _giftTextures.Add(sprite, texture);
         }
         return texture;
+    }
+
+    internal static void ShowStageSevenHeroChoice(object source, UserGlobalInfo info)
+    {
+        var shop = _instance;
+        var catalog = ShopGiftPackCatalog.Load();
+        if (!shop || !catalog || !info) return;
+        var offer = catalog.offers?.Find(item => item != null && item.oneTimeClaimId == "stage7_hero_choice");
+        if (offer == null || !offer.HasHeroChoices || offer.payment != ShopGiftPackCatalog.Payment.Free ||
+            info.GiftPurchaseIssue(offer) != null) return;
+
+        var flow = SceneFSM.Instance;
+        bool StillSettling() => flow && SceneFSM.Instance == flow && flow.CurrentStateEnum == GameState.GameOver &&
+            flow.CurrentStageConfig && flow.CurrentStageConfig.stageId == 7 && UserGlobalInfo.Instance == info;
+        ShopSecondaryDialogs.ChooseGift(source, offer, info, shop.BindGiftRewardIcon, choice =>
+        {
+            if (!StillSettling() || !choice.Hero) return;
+            var hero = choice.Hero;
+            string detail = (hero.HeroRule ? hero.HeroRule.Description : hero.HeroDescription) +
+                "\n每个存档只能选一次，暂不领取也可到商店礼包页再选。";
+            ShopSecondaryDialogs.Confirm(source, "选择 " + choice.Label + "？", detail, () =>
+            {
+                if (!StillSettling()) return;
+                var granted = new List<ShopGiftPackCatalog.Reward>(1);
+                if (info.TryPurchaseGiftPack(offer, false, granted, choice))
+                    ShopSecondaryDialogs.GiftReward(granted, shop.BindGiftRewardIcon);
+                else ShopSecondaryDialogs.Confirm(source, "本次未领取",
+                    info.GiftPurchaseIssue(offer, choice) ?? "可在商店礼包页重新选择。", null);
+            }, gift: true, videoAction: "免费领取");
+        }, title: "鼠族英雄三选一");
     }
 
     private void ConfirmGiftPack(ShopGiftPackCatalog.Offer offer, System.Func<bool> isGiftTabSelected,

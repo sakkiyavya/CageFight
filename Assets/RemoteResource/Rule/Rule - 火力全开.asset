@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   category: 2
   displayName: "\u706B\u529B\u5168\u5F00"
-  description: "\u6240\u6709\u6CD5\u672FCD-35%"
+  description: "双方工程师的所有法术冷却时间缩短 35%，包括多次充能法术每层的恢复时间。"
   icon: {fileID: 553487470, guid: dc49d0ea57306e043907c8f018b9957d, type: 3}
-  ruleId: 
+  ruleId: fullFirepower

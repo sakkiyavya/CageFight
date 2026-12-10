@@ -65,6 +65,7 @@ public class GameplayState : SceneStateBase
             Coins.Instance.AddMatchBonusPerSec(GlobalRuleManager.Strengthen1BonusIncome);
 
         // 敌方 AI：按本关队伍表逐队配置指挥官（未配置的队伍停用）。
+        GlobalRuleManager.StartBattlefield();
         ConfigureEnemyCommanders();
 
         // 胜负判定：按关卡模式启动（限时、大本营/Boss 目标与倒计时）。
@@ -116,7 +117,10 @@ public class GameplayState : SceneStateBase
 
         var result = GameOverManager.Instance;
         if (result != null && result.IsVictory)
-            yield return BattleResultPresentation.PlayIntro();
+        {
+            // 展示结算时保留暂停的战场，离开结算再走原有对象池清理。
+            if (BattleResultPresentation.TryShowVictory(ReleaseBattleObjects)) yield break;
+        }
         else if (result != null && result.DefeatReason != BattleDefeatReason.None)
         {
             yield return BattleResultPresentation.PlayDefeat(result.DefeatReason, result.DefeatFocus, ReleaseBattleObjects);

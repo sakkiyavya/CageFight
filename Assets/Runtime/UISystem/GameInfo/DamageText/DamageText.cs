@@ -7,7 +7,7 @@ using TMPro;
 /// 数值优先用 UIImage 的 number_0..number_9 数字贴图渲染（预制体预摆 6 个数字位，居中填充）；
 /// 数字贴图尚未全部缓存或位数超出槽位上限时回退 TMP 文本显示。
 /// miss / 金币不足等自定义文本仍走 TMP。
-/// 动效：上飘 + 随机横移 + 弹出回弹缩放 + 后半段淡出，结束后归还对象池。
+/// 伤害数值沿贝塞尔弧线弹起并加速下坠；其余提示沿用上飘，播放后统一归还对象池。
 /// </summary>
 [RequireComponent(typeof(TextMeshProUGUI))]
 public class DamageText : MonoBehaviour
@@ -29,6 +29,8 @@ public class DamageText : MonoBehaviour
     private float _elapsed;                                      // 本次动画已经播放的时间。
     private float _duration = 0.8f;                              // 单次跳字动画的总时长。
     private float _randomX;                                      // 本次动画随机选择的水平飘移量。
+    private bool _dropArc;
+    private float _baseAlpha;
     private bool _isPlaying;                                     // 当前是否正在更新跳字动画。
 
     #region 生命周期与回调
@@ -48,10 +50,11 @@ public class DamageText : MonoBehaviour
     /// <param name="value">需要显示的伤害或治疗数值。</param>
     /// <param name="color">本次跳字使用的颜色。</param>
     /// <param name="pool">动画结束后负责回收当前对象的跳字池。</param>
-    public void Init(int value, Color color, DamageTextPool pool)
+    public void Init(int value, Color color, DamageTextPool pool, bool dropArc = false)
     {
         if (!TryInitDigits(value, color, pool))
             Init(value.ToString(), color, pool);
+        _dropArc = dropArc;
     }
 
     /// <summary>
@@ -74,7 +77,7 @@ public class DamageText : MonoBehaviour
             _tmpText.color = color;
         }
 
-        ResetAnimation();
+        ResetAnimation(color.a);
     }
     #endregion
 
@@ -120,7 +123,7 @@ public class DamageText : MonoBehaviour
             n /= 10;
         }
 
-        ResetAnimation();
+        ResetAnimation(color.a);
         return true;
     }
 
@@ -189,17 +192,20 @@ public class DamageText : MonoBehaviour
     #endregion
 
     /// <summary>重置跳字动画的起点、时间和随机水平偏移。</summary>
-    private void ResetAnimation()
+    private void ResetAnimation(float alpha)
     {
         _startPos = transform.position;
         _elapsed = 0f;
+        _dropArc = false;
+        _baseAlpha = alpha;
+        transform.localScale = new Vector3(0f, 0f, 1f);
         _randomX = Random.Range(-0.5f, 0.5f);
         _isPlaying = true;
     }
 
     #region 生命周期与回调
     /// <summary>
-    /// 更新跳字的上飘、随机横移、弹出缩放和后半段淡出效果；动画结束后将对象归还池中。
+    /// 更新世界坐标、弹出缩放与淡出；播放完归还池中。
     /// </summary>
     private void Update()
     {
@@ -208,8 +214,19 @@ public class DamageText : MonoBehaviour
         _elapsed += Time.deltaTime;
         float progress = Mathf.Clamp01(_elapsed / _duration);    // 本次动画的归一化进度。
 
-        // 1. 向上漂移 & 水平随机散开
-        transform.position = _startPos + new Vector3(_randomX * progress, progress * 1.5f, 0);
+        if (_dropArc)
+        {
+            // Cubic Bézier relative to the impact: quick lift, a readable crest, then accelerating fall.
+            float u = 1f - progress;
+            float a = 3f * u * u * progress;
+            float b = 3f * u * progress * progress;
+            float c = progress * progress * progress;
+            float drift = Mathf.Sign(_randomX) * (.40f + Mathf.Abs(_randomX) * .96f);
+            transform.position = _startPos + new Vector3(drift * (.14f * a + .66f * b + c),
+                1.65f * a + 1.48f * b - .58f * c, 0f);
+        }
+        else
+            transform.position = _startPos + new Vector3(_randomX * progress, progress * 1.5f, 0f);
 
         // 2. 极简的“弹出-回弹”缩放动画
         float scale;                                             // 当前帧应用的统一缩放值。
@@ -221,12 +238,15 @@ public class DamageText : MonoBehaviour
         {
             scale = Mathf.Lerp(1.3f, 1.0f, (progress - 0.2f) / 0.8f);
         }
+        if (_dropArc)
+            scale *= Mathf.Lerp(1f, .80f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.59f, 1f, progress)));
         transform.localScale = new Vector3(scale, scale, 1f);
 
         // 3. 后半段自动淡出（数字贴图模式逐位淡出，文本模式淡 TMP）。
         if (progress > 0.5f)
         {
-            float alpha = Mathf.Lerp(1f, 0f, (progress - 0.5f) / 0.5f);
+            float fade = (progress - .5f) / .5f;
+            float alpha = _baseAlpha * (1f - (_dropArc ? fade * fade : fade));
             if (_usingDigits)
             {
                 if (digitImages != null)
@@ -260,6 +280,12 @@ public class DamageText : MonoBehaviour
                 _pool.ReturnToPool(gameObject);
             }
         }
+    }
+    private void OnDisable()
+    {
+        _isPlaying = false;
+        _dropArc = false;
+        _pool = null;
     }
     #endregion
 }

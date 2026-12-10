@@ -74,6 +74,20 @@ public static class EngineerWeaponEquipment
         JadeSwordIndex, StormOrbIndex, SlagBlunderbussIndex, PneumaticFistIndex, CollapseWinchIndex,
         MagicBackpackIndex, FurnaceMaskIndex, WindFanIndex, SteamRotaryCannonIndex };
 
+    // One-time shop unlock; independent of workshop upgrade cost.
+    internal static int UnlockDiamondPrice(int index) => index switch
+    {
+        BroomIndex => 90,
+        WrenchIndex => 105,
+        RivetIndex or EchoBellIndex or FireflyIndex => 110,
+        ShardFanIndex or JadeSwordIndex or SlagBlunderbussIndex => 135,
+        StormOrbIndex or PneumaticFistIndex or WindFanIndex => 165,
+        CollapseWinchIndex or FurnaceMaskIndex or SteamRotaryCannonIndex => 210,
+        MagicBackpackIndex => 260,
+        _ => 0
+    };
+
+
     public static bool IsStarter(int index) => index == StarterCannonIndex || index == WrenchIndex || index == BroomIndex;
     public static bool IsSelectable(int index) => IsStarter(index) || IsUniversal(index);
 
@@ -94,7 +108,7 @@ public static class EngineerWeaponEquipment
         if (!float.IsPositiveInfinity(nextAttack)) return true;
         var flow = SceneFSM.Instance;
         if (flow && flow.IsTransitioning) return false;
-        nextAttack = Time.time + Mathf.Max(.01f, cooldown);
+        nextAttack = GlobalRuleManager.WeaponTime + Mathf.Max(.01f, cooldown);
         return true;
     }
 

@@ -12,6 +12,9 @@ public sealed class RaceDefinition : ScriptableObject
     [ResourceKey(typeof(Sprite))]
     [SerializeField] private string iconKey;
     [SerializeField, TextArea] private string description;
+    [SerializeField] private Color bannerTint = Color.white;
+    [SerializeField, Min(0)] private int unlockDiamondPrice;
+    [SerializeField] private bool previewOnly;
     [ResourceKey(typeof(GameObject))]
     [SerializeField] private string runtimeEffectPrefabKey;
 
@@ -30,6 +33,9 @@ public sealed class RaceDefinition : ScriptableObject
     public string DisplayName => displayName;
     public string IconKey => iconKey;
     public string Description => description;
+    public Color BannerTint => bannerTint;
+    public int UnlockDiamondPrice => unlockDiamondPrice;
+    public bool PreviewOnly => previewOnly;
     public string RuntimeEffectPrefabKey => runtimeEffectPrefabKey;
 
     /// <summary>该种族各类型建筑的预制体映射（只读）。</summary>

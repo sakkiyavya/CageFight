@@ -319,6 +319,11 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     {
         if (!currentTroop || !ResourceManager.Instance || !GameObjectPool.Instance) return;
 
+        bool enemyProduction = prop && TeamRules.IsEnemySide(prop.side);
+        var commander = enemyProduction ? TeamCommander.GetForSide(prop.side) : null;
+        int count = Mathf.Min(Mathf.Max(1, currentTroop.TrainCount), commander?.RemainingDeploymentSlots(currentTroop) ?? int.MaxValue);
+        if (count <= 0) return;
+
         GameObject prefab = ResourceManager.Instance.GetGameObject(currentTroop.PrefabKey);
         if (!prefab)
         {
@@ -329,8 +334,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
             return;
         }
 
-        bool enemyProduction = prop && TeamRules.IsEnemySide(prop.side);
-        int count = Mathf.Max(1, currentTroop.TrainCount);
+        bool firstInBatch = true;
         for (int i = 0; i < count; i++)
         {
             GameObject unit = GameObjectPool.Instance.Get(prefab);
@@ -373,6 +377,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
             if (unitProp && prop)
             {
                 unitProp.side = prop.side;
+                commander?.RecordTrainingDeployment(currentTroop, unitProp);
                 unitProp.barracksLevel = prop.barracksLevel;
                 unitProp.darkBarracksLevel = prop.darkBarracksLevel;
                 unitProp.sentryTowerLevel = prop.sentryTowerLevel;
@@ -382,6 +387,8 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
                 unitProp.threatScore = currentTroop.ThreatScore;    // 威胁权重（敌方 AI 威胁评估）。
                 unitProp.ApplyLevelScale(prop.barracksLevel);
                 GlobalRuleManager.ApplyTrainedTroopRules(unitProp);
+                if (firstInBatch) GlobalRuleManager.ApplyVanguard(unitProp);
+                firstInBatch = false;
             }
         }
     }

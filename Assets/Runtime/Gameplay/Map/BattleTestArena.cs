@@ -234,12 +234,22 @@ public sealed partial class BattleTestArena : MonoBehaviour
 
     private void SelectChapter(int next)
     {
-        if (!environment || next == chapter) return;
+        if (!environment || next == chapter || preparing) return;
+        StartCoroutine(ApplyChapter(next));
+    }
+
+    private IEnumerator ApplyChapter(int next)
+    {
+        preparing = true;
         ClearRound();
         ResetBackdrop();
-        chapter = next;
-        environment.Apply(chapter);
-        CenterCamera();
+        try
+        {
+            yield return environment.ApplyForStage(next);
+            if (environment.AppliedChapter == next) chapter = next;
+            CenterCamera();
+        }
+        finally { preparing = false; }
     }
 
     private void CenterCamera() => cameraCenter = new Vector2(grid.width * .5f, grid.height * .5f + 1f);

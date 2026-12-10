@@ -27,6 +27,9 @@ public class BuildingTowerAI : BuildingAI
     [SerializeField, Min(0f), Tooltip("每多少秒进行一次攻击；为 0 时使用 GameObjectProperty.atkRate（每秒攻击次数）")]
     private float attackInterval = 0f;
 
+    [SerializeField, Tooltip("按索敌矩形内的内接圆限制射程；默认关闭，保留原有哨塔索敌。")]
+    private bool useCircularRange;
+
     [Header("攻击伤害")]
     [SerializeField, Tooltip("弹幕的伤害类型；物理塔用 normal，法系塔可改为 magic")]
     private DamageType damageType = DamageType.normal;
@@ -195,7 +198,7 @@ public class BuildingTowerAI : BuildingAI
             GameObjectProperty p = obj.GetComponent<GameObjectProperty>();
             if (p == null || p == _prop || p.isDead || p.isUntargetable ||
                 TeamRules.IsSameAlliance(p.side, _prop.side) ||
-                p.GetComponent<ICollide>() == null)
+                p.GetComponent<ICollide>() == null || (useCircularRange && !IsTargetInRange(obj)))
                 continue;
 
             bool troop = preferTroops && obj.TryGetComponent<CharacterHealth>(out _);
@@ -236,6 +239,12 @@ public class BuildingTowerAI : BuildingAI
     {
         int halfX = Mathf.Max(1, _prop.atkRange.x / 2);
         int halfY = Mathf.Max(1, _prop.atkRange.y / 2);
+        if (useCircularRange)
+        {
+            Vector2 delta = target.transform.position - transform.position;
+            float radius = Mathf.Min(halfX, halfY);
+            return delta.sqrMagnitude <= radius * radius;
+        }
         Vector2Int center = new Vector2Int(
             (int)transform.position.x,
             (int)transform.position.y);

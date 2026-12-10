@@ -151,11 +151,16 @@ public sealed class GameplaySpellBar : MonoBehaviour
 
             if (spell.MaxCharges > 1 && i < costTexts.Length && costTexts[i])
             {
-                string countAndCost = $"{AvailableCharges(i)}/{spell.MaxCharges} · {EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost)}";
+                string countAndCost = $"{AvailableCharges(i)}/{spell.MaxCharges} · {GlobalRuleManager.BattleSpellCost(spell)}";
                 if (costTexts[i].text != countAndCost) costTexts[i].text = countAndCost;
             }
+            else if (GlobalRuleManager.BlackMarketActive && i < costTexts.Length && costTexts[i])
+            {
+                string cost = GlobalRuleManager.BattleSpellCost(spell).ToString();
+                if (costTexts[i].text != cost) costTexts[i].text = cost;
+            }
             cooldownMasks[i].enabled = true;
-            float cooldown = spell.Cooldown;
+            float cooldown = spell.BattleCooldown;
             cooldownMasks[i].fillAmount = cooldown <= 0f ? 1f :
                 1f - Mathf.Clamp01(spellCharges[i].RemainingCooldown(spell, Time.time) / cooldown);
         }
@@ -330,7 +335,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
             if (i < costBadges.Length && costBadges[i])
                 costBadges[i].SetActive(hasSpell);
             if (i < costTexts.Length && costTexts[i])
-                costTexts[i].text = hasSpell ? EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost).ToString() : string.Empty;
+                costTexts[i].text = hasSpell ? GlobalRuleManager.BattleSpellCost(spell).ToString() : string.Empty;
 
             if (!icons[i]) continue;
 
@@ -441,7 +446,7 @@ public sealed class GameplaySpellBar : MonoBehaviour
     /// <summary>金币足够（或法术免费 / 金币系统未就绪）返回 true；不足时在工程师位置弹“金币不足”。</summary>
     private bool CanAfford(SpellDefinition spell, EngineerController engineer)
     {
-        int cost = EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost);
+        int cost = GlobalRuleManager.BattleSpellCost(spell);
         if (cost <= 0 || Coins.Instance == null)
             return true;
 
@@ -456,7 +461,8 @@ public sealed class GameplaySpellBar : MonoBehaviour
     /// <summary>施放成功后扣除该法术的金币消耗（0 消耗跳过）。</summary>
     private void ChargeGold(SpellDefinition spell)
     {
-        int cost = EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost);
+        int cost = GlobalRuleManager.BattleSpellCost(spell);
+        GlobalRuleManager.RecordPlayerCast(spell);
         if (cost <= 0 || Coins.Instance == null)
             return;
 

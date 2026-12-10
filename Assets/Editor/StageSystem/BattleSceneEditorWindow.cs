@@ -21,6 +21,7 @@ public sealed class BattleSceneEditorWindow : EditorWindow
     private ChapterBattleMapSettings settings;
     private Texture2D road;
     private Texture2D backdrop;
+    private Texture2D facades;
     private Vector2 scroll;
     private int tool = -1;
     private int dragGroup = -1;
@@ -60,6 +61,7 @@ public sealed class BattleSceneEditorWindow : EditorWindow
 
         road = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtRoot + "Map-" + chapter + "-Lawn.png");
         backdrop = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtRoot + "Map-" + chapter + "-Backdrop.png");
+        facades = chapter == 3 ? AssetDatabase.LoadAssetAtPath<Texture2D>(ArtRoot + "Map-3-Facades.png") : null;
         Repaint();
     }
 
@@ -67,7 +69,7 @@ public sealed class BattleSceneEditorWindow : EditorWindow
     {
         using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
         {
-            int next = GUILayout.Toolbar(chapter - 1, new[] { "第一章", "第二章" }, EditorStyles.toolbarButton);
+            int next = GUILayout.Toolbar(chapter - 1, new[] { "第一章", "第二章", "第三章" }, EditorStyles.toolbarButton);
             if (next != chapter - 1)
             {
                 chapter = next + 1;
@@ -109,15 +111,18 @@ public sealed class BattleSceneEditorWindow : EditorWindow
     private void DrawGridSettings()
     {
         var serialized = new SerializedObject(settings);
-        var size = serialized.FindProperty(chapter == 2 ? "chapterTwo" : "chapterOne");
+        string prefix = chapter switch { 2 => "chapterTwo", 3 => "chapterThree", _ => "chapterOne" };
+        var size = serialized.FindProperty(prefix);
         EditorGUI.BeginChangeCheck();
         var nextSize = EditorGUILayout.Vector2IntField("章节网格（宽 × 高）", size.vector2IntValue);
         if (EditorGUI.EndChangeCheck())
             size.vector2IntValue = new Vector2Int(Mathf.Max(1, nextSize.x), Mathf.Max(1, nextSize.y));
         EditorGUILayout.PropertyField(serialized.FindProperty("horizontalMargin"), new GUIContent("左右镜头留白（每侧格数）"));
-        string prefix = chapter == 2 ? "chapterTwo" : "chapterOne";
-        EditorGUILayout.PropertyField(serialized.FindProperty(prefix + "Left"), new GUIContent("左侧前景"));
-        EditorGUILayout.PropertyField(serialized.FindProperty(prefix + "Right"), new GUIContent("右侧前景"));
+        if (chapter != 3)
+        {
+            EditorGUILayout.PropertyField(serialized.FindProperty(prefix + "Left"), new GUIContent("左侧前景"));
+            EditorGUILayout.PropertyField(serialized.FindProperty(prefix + "Right"), new GUIContent("右侧前景"));
+        }
         serialized.ApplyModifiedProperties();
     }
 
@@ -190,8 +195,27 @@ public sealed class BattleSceneEditorWindow : EditorWindow
         {
             if (backdrop) GUI.DrawTexture(new Rect(canvas.x, canvas.y, canvas.width, grid.yMax - canvas.y), backdrop, ScaleMode.ScaleAndCrop);
             float margin = settings.HorizontalMargin * cellSize;
-            Rect ground = Rect.MinMaxRect(grid.xMin - margin, grid.yMin, grid.xMax + margin, grid.yMax);
-            if (road) GUI.DrawTexture(ground, road, ScaleMode.StretchToFill);
+            bool city = chapter == StageProgression.CityChapter;
+            float topMargin = city ? ChapterBattleMapSettings.CityRoadTopMargin * cellSize : 0f;
+            float bottomMargin = city ? ChapterBattleMapSettings.CityRoadBottomMargin * cellSize : 0f;
+            Rect ground = Rect.MinMaxRect(grid.xMin - margin, grid.yMin - topMargin, grid.xMax + margin, grid.yMax + bottomMargin);
+            if (facades)
+            {
+                float height = cellSize * ChapterBattleMapSettings.CityFacadeHeight;
+                float overlap = cellSize * ChapterBattleMapSettings.CityFacadeRoadOverlap;
+                var street = new Rect(ground.x, ground.y + overlap - height, ground.width, height);
+                GUI.DrawTexture(street, facades, ScaleMode.StretchToFill);
+            }
+            if (road)
+            {
+                GUI.DrawTexture(ground, road, ScaleMode.StretchToFill);
+                if (city)
+                {
+                    float edgeDepth = cellSize * ChapterBattleMapSettings.CityRoadEdgeDepth;
+                    EditorGUI.DrawRect(new Rect(ground.x, ground.y, ground.width, edgeDepth),
+                        Color.black * ChapterBattleMapSettings.CityRoadEdgeOpacity);
+                }
+            }
             EditorGUI.DrawRect(grid, new Color(.06f, .08f, .1f, .27f));
             Rect preview = Rect.MinMaxRect(canvas.xMin, canvas.yMin, canvas.xMax, grid.yMax);
             GUI.BeginGroup(preview);
@@ -214,7 +238,9 @@ public sealed class BattleSceneEditorWindow : EditorWindow
 
     private void DrawForeground(Vector2 viewSize, bool right)
     {
-        Sprite sprite = settings.ForegroundFor(chapter, right);
+        Sprite sprite = chapter == 3
+            ? AssetDatabase.LoadAssetAtPath<Sprite>(ArtRoot + (right ? "Map-3-foregroundright.png" : "Map-3-foregroundleft.png"))
+            : settings.ForegroundFor(chapter, right);
         if (!sprite) return;
         Rect target = BattleForegroundFollow.CornerRect(viewSize, sprite, right);
         target.y = viewSize.y - target.yMax;

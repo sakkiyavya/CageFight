@@ -113,10 +113,10 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
             return;
         }
         visuals.gameObject.SetActive(true);
-        if (Time.deltaTime <= 0f ||
+        if (GlobalRuleManager.WeaponDeltaTime <= 0f ||
             !EngineerWeaponEquipment.TryArmFirstAttack(ref nextVolley, Tuning.Cooldown)) return;
 
-        float now = Time.time;
+        float now = GlobalRuleManager.WeaponTime;
         Vector3 desired = Tuning.FollowPosition(transform.position, now);
         if (!positioned || (desired - follow).sqrMagnitude > 16f)
         {
@@ -196,7 +196,7 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
         Vector2 aim = DesiredHeading();
         float current = Mathf.Atan2(heading.y, heading.x) * Mathf.Rad2Deg;
         float desired = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
-        float angle = Mathf.MoveTowardsAngle(current, desired, Tuning.TurnSpeed * Time.deltaTime);
+        float angle = Mathf.MoveTowardsAngle(current, desired, Tuning.TurnSpeed * GlobalRuleManager.WeaponDeltaTime);
         heading = Quaternion.Euler(0f, 0f, angle) * Vector3.right;
     }
 
@@ -240,7 +240,7 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
         foreach (var shard in shards)
         {
             if (shard.remaining <= 0f) continue;
-            float step = Mathf.Min(shard.remaining, Tuning.Speed * Time.deltaTime);
+            float step = Mathf.Min(shard.remaining, Tuning.Speed * GlobalRuleManager.WeaponDeltaTime);
             Physics2D.CircleCast(shard.position, Tuning.collisionRadius, shard.direction, Tuning.TargetFilter(), hits, step);
             if (TryHit(shard, now))
             {

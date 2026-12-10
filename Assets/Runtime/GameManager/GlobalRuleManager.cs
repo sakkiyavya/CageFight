@@ -16,7 +16,7 @@ public enum GlobalRuleId
 /// Strengthen2 在友方建筑等级注入点（BuildingPlace / StageObjectInstantiator）加局外等级。
 /// 局内图鉴旁显示规则图标。
 /// </summary>
-public static class GlobalRuleManager
+public static partial class GlobalRuleManager
 {
     public const int Strengthen1BonusIncome = 80;   // Strengthen1：本局每秒金币加成。
     public const int Strengthen2BonusLevel = 2;     // Strengthen2：友方建筑局外等级加成。
@@ -72,6 +72,8 @@ public static class GlobalRuleManager
     private const string EnemyAttackRule = "enemyAtk";
     private const string EnemyIncomeRule = "enemyStartingIncome";
     private const string MixedSizeRule = "mixedTroopSize";
+    private const string FullFirepowerRule = "fullFirepower";
+    internal static float SpellCooldownMultiplier => activeIds.Contains(FullFirepowerRule) ? .65f : 1f;
     private const string SpaceMouseRule = "spaceMouseIncome";
     private const string W73AngelFormulaRule = "w73AngelFormula";
     private const string GuluRule = "guluBirthBuffs";
@@ -100,6 +102,7 @@ public static class GlobalRuleManager
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     internal static void EndMatch()
     {
+        ResetCombatRules();
         BattleHeadquarters.Reset();
         activeRules.Clear();
         activeIds.Clear();
@@ -155,6 +158,13 @@ public static class GlobalRuleManager
             case EnemyAttackRule:
             case EnemyIncomeRule:
             case MixedSizeRule:
+            case ArenaBell:
+            case DuelEtiquette:
+            case IronVanguard:
+            case BlackMarket:
+            case SupplyDiscount:
+            case VictoryMedal:
+            case FullFirepowerRule:
             case SpaceMouseRule:
             case W73AngelFormulaRule:
             case GuluRule:
@@ -182,6 +192,7 @@ public static class GlobalRuleManager
             case AllRunRule: allMoveBonus = .5f; break;
             case EnemyAttackRule: enemyAttackMultiplier = 1.1f; break;
             case EnemyIncomeRule: EnemyIncomeBonus = 60; break;
+            case SupplyDiscount: weaponClockOrigin = Time.time; supplyActive = true; break;
             case MixedSizeRule: mixedSize = true; break;
             case SpaceMouseRule: PlayerHeroIncomeBonus = 100; break;
             case W73AngelFormulaRule: trainedTroopsGainFalseLife = true; break;

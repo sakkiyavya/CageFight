@@ -135,7 +135,7 @@ internal sealed class WorkshopWeaponEffects
             mesh.Fan(position, angle, size, open);
         }
         else Paint(body, position, size, size, angle, 1, 10);
-        mesh.DrawTrail(Time.time);
+        mesh.DrawTrail(GlobalRuleManager.WeaponTime);
     }
 
     public WeaponStrokePlayer Strokes => accents.strokes;
@@ -153,14 +153,14 @@ internal sealed class WorkshopWeaponEffects
         accents.Burst(position, direction, windColored ? Teal : Gold, windColored ? 5 : 7);
         if (windColored) return;
         hitPosition = position;
-        hitTime = Time.time;
+        hitTime = GlobalRuleManager.WeaponTime;
         hitAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + 20f;
     }
 
     public void Scrape(Vector3 position, float side)
     {
         scrapePosition = position;
-        scraped = Time.time;
+        scraped = GlobalRuleManager.WeaponTime;
         scrapeSide = side;
     }
 
@@ -198,7 +198,7 @@ internal sealed class WorkshopWeaponEffects
 
     public void Landing(Vector3 point)
     {
-        landed = Time.time;
+        landed = GlobalRuleManager.WeaponTime;
         landing = point;
         accents.strokes.Play(WeaponStroke.Earth, point + Vector3.up * .31f, Vector2.right, 2.35f, .42f, aspect: .77f);
         accents.Burst(point, Vector2.up, Gold, 12);
@@ -246,7 +246,7 @@ internal sealed class WorkshopWeaponEffects
         int slot = captures++ % embers.Length;
         entry[slot] = impact;
         accents.strokes.Play(WeaponStroke.Ember, impact, Vector2.right, .9f, .26f, StrokeMotion.Contract, turn: -65f);
-        captureTime[slot] = Time.time;
+        captureTime[slot] = GlobalRuleManager.WeaponTime;
     }
 
     static Vector3 Inward(Vector3 from, Vector3 to, float t, int slot)

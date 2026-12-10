@@ -61,7 +61,7 @@ public sealed class HoverWrenchWeapon : MonoBehaviour
     void OnEnable()
     {
         target = null; targetCollider = null; velocity = Vector3.zero;
-        nextScan = Time.time; nextShot = float.PositiveInfinity; recoil = 0; flashUntil = -1;
+        nextScan = GlobalRuleManager.WeaponTime; nextShot = float.PositiveInfinity; recoil = 0; flashUntil = -1;
         shotsRemaining = ShotsFired = 0; positioned = false; chargedAt = -1;
         if (flash) flash.enabled = false;
     }
@@ -110,11 +110,11 @@ public sealed class HoverWrenchWeapon : MonoBehaviour
         bool alive = owner.enabled && !stats.isDead && owner.CurrentHp > 0;
         if (visualRoot.gameObject.activeSelf != alive) visualRoot.gameObject.SetActive(alive);
         if (!alive) { CancelCharge(); target = null; shotsRemaining = 0; return; }
-        if (Time.deltaTime <= 0f ||
+        if (GlobalRuleManager.WeaponDeltaTime <= 0f ||
             !EngineerWeaponEquipment.TryArmFirstAttack(ref nextShot, burstCooldown)) return;
 
         Vector3 desired = owner.transform.position + (Vector3)followOffset;
-        desired.y += Mathf.Sin(Time.time * bobFrequency * Mathf.PI * 2) * bobHeight;
+        desired.y += Mathf.Sin(GlobalRuleManager.WeaponTime * bobFrequency * Mathf.PI * 2) * bobHeight;
         // Compensation keeps the companion stable when the owner squashes or scales negatively.
         Vector3 parentScale = visualRoot.parent ? visualRoot.parent.lossyScale : Vector3.one;
         visualRoot.localScale = new Vector3(1 / SafeScale(parentScale.x), 1 / SafeScale(parentScale.y), 1);
@@ -133,30 +133,30 @@ public sealed class HoverWrenchWeapon : MonoBehaviour
         if (owner.IsStunned)
         {
             target = null; shotsRemaining = 0; CancelCharge();
-            nextShot = Time.time + burstCooldown;
+            nextShot = GlobalRuleManager.WeaponTime + burstCooldown;
         }
-        else if (!target && Time.time >= nextScan)
-        { nextScan = Time.time + scanInterval; FindTarget(); }
+        else if (!target && GlobalRuleManager.WeaponTime >= nextScan)
+        { nextScan = GlobalRuleManager.WeaponTime + scanInterval; FindTarget(); }
 
         Vector2 direction = targetCollider ? (Vector2)(targetCollider.bounds.center - barrelPivot.position) : Vector2.right;
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        float current = Mathf.MoveTowardsAngle(barrelPivot.eulerAngles.z, angle, turnSpeed * Time.deltaTime);
+        float current = Mathf.MoveTowardsAngle(barrelPivot.eulerAngles.z, angle, turnSpeed * GlobalRuleManager.WeaponDeltaTime);
         barrelPivot.rotation = Quaternion.Euler(0, 0, current);
-        recoil = Mathf.MoveTowards(recoil, 0, Time.deltaTime * .6f);
+        recoil = Mathf.MoveTowards(recoil, 0, GlobalRuleManager.WeaponDeltaTime * .6f);
         barrel.localPosition = barrelRest + Vector3.left * recoil;
         if (dockedWrench) dockedWrench.enabled = projectiles.Count == 0;
-        float charge = chargedAt < 0 ? 0 : Mathf.Clamp01((Time.time - chargedAt) / Mathf.Max(.02f, chargeTime));
+        float charge = chargedAt < 0 ? 0 : Mathf.Clamp01((GlobalRuleManager.WeaponTime - chargedAt) / Mathf.Max(.02f, chargeTime));
         barrel.localScale = Vector3.one * (1 + .08f * charge);
         if (flash) { flash.enabled = charge > 0; flash.color = new Color(.25f, .8f, 1, charge * .4f); }
         if (feedback) feedback.Pose(charge, velocity);
-        if (projectiles.Count == 0 && !owner.IsStunned && target && Time.time >= nextShot && Mathf.Abs(Mathf.DeltaAngle(current, angle)) < 8)
+        if (projectiles.Count == 0 && !owner.IsStunned && target && GlobalRuleManager.WeaponTime >= nextShot && Mathf.Abs(Mathf.DeltaAngle(current, angle)) < 8)
         {
             if (chargedAt < 0)
             {
-                chargedAt = Time.time;
+                chargedAt = GlobalRuleManager.WeaponTime;
                 if (feedback) feedback.BeginWrenchCharge();
             }
-            if (Time.time - chargedAt >= chargeTime) { Fire(); chargedAt = -1; }
+            if (GlobalRuleManager.WeaponTime - chargedAt >= chargeTime) { Fire(); chargedAt = -1; }
         }
     }
 
@@ -183,8 +183,8 @@ public sealed class HoverWrenchWeapon : MonoBehaviour
         projectiles.Add(projectile);
         if (dockedWrench) dockedWrench.enabled = false;
         ShotsFired++; shotsRemaining--;
-        nextShot = Time.time + (shotsRemaining > 0 ? Mathf.Max(.02f, shotInterval) : Mathf.Max(.05f, burstCooldown));
-        recoil = .055f; flashUntil = Time.time + .055f;
+        nextShot = GlobalRuleManager.WeaponTime + (shotsRemaining > 0 ? Mathf.Max(.02f, shotInterval) : Mathf.Max(.05f, burstCooldown));
+        recoil = .055f; flashUntil = GlobalRuleManager.WeaponTime + .055f;
         if (flash) flash.enabled = false;
         if (feedback) feedback.Fired();
 
@@ -192,7 +192,7 @@ public sealed class HoverWrenchWeapon : MonoBehaviour
     }
 
     internal void ProjectileReturned(ReturningWrenchProjectile projectile)
-    { projectiles.Remove(projectile); nextShot = Time.time + burstCooldown; if (dockedWrench) dockedWrench.enabled = true; }
+    { projectiles.Remove(projectile); nextShot = GlobalRuleManager.WeaponTime + burstCooldown; if (dockedWrench) dockedWrench.enabled = true; }
 }
 
 

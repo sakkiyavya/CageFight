@@ -1,0 +1,897 @@
+fileFormatVersion: 2
+guid: 82402d9ec50236a4f8753d332e58d689
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 122.137928
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 80
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Udaya-Draw-008
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 3
+        width: 285
+        height: 400
+      alignment: 9
+      pivot: {x: 0.63073684, y: 0.00903333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa040de8250b3e941a40e76d49faf15a
+      internalID: 1909894968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-020
+      rect:
+        serializedVersion: 2
+        x: 1415
+        y: 1227
+        width: 400
+        height: 396
+      alignment: 9
+      pivot: {x: 0.5719, y: 0.00912458}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 307710144982e094f8cc48edc1f3c891
+      internalID: -601717084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-023
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 409
+        width: 405
+        height: 397
+      alignment: 9
+      pivot: {x: 0.55496296, y: 0.0091016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82b848d0187de884e90f54de686e3ed7
+      internalID: 760458473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-026
+      rect:
+        serializedVersion: 2
+        x: 1709
+        y: 3
+        width: 389
+        height: 398
+      alignment: 9
+      pivot: {x: 0.55465296, y: 0.00907873}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf135aa4dbbbc5f4e8641c1b744d124a
+      internalID: 1782231875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-028
+      rect:
+        serializedVersion: 2
+        x: 1689
+        y: 409
+        width: 392
+        height: 398
+      alignment: 9
+      pivot: {x: 0.53, y: 0.00907873}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0dc1f19ef429714bbb95f7d3d835ff5
+      internalID: 2108627230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-030
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 2105
+        width: 396
+        height: 399
+      alignment: 9
+      pivot: {x: 0.51454545, y: 0.00905597}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b0142858417f4845ba1bfdfb1e8ccf7
+      internalID: -344918600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-032
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 409
+        width: 389
+        height: 399
+      alignment: 9
+      pivot: {x: 0.50323907, y: 0.00905597}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00b073d9718d2d94dafe9ea20703d103
+      internalID: -1092270530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-034
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 3
+        width: 382
+        height: 399
+      alignment: 9
+      pivot: {x: 0.49413613, y: 0.00905597}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8873021ba4616704e8b9007938fd4994
+      internalID: 2078223271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-038
+      rect:
+        serializedVersion: 2
+        x: 1821
+        y: 1227
+        width: 373
+        height: 399
+      alignment: 9
+      pivot: {x: 0.48193029, y: 0.00905597}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23a53c0fed85f4540a6cefd719b42844
+      internalID: -2136143099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-040
+      rect:
+        serializedVersion: 2
+        x: 1908
+        y: 814
+        width: 373
+        height: 399
+      alignment: 9
+      pivot: {x: 0.48193029, y: 0.00905597}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c9e082581f5ff44abfcf9077738f986
+      internalID: -1744228713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-042
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 2105
+        width: 373
+        height: 398
+      alignment: 9
+      pivot: {x: 0.48461126, y: 0.00907873}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc3f734a9dfd83a468adee0f522077a0
+      internalID: -1994987941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-044
+      rect:
+        serializedVersion: 2
+        x: 1070
+        y: 2105
+        width: 362
+        height: 397
+      alignment: 9
+      pivot: {x: 0.47171271, y: 0.0091016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efa190a7ad64ca14f91d8bf292a72c0a
+      internalID: 30328030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-046
+      rect:
+        serializedVersion: 2
+        x: 1341
+        y: 3
+        width: 362
+        height: 395
+      alignment: 9
+      pivot: {x: 0.46895028, y: 0.00914768}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3254734f8acefee44b975df9c4508574
+      internalID: -1807978777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-048
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 3
+        width: 366
+        height: 394
+      alignment: 9
+      pivot: {x: 0.49661202, y: 0.0091709}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14c5c00367a14344eb992477bdba028a
+      internalID: -1964507882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-050
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 1227
+        width: 366
+        height: 393
+      alignment: 9
+      pivot: {x: 0.49661202, y: 0.00919423}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c18772ee9356588488686a80b9467466
+      internalID: 309326238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-051
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 814
+        width: 450
+        height: 394
+      alignment: 9
+      pivot: {x: 0.40053333, y: 0.01059222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1acc2eb53b49cb489a892ce3d6c4254
+      internalID: 154010260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-052
+      rect:
+        serializedVersion: 2
+        x: 1241
+        y: 814
+        width: 371
+        height: 397
+      alignment: 9
+      pivot: {x: 0.49800539, y: 0.0091016}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39d4c6b264f159845af58cd01e0610d2
+      internalID: -1244230631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-053
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 1227
+        width: 462
+        height: 404
+      alignment: 9
+      pivot: {x: 0.40311688, y: 0.02023102}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8817cbae47be52a4485bac8fa944e99d
+      internalID: -498444846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-055
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 1637
+        width: 516
+        height: 454
+      alignment: 9
+      pivot: {x: 0.38806202, y: 0.02461087}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4975238a31e1dc142a99c7b5932bfe02
+      internalID: 213732172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-058
+      rect:
+        serializedVersion: 2
+        x: 1347
+        y: 1637
+        width: 535
+        height: 462
+      alignment: 9
+      pivot: {x: 0.38923364, y: 0.02851371}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b26f4101a0262594abf0f97e82b30030
+      internalID: 1309700151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-061
+      rect:
+        serializedVersion: 2
+        x: 847
+        y: 1637
+        width: 494
+        height: 411
+      alignment: 9
+      pivot: {x: 0.41546559, y: 0.01988646}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c531925c697d10458d34f1cfeab38ad
+      internalID: 208512338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-065
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 814
+        width: 490
+        height: 407
+      alignment: 9
+      pivot: {x: 0.40253061, y: 0.01025389}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a17f6878cc3fde34bac3d1a28496826f
+      internalID: -1276581887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Draw-074
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 1637
+        width: 316
+        height: 406
+      alignment: 9
+      pivot: {x: 0.60050633, y: 0.00889984}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1bb8973f24f8d042b6f0c7efe60bbe0
+      internalID: 1473061237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-001
+      rect:
+        serializedVersion: 2
+        x: 1386
+        y: 409
+        width: 297
+        height: 392
+      alignment: 9
+      pivot: {x: 0.64228956, y: 0.00921769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e9f5b4650601af49ba393f7c7c97e5f
+      internalID: 229378165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-002
+      rect:
+        serializedVersion: 2
+        x: 1618
+        y: 814
+        width: 284
+        height: 394
+      alignment: 9
+      pivot: {x: 0.62239437, y: 0.0091709}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eab026704e74aa049aa3bf9507224261
+      internalID: -610159049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-003
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 409
+        width: 282
+        height: 395
+      alignment: 9
+      pivot: {x: 0.64453901, y: 0.00914768}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e29a11a20b3f254295d6051275e2127
+      internalID: 459166243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-004
+      rect:
+        serializedVersion: 2
+        x: 1127
+        y: 1227
+        width: 282
+        height: 395
+      alignment: 9
+      pivot: {x: 0.64808511, y: 0.00914768}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2d658d27762d8b4abc34b261c493bb2
+      internalID: 190208560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-005
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 3
+        width: 281
+        height: 395
+      alignment: 9
+      pivot: {x: 0.64683274, y: 0.00914768}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 549e30e387807ae4fbd48a193d81fa50
+      internalID: -796006783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-006
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 1227
+        width: 278
+        height: 392
+      alignment: 9
+      pivot: {x: 0.64661871, y: 0.00921769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1e3faf8f427c984b9a73cd06c3f4ac4
+      internalID: -115586009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-007
+      rect:
+        serializedVersion: 2
+        x: 1888
+        y: 1637
+        width: 283
+        height: 392
+      alignment: 9
+      pivot: {x: 0.64932862, y: 0.00921769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83e468012c6343f488787c3ce3ce8288
+      internalID: -777525460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-008
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 814
+        width: 280
+        height: 393
+      alignment: 9
+      pivot: {x: 0.642, y: 0.00919423}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41f62ce2e1c0e7a4fb73eb27a5e499fc
+      internalID: 1279085267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-009
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 2105
+        width: 280
+        height: 395
+      alignment: 9
+      pivot: {x: 0.63842857, y: 0.00914768}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 172756bbb423588499e8ed28cd052544
+      internalID: 330071655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-010
+      rect:
+        serializedVersion: 2
+        x: 2177
+        y: 1637
+        width: 281
+        height: 395
+      alignment: 9
+      pivot: {x: 0.63615658, y: 0.00914768}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f573db113b055a44f9982d06246d46a7
+      internalID: 585635121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-011
+      rect:
+        serializedVersion: 2
+        x: 1438
+        y: 2105
+        width: 284
+        height: 396
+      alignment: 9
+      pivot: {x: 0.63647887, y: 0.01164983}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6132c62b5947db441a227f6cf2508a40
+      internalID: 1283101817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Udaya-Move-012
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 409
+        width: 283
+        height: 394
+      alignment: 9
+      pivot: {x: 0.63166078, y: 0.01170897}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1302282930129a24ead251ff4090c594
+      internalID: -2133977940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Udaya-Draw-008: 1909894968
+      Udaya-Draw-020: -601717084
+      Udaya-Draw-023: 760458473
+      Udaya-Draw-026: 1782231875
+      Udaya-Draw-028: 2108627230
+      Udaya-Draw-030: -344918600
+      Udaya-Draw-032: -1092270530
+      Udaya-Draw-034: 2078223271
+      Udaya-Draw-038: -2136143099
+      Udaya-Draw-040: -1744228713
+      Udaya-Draw-042: -1994987941
+      Udaya-Draw-044: 30328030
+      Udaya-Draw-046: -1807978777
+      Udaya-Draw-048: -1964507882
+      Udaya-Draw-050: 309326238
+      Udaya-Draw-051: 154010260
+      Udaya-Draw-052: -1244230631
+      Udaya-Draw-053: -498444846
+      Udaya-Draw-055: 213732172
+      Udaya-Draw-058: 1309700151
+      Udaya-Draw-061: 208512338
+      Udaya-Draw-065: -1276581887
+      Udaya-Draw-074: 1473061237
+      Udaya-Move-001: 229378165
+      Udaya-Move-002: -610159049
+      Udaya-Move-003: 459166243
+      Udaya-Move-004: 190208560
+      Udaya-Move-005: -796006783
+      Udaya-Move-006: -115586009
+      Udaya-Move-007: -777525460
+      Udaya-Move-008: 1279085267
+      Udaya-Move-009: 330071655
+      Udaya-Move-010: 585635121
+      Udaya-Move-011: 1283101817
+      Udaya-Move-012: -2133977940
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

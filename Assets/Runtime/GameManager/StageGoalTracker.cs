@@ -6,7 +6,7 @@ using UnityEngine;
 /// 三种模式：
 ///   Defense：计时结束且我方大本营存活 → 胜；提前推掉敌方大本营 → 胜；我方大本营被拆 → 败。
 ///   Attack ：摧毁敌方大本营 → 胜；计时到点未摧毁 → 败；我方大本营被拆 → 败。
-///   Boss   ：击败 Boss → 胜；我方大本营被拆 → 败。计时归零后继续战斗。
+///   Boss   ：首领按局内时间登场，击败后获胜；我方大本营被拆则失败，无超时。
 /// 工程师无敌（失败判定不含工程师阵亡）。
 /// 敌方大本营使用关卡配置坐标和第一支敌方队伍的种族；
 /// Boss 按 bossPrefabKey / bossGridPosition 生成（Boss 血条由预制体 CharacterHealth.alwaysShowBar 常显）。
@@ -28,9 +28,8 @@ public sealed class StageGoalTracker : MonoBehaviour
     private bool _friendlyBaseDestroyed;
     private bool _enemyBaseSpawned;
     private bool _bossSpawned;
+    private bool _bossSpawnAttempted;
     private bool _bossDefeated;
-    private int _bossHealthBeforeOverride;
-    private int _bossSpawnVersion;
     private float _levelStart;
     private float _timeLimit;
     public bool HasCountdown => _config != null && _timeLimit > 0f;
@@ -57,6 +56,7 @@ public sealed class StageGoalTracker : MonoBehaviour
         _boss = null;
         _bossHealth = null;
         _bossSpawned = false;
+        _bossSpawnAttempted = false;
         _bossDefeated = false;
 
         UntrackFriendlyBase();
@@ -87,10 +87,10 @@ public sealed class StageGoalTracker : MonoBehaviour
                 SpawnEnemyBase(config);
                 break;
             case UserGlobalInfo.StageType.Boss:
-                _timeLimit = Mathf.Max(0f, config.bossTimeLimit);
                 if (config.spawnEnemyBaseInBossStage)
                     SpawnEnemyBase(config);
-                SpawnBoss(config);
+                if (config.bossSpawnDelay <= 0f)
+                    SpawnBoss(config);
                 break;
         }
 
@@ -143,7 +143,7 @@ public sealed class StageGoalTracker : MonoBehaviour
                 bool enemyBaseDead = _enemyBaseSpawned &&
                     (_enemyHealth == null || _enemyHealth.IsDead() ||
                      !_enemyBase.activeInHierarchy);
-                if (enemyBaseDead || timeExpired)
+                if (timeExpired || (enemyBaseDead && !_config.requireFullDefenseTime))
                     FinishVictory();
                 break;
 
@@ -158,6 +158,8 @@ public sealed class StageGoalTracker : MonoBehaviour
                 break;
 
             case UserGlobalInfo.StageType.Boss:
+                if (!_bossSpawnAttempted && Time.time - _levelStart >= _config.bossSpawnDelay)
+                    SpawnBoss(_config);
                 // 有复活机制的首领在复活期间也会暂时标记为死亡。
                 if (_bossSpawned && (_bossDefeated || !_boss || !_boss.activeInHierarchy))
                     FinishVictory();
@@ -262,28 +264,43 @@ public sealed class StageGoalTracker : MonoBehaviour
         LastEnemyMainBase = _enemyBase;   // 记录本局敌方大本营（局内等级规则等读取）。
     }
 
+    internal static bool IsValidBossPrefab(GameObject prefab) =>
+        prefab && prefab.TryGetComponent<GameObjectProperty>(out _) &&
+        prefab.TryGetComponent<CharacterHealth>(out _);
+
+    /// <summary>Boss 资源异常不结算；经流程状态机离开，并走 GameplayState 的正常清理。</summary>
+    private void AbortBossSpawn(StageConfig config, string reason)
+    {
+        _finished = true;
+        SetCountdownVisible(false);
+        Debug.LogError($"[StageGoalTracker] 关卡 {config.stageId} 的 Boss {config.bossPrefabKey} 无法登场（{reason}）；本局不结算。");
+        var flow = SceneFSM.Instance;
+        if (flow && flow.CurrentStateEnum == GameState.Gameplay && flow.CurrentStageConfig == config)
+            flow.LoadState(GameState.Menu);
+    }
+
     /// <summary>按关卡配置生成 Boss（Boss 血条由预制体 CharacterHealth.alwaysShowBar 常显）。</summary>
     private void SpawnBoss(StageConfig config)
     {
-        if (string.IsNullOrEmpty(config.bossPrefabKey) || ResourceManager.Instance == null)
+        _bossSpawnAttempted = true;
+        var resources = ResourceManager.Instance;
+        GameObject prefab = resources && !string.IsNullOrWhiteSpace(config.bossPrefabKey)
+            ? resources.GetGameObject(config.bossPrefabKey) : null;
+        if (!IsValidBossPrefab(prefab))
         {
-            Debug.LogWarning("[StageGoalTracker] Boss 关未配置 bossPrefabKey，Boss 无法生成（胜利条件不可达成）。");
+            AbortBossSpawn(config, "预制体未预载或缺少角色组件");
             return;
         }
 
-        GameObject prefab = ResourceManager.Instance.GetGameObject(config.bossPrefabKey);
-        if (prefab == null)
+        var pool = GameObjectPool.Instance;
+        _boss = pool ? pool.Get(prefab) : null;
+        if (!_boss || !_boss.activeInHierarchy || !IsValidBossPrefab(_boss))
         {
-            Debug.LogWarning($"[StageGoalTracker] Boss 预制体未预载：{config.bossPrefabKey}，请登记 PrefabRegistry 并加入关卡预载清单。");
+            if (_boss && pool) pool.Release(_boss);
+            _boss = null;
+            AbortBossSpawn(config, "对象池未返回有效角色");
             return;
         }
-
-        if (GameObjectPool.Instance == null)
-            return;
-
-        _boss = GameObjectPool.Instance.Get(prefab);
-        if (_boss == null)
-            return;
 
         GameObjectProperty prop = _boss.GetComponent<GameObjectProperty>();
         if (prop != null)
@@ -294,7 +311,9 @@ public sealed class StageGoalTracker : MonoBehaviour
             prop.side = 2;   // 敌方。
             prop.defenseMagicLevel = Mathf.Max(1, config.enemyDefenseMagicLevel + levelBonus);
             prop.attackMagicLevel = Mathf.Max(1, config.enemyAttackMagicLevel + levelBonus);
-            prop.barracksLevel = Mathf.Max(1, config.enemyBarracksLevel + levelBonus);
+            int bossLevel = LevelScale.WithBonus(config.EnemyTotalLevel, levelBonus);
+            prop.barracksLevel = bossLevel;
+            prop.ApplyStageBossLevel(bossLevel, config.bossHealthOverride);
             if (config.bossDamageMultiplier > 0f)
                 prop.damageMultiplier *= config.bossDamageMultiplier;
         }
@@ -302,12 +321,6 @@ public sealed class StageGoalTracker : MonoBehaviour
         if (_boss.TryGetComponent(out _bossHealth))
         {
             _bossHealth.Died += OnBossDied;
-            if (config.bossHealthOverride > 0 && prop)
-            {
-                _bossHealthBeforeOverride = prop.BaseMaxHp;
-                _bossSpawnVersion = prop.SpawnVersion;
-                _bossHealth.SetMaxHp(config.bossHealthOverride);
-            }
             _bossHealth.SetPercentHp(1f);
         }
 
@@ -325,10 +338,6 @@ public sealed class StageGoalTracker : MonoBehaviour
     private void UntrackBoss()
     {
         if (_bossHealth) _bossHealth.Died -= OnBossDied;
-        if (_bossHealthBeforeOverride > 0 && _bossHealth && _boss &&
-            _boss.TryGetComponent(out GameObjectProperty prop) && prop.SpawnVersion == _bossSpawnVersion)
-            _bossHealth.SetMaxHp(_bossHealthBeforeOverride);
-        _bossHealthBeforeOverride = 0;
     }
 
     private static string FormatTime(float seconds)

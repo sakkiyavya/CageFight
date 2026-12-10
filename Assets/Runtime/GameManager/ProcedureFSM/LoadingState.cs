@@ -32,7 +32,6 @@ public class LoadingState : SceneStateBase
         }
 
         Debug.Log($"[LoadingState] Loading resources for stage: {CurrentStageConfig.stageId}");
-        Object.FindObjectOfType<ChapterBattleEnvironment>(true)?.Apply(CurrentStageConfig.chapterId);
         BookProgress.RegisterCatalog(bookCatalog);
         bool hasGuide = GuideDialoguePlayer.HasBattleGuide(CurrentStageConfig);
         if (hasGuide) FairyGuiPackageLoader.EnsureReady("StageSelect");
@@ -53,8 +52,28 @@ public class LoadingState : SceneStateBase
             yield break;
         }
 
+        var environment = Object.FindObjectOfType<ChapterBattleEnvironment>(true);
+        if (environment) yield return environment.ApplyForStage(CurrentStageConfig.chapterId);
+        if (CurrentStageConfig.chapterId == StageProgression.CityChapter &&
+            (!environment || environment.AppliedChapter != StageProgression.CityChapter))
+        {
+            RecoverFromLoadFailure();
+            yield break;
+        }
+
         if (CurrentStageConfig.stageType == UserGlobalInfo.StageType.Boss)
-            yield return ResourceManager.Instance.PreloadGameObjectWithDependencies(CurrentStageConfig.bossPrefabKey);
+        {
+            var resources = ResourceManager.Instance;
+            string key = CurrentStageConfig.bossPrefabKey;
+            yield return resources.PreloadGameObjectWithDependencies(key);
+            var boss = !string.IsNullOrWhiteSpace(key) && resources ? resources.GetGameObject(key) : null;
+            if (!StageGoalTracker.IsValidBossPrefab(boss))
+            {
+                Debug.LogError($"[LoadingState] 关卡 {CurrentStageConfig.stageId} 的 Boss 预制体加载失败或缺少角色组件：{key}。");
+                RecoverFromLoadFailure(GameState.Menu);
+                yield break;
+            }
+        }
 
         if (playerLoadout)
         {
@@ -66,6 +85,12 @@ public class LoadingState : SceneStateBase
             ? playerLoadout.SelectedRaceMainBasePrefabKey
             : string.Empty;
         yield return PreloadAvailableHeroes(CurrentStageConfig, friendlyMainBasePrefabKey);
+        if (CurrentStageConfig.friendlyStartingSentries?.Count > 0)
+        {
+            string key = StageObjectInstantiator.ResolvePlayerBuildingKey(BuildingType.Sentry);
+            if (!string.IsNullOrEmpty(key))
+                yield return ResourceManager.Instance.PreloadGameObjectWithDependencies(key);
+        }
 
         // 兵种资源按“本局实际出现的种族”动态预载（自动扫描兵种预制体携带的全部依赖，含音效）：
         // 玩家所选种族 + 每支敌方队伍。敌方队伍遵循 troopUnlocks 规则：
@@ -80,6 +105,12 @@ public class LoadingState : SceneStateBase
                 if (team != null && !string.IsNullOrEmpty(team.raceId))
                 {
                     TroopPreloader.PreloadTeamTroops(team);
+                    var hero = team.headquartersHero;
+                    if (MainBaseHeroSummoning.IsConfiguredCombatHero(hero))
+                    {
+                        TroopPreloader.Preload(hero);
+                        yield return ResourceManager.Instance.PreloadGameObjectWithDependencies(hero.PrefabKey);
+                    }
                     if (team.engineer?.character)
                         yield return EnemyEngineerAI.Preload(team.engineer, ResourceManager.Instance);
                 }
@@ -140,12 +171,14 @@ public class LoadingState : SceneStateBase
         }
     }
 
-    private void RecoverFromLoadFailure()
+    private void RecoverFromLoadFailure(GameState destination = GameState.StageSelect)
     {
         GameObjectPool.Instance?.ReleaseAllActive();
         GlobalRuleManager.EndMatch();
-        Debug.LogWarning("[LoadingState] 加载失败，返回选关界面，请重试。");
-        SceneFSM.Instance.LoadState(GameState.StageSelect);
+        Debug.LogWarning(destination == GameState.Menu
+            ? "[LoadingState] 加载失败，返回主菜单，请重试。"
+            : "[LoadingState] 加载失败，返回选关界面，请重试。");
+        if (SceneFSM.Instance) SceneFSM.Instance.LoadState(destination);
     }
 
     #endregion

@@ -24,6 +24,7 @@ public sealed class TeamCommander : MonoBehaviour
     private float _startTime;
     private EnemyEngineerAI _engineer;
     private bool _engineerSpawnAttempted;
+    private bool _headquartersHeroSummoned;
     public EngineerController Engineer => _engineer ? _engineer.Controller : null;
     internal int EngineerWeaponLevel => Mathf.Max(1, _config?.engineer?.weaponLevel ?? 1) + GlobalRuleManager.EnemyLevelBonus;
     internal int EngineerSpellLevel => Mathf.Max(1, _stageConfig.enemyAttackMagicLevel + GlobalRuleManager.EnemyLevelBonus);
@@ -40,6 +41,8 @@ public sealed class TeamCommander : MonoBehaviour
 
     private readonly List<BuildingBase> _buildings = new List<BuildingBase>();
     private readonly List<BuildingTraining> _barracks = new List<BuildingTraining>();
+    private readonly Dictionary<string, (int limit, List<(GameObjectProperty unit, int spawnVersion)> units)> _deploymentLimits =
+        new Dictionary<string, (int, List<(GameObjectProperty, int)>)>();
     private readonly List<BuildingBase> _pending = new List<BuildingBase>();
     private readonly HashSet<int> _builtOrSkippedSlots = new HashSet<int>();
     private readonly HashSet<int> _warnedInvalidSlots = new HashSet<int>();   // 已警告过的持续非法槽位（一次性日志）。
@@ -98,6 +101,10 @@ public sealed class TeamCommander : MonoBehaviour
         }
 
         TeamId = Mathf.Max(2, config.teamId);
+        if (config.troopUnlocks != null)
+            foreach (var unlock in config.troopUnlocks)
+                if (unlock != null && unlock.Troop && unlock.MaxDeployed > 0)
+                    _deploymentLimits[unlock.Troop.Id] = (unlock.MaxDeployed, new List<(GameObjectProperty, int)>());
         enabled = true;
         _startTime = Time.time;
         _gold = Mathf.Max(0, config.startGold);
@@ -158,9 +165,11 @@ public sealed class TeamCommander : MonoBehaviour
         if (_engineer && GameObjectPool.Instance) GameObjectPool.Instance.Release(_engineer.gameObject);
         _engineer = null;
         _engineerSpawnAttempted = false;
+        _headquartersHeroSummoned = false;
         foreach (var barracks in _barracks)
             if (barracks != null) barracks.ProductionCompleted -= OnProductionCompleted;
         _plannedTroops.Clear();
+        _deploymentLimits.Clear();
         _defenseSources.Clear();
         _surplusSince = -1f;
         ClearProductionGoal();
@@ -306,11 +315,42 @@ public sealed class TeamCommander : MonoBehaviour
         EvaluatePlayerPresence(out float threat, out TroopTag dominantPlayerTag);
         float danger = Mathf.Max(0f, threat - _friendlyDefense);
         _defending = danger > 0f && danger >= _config.threatThreshold * (_defending ? 0.65f : 1f);
-        PlanProduction(dominantPlayerTag);
-        RotateTroops(dominantPlayerTag);
-        PlanSupportBuildings();
-        TryUpgradeSentry();
+        if (!AdvanceHeadquartersHeroPlan())
+        {
+            PlanProduction(dominantPlayerTag);
+            RotateTroops(dominantPlayerTag);
+            PlanSupportBuildings();
+            TryUpgradeSentry();
+        }
         if (_engineer) _engineer.Think(this, _defending ? _gold : Mathf.Max(0f, _gold - _productionReserve), _defending);
+    }
+
+    // 计划只保留到期的升本费用；已开工与等待召唤期间不暂停兵营。
+    private bool AdvanceHeadquartersHeroPlan()
+    {
+        if (_headquartersHeroSummoned || !MainBaseHeroSummoning.IsConfiguredCombatHero(_config.headquartersHero))
+            return false;
+
+        var home = StageGoalTracker.LastEnemyMainBase;
+        if (!home || !home.activeInHierarchy || !home.TryGetComponent(out GameObjectProperty property) ||
+            property.side != TeamId || property.isDead || !home.TryGetComponent(out BuildingBase building) ||
+            !home.TryGetComponent(out MainBaseHeroSummoning summoning))
+            return false;
+
+        if (building.Level >= MainBaseHeroSummoning.RequiredLevel)
+        {
+            if (LevelTime >= _config.headquartersHeroTime)
+                _headquartersHeroSummoned = summoning.TrySummonEnemyHero(_config.headquartersHero, TeamId);
+            return false;
+        }
+
+        float due = building.Level < 2 ? _config.headquartersLevel2Time :
+            Mathf.Max(_config.headquartersLevel2Time, _config.headquartersLevel3Time);
+        if (LevelTime < due || !home.TryGetComponent(out BuildUP upgrade) || !upgrade.CanUpgrade)
+            return false;
+
+        AdvanceProductionUpgrade(upgrade);
+        return _productionReserve > 0;
     }
 
     /// <summary>盈余是否已持续达到配置时长（扩张新生产线用；第一条生产线不受此限制）。</summary>
@@ -552,10 +592,13 @@ public sealed class TeamCommander : MonoBehaviour
         for (int i = 0; i < _barracks.Count; i++)
         {
             BuildingTraining barracks = _barracks[i];
-            if (barracks == null || !barracks.IsTraining || barracks == _goalLine || _plannedTroops.ContainsKey(barracks))
+            if (barracks == null || !barracks.IsTraining || barracks == _goalLine)
                 continue;
 
             TroopDefinition current = barracks.CurrentTroop;
+            bool capped = RemainingDeploymentSlots(current) <= 0;
+            if (capped) _plannedTroops.Remove(barracks);
+            else if (_plannedTroops.ContainsKey(barracks)) continue;
 
             // 其它兵营正在训练的定位（阵容多样性参考）。
             var otherTags = new HashSet<TroopTag>();
@@ -573,6 +616,13 @@ public sealed class TeamCommander : MonoBehaviour
             if (best == null || best == current)
                 continue;
 
+            // 满员中的生产线不会再触发完成事件；直接切到可部署的替代兵种。
+            if (capped)
+            {
+                if (barracks.TryStartTraining(best)) return;
+                continue;
+            }
+
             // 同分不转产，避免无收益地重置训练。
             if (ScoreTroop(best, dominantPlayerTag, otherTags, barracks) <=
                 ScoreTroop(current, dominantPlayerTag, otherTags, barracks) + 10)
@@ -588,7 +638,8 @@ public sealed class TeamCommander : MonoBehaviour
     {
         if (!_plannedTroops.TryGetValue(barracks, out var troop)) return;
         _plannedTroops.Remove(barracks);
-        if (_config == null || !IsLiveFacility(barracks) || troop == null || (!troop.StageEnemyOnly && !IsTroopUnlocked(troop.Id))) return;
+        if (_config == null || !IsLiveFacility(barracks) || troop == null || RemainingDeploymentSlots(troop) <= 0 ||
+            (!troop.StageEnemyOnly && !IsTroopUnlocked(troop.Id))) return;
         int oldCost = barracks.CurrentTroop != null ? barracks.CurrentTroop.Upkeep : 0;
         if (CurrentCoinPerSec - _totalUpkeep + oldCost - troop.Upkeep < Mathf.Max(0, _config.reserve)) return;
         barracks.TryStartTraining(troop);
@@ -1256,7 +1307,7 @@ public sealed class TeamCommander : MonoBehaviour
 
         foreach (TroopDefinition troop in barracks.Troops ?? Array.Empty<TroopDefinition>())
         {
-            if (troop && !troop.HeroOnly && !troop.StageEnemyOnly && IsTroopUnlocked(troop.Id))
+            if (troop && !troop.HeroOnly && !troop.StageEnemyOnly && IsTroopUnlocked(troop.Id) && RemainingDeploymentSlots(troop) > 0)
                 yield return troop;
         }
 
@@ -1266,10 +1317,31 @@ public sealed class TeamCommander : MonoBehaviour
         foreach (var unlock in unlocks)
         {
             TroopDefinition troop = unlock?.Troop;
-            if (!troop || troop.HeroOnly || !troop.StageEnemyOnly || LevelTime < unlock.UnlockTime) continue;
+            if (!troop || troop.HeroOnly || !troop.StageEnemyOnly || LevelTime < unlock.UnlockTime ||
+                RemainingDeploymentSlots(troop) <= 0) continue;
             if (seen == null) seen = new HashSet<TroopDefinition>();
             if (seen.Add(troop)) yield return troop;
         }
+    }
+
+    internal int RemainingDeploymentSlots(TroopDefinition troop)
+    {
+        if (!_deploymentLimits.TryGetValue(troop.Id, out var entry)) return int.MaxValue;
+        for (int i = entry.units.Count - 1; i >= 0; i--)
+        {
+            var ticket = entry.units[i];
+            // A reforming follower stays active and keeps its slot even while absent from combat occupancy.
+            if (!ticket.unit || !ticket.unit.gameObject.activeInHierarchy || ticket.unit.side != TeamId ||
+                ticket.unit.SpawnVersion != ticket.spawnVersion)
+                entry.units.RemoveAt(i);
+        }
+        return Mathf.Max(0, entry.limit - entry.units.Count);
+    }
+
+    internal void RecordTrainingDeployment(TroopDefinition troop, GameObjectProperty unit)
+    {
+        if (_deploymentLimits.TryGetValue(troop.Id, out var entry))
+            entry.units.Add((unit, unit.SpawnVersion));
     }
 
     internal bool IsStageEnemyTroopUnlocked(TroopDefinition troop)

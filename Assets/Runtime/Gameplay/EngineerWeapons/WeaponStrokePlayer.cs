@@ -69,7 +69,7 @@ internal sealed class WeaponStrokePlayer
         stroke.renderer.enabled = true;
         stroke.origin = point;
         stroke.travel = (Vector3)direction * travel;
-        stroke.start = Time.time + delay;
+        stroke.start = GlobalRuleManager.WeaponTime + delay;
         stroke.duration = duration;
         stroke.width = width;
         stroke.aspect = aspect;

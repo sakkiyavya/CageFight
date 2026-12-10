@@ -62,6 +62,7 @@ public sealed class SpellDefinition : ScriptableObject
     public string IconKey => iconKey;
     public string Description => description;
     public float Cooldown => cooldown;
+    public float BattleCooldown => cooldown * GlobalRuleManager.SpellCooldownMultiplier;
     public int MaxCharges => Mathf.Max(1, maxCharges);
     public int GoldCost => Mathf.Max(0, goldCost);
     public string CastPrefabKey => castPrefabKey;
@@ -119,7 +120,8 @@ internal struct SpellChargeState
             rechargeAt = 0f;
         }
 
-        if (spell.Cooldown <= 0f)
+        float cooldown = spell.BattleCooldown;
+        if (cooldown <= 0f)
         {
             charges = spell.MaxCharges;
             rechargeAt = 0f;
@@ -128,7 +130,7 @@ internal struct SpellChargeState
         while (charges < spell.MaxCharges && rechargeAt <= now)
         {
             charges++;
-            rechargeAt = charges == spell.MaxCharges ? 0f : rechargeAt + spell.Cooldown;
+            rechargeAt = charges == spell.MaxCharges ? 0f : rechargeAt + cooldown;
         }
     }
 
@@ -147,8 +149,9 @@ internal struct SpellChargeState
     internal void Spend(SpellDefinition spell, float now)
     {
         Refresh(spell, now);
-        if (charges <= 0 || spell.Cooldown <= 0f) return;
-        if (charges == spell.MaxCharges) rechargeAt = now + spell.Cooldown;
+        float cooldown = spell.BattleCooldown;
+        if (charges <= 0 || cooldown <= 0f) return;
+        if (charges == spell.MaxCharges) rechargeAt = now + cooldown;
         charges--;
     }
 }

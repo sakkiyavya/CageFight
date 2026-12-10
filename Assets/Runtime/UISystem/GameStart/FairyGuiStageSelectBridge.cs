@@ -29,6 +29,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private Vector2 _lastSize;
     private Rect _lastSafe;
     private float _backRightInset;
+    private Vector2 _modePosition, _fittedModePosition;
     private bool _plateLoading;
     private float _plateRetryAt;
     private NTexture _numberPlate;
@@ -110,6 +111,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
                 throw new InvalidOperationException("请重新发布含 MainRoute 的 StageSelect 包。");
             _clickEffect = new StageSelectClickEffect(_view);
             var modeButton = _view.GetChild("ModeButton");
+            _modePosition = modeButton.xy;
             var modeNotice = modeButton.asCom?.GetChild("MasterNotice");
             if (modeNotice != null) modeNotice.visible = false;
             modeButton.onClick.Add(ToggleMode);
@@ -448,7 +450,12 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         GRoot root = GRoot.inst;
         Rect safe = FairyGuiViewport.RootSafe;
         Vector2 size = root.size;
-        if (safe.width <= 0 || safe.height <= 0 || (_lastSize == size && _lastSafe == safe)) return;
+        if (safe.width <= 0 || safe.height <= 0) return;
+        if (_lastSize == size && _lastSafe == safe)
+        {
+            ApplyModeSafePosition();
+            return;
+        }
         _lastSize = size;
         _lastSafe = safe;
         // Fit the authored canvas in the safe area and keep the close button inset from the viewport edge.
@@ -459,10 +466,29 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         _view.SetXY(safe.x + (safe.width - designWidth * scale) / 2,
             safe.y + (safe.height - designHeight * scale) / 2);
 
+        Vector2 localMin = _view.GlobalToLocal(root.LocalToGlobal(safe.min));
+        Vector2 localMax = _view.GlobalToLocal(root.LocalToGlobal(safe.max));
         var backButton = _view.GetChild("Back");
-        float rightEdge = _view.GlobalToLocal(root.LocalToGlobal(new Vector2(safe.xMax, 0))).x;
-        backButton.x = rightEdge - _backRightInset - backButton.width;
+        backButton.x = localMax.x - _backRightInset - backButton.width;
+
+        // 宽屏不能依靠画面顶端的剩余空带；把灯笼缩回安全区，保留底缘，避免挡住路线。
+        if (_view.GetChild("ModeButton") is GObject modeButton)
+        {
+            float y = Mathf.Max(_modePosition.y, localMin.y + 10f);
+            float modeScale = Mathf.Clamp01((_modePosition.y + modeButton.height - y) / modeButton.height);
+            modeButton.SetScale(modeScale, modeScale);
+            _fittedModePosition = new Vector2(
+                _modePosition.x + modeButton.width * (1f - modeScale) * .5f, y);
+            ApplyModeSafePosition();
+        }
         FitViewportBackground(_view);
+    }
+
+    private void ApplyModeSafePosition()
+    {
+        // 发布包的进退场动画仍会写下旧坐标，保留淡入淡出但不让它移出安全区。
+        if (_view.GetChild("ModeButton") is GObject mode && mode.xy != _fittedModePosition)
+            mode.xy = _fittedModePosition;
     }
 
     // Only the decorative background bleeds beyond the design canvas. Controls

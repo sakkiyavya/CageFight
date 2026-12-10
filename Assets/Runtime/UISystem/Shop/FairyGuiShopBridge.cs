@@ -415,6 +415,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         if (addSecondary != null) addSecondary.visible = !chestPage;
         RefreshEngineerShop();
         RefreshEngineerWeaponShop();
+        if (_shopShell?.GetController("CategoryTabs")?.selectedIndex == SpellCategoryIndex) RefreshSpellDetail();
         RefreshGiftPacks();
     }
 
@@ -565,11 +566,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
     private static bool EngineerIsAvailable(UserGlobalInfo user, string engineerId)
     {
-        if (user != null && user.IsProductOwned(ShopProductKind.Engineer, engineerId))
-            return true;
-        return ResourceManager.Instance != null &&
-            ResourceManager.Instance.TryGetDefaultLoadout(out string starter, out _, out _, out _) &&
-            string.Equals(starter, engineerId, StringComparison.Ordinal);
+        return string.Equals(engineerId, UserGlobalInfo.StarterEngineerId, StringComparison.Ordinal) ||
+            (user != null && user.CanSelectEngineer(engineerId));
     }
 
     private bool TryGetEngineerOffer(out ShopProductDefinition product)
@@ -592,7 +590,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         bool listed = TryGetEngineerOffer(out var product);
         bool available = _previewEngineer && EngineerIsAvailable(user, _previewEngineer.Id);
         bool forSale = listed && !available;
-        _engineerUnlock.title = available ? "已拥有" : listed ? "解锁工程师" : "暂未上架";
+        _engineerUnlock.title = _previewEngineer && _previewEngineer.Id == UserGlobalInfo.StarterEngineerId
+            ? "初始角色" : available ? "已拥有" : listed ? "解锁工程师" : "暂未上架";
         _engineerUnlock.touchable = forSale && user != null;
         _engineerUnlock.grayed = !_engineerUnlock.touchable;
         if (_engineerPrice != null)
@@ -668,13 +667,17 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
                 if (_extraWeaponDescription != null) _extraWeaponDescription.text = EngineerWeaponEquipment.Description(equipmentIndex);
             }
         }
-        bool canEquip = user != null && EngineerWeaponEquipment.IsUniversal(equipmentIndex);
+        bool canEquip = user != null && user.OwnsEngineerWeapon(equipmentIndex);
         bool equipped = canEquip && user.EquippedEngineerWeaponIndex == equipmentIndex;
+        int price = EngineerWeaponEquipment.UnlockDiamondPrice(equipmentIndex);
+        bool forSale = user != null && !canEquip && price > 0;
         if (_weaponShopStatus != null)
-            _weaponShopStatus.text = equipped ? "当前使用中" : canEquip && user.OwnsGiftWeapon(equipmentIndex) ? "礼包已领取 · 可装备" : canEquip ? "可装备" : "暂不可装备";
-        _equipWeaponButton.title = equipped ? "已装备" : "装备武器";
-        _equipWeaponButton.touchable = canEquip && !equipped;
+            _weaponShopStatus.text = equipped ? "当前使用中" : canEquip ? "已拥有 · 可装备" :
+                forSale ? $"{price:N0} 钻石 · 一次解锁" : "暂不可装备";
+        _equipWeaponButton.title = equipped ? "已装备" : forSale ? "解锁武器" : "装备武器";
+        _equipWeaponButton.touchable = (canEquip || forSale) && !equipped;
         _equipWeaponButton.grayed = !_equipWeaponButton.touchable;
+
     }
 
     private void AddExtraWeaponsToShop(GComponent page, GComponent catalog)
@@ -685,12 +688,18 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         var nextRow = catalog.GetChild("Weapon3");
         if (first == null || otherColumn == null || nextRow == null) return;
         float rowHeight = nextRow.y - first.y;
-        for (int index = EngineerWeaponEquipment.CollapseWinchIndex; index < EngineerWeaponEquipment.Names.Length; index++)
+        foreach (int index in EngineerWeaponEquipment.SelectableIndices)
         {
-            if (!EngineerWeaponEquipment.IsUniversal(index)) continue;
+            if (EngineerWeaponEquipment.UnlockDiamondPrice(index) <= 0) continue;
             string name = EngineerWeaponEquipment.Names[index];
-            var art = UniversalEngineerWeaponSettings.Current.PreviewTexture(index);
-            if (!art || _weaponCatalogSelection.HasPage(name)) continue;
+            if (_weaponCatalogSelection.HasPage(name)) continue;
+            var settings = UniversalEngineerWeaponSettings.Current;
+            var art = settings.PreviewTexture(index);
+            var barrel = index == EngineerWeaponEquipment.WrenchIndex && settings.wrenchPrefab
+                ? settings.wrenchPrefab.barrel : index == EngineerWeaponEquipment.BroomIndex && settings.broomPrefab
+                    ? settings.broomPrefab.barrel : null;
+            var sprite = barrel ? barrel.GetComponent<SpriteRenderer>()?.sprite : null;
+            if (!art && !sprite) continue;
             var button = UIPackage.CreateObject(PackageName, "EngineerWeaponShopChoice")?.asButton;
             if (button == null) break;
 
@@ -702,7 +711,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             button.relatedController = _weaponCatalogSelection;
             button.relatedPageId = _weaponCatalogSelection.GetPageIdByName(name);
             catalog.AddChild(button);
-            var icon = new NTexture(art) { destroyMethod = DestroyMethod.None };
+            var icon = sprite ? new NTexture(sprite) : new NTexture(art);
+            icon.destroyMethod = DestroyMethod.None;
             _extraWeaponIcons.Add(index, icon);
             AddShopArt(catalog, button.x + 25f, button.y + 7f, 118f, 66f).texture = icon;
             var label = AddShopLabel(catalog, catalog.GetChild("Label9")?.asTextField, name);
@@ -748,10 +758,62 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private void EquipShopWeapon()
     {
         var user = UserGlobalInfo.Instance;
-        int equipmentIndex = SelectedShopWeaponIndex;
-        if (user != null && EngineerWeaponEquipment.IsUniversal(equipmentIndex))
-            user.SetEngineerWeapon(equipmentIndex);
+        int index = SelectedShopWeaponIndex;
+        if (!_shopVisible || user == null || (_shopUserPersistence != null && !_shopUserPersistence.IsLoaded)) return;
+        if (user.OwnsEngineerWeapon(index))
+        {
+            user.SetEngineerWeapon(index);
+            return;
+        }
+        int price = EngineerWeaponEquipment.UnlockDiamondPrice(index);
+        if (price <= 0) return;
+        string name = EngineerWeaponEquipment.Names[index];
+        if (!_extraWeaponIcons.TryGetValue(index, out var art))
+            art = UIPackage.GetItemAssetByURL("ui://cgshop01engweapon" + index) as NTexture;
+        bool affordable = user.DiamondCount >= price;
+        ShopSecondaryDialogs.Confirm(this, affordable ? "解锁武器" : "钻石不足", name, () =>
+        {
+            if (!_shopVisible || UserGlobalInfo.Instance != user || SelectedShopWeaponIndex != index) return;
+            if (user.TryPurchaseEngineerWeapon(index, price))
+                ShopSecondaryDialogs.ItemReward(name, art);
+            RefreshEngineerWeaponShop();
+        }, ShopSecondaryDialogs.Diamond, price, affordable, art, purchase: true);
     }
+
+    internal static bool OpenEngineerOffer(string id)
+    {
+        if (!ShopProductCatalog.TryGetProduct("engineer/" + id, out _) || !Open()) return false;
+        var shop = _instance;
+        shop.SyncEngineerShopList();
+        var row = shop._engineerList?.GetChild(id)?.asButton;
+        if (row == null) return false;
+
+        var home = shop._shopShell.GetChild("HomeTabBar").asCom;
+        shop._shopShell.GetController("CategoryTabs").selectedIndex = 0;
+        home.GetController("HomeTabs").selectedPage = "工程师";
+        shop.SelectShopEngineer(row);
+        shop._engineerList.scrollPane?.ScrollToView(row);
+        return true;
+    }
+
+    internal static bool OpenWeaponOffer(int index)
+    {
+        if (EngineerWeaponEquipment.UnlockDiamondPrice(index) <= 0 || !Open()) return false;
+        var shop = _instance;
+        string name = EngineerWeaponEquipment.Names[index];
+        if (shop._weaponCatalogSelection?.HasPage(name) != true) return false;
+
+        var home = shop._shopShell.GetChild("HomeTabBar").asCom;
+        shop._shopShell.GetController("CategoryTabs").selectedIndex = 0;
+        home.GetController("HomeTabs").selectedIndex = 2;
+        shop._weaponCatalogSelection.selectedPage = name;
+        var catalog = home.GetChild("EngineerWeaponShopPage")?.asCom?.GetChild("Catalog")?.asCom;
+        var row = catalog?.GetChild("Weapon" + index);
+        if (row != null) catalog.scrollPane?.ScrollToView(row);
+        shop.RefreshEngineerWeaponShop();
+        return true;
+    }
+
 
     #region 法术页
 
@@ -765,7 +827,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
     /// <summary>
     /// 法术页：左侧头像框展示法术头像、框上展示名称，右侧花纹框展示详细文本，底部左右翻页。
-    /// 售价与购买按钮暂时没有数据来源（SpellDefinition 既无售价也无拥有状态），先隐藏。
+    /// 永久解锁的钻石价格和局内金币消耗分开展示。
     /// </summary>
     private void BindSpellPage()
     {
@@ -799,6 +861,10 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             button.selected = selection.selectedIndex == i;
         }
 
+        if (_spellPage.GetChild("Buy") is GButton buy)
+            buy.onClick.Add(ConfirmSpellPurchase);
+        if (_spellPage.GetChild("SpellPageIndex") is GTextField pageIndex)
+            pageIndex.SetXY(970, 520);
         ConfigureSpellSizing();
         RefreshSpellSlots();
     }
@@ -889,7 +955,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         if (resources != null)
         {
             foreach (var spell in resources.SpellDefinitions)
-                if (spell != null && !ShopProductCatalog.IsEngineerInnateSpell(spell.Id, resources))
+                if (spell != null && ShopProductCatalog.IsSelectableSpell(spell.Id, resources))
                     _spellList.Add(spell);
         }
 
@@ -941,12 +1007,69 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         if (!(_spellPage.GetChild("SpellDetail") is GTextField detail))
             return;
 
-        Controller selection = _spellPage.GetController("SpellSelection");
+        var spell = SelectedShopSpell();
+        detail.text = spell ? DescribeSpell(spell) : string.Empty;
+        var user = UserGlobalInfo.Instance;
+        bool listed = ShopProductCatalog.TryGetProduct("spell/" + (spell ? spell.Id : string.Empty), out var product);
+        bool owned = spell && user && user.CanSelectSpell(spell.Id);
+        bool forSale = spell && listed && !owned;
+        if (_spellPage.GetChild("Price") is GTextField price)
+        {
+            price.visible = forSale;
+            price.text = forSale ? product.diamondPrice.ToString("N0") + " 钻石" : string.Empty;
+        }
+        if (_spellPage.GetChild("PriceBackground") is GObject background) background.visible = forSale;
+        if (_spellPage.GetChild("PriceDiamond") is GObject diamond) diamond.visible = false;
+        if (_spellPage.GetChild("Buy") is GButton buy)
+        {
+            buy.visible = spell;
+            buy.title = owned ? "已解锁" : forSale ? "解锁法术" :
+                spell && UserGlobalInfo.IsFirstClearSpell(spell.Id) ? "第 1 关首胜赠送" : "暂未开放";
+            var persistence = user ? user.GetComponent<UserGlobalInfoPersistence>() : null;
+            buy.touchable = forSale && user && (!persistence || persistence.IsLoaded);
+            buy.grayed = !buy.touchable;
+        }
+    }
+
+    private SpellDefinition SelectedShopSpell()
+    {
+        var selection = _spellPage?.GetController("SpellSelection");
         int slot = selection != null ? Mathf.Clamp(selection.selectedIndex, 0, SpellSlotsPerPage - 1) : 0;
         int index = _spellPageIndex * SpellSlotsPerPage + slot;
-        detail.text = index >= 0 && index < _spellList.Count
-            ? DescribeSpell(_spellList[index])
-            : string.Empty;
+        return index >= 0 && index < _spellList.Count ? _spellList[index] : null;
+    }
+
+    private void ConfirmSpellPurchase()
+    {
+        var user = UserGlobalInfo.Instance;
+        var spell = SelectedShopSpell();
+        if (!user || !spell || user.CanSelectSpell(spell.Id) ||
+            !ShopProductCatalog.TryGetProduct("spell/" + spell.Id, out var product)) return;
+
+        bool affordable = user.DiamondCount >= product.diamondPrice;
+        var portrait = SpellIconTexture(ResourceManager.Instance, spell.IconKey);
+        ShopSecondaryDialogs.Confirm(this, affordable ? "解锁法术" : "钻石不足", spell.DisplayName, () =>
+        {
+            if (!_shopVisible || UserGlobalInfo.Instance != user) return;
+            if (ShopPurchaseService.TryPurchase(product.productId))
+                ShopSecondaryDialogs.ItemReward(spell.DisplayName, portrait);
+            RefreshSpellDetail();
+        }, ShopSecondaryDialogs.Diamond, product.diamondPrice, affordable, portrait, purchase: true);
+    }
+
+    internal static bool OpenSpellOffer(string id)
+    {
+        if (!ShopProductCatalog.TryGetProduct("spell/" + id, out _) || !Open()) return false;
+        var shop = _instance;
+        if (shop._spellPage == null) return false;
+        shop._shopShell.GetController("CategoryTabs").selectedIndex = SpellCategoryIndex;
+        int index = shop._spellList.FindIndex(spell => spell && spell.Id == id);
+        if (index < 0) return false;
+        shop._spellPageIndex = index / SpellSlotsPerPage;
+        shop.RefreshSpellSlots();
+        shop._spellPage.GetController("SpellSelection").selectedIndex = index % SpellSlotsPerPage;
+        shop.RefreshSpellDetail();
+        return true;
     }
 
     private static string DescribeSpell(SpellDefinition spell)

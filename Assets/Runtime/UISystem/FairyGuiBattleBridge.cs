@@ -146,6 +146,38 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
             hud?.CancelTouches();
     }
 
+    internal static bool TryShowFirstSpellGuide(SpellDefinition spell)
+    {
+        var bridge = instance;
+        var fsm = SceneFSM.Instance;
+        var player = UserGlobalInfo.Instance;
+        var stage = fsm ? fsm.CurrentStageConfig : null;
+        if (!bridge || !spell || !player || !stage || stage.stageId != 1 ||
+            fsm.CurrentStateEnum != GameState.Gameplay || fsm.IsTransitioning ||
+            GlobalRuleManager.IsMasterMode || player.FirstSpellGuideSeen ||
+            player.IsStageCleared(1, false) || player.UnlockedStage > 1 ||
+            bridge.EntryGuideOpen || DialogueManager.IsInputBlocked || Time.timeScale <= 0f)
+            return false;
+
+        var services = FairyGuiMenuServices.Ensure();
+        string spellName = services.Data?.bookCatalog?.GetSpellEntry(spell.Id)?.displayName;
+        if (string.IsNullOrEmpty(spellName)) spellName = spell.DisplayName;
+        string gold = EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost) > 0
+            ? $"看来你发现这个按钮了吼？「{spellName}」施放时扣除对应的局内金币进行释放。"
+            : $"看来你发现这个按钮了吼？「{spellName}」施放时不消耗金币。";
+        bridge.entryGuide = services.Guide;
+        if (!bridge.entryGuide || !bridge.entryGuide.TryPlayBattleLines(new[]
+        {
+            new GuideDialogueEntry { text = gold },
+            new GuideDialogueEntry { text = "法术要等待冷却时间哦。" }
+        }))
+            return false;
+
+        player.MarkFirstSpellGuideSeen();
+        bridge.hud?.CancelTouches();
+        return true;
+    }
+
     private void ClearEntryGuide()
     {
         if (entryGuide) entryGuide.StopBattleGuide();

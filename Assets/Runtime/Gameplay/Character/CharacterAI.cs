@@ -239,13 +239,16 @@ public class CharacterAI : MonoBehaviour
 
         int attack = attackMultiplier == 1f ? _prop.atk : Mathf.RoundToInt(_prop.atk * attackMultiplier);
         if (strikeMultiplier > 1) attack = (int)System.Math.Min(int.MaxValue, (long)attack * strikeMultiplier);
+        int engineering = attackMultiplier == 1f ? _prop.EngineeringDamage :
+            Mathf.RoundToInt(_prop.EngineeringDamage * attackMultiplier);
+        if (strikeMultiplier > 1) engineering = (int)System.Math.Min(int.MaxValue, (long)engineering * strikeMultiplier);
         if (atkPrefab.TryGetComponent(out FollowerProjectile follower) && follower.ContactMelee)
         {
             if (!TryGetFollowerContact(out GameObject target, out Vector3 impact)) return;
-            LaunchAttack(atkPrefab, target, attack, _prop.repel, borrowedAim: impact, contactStrike: true);
+            LaunchAttack(atkPrefab, target, attack, _prop.repel, borrowedAim: impact, contactStrike: true, engineeringDamage: engineering);
         }
         else
-            LaunchAttack(atkPrefab, _prop.target, attack, _prop.repel, lifeStealOwner: lifeStealOwner);
+            LaunchAttack(atkPrefab, _prop.target, attack, _prop.repel, lifeStealOwner: lifeStealOwner, engineeringDamage: engineering);
         _prop.OnAtt?.Invoke();
     }
 
@@ -338,7 +341,7 @@ public class CharacterAI : MonoBehaviour
     /// <summary>通过同一个发射入口创建攻击物，供具有多个攻击通道的角色重用。</summary>
     internal void LaunchAttack(GameObject atkPrefab, GameObject target, int attack, float repel,
         float muzzleOffset = 0f, Vector3? borrowedAim = null, bool contactStrike = false,
-        ThreeHandAbility lifeStealOwner = null)
+        ThreeHandAbility lifeStealOwner = null, int engineeringDamage = 0)
     {
         if (!atkPrefab || !GameObjectPool.Instance) return;
         GameObject projectile = GameObjectPool.Instance.Get(atkPrefab);                 // 从对象池取得的投射物实例。
@@ -356,6 +359,7 @@ public class CharacterAI : MonoBehaviour
             if (ds != null)
             {
                 ds.damage.initialDamage = attack;
+                ds.damage.engineeringDamage = Mathf.Max(0, engineeringDamage);
                 ds.damage.source = gameObject;
                 ds.damage.side = _prop.side;
                 ds.damage.repel = repel;

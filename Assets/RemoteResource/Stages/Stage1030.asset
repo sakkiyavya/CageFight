@@ -14,14 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stageId: 1030
   chapterId: 2
-  stageType: 1
+  stageType: 2
   DefenseTime: 0
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: 1291600291, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
-  - {fileID: -107975764, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
-  - {fileID: -430047314, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
-  - {fileID: 865518172, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: 21300000, guid: 1f6c6fbacc30ee74481fe92efae4887e, type: 3}
+  - {fileID: -1598386353, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+  - {fileID: 1195787060, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
@@ -34,17 +33,16 @@ MonoBehaviour:
   - Mouse Barracks1
   - Mouse Dark barracks1
   - Mouse Sentry tower1
-  - Bullet-Dark cat
-  - UnitVisualFollower
-  - Bullet-Thunderstorm
   audios: []
   textures: []
   animationClips: []
   animatorControllers: []
-  sprites:
-  - Bullet2 AP_12
+  sprites: []
   useIncomeCurve: 1
-  guideDialogues: []
+  guideDialogues:
+  - avatarSpriteKey: Guide_8
+    text: "永恒跟随倒下还会重聚。先挡住抓拽，别把火力全耗在它身上。"
+    audioKey:
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0
@@ -53,36 +51,27 @@ MonoBehaviour:
     stepAmount: 10
   hasPlayerStartGold: 1
   playerStartGold: 5200
-  enemyBarracksLevel: 25
-  enemyDarkBarracksLevel: 25
-  enemySentryTowerLevel: 25
-  enemyDefenseMagicLevel: 14
-  enemyAttackMagicLevel: 14
+  enemyBarracksLevel: 20
+  enemyDarkBarracksLevel: 20
+  enemySentryTowerLevel: 20
+  enemyDefenseMagicLevel: 7
+  enemyAttackMagicLevel: 7
   enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
     raceId: Cat
-    engineer:
-      character: {fileID: 11400000, guid: c745029733633a44e87fab2ab0c8d4c9, type: 2}
-      spawnDelay: 30
-      engineerLevel: 25
-      weaponIndex: 10
-      weaponLevel: 20
-      useInnateSpell: 1
-      spell1: {fileID: 11400000, guid: 43e5474b4e394d04a16e3cf22d0ba593, type: 2}
-      spell2: {fileID: 0}
-    startGold: 13100
-    baseGoldPerSecond: 206
+    startGold: 6800
+    baseGoldPerSecond: 158
     incomeGrowth:
     - startTime: 0
-      endTime: 250
-      stepInterval: 10
-      stepAmount: 13
+      endTime: 300
+      stepInterval: 15
+      stepAmount: 8
     reserve: 0
     defenseSpendRatio: 0.4
     surplusSeconds: 10
     strategy: 2
-    darkTechAdvanceSeconds: 32
+    darkTechAdvanceSeconds: 0
     threatThreshold: 500
     defendRadius: 12
     homeGridPosition: {x: 60, y: 3}
@@ -90,68 +79,37 @@ MonoBehaviour:
     - buildingType: 1
       gridPosition: {x: 58, y: 6}
     - buildingType: 1
-      gridPosition: {x: 57, y: 3}
+      gridPosition: {x: 55, y: 3}
     - buildingType: 1
-      gridPosition: {x: 55, y: 6}
-    - buildingType: 1
-      gridPosition: {x: 54, y: 3}
-    - buildingType: 1
-      gridPosition: {x: 52, y: 6}
-    - buildingType: 2
-      gridPosition: {x: 51, y: 3}
-    - buildingType: 2
-      gridPosition: {x: 49, y: 6}
-    - buildingType: 2
-      gridPosition: {x: 48, y: 3}
-    - buildingType: 2
-      gridPosition: {x: 46, y: 6}
-    - buildingType: 2
-      gridPosition: {x: 45, y: 3}
-    - buildingType: 3
-      gridPosition: {x: 43, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 43, y: 2}
-    - buildingType: 3
-      gridPosition: {x: 43, y: 6}
-    - buildingType: 3
-      gridPosition: {x: 41, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 41, y: 2}
+      gridPosition: {x: 54, y: 6}
     randomizeBuildOrder: 0
     buildGapRange: {x: 1.5, y: 5}
-    positionJitter: 1
-    maxBarracks: 5
-    maxDarkBarracks: 5
-    maxSentries: 5
+    positionJitter: 0
+    maxBarracks: 3
+    maxDarkBarracks: 0
+    maxSentries: 0
     troopUnlocks:
-    - troop: {fileID: 11400000, guid: fd6160265b49451fabf1c8ef8110e01c, type: 2}
+    - troop: {fileID: 11400000, guid: 6dc9b37c30e0f8a43a43d19017f41f1f, type: 2}
       unlockTime: 0
       preferred: 0
-    - troop: {fileID: 11400000, guid: 6dc9b37c30e0f8a43a43d19017f41f1f, type: 2}
-      unlockTime: 14
-      preferred: 1
-    - troop: {fileID: 11400000, guid: e0362ecc0047451b906c1fc2352ba818, type: 2}
-      unlockTime: 25
-      preferred: 0
     - troop: {fileID: 11400000, guid: 8f9d7f254006e0549b2669b243efa3a2, type: 2}
-      unlockTime: 44
+      unlockTime: 52
       preferred: 1
-    - troop: {fileID: 11400000, guid: b5232645f0644383b670118cf97264c6, type: 2}
-      unlockTime: 105
-      preferred: 1
-    - troop: {fileID: 11400000, guid: b923f99af5c04575beaf3c9fd4c43e63, type: 2}
-      unlockTime: 150
-      preferred: 1
+      maxDeployed: 2
   globalRules: []
-  victoryGoldBars: 120
-  victoryDiamonds: 60
+  victoryGoldBars: 198
+  victoryDiamonds: 62
   customNormalReward: 1
-  normalVictoryGoldBars: 40
-  normalVictoryDiamonds: 20
-  attackTimeLimit: 800
+  normalVictoryGoldBars: 96
+  normalVictoryDiamonds: 22
+  attackTimeLimit: 0
   bossTimeLimit: 0
-  bossPrefabKey: 
-  bossGridPosition: {x: 0, y: 0}
+  bossSpawnDelay: 150
+  bossPrefabKey: Great Dark Mage
+  bossGridPosition: {x: 49, y: 3}
+  spawnEnemyBaseInBossStage: 1
+  bossHealthOverride: 18000
+  bossDamageMultiplier: 1
   references:
     version: 2
     RefIds: []

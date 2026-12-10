@@ -335,6 +335,21 @@ public class BuildingBase : MonoBehaviour
             }
         }
 
+        CompleteConstruction();
+        CleanupBuildAnimeInstance();
+        buildCoroutine = null;
+    }
+
+    /// <summary>关卡预置建筑开局已完工，不支付建造费、不播放施工。</summary>
+    internal void CompleteStageConstruction()
+    {
+        CacheComponents();
+        StopBuildRoutine();
+        CompleteConstruction();
+    }
+
+    private void CompleteConstruction()
+    {
         isCompleted = true;
         if (buildingHealth != null)
         {
@@ -346,9 +361,6 @@ public class BuildingBase : MonoBehaviour
             spr.enabled = true;
         }
         hiddenBuildBody = null;
-
-        CleanupBuildAnimeInstance();
-        buildCoroutine = null;
     }
 
     /// <summary>

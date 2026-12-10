@@ -26,6 +26,8 @@ public class EngineerCameraFollow : MonoBehaviour
 
     [Min(0f)] public float skylineExtraView = .6f;
 
+    internal float BottomExtraView { get; set; }
+
     Camera cam;
     EngineerController followTarget;
     Vector3 cameraVelocity;
@@ -227,7 +229,7 @@ public class EngineerCameraFollow : MonoBehaviour
     {
         if (!MapCells.Instance) return desired;
         float halfHeight = cam.orthographicSize;
-        float minY = mapOrigin.y + halfHeight;
+        float minY = mapOrigin.y - BottomExtraView + halfHeight;
         float maxY = mapOrigin.y + MapCells.Instance.height + topExtraView - halfHeight;
 
         desired.x = ClampHorizontalCenter(desired.x);

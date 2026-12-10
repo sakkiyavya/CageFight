@@ -99,7 +99,7 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
         targetCollider = null;
         chargeAt = firedAt = burstAt = float.NegativeInfinity;
         nextShot = float.PositiveInfinity;
-        nextScan = nextSpark = Time.time;
+        nextScan = nextSpark = GlobalRuleManager.WeaponTime;
         remaining = 0f;
         bolt.enabled = false;
         if (trail) trail.enabled = false;
@@ -117,10 +117,10 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
             return;
         }
         visuals.gameObject.SetActive(true);
-        if (Time.deltaTime <= 0f ||
+        if (GlobalRuleManager.WeaponDeltaTime <= 0f ||
             !EngineerWeaponEquipment.TryArmFirstAttack(ref nextShot, Tuning.Cooldown)) return;
 
-        float now = Time.time;
+        float now = GlobalRuleManager.WeaponTime;
         Vector3 desired = Tuning.FollowPosition(transform.position, now);
         if (!positioned || (desired - follow).sqrMagnitude > 16f)
         {
@@ -206,7 +206,7 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
 
     void AdvanceBolt(float now)
     {
-        float step = Mathf.Min(remaining, Tuning.Speed * Time.deltaTime);
+        float step = Mathf.Min(remaining, Tuning.Speed * GlobalRuleManager.WeaponDeltaTime);
         Physics2D.CircleCast(boltPosition, Tuning.collisionRadius, heading, Tuning.TargetFilter(), hits, step);
         float closest = float.PositiveInfinity;
         Collider2D contact = null;

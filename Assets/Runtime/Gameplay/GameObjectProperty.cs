@@ -27,6 +27,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
 
     private CharacterHealth troopHealth;
     private float headquartersScale = 1f;
+    private float stageBossLevelScale; // 大于 0 仅表示本次实例作为关卡首领出场。
 
     [Header("基础属性")]
     [FormerlySerializedAs("maxHp"), SerializeField] private int baseMaxHp = 100;
@@ -58,12 +59,22 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         get => AttackRateWithBonus(0f);
         set => baseAtkRate = value;
     }
+    internal bool MedalUsed { get; set; }
+    internal bool BattleHero { get; set; }
+    internal bool BattleTroop => troopHealth && side > 0 && !isDead && !troopHealth.IsReforming;
+    internal bool DuelTroop => BattleTroop && !BattleHero && !specialDuelUnit && stageBossLevelScale <= 0f;
+    private bool specialDuelUnit;
+
     internal float AttackRateWithBonus(float bonus)
     {
         float modifier = RageSpeed + PreciseSpeed - WoundAttack + (ColdSpeed - 1f);
-        return baseAtkRate * Mathf.Max(0f, 1f + modifier + bonus) * DarkActionRate;
+        return baseAtkRate * Mathf.Max(0f, 1f + modifier + bonus + GlobalRuleManager.RingSpeed(this)) * DarkActionRate;
     }
-    [FormerlySerializedAs("magicAtk"), SerializeField] private int baseMagicAtk = 5;
+    // Serialized keys are retained for old prefabs, level assets and JSON.
+    [FormerlySerializedAs("magicAtk"), SerializeField, InspectorName("工程伤害")] private int baseMagicAtk = 5;
+    public int EngineeringDamage => magicAtk;
+    public int BaseEngineeringDamage => baseMagicAtk;
+    public int BaseNormalDamage => baseAtk;
     public int magicAtk
     {
         get => LevelScale.RoundStat(baseMagicAtk * headquartersScale * GlobalRuleManager.AttackMultiplier(side, objectType));
@@ -110,7 +121,15 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     [Header("实时信息")]
     public int currentHp;                                          // 当前生命值。
     public bool isDead;                                            // 当前是否处于死亡状态。
-    public bool isUntargetable;                                    // 当前是否不可被索敌和攻击。
+    [FormerlySerializedAs("isUntargetable"), SerializeField, InspectorName("Is Untargetable")]
+    private bool untargetableOverride;
+    private EngineerController engineerTargetState;
+    // 击倒与眩晕只临时屏蔽索敌，不改写其他来源的不可选中设置。
+    public bool isUntargetable
+    {
+        get => untargetableOverride || (engineerTargetState && engineerTargetState.BlocksTargetSelection);
+        set => untargetableOverride = value;
+    }
     public GameObject target;                                      // AI 当前锁定的目标对象。
     public List<Vector2Int> path = new List<Vector2Int>();         // AI 当前尚未走完的网格路径。
     public bool isFacingLeft = false;                              // 角色当前是否面向左侧。
@@ -168,6 +187,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     private void OnEnable()
     {
         SpawnVersion++;
+        MedalUsed = BattleHero = false;
         if (troopHealth)
         {
             headquartersScale = BattleHeadquarters.TroopMultiplier(BattleHeadquarters.Tier(side));
@@ -179,6 +199,13 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     private void OnDisable()
     {
         if (troopHealth) BattleHeadquarters.Changed -= OnHeadquartersChanged;
+        if (stageBossLevelScale <= 0f) return;
+        // 归池后还原白板，避免同预制体当作试炼单位或预览时继承关卡等级。
+        stageBossLevelScale = 0f;
+        headquartersScale = 1f;
+        baseMaxHp = _levelBaseMaxHp;
+        baseAtk = _levelBaseAtk;
+        baseMagicAtk = _levelBaseMagicAtk;
     }
 
     private void OnHeadquartersChanged(int changedSide)
@@ -188,7 +215,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
 
     private void RefreshHeadquartersScale()
     {
-        float next = BattleHeadquarters.TroopMultiplier(BattleHeadquarters.Tier(side));
+        float next = stageBossLevelScale > 0f ? 1f : BattleHeadquarters.TroopMultiplier(BattleHeadquarters.Tier(side));
         if (next == headquartersScale) return;
         int previousMax = maxHp;
         headquartersScale = next;
@@ -208,8 +235,10 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     private void Awake()
     {
         battleBody = GetComponent<Rigidbody2D>();
-        if (TryGetComponent<CharacterBase>(out _) && !TryGetComponent<EngineerController>(out _))
+        TryGetComponent(out engineerTargetState);
+        if (TryGetComponent<CharacterBase>(out _) && !engineerTargetState)
             troopHealth = GetComponent<CharacterHealth>();
+        specialDuelUnit = troopHealth && (GetComponent<BossBlackboard>() || GetComponent<MessengerOfOrder>() || GetComponent<CrystallizedGiantBeastAbility>());
         CaptureLevelBase();
     }
     #endregion
@@ -535,10 +564,18 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     /// 生命经 CharacterHealth 受控 API 写入（规范禁止业务直写 maxHp/currentHp）；
     /// 攻击/魔攻无受控入口，按项目现状直写（与 BuildUP 写 prop.atk 一致）。
     /// </summary>
-    public void ApplyLevelScale(int level)
+    public void ApplyLevelScale(int level) => ApplyLevelScale(LevelScale.Pow(level), _levelBaseMaxHp);
+
+    internal void ApplyStageBossLevel(int totalLevel, int whiteboardHpOverride)
     {
-        float scale = LevelScale.Pow(level);
-        int newMaxHp = LevelScale.ScaleStat(_levelBaseMaxHp, scale);
+        stageBossLevelScale = LevelScale.Pow(totalLevel);
+        headquartersScale = 1f;
+        ApplyLevelScale(stageBossLevelScale, whiteboardHpOverride > 0 ? whiteboardHpOverride : _levelBaseMaxHp);
+    }
+
+    private void ApplyLevelScale(float scale, int whiteboardHp)
+    {
+        int newMaxHp = LevelScale.ScaleStat(whiteboardHp, scale);
 
         CharacterHealth characterHealth = GetComponent<CharacterHealth>();
         if (characterHealth != null)
@@ -552,8 +589,8 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
             currentHp = Mathf.Max(0, maxHp);
         }
 
-        atk = LevelScale.ScaleStat(_levelBaseAtk, scale);
-        magicAtk = LevelScale.ScaleStat(_levelBaseMagicAtk, scale);
+        atk = stageBossLevelScale > 0f && _levelBaseAtk == 0 ? 0 : LevelScale.ScaleStat(_levelBaseAtk, scale);
+        magicAtk = _levelBaseMagicAtk == 0 ? 0 : LevelScale.ScaleStat(_levelBaseMagicAtk, scale);
     }
 
     void RecordData(GameObjectPropertyData d)

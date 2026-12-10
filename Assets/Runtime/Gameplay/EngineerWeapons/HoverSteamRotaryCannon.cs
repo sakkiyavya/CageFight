@@ -110,11 +110,11 @@ internal sealed class HoverSteamRotaryCannon : MonoBehaviour
             if (world.gameObject.activeSelf) ResetWeapon();
             return;
         }
-        float dt = Time.deltaTime;
+        float dt = GlobalRuleManager.WeaponDeltaTime;
         if (dt <= 0 || !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, config.cooldown)) return;
         if (world.gameObject.scene != gameObject.scene) SceneManager.MoveGameObjectToScene(world.gameObject, gameObject.scene);
         world.gameObject.SetActive(true);
-        float now = Time.time;
+        float now = GlobalRuleManager.WeaponTime;
         Vector3 center = config.FollowPosition(transform.position, now);
         if (phase != Phase.Vent && !owner.IsStunned) Acquire(center, now);
         bool valid = TargetValid(center) && !owner.IsStunned;
@@ -222,8 +222,8 @@ internal sealed class HoverSteamRotaryCannon : MonoBehaviour
     void OnImpact(Vector3 point, Vector2 direction)
     {
         art.Impact(point, direction);
-        if (Time.time < nextImpactSound) return;
-        nextImpactSound = Time.time + .16f;
+        if (GlobalRuleManager.WeaponTime < nextImpactSound) return;
+        nextImpactSound = GlobalRuleManager.WeaponTime + .16f;
         Play(config.hitSound, .30f, 1.15f);
     }
 

@@ -7,18 +7,38 @@ public static class StageProgression
 {
     // 第二章使用独立的关卡编号段；旧存档的 unlockedStage 始终表示鼠族进度。
     public const int CatChapter = 2;
+    public const int CityChapter = 3;
     public const int FirstCatStage = 1001;
+    public const int FirstCityStage = 2001;
+    public const int CatUnlockStage = 15;
+    const int LastMouseStage = 35;
     const int LastCatStage = FirstCatStage + 29;
-    const int MouseGate = 10;
 
     public static bool IsCatCampaignOpen(UserGlobalInfo info)
     {
-        return info != null && (info.IsStageCleared(MouseGate, false) || info.UnlockedStage > MouseGate);
+        return info != null && (info.IsStageCleared(CatUnlockStage, false) || info.UnlockedStage > CatUnlockStage);
+    }
+
+    public static bool IsChapterOpen(UserGlobalInfo info, int chapter) => chapter switch
+    {
+        CatChapter => IsCatCampaignOpen(info),
+        CityChapter => info != null && AllCleared(info, 1, LastMouseStage) &&
+            AllCleared(info, FirstCatStage, LastCatStage),
+        _ => true
+    };
+
+    static bool AllCleared(UserGlobalInfo info, int first, int last)
+    {
+        for (int stage = first; stage <= last; stage++)
+            if (IsPlayableStage(stage) && !info.IsStageCleared(stage, false))
+                return false;
+        return true;
     }
 
     public static bool IsCatStage(int stageId) => stageId >= FirstCatStage && stageId <= LastCatStage;
+    public static bool IsCityStage(int stageId) => stageId >= FirstCityStage && stageId < 3000;
 
-    public static bool IsLocalTestStage(int stageId) => stageId >= 880 && !IsCatStage(stageId);
+    public static bool IsLocalTestStage(int stageId) => stageId >= 880 && !IsCatStage(stageId) && !IsCityStage(stageId);
 
     // Boss 装配时在这里移除对应的预留编号，恢复前后关的顺序。
     static bool IsReservedBoss(int stageId) =>
@@ -29,6 +49,8 @@ public static class StageProgression
 
     public static int NextPlayableStageId(int stageId)
     {
+        if (stageId == LastMouseStage) return FirstCatStage;
+        if (stageId == LastCatStage) return FirstCityStage;
         int next = stageId + 1;
         return IsReservedBoss(next) ? next + 1 : next;
     }
@@ -46,13 +68,19 @@ public static class StageProgression
                 info.IsStageCleared(IsReservedBoss(stageId - 1) ? stageId - 2 : stageId - 1, false) ||
                 info.IsStageCleared(stageId, false));
 
+        if (IsCityStage(stageId))
+            return IsChapterOpen(info, CityChapter) && (stageId == FirstCityStage ||
+                info.IsStageCleared(stageId - 1, false) || info.IsStageCleared(stageId, false));
+
         return info != null &&
             ((uint)stageId <= info.UnlockedStage || info.IsStageCleared(stageId - 1, false));
     }
 
     public static bool IsMasterUnlocked(UserGlobalInfo info, int stageId)
     {
-        return IsPlayableStage(stageId) && info != null && info.IsStageCleared(stageId, false);
+        int chapter = IsCityStage(stageId) ? CityChapter : IsCatStage(stageId) ? CatChapter : 1;
+        return IsPlayableStage(stageId) && info != null && IsChapterOpen(info, chapter) &&
+            info.IsStageCleared(stageId, false);
     }
 
     public static bool CanEnter(UserGlobalInfo info, int stageId, bool masterMode)
@@ -82,7 +110,7 @@ public static class StageProgression
             return info.MarkStageCleared(stageId, true);
         }
 
-        if (IsCatStage(stageId))
+        if (IsCatStage(stageId) || IsCityStage(stageId))
             return IsNormalUnlocked(info, stageId) && info.MarkStageCleared(stageId, false);
 
         bool changed = info.MarkStageCleared(stageId, false);

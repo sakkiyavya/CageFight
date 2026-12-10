@@ -78,26 +78,19 @@ internal sealed class BattleResultPresentation
         followCamera = camera != null ? camera.GetComponent<EngineerCameraFollow>() : null;
     }
 
-    public static IEnumerator PlayIntro()
+    public static bool TryShowVictory(Action releaseBattle)
     {
         Close();
         var art = Resources.Load<Texture2D>(Art + "VictoryTitle");
-        if (art == null) yield break;
+        if (art == null) return false;
 
-        var view = new BattleResultPresentation(art);
+        var view = new BattleResultPresentation(art) { releaseBattle = releaseBattle };
         active = view;
         view.FreezeBattle();
-        try
-        {
-            yield return view.Drop();
-            Vector3 center = view.camera != null ? view.cameraOrigin : Vector3.zero;
-            float duration = view.Impact(center);
-            yield return view.PlayImpact(duration);
-        }
-        finally
-        {
-            view.ResumeBattle();
-        }
+        view.title.y = TitleBottom - view.titleHeight;
+        view.shade.alpha = .85f;
+        // 不播放砸落及倒地；战场随结算一起停住，Close 时统一恢复和清理。
+        return true;
     }
 
     public static IEnumerator PlayDefeat(BattleDefeatReason reason, BuildingHealth focus, Action releaseBattle)
@@ -348,6 +341,8 @@ internal sealed class BattleResultPresentation
         doubleOffer.name = "DoubleVictoryReward";
         doubleCaption = doubleOffer.GetChild("Caption").asTextField;
         RefreshRewards(result);
+        if (result != null && !string.IsNullOrEmpty(result.ChestKeyRewardLabel))
+            AddText(controls, result.ChestKeyRewardLabel, 488, 646, 944, 28, 23).name = "ChestKeyVictoryReward";
     }
 
     public static void RefreshRewards(GameOverRewards source)

@@ -83,11 +83,11 @@ internal sealed class HoverStarterCannon : MonoBehaviour
             if (visuals.gameObject.activeSelf) ResetWeapon();
             return;
         }
-        float dt = Time.deltaTime;
+        float dt = GlobalRuleManager.WeaponDeltaTime;
         if (dt <= 0f || !EngineerWeaponEquipment.TryArmFirstAttack(ref nextShot, tuning.cooldown)) return;
 
         if (visuals.gameObject.scene != gameObject.scene) SceneManager.MoveGameObjectToScene(visuals.gameObject, gameObject.scene);
-        float now = Time.time;
+        float now = GlobalRuleManager.WeaponTime;
         Vector3 desired = tuning.FollowPosition(transform.position, now);
         if (!visuals.gameObject.activeSelf)
         {
@@ -190,7 +190,7 @@ internal sealed class HoverStarterCannon : MonoBehaviour
         // Draw the sparks outward from the surface where the shell stopped.
         impactOrigin = point;
         impactHeading = -heading;
-        hitAt = Time.time;
+        hitAt = GlobalRuleManager.WeaponTime;
         sparks[1].transform.position = point;
         Play(tuning.hitSound, sparks[1].transform, .48f);
     }

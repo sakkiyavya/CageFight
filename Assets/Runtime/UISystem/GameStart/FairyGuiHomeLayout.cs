@@ -35,8 +35,8 @@ internal sealed class FairyGuiHomeLayout
     readonly Entry currency, start;
     readonly float currencyRight, railDesignRight;
     readonly GComponent showcase, actor;
-    readonly float showcaseX;
-    float railRight;
+    readonly Vector2 showcaseOrigin;
+    float railRight, showcaseScale, showcaseRestX;
     Rect lastSafe, lastCapsule;
 
     public FairyGuiHomeLayout(GComponent view)
@@ -57,7 +57,7 @@ internal sealed class FairyGuiHomeLayout
         currencyRight = currency.Position.x + currency.Control.width * currency.Scale.x;
         showcase = view.GetChild("HomeShowcase")?.asCom;
         actor = showcase?.GetChild("Actor")?.asCom;
-        showcaseX = showcase?.x ?? 0;
+        showcaseOrigin = showcase?.xy ?? Vector2.zero;
 
         void Panel(params string[] names) => panels.Add(new PanelLayout(view, names));
         Panel("SettingsPage", "CloseSettings", "ReturnSettings", "OpenHelpButton");
@@ -68,7 +68,8 @@ internal sealed class FairyGuiHomeLayout
         Panel("SidebarPage", "CloseSidebar");
         Panel("RacePage");
         Panel("SpellPage");
-        Panel("EngineerPage", "OpenEngineerWeapons", "ReturnEngineerAction9", "WeaponPage");
+        Panel("EngineerPage", "OpenEngineerWeapons", "ReturnEngineerAction9");
+        Panel("WeaponPage");
         Panel("HelpPage", "ReturnHelpAction0");
 
         // Home controls stay visible behind the panels. Catch taps outside the active board.
@@ -147,9 +148,18 @@ internal sealed class FairyGuiHomeLayout
 
     public void FitActorBesideRail()
     {
-        if (actor == null) return;
-        float hitLeft = actor.rootContainer.hitArea is RectHitTest hit ? hit.rect.xMin : 0f;
-        showcase.x = Mathf.Max(showcaseX, railRight + 16f - actor.x - hitLeft);
+        if (actor == null || showcaseScale <= 0f) return;
+        Rect hit = actor.rootContainer.hitArea is RectHitTest actorHit
+            ? actorHit.rect : new Rect(0, 0, actor.width, actor.height);
+        float actorLeft = actor.x + hit.xMin;
+        float right = actor.x + hit.xMax;
+        if (showcase.GetChild("EngineerWeaponIdle") is GObject weapon && weapon.visible)
+            right = Mathf.Max(right, weapon.xMin + weapon.actualWidth);
+        float pad = 16f * showcaseScale;
+        float limitLeft = lastSafe.xMin + pad - actorLeft * showcaseScale;
+        float limitRight = Mathf.Max(limitLeft, lastSafe.xMax - pad - right * showcaseScale);
+        showcase.x = Mathf.Clamp(Mathf.Max(showcaseRestX, railRight + pad - actorLeft * showcaseScale),
+            limitLeft, limitRight);
     }
 
     public void Fit(Rect viewport)
@@ -169,15 +179,36 @@ internal sealed class FairyGuiHomeLayout
 
         // Preserve the authored right-hand reservation even before the host returns its capsule.
         float right = safe.xMax - (DesignWidth - currencyRight) * scale;
-        if (capsule.width > 0 && capsule.height > 0)
-            right = Mathf.Min(right, capsule.xMin - 16f * scale);
+        float headerTop = safe.yMin;
+        if (capsule.width > 0 && capsule.height > 0 && safe.Overlaps(capsule) &&
+            capsule.yMin < safe.yMin + 142f * scale)
+        {
+            float leftOfCapsule = capsule.xMin - 16f * scale;
+            if (leftOfCapsule > safe.xMin + currencyRight * scale * .7f)
+                right = Mathf.Min(right, leftOfCapsule);
+            else
+                headerTop = Mathf.Min(safe.yMax - 142f * scale, capsule.yMax + 8f * scale);
+        }
         float headerScale = Mathf.Min(scale, (right - safe.xMin) / currencyRight);
-        foreach (var item in header) item.Place(safe.x, safe.y, headerScale);
-        currency.Place(right - currencyRight * headerScale, safe.y, headerScale);
+        foreach (var item in header) item.Place(safe.x, headerTop, headerScale);
+        currency.Place(right - currencyRight * headerScale, headerTop, headerScale);
         foreach (var item in rail) item.Place(safe.x, safe.y + extraY * .5f, scale);
         railRight = safe.x + railDesignRight * scale;
         foreach (var item in utilities) item.Place(safe.x, safe.y + extraY, scale);
         start.Place(safe.x + extraX, safe.y + extraY, scale);
+        if (showcase != null)
+        {
+            // 背景可铺满裁切；工程师立绘和旁边的武器入口作为一组完整缩入安全区。
+            showcaseScale = Mathf.Min(1f, scale);
+            showcaseRestX = safe.center.x - DesignWidth * showcaseScale * .5f + showcaseOrigin.x * showcaseScale;
+            // 角色缩小时仍站在首页地板上，不随竖屏的留空一起浮到半空。
+            float foot = actor != null ? actor.y + actor.height : DesignHeight * .83f;
+            float footY = Mathf.Clamp(showcaseOrigin.y + foot, safe.yMin + foot * showcaseScale,
+                safe.yMax - 96f * showcaseScale);
+            showcase.SetScale(showcaseScale, showcaseScale);
+            showcase.SetXY(showcaseRestX, footY - foot * showcaseScale);
+            FitActorBesideRail();
+        }
         Rect panelSafe = FairyGuiViewport.AvoidCapsule(safe, capsule);
         foreach (var panel in panels) panel.Fit(panelSafe);
     }

@@ -15,7 +15,9 @@ MonoBehaviour:
   showAdventure: 1
   tabTitle: "\u793C\u5305"
   adventureTitle: "\u5192\u9669\u793C\u5305"
-  sections: []
+  sections:
+  - id: mine_upgrade
+    title: 矿洞礼包
   offers:
   - visible: 1
     title: 鼠族英雄三选一礼包
@@ -47,6 +49,7 @@ MonoBehaviour:
     title: "\u51FA\u5F81\u8865\u7ED9"
     description: 
     artwork: 0
+    oneTimeClaimId: adventure_starter
     image: {fileID: 0}
     rowId: 
     payment: 2
@@ -66,6 +69,7 @@ MonoBehaviour:
     title: "\u8E0F\u4E0A\u65C5\u9014"
     description: 
     artwork: 3
+    oneTimeClaimId: adventure_expedition
     image: {fileID: 0}
     rowId: 
     payment: 2
@@ -87,6 +91,7 @@ MonoBehaviour:
     title: "\u9F20\u9F20\u6697\u9ED1\u5305"
     description: 
     artwork: 2
+    oneTimeClaimId: adventure_dark_bundle
     image: {fileID: 0}
     rowId: 
     payment: 2
@@ -145,6 +150,7 @@ MonoBehaviour:
     title: "\u5C0F\u91D1\u5E93"
     description: 
     artwork: 1
+    oneTimeClaimId: adventure_gold_cache
     image: {fileID: 0}
     rowId: 
     payment: 2
@@ -164,6 +170,7 @@ MonoBehaviour:
     title: "\u6B66\u5668\u793C\u5305"
     description: 
     artwork: 9
+    oneTimeClaimId: adventure_weapon_bundle
     image: {fileID: 0}
     rowId: video
     payment: 2
@@ -179,6 +186,22 @@ MonoBehaviour:
     requiredChapterId: 0
     requiredStageId: 0
     requiredStageNumber: 0
+  - visible: 1
+    title: 金镐子礼包
+    description: 完整观看 1 次激励广告后领取。矿洞每小时永久多产 5 钻石，已积累的矿产不受影响。
+    artwork: 10
+    image: {fileID: 0}
+    rowId: mine_upgrade
+    payment: 2
+    goldPrice: 0
+    diamondPrice: 0
+    oneTimeClaimId: mine_golden_pickaxe
+    productIds: []
+    weaponIndices:
+    goldBars: 0
+    diamonds: 0
+    unlockCondition: 0
+    requiredVideoCount: 1
   artworkPresets:
   - artwork: 4
     sprite: {fileID: 21300000, guid: eb45395599744cc9b34d92990c348b81, type: 3}

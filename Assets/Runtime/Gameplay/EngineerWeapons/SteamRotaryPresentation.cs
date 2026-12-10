@@ -166,7 +166,7 @@ internal sealed class SteamRotaryPresentation
             strokes.Play(WeaponStroke.Brass, point, -direction, .84f, .17f, travel: .08f);
         int slot = impactCursor++ % impacts.Length;
         ref Particle spark = ref impacts[slot];
-        spark.born = Time.time;
+        spark.born = GlobalRuleManager.WeaponTime;
         spark.art.transform.position = point;
         spark.art.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + slot % 3 * 19f);
         spark.art.enabled = true;
@@ -176,7 +176,7 @@ internal sealed class SteamRotaryPresentation
         {
             ref Particle fleck = ref filings[filingCursor++ % filings.Length];
             float angle = normal - 68f + i * 32f + (slot % 3) * 9f;
-            fleck.born = Time.time;
+            fleck.born = GlobalRuleManager.WeaponTime;
             fleck.origin = point;
             fleck.velocity = Quaternion.Euler(0, 0, angle) * Vector3.right * (1.7f + .6f * ((i + slot) % 3));
             fleck.art.transform.rotation = Quaternion.Euler(0, 0, angle);

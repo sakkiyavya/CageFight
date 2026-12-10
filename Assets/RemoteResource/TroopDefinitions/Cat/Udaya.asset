@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a5e5467998c5fe4e8e04fd67a7ae0c6, type: 3}
+  m_Name: Udaya
+  m_EditorClassIdentifier: 
+  id: udaya
+  displayName: "\u4E4C\u8FBE\u4E9A"
+  tag: 2
+  threatScore: 1.2
+  tier: 3
+  unlockLevel: 3
+  trainCount: 1
+  cooldown: 22
+  upkeep: 82
+  requiresOwnership: 1
+  stageEnemyOnly: 0
+  heroOnly: 0
+  heroRule: {fileID: 0}
+  heroDescription: 
+  iconKey: Udaya Avatar
+  prefabKey: Udaya
+  animatorControllerKey: Udaya AC
+  animationSpriteKey: Udaya-Move-001
+  editorIcon: {fileID: 21300000, guid: 3bf9e1bd9f68b2546930136e039c943e, type: 3}
+  editorPrefab: {fileID: 0}

@@ -32,6 +32,12 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1abd25ebb4d418e438c57260a88f0c7c
+    m_Address: Bullet-Chicken Egg
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Chicken Blast Egg
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 218cdb5eae116944bb42893026c8441e
     m_Address: Cat Dark barracks1
     m_ReadOnly: 0
@@ -41,6 +47,12 @@ MonoBehaviour:
     m_Address: Mouse Dark barracks1
     m_ReadOnly: 0
     m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 402d119df780a4843b64b6f17f1cd46f
+    m_Address: Chicken Barracks1
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Chicken Blast Egg
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 43b94ef59dd46314e83a65a6d9ceb5a2
     m_Address: Mouse Base1
@@ -67,6 +79,30 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7f0fb57e33ba03e478fcc3143e0d0a65
+    m_Address: Chicken Base1
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Chicken Blast Egg
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 983c8e42bf63f5a4ab1246a324e49346
+    m_Address: Blast Egg Icon
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Chicken Blast Egg
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a0e7d8a1fff6053449a7e6da5c616300
+    m_Address: Blast Egg
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Chicken Blast Egg
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b9e424bae9559da48be4e6da488814fd
+    m_Address: Chicken Dark barracks1
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Chicken Blast Egg
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: befdb84e27fced9488bc5fdf6a2acbd2
     m_Address: Attack
     m_ReadOnly: 0
@@ -76,6 +112,12 @@ MonoBehaviour:
     m_Address: FindEnemy
     m_ReadOnly: 0
     m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c6469384344198746b8ca52aae18af03
+    m_Address: Chicken Sentry tower1
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Chicken Blast Egg
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d72ea1d62a8308d499bbccc18ff0a0d4
     m_Address: Cat Sentry tower1
@@ -101,6 +143,18 @@ MonoBehaviour:
     m_Address: TroopTrainingPanel
     m_ReadOnly: 0
     m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ab7149805fcc91f4aaca17d477fff4ff
+    m_Address: Book Avatar Dark Magic Beast
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Book Unit Portraits
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5ae870afa06b42d393d7cecbc6c184be
+    m_Address: Book Avatar Blast Egg
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Book Unit Portraits
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}

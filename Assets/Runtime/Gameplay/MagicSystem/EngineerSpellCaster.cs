@@ -106,6 +106,7 @@ public static class EngineerSpellCaster
         if (!pool || !prefab) return null;
         var instance = pool.Get(prefab);
         if (!instance) return null;
+        GlobalRuleManager.TrackSpellForMedal(instance, caster);
         instance.transform.SetPositionAndRotation(position, rotation);
         var previous = lockedCaster;
         lockedCaster = caster;

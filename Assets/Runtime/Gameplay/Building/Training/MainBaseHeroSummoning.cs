@@ -115,6 +115,20 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
         return true;
     }
 
+    internal static bool IsConfiguredCombatHero(TroopDefinition hero) =>
+        hero && hero.HeroOnly && !hero.StageEnemyOnly && !hero.HeroRule && !string.IsNullOrWhiteSpace(hero.PrefabKey);
+
+    internal bool TrySummonEnemyHero(TroopDefinition hero, int teamId)
+    {
+        if (!isActiveAndEnabled || !property || !TeamRules.IsEnemySide(teamId) || property.side != teamId ||
+            property.isDead || property.isUntargetable || !building || building.IsPlacementPreview ||
+            building.Level < RequiredLevel || StageGoalTracker.LastEnemyMainBase != gameObject ||
+            !IsConfiguredCombatHero(hero))
+            return false;
+
+        return TrySpawnHero(hero, out _);
+    }
+
     private bool TrySpawnHero(TroopDefinition hero, out string failure)
     {
         var resources = ResourceManager.Instance;
@@ -136,16 +150,18 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
         unit.transform.position = position;
         var summoned = unit.GetComponent<GameObjectProperty>();
         summoned.side = property.side;
-        summoned.isFacingLeft = false;
+        summoned.isFacingLeft = TeamRules.IsEnemySide(property.side);
         summoned.ApplyFacingToScale();
         summoned.barracksLevel = property.barracksLevel;
         summoned.darkBarracksLevel = property.darkBarracksLevel;
         summoned.sentryTowerLevel = property.sentryTowerLevel;
         summoned.defenseMagicLevel = property.defenseMagicLevel;
         summoned.attackMagicLevel = property.attackMagicLevel;
+        summoned.BattleHero = true;
         summoned.troopTag = hero.Tag;
         summoned.threatScore = hero.ThreatScore;
         summoned.ApplyLevelScale(property.barracksLevel);
+        if (unit.TryGetComponent(out CharacterBase character)) character.RefreshOccupancy();
         BookProgress.MarkEncountered(hero.PrefabKey);
         return true;
     }
@@ -153,7 +169,7 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
     private bool TryFindSpawn(Vector2Int footprint, out Vector3 position)
     {
         float offset = .5f * (property.occupySpace.x + Mathf.Max(1, footprint.x)) + .1f;
-        position = transform.position + Vector3.right * offset;
+        position = transform.position + Vector3.right * (TeamRules.IsEnemySide(property.side) ? -offset : offset);
         return StageObjectInstantiator.TryFindFreeTroopPosition(position, footprint, out position);
     }
 }

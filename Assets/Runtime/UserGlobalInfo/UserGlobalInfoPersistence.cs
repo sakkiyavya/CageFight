@@ -72,6 +72,7 @@ public sealed class UserGlobalInfoPersistence : MonoBehaviour
         while (!task.IsCompleted) yield return null;
         if (!isActive) yield break;
 
+        bool newProfile = false;
         if (task.IsFaulted)
         {
             Debug.LogError("[UserGlobalInfoPersistence] 读取全局存档时发生异常。", this);
@@ -79,6 +80,7 @@ public sealed class UserGlobalInfoPersistence : MonoBehaviour
         else
         {
             SaveReadResult result = task.Result;
+            newProfile = result.Status == SaveLoadStatus.NotFound;
             if (result.IsSuccess)
             {
                 if (!userGlobalInfo.TryDeserializeFromJson(result.Json, out string error))
@@ -94,6 +96,7 @@ public sealed class UserGlobalInfoPersistence : MonoBehaviour
 
         isLoading = false;
         IsLoaded = true;
+        if (newProfile) userGlobalInfo.GrantNewProfileBrassKey();
         Loaded?.Invoke();
         if (savePending) StartSaveDelayed();
     }

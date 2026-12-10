@@ -58,8 +58,12 @@ public sealed class UserGlobalInfo : MonoBehaviour
     public const int CatRaceVideoGoal = 10;
     internal IReadOnlyList<string> CatStarterTroopIds => Data.catStarterTroopIds;
     public bool CatRaceUnlocked => RewardedVideoCompletedCount >= CatRaceVideoGoal;
-    public bool CanSelectRace(string raceId) =>
-        !string.Equals(raceId, "Cat", StringComparison.OrdinalIgnoreCase) || CatRaceUnlocked;
+    public bool CanSelectRace(string raceId)
+    {
+        if (string.Equals(raceId, "Cat", StringComparison.OrdinalIgnoreCase)) return CatRaceUnlocked;
+        var resources = ResourceManager.Instance;
+        return !resources || !resources.TryGetRace(raceId, out var race) || !race.PreviewOnly;
+    }
     internal bool HasCatRaceHero(string id) => CatRaceUnlocked && IsTroopOwned(id)
         && ShopProductCatalog.TryGetProduct("troop/" + id, out var product) && product.catStar == 7;
 
@@ -84,30 +88,111 @@ public sealed class UserGlobalInfo : MonoBehaviour
     {
         get
         {
-            if (EngineerWeaponEquipment.IsUniversal(Data.engineerWeaponIndex) ||
-                Data.engineerWeaponIndex == EngineerWeaponEquipment.WrenchIndex || Data.engineerWeaponIndex == EngineerWeaponEquipment.BroomIndex)
-                return Data.engineerWeaponIndex;
-            return Data.useEchoBell
-                ? EngineerWeaponEquipment.EchoBellIndex : 0;
+            int index = Data.engineerWeaponIndex;
+            // The old checkbox could represent the bell without writing an explicit index.
+            if (Data.useEchoBell && !EngineerWeaponEquipment.IsUniversal(index) &&
+                index != EngineerWeaponEquipment.WrenchIndex && index != EngineerWeaponEquipment.BroomIndex)
+                index = EngineerWeaponEquipment.EchoBellIndex;
+            return OwnsEngineerWeapon(index) ? index : EngineerWeaponEquipment.StarterCannonIndex;
         }
+    }
+
+    internal bool OwnsEngineerWeapon(int index) =>
+        index == EngineerWeaponEquipment.StarterCannonIndex ||
+        (EngineerWeaponEquipment.IsSelectable(index) && OwnsGiftWeapon(index));
+
+    internal bool TryPurchaseEngineerWeapon(int index, int quotedPrice)
+    {
+        var persistence = GetComponent<UserGlobalInfoPersistence>();
+        int price = EngineerWeaponEquipment.UnlockDiamondPrice(index);
+        if ((persistence != null && !persistence.IsLoaded) || price <= 0 || quotedPrice != price ||
+            OwnsEngineerWeapon(index) || DiamondCount < price) return false;
+        var profile = Data;
+        profile.ownedEngineerWeaponIndices ??= new List<int>();
+        profile.ownedEngineerWeaponIndices.Add(index);
+        profile.diamondCount -= price;
+        SaveRecruitment();
+        return true;
     }
 
     public void SetEngineerWeapon(int weaponIndex)
     {
-        if (!EngineerWeaponEquipment.IsSelectable(weaponIndex)) return;
+        if (!OwnsEngineerWeapon(weaponIndex)) return;
         if (EquippedEngineerWeaponIndex == weaponIndex) return;
         Data.engineerWeaponIndex = weaponIndex;
         Data.useEchoBell = false;
         Changed?.Invoke();
     }
 
-    public string SelectedEngineerId => Data.selectedEngineerId;
+
+    internal const string StarterEngineerId = "mouse_engineer_1";
+
+    public bool CanSelectEngineer(string engineerId) => OwnsEngineer(Data, engineerId);
+
+    private static bool OwnsEngineer(UserGlobalInfoData save, string id) =>
+        string.Equals(id, StarterEngineerId, StringComparison.Ordinal) ||
+        (!string.IsNullOrEmpty(id) && save.ownedEngineerIds?.Contains(id) == true);
+
+    private static void RestoreAvailableEngineer(UserGlobalInfoData save)
+    {
+        if (!string.IsNullOrEmpty(save.selectedEngineerId) && !OwnsEngineer(save, save.selectedEngineerId))
+            save.selectedEngineerId = StarterEngineerId;
+    }
+
+    public string SelectedEngineerId
+    {
+        get
+        {
+            string id = Data.selectedEngineerId;
+            return string.IsNullOrEmpty(id) || CanSelectEngineer(id) ? id : StarterEngineerId;
+        }
+    }
     public string SelectedRaceId => Data.selectedRaceId;
-    public string SelectedSpellSlot1Id => Data.selectedSpellSlot1Id;
-    public string SelectedSpellSlot2Id => Data.selectedSpellSlot2Id;
+    internal const string FirstClearAttackSpellId = "brick_slam";
+    internal const string FirstClearSupportSpellId = "healing_circle";
+    internal static bool IsFirstClearSpell(string id) =>
+        id == FirstClearAttackSpellId || id == FirstClearSupportSpellId;
+    internal bool FirstSpellGuideSeen => Data.firstSpellGuideSeen;
+
+    internal void MarkFirstSpellGuideSeen()
+    {
+        if (Data.firstSpellGuideSeen) return;
+        Data.firstSpellGuideSeen = true;
+        Changed?.Invoke();
+    }
+
+    private static bool OwnsSelectableSpell(UserGlobalInfoData save, string id) =>
+        !string.IsNullOrEmpty(id) && !IsRetiredSpell(id) && save.ownedSpellIds?.Contains(id) == true;
+
+    public bool CanSelectSpell(string id) => OwnsSelectableSpell(Data, id) &&
+        ShopProductCatalog.IsSelectableSpell(id, ResourceManager.Instance);
+
+    private static string AvailableSpell(UserGlobalInfoData save, string id) =>
+        OwnsSelectableSpell(save, id) ? id : string.Empty;
+
+    private static void GrantFirstClearSpells(UserGlobalInfoData save)
+    {
+        var owned = save.ownedSpellIds ?? (save.ownedSpellIds = new List<string>());
+        if (!owned.Contains(FirstClearAttackSpellId)) owned.Add(FirstClearAttackSpellId);
+        if (!owned.Contains(FirstClearSupportSpellId)) owned.Add(FirstClearSupportSpellId);
+    }
+
+    private static void RestoreAvailableSpells(UserGlobalInfoData save)
+    {
+        if (save.clearedNormalStageIds?.Contains(1) == true || save.unlockedStage > 1 ||
+            save.clearedMasterStageIds?.Contains(1) == true)
+            GrantFirstClearSpells(save);
+
+        save.selectedSpellSlot1Id = AvailableSpell(save, save.selectedSpellSlot1Id);
+        save.selectedSpellSlot2Id = AvailableSpell(save, save.selectedSpellSlot2Id);
+        save.selectedSpellSlot3Id = AvailableSpell(save, save.selectedSpellSlot3Id);
+    }
+
+    public string SelectedSpellSlot1Id => AvailableSpell(Data, Data.selectedSpellSlot1Id);
+    public string SelectedSpellSlot2Id => AvailableSpell(Data, Data.selectedSpellSlot2Id);
     public bool HasMagicBackpack => EquippedEngineerWeaponIndex == EngineerWeaponEquipment.MagicBackpackIndex;
     public int SelectableSpellCount => HasMagicBackpack ? 3 : 2;
-    public string SelectedSpellSlot3Id => HasMagicBackpack ? Data.selectedSpellSlot3Id : string.Empty;
+    public string SelectedSpellSlot3Id => HasMagicBackpack ? AvailableSpell(Data, Data.selectedSpellSlot3Id) : string.Empty;
     public string EquippedSpellId(int slot) => slot switch
     {
         0 => SelectedSpellSlot1Id, 1 => SelectedSpellSlot2Id, 2 => SelectedSpellSlot3Id, _ => string.Empty
@@ -117,7 +202,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
     {
         id = NormalizeLoadoutId(id);
         if (!HasMagicBackpack || !IsLoadoutIdValid(id) || id == Data.selectedSpellSlot3Id ||
-            (id.Length > 0 && (id == SelectedSpellSlot1Id || id == SelectedSpellSlot2Id))) return false;
+            (id.Length > 0 && (!CanSelectSpell(id) || id == SelectedSpellSlot1Id || id == SelectedSpellSlot2Id))) return false;
         Data.selectedSpellSlot3Id = id;
         Changed?.Invoke();
         return true;
@@ -285,6 +370,16 @@ public sealed class UserGlobalInfo : MonoBehaviour
             return false;
 
         list.Add(stageId);
+        if (stageId == 1 && !masterMode)
+        {
+            GrantFirstClearSpells(data);
+            if (string.IsNullOrEmpty(SelectedSpellSlot1Id) &&
+                SelectedSpellSlot2Id != FirstClearAttackSpellId && SelectedSpellSlot3Id != FirstClearAttackSpellId)
+                data.selectedSpellSlot1Id = FirstClearAttackSpellId;
+            if (string.IsNullOrEmpty(SelectedSpellSlot2Id) &&
+                SelectedSpellSlot1Id != FirstClearSupportSpellId && SelectedSpellSlot3Id != FirstClearSupportSpellId)
+                data.selectedSpellSlot2Id = FirstClearSupportSpellId;
+        }
         Changed?.Invoke();
         return true;
     }
@@ -367,34 +462,88 @@ public sealed class UserGlobalInfo : MonoBehaviour
         DailyRecruitment.UpdateCatAvailability(this, data.dailyRecruitment);
     }
 
-    internal List<ShopProductDefinition> CatChestPool()
+    internal bool GrantNewProfileBrassKey()
     {
-        var pool = new List<ShopProductDefinition>();
-        if (CatRaceUnlocked)
-            foreach (var product in ShopProductCatalog.GetProducts(ShopProductKind.Troop))
-                if (product.catStar > 0 && !IsTroopOwned(product.contentId)) pool.Add(product);
-        return pool;
+        var profile = Data;
+        if (LocalContentPreview.Active || profile.starterBrassKeyGranted || profile.brassKeyCount == int.MaxValue)
+            return false;
+        profile.brassKeyCount++;
+        profile.starterBrassKeyGranted = true;
+        SaveRecruitment();
+        return true;
     }
 
-    internal ShopProductDefinition OpenCatChest(bool crystal)
+    internal (int brass, int crystal) GrantVictoryChestKeys(bool brass, bool crystal)
     {
-        if ((crystal ? CrystalKeyCount : BrassKeyCount) < 1) return null;
-        var pool = CatChestPool();
-        if (pool.Count == 0) return null;
-        var reward = pool[UnityEngine.Random.Range(0, pool.Count)];
-        EnsureOwnedIds(ShopProductKind.Troop).Add(reward.contentId);
-        if (crystal) data.crystalKeyCount--;
-        else data.brassKeyCount--;
-        SaveRecruitment();
-        return reward;
+        var profile = Data;
+        int brassAward = brass && profile.brassKeyCount < int.MaxValue ? 1 : 0;
+        int crystalAward = crystal && profile.crystalKeyCount < int.MaxValue ? 1 : 0;
+        profile.brassKeyCount += brassAward;
+        profile.crystalKeyCount += crystalAward;
+        if (brassAward + crystalAward > 0) SaveRecruitment();
+        return (brassAward, crystalAward);
     }
+
+    private const int CrystalChestAdDailyLimit = 2;
+    internal int CrystalChestAdsRemaining => CrystalChestAdsRemainingOn(DailyRecruitment.Today);
+
+    internal int CrystalChestAdsRemainingOn(int day) =>
+        LocalContentPreview.Active || day <= 0 || day < Data.crystalChestAdDay ? 0 :
+        day > Data.crystalChestAdDay ? CrystalChestAdDailyLimit :
+        Mathf.Clamp(CrystalChestAdDailyLimit - Data.crystalChestAdsUsed, 0, CrystalChestAdDailyLimit);
+
+    internal ShopChestRewards.Prize? OpenCrystalChestFromRewardedAd() =>
+        OpenCrystalChestFromRewardedAd(DailyRecruitment.Today);
+
+    internal ShopChestRewards.Prize? OpenCrystalChestFromRewardedAd(int day) =>
+        day > 0 ? OpenShopChest(true, day) : null;
+
+    internal ShopChestRewards.Prize? OpenShopChest(bool crystal) => OpenShopChest(crystal, 0);
+
+    private ShopChestRewards.Prize? OpenShopChest(bool crystal, int adDay)
+    {
+        var profile = Data;
+        bool fromAd = adDay > 0;
+        if (fromAd)
+        {
+            if (CrystalChestAdsRemainingOn(adDay) <= 0) return null;
+        }
+        else if ((crystal ? profile.crystalKeyCount : profile.brassKeyCount) <= 0) return null;
+        var odds = new ShopChestRewards(this, crystal, consumesKey: !fromAd);
+        if (!odds.HasGoldRoom) return null;
+        var prize = odds.Pick(UnityEngine.Random.Range(0, 100), count => UnityEngine.Random.Range(0, count));
+        if (prize.Product != null)
+        {
+            var owned = EnsureOwnedIds(prize.Product.kind);
+            if (owned == null || owned.Contains(prize.Product.contentId)) return null;
+            owned.Add(prize.Product.contentId);
+        }
+        if (fromAd)
+        {
+            if (profile.crystalChestAdDay != adDay) profile.crystalChestAdsUsed = 0;
+            profile.crystalChestAdDay = adDay;
+            profile.crystalChestAdsUsed++;
+        }
+        else if (crystal) profile.crystalKeyCount--;
+        else profile.brassKeyCount--;
+        switch (prize.Type)
+        {
+            case ShopChestRewards.Kind.Gold: profile.goldBarCount += prize.Amount; break;
+            case ShopChestRewards.Kind.Diamonds: profile.diamondCount += prize.Amount; break;
+            case ShopChestRewards.Kind.BrassKey: profile.brassKeyCount += prize.Amount; break;
+            case ShopChestRewards.Kind.CrystalKey: profile.crystalKeyCount += prize.Amount; break;
+        }
+        SaveRecruitment();
+        return prize;
+    }
+
 
     public bool TryOwnTroop(string troopId) => TryOwnProduct(ShopProductKind.Troop, troopId);
 
     public bool TryOwnProduct(ShopProductKind kind, string contentId)
     {
         contentId = NormalizeLoadoutId(contentId);
-        if (contentId.Length == 0) return false;
+        if (contentId.Length == 0 || (kind == ShopProductKind.Spell && IsRetiredSpell(contentId))) return false;
         List<string> owned = EnsureOwnedIds(kind);
         if (owned == null || owned.Contains(contentId)) return false;
         owned.Add(contentId);
@@ -433,7 +582,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
         if (OwnsAllGiftRewards(offer)) return "奖励已全部拥有";
         int goldCost = offer.payment == ShopGiftPackCatalog.Payment.Gold ? offer.Price : 0;
         int gemCost = offer.payment == ShopGiftPackCatalog.Payment.Diamond ? offer.Price : 0;
-        if (GoldBarCount < goldCost) return "金币不足";
+        if (GoldBarCount < goldCost) return "金条不足";
         if (DiamondCount < gemCost) return "钻石不足";
         if (offer.ChooseOne)
         {
@@ -466,6 +615,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     internal bool OwnsAllGiftRewards(ShopGiftPackCatalog.Offer offer)
     {
+        if (offer.GrantsGoldenPickaxe) return HasGoldenPickaxe;
         if (!offer.HasItems || offer.goldBars > 0 || offer.diamonds > 0) return false;
         if (offer.HasHeroChoices)
             foreach (var hero in offer.heroChoices)
@@ -491,7 +641,16 @@ public sealed class UserGlobalInfo : MonoBehaviour
         foreach (var reward in offer.Rewards())
         {
             if (choice.HasValue && !reward.Equals(choice.Value)) continue;
-            if (reward.Hero)
+            if (reward.GoldenPickaxe)
+            {
+                // Snapshot already-earned stock at the old rate before writing the claim.
+                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var pending = GetMineStatus(now);
+                profile.mineGoldPending = pending.GoldPending;
+                profile.mineDiamondPending = pending.DiamondPending;
+                profile.mineLastCollectUtc = Math.Max(profile.mineLastCollectUtc, now);
+            }
+            else if (reward.Hero)
             {
                 EnsureOwnedIds(ShopProductKind.Troop).Add(reward.Hero.Id);
             }
@@ -624,6 +783,9 @@ public sealed class UserGlobalInfo : MonoBehaviour
     public const float MineGoldPerHour = 60f;
     /// <summary>矿洞每小时钻石产量。</summary>
     public const float MineDiamondPerHour = 12f;
+    public bool HasGoldenPickaxe => Data.claimedGiftPackIds?.Contains(ShopGiftPackCatalog.GoldenPickaxeClaimId) == true;
+    public float CurrentMineDiamondPerHour => MineDiamondPerHour +
+        (HasGoldenPickaxe ? ShopGiftPackCatalog.GoldenPickaxeDiamondBonus : 0);
     /// <summary>矿洞存储封顶时长：满仓后停止积累。</summary>
     public const float MineCapHours = 8f;
 
@@ -652,12 +814,14 @@ public sealed class UserGlobalInfo : MonoBehaviour
     /// 计算矿洞当前累积量：待收量 = min(封顶， 上次零头 + 距上次结算的产量)。
     /// 首次调用时会初始化结算时间戳（避免老存档突然获得一笔巨额离线收益）。
     /// </summary>
-    public MineStatus GetMineStatus()
+    public MineStatus GetMineStatus() => GetMineStatus(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+
+    private MineStatus GetMineStatus(long now)
     {
         var snapshot = Data;
-        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         double goldCapacity = MineGoldPerHour * MineCapHours;
-        double diamondCapacity = MineDiamondPerHour * MineCapHours;
+        double diamondRate = CurrentMineDiamondPerHour;
+        double diamondCapacity = diamondRate * MineCapHours;
         if (snapshot.mineLastCollectUtc <= 0)
         {
             snapshot.mineLastCollectUtc = now;
@@ -666,7 +830,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
         double elapsedHours = Math.Max(0, now - snapshot.mineLastCollectUtc) / 3600.0;
         return new MineStatus(
             Math.Min(goldCapacity, snapshot.mineGoldPending + elapsedHours * MineGoldPerHour),
-            Math.Min(diamondCapacity, snapshot.mineDiamondPending + elapsedHours * MineDiamondPerHour),
+            Math.Min(diamondCapacity, snapshot.mineDiamondPending + elapsedHours * diamondRate),
             goldCapacity,
             diamondCapacity);
     }
@@ -779,10 +943,13 @@ public sealed class UserGlobalInfo : MonoBehaviour
         EnsureDataExists();
 
         engineerId = NormalizeLoadoutId(engineerId);
+        if (engineerId.Length > 0 && !CanSelectEngineer(engineerId)) return false;
         raceId = NormalizeLoadoutId(raceId);
         if (!CanSelectRace(raceId)) return false;
         spellSlot1Id = NormalizeLoadoutId(spellSlot1Id);
         spellSlot2Id = NormalizeLoadoutId(spellSlot2Id);
+        if ((spellSlot1Id.Length > 0 && !CanSelectSpell(spellSlot1Id)) ||
+            (spellSlot2Id.Length > 0 && !CanSelectSpell(spellSlot2Id))) return false;
         raceMainBasePrefabKey = NormalizeLoadoutId(raceMainBasePrefabKey);
         if (!AreLoadoutIdsValid(
                 engineerId,
@@ -892,6 +1059,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
         candidate.crystalKeyCount = Mathf.Max(0, candidate.crystalKeyCount);
         candidate.rewardedVideoCompletedCount = Mathf.Max(0, candidate.rewardedVideoCompletedCount);
         data = candidate;
+        data.engineerWeaponIndex = EquippedEngineerWeaponIndex;
+        data.useEchoBell = false;
         GrantCatStartersIfNeeded();
         if (!CatRaceUnlocked) DailyRecruitment.UpdateCatAvailability(this, data.dailyRecruitment);
         Changed?.Invoke();
@@ -1009,6 +1178,26 @@ public sealed class UserGlobalInfo : MonoBehaviour
                     candidate.schemaVersion = 7;
                     break;
 
+                case 7:
+                    // Existing saves had unrestricted access to these exact weapons.
+                    // Do not use SelectableIndices here: later releases may add new weapons.
+                    candidate.ownedEngineerWeaponIndices ??= new List<int>();
+                    foreach (int index in new[] { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16 })
+                        if (!candidate.ownedEngineerWeaponIndices.Contains(index))
+                            candidate.ownedEngineerWeaponIndices.Add(index);
+                    candidate.schemaVersion = 8;
+                    break;
+
+
+                case 8:
+                    // These two were free through version 8; preserve access on upgrade.
+                    candidate.ownedEngineerWeaponIndices ??= new List<int>();
+                    foreach (int index in new[] { 2, 17 })
+                        if (!candidate.ownedEngineerWeaponIndices.Contains(index))
+                            candidate.ownedEngineerWeaponIndices.Add(index);
+                    candidate.schemaVersion = 9;
+                    break;
+
                 // 后续提升 CurrentSchemaVersion 时，必须在这里补充逐版本迁移分支。
                 default:
                     error = $"缺少从存档版本 {candidate.schemaVersion} 开始的迁移逻辑。";
@@ -1113,6 +1302,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
                 out error))
             return false;
 
+        RestoreAvailableEngineer(candidate);
+        RestoreAvailableSpells(candidate);
         error = null;
         return true;
     }
@@ -1144,6 +1335,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
         data.diamondCount = Mathf.Max(0, data.diamondCount);
         data.brassKeyCount = Mathf.Max(0, data.brassKeyCount);
         data.crystalKeyCount = Mathf.Max(0, data.crystalKeyCount);
+        data.crystalChestAdDay = Mathf.Max(0, data.crystalChestAdDay);
+        data.crystalChestAdsUsed = Mathf.Clamp(data.crystalChestAdsUsed, 0, CrystalChestAdDailyLimit);
         data.rewardedVideoCompletedCount = Mathf.Max(0, data.rewardedVideoCompletedCount);
         data.goldBarCount = Mathf.Max(0, data.goldBarCount);
         data.mineGoldPending = Math.Max(0, data.mineGoldPending);
@@ -1169,7 +1362,9 @@ public sealed class UserGlobalInfo : MonoBehaviour
         data.ownedTroopIds = data.ownedTroopIds ?? new List<string>();
         data.ownedEngineerIds = data.ownedEngineerIds ?? new List<string>();
         data.ownedSpellIds = data.ownedSpellIds ?? new List<string>();
+        RestoreAvailableEngineer(data);
         RemoveRetiredSpells(data);
+        RestoreAvailableSpells(data);
     }
 
     private static void RemoveRetiredSpells(UserGlobalInfoData save)
@@ -1194,8 +1389,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
         save.bookUnlockedIds?.RemoveAll(IsRetiredSpellCard);
     }
 
-    private static bool IsRetiredSpell(string id) =>
-        id == "ember_wheel" || id == "thunder_lance" || id == "crystal_axe";
+    internal static bool IsRetiredSpell(string id) =>
+        id == "ember_wheel" || id == "crystal_axe";
 
     private static void MigrateNightmareBookEntry(List<string> entries)
     {

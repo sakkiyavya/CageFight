@@ -13,10 +13,21 @@ MonoBehaviour:
   m_Name: Chicken race
   m_EditorClassIdentifier: 
   id: Chicken
-  displayName: Chicken
-  iconKey: Race AP_3
-  description: 
+  displayName: 鸡族
+  iconKey: Race Portrait Chicken
+  bannerTint: {r: 0.76, g: 0.42, b: 0.38, a: 1}
+  description: 见证倒冠之王！
+  unlockDiamondPrice: 1000
+  previewOnly: 1
   runtimeEffectPrefabKey: 
-  buildings: []
-  editorIcon: {fileID: 1855694440, guid: f2f18647da05cd74584402527f4f0cb2, type: 3}
+  buildings:
+  - buildingType: 3
+    prefabKey: Chicken Sentry tower1
+  - buildingType: 1
+    prefabKey: Chicken Barracks1
+  - buildingType: 2
+    prefabKey: Chicken Dark barracks1
+  - buildingType: 4
+    prefabKey: Chicken Base1
+  editorIcon: {fileID: 21300000, guid: 2cdf6097f8c746bbaa41a65eb8784cf1, type: 3}
   editorRuntimeEffectPrefab: {fileID: 0}

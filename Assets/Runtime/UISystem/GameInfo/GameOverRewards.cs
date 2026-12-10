@@ -34,11 +34,14 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
 
     private int _baseGold;          // 本次已发放的基础金条奖励。
     private int _baseDiamond;       // 本次已发放的基础钻石奖励。
+    internal int BrassKeyReward { get; private set; }
+    internal int CrystalKeyReward { get; private set; }
     private int _settlementVersion;
     private bool _doubled;
     private bool _showRewardPopup;
     private bool _adPending;
     private string _adRetryCaption;
+    private string _doubleAdPlacement;
     private bool _rewardGranted;    // 本次结算是否已发放基础奖励（幂等）。
     private TMP_Text _legacyDoubleCaption;
     private Vector3 originalScale;
@@ -48,9 +51,13 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
 
     internal long GoldReward => (long)_baseGold * (_doubled ? 2 : 1);
     internal long DiamondReward => (long)_baseDiamond * (_doubled ? 2 : 1);
+    internal string ChestKeyRewardLabel => BrassKeyReward > 0
+        ? (CrystalKeyReward > 0 ? "木箱钥匙 +1    水晶钥匙 +1" : "木箱钥匙 +1")
+        : (CrystalKeyReward > 0 ? "水晶钥匙 +1" : string.Empty);
     internal bool ShowDoubleOffer => !_doubled && (_baseGold > 0 || _baseDiamond > 0);
-    internal bool CanRequestDouble => ShowDoubleOffer && !_adPending;
-    internal string DoubleCaption => _adPending ? "广告加载中…" : _adRetryCaption ?? "看广告翻倍领取";
+    internal bool CanRequestDouble => ShowDoubleOffer && !_adPending && !string.IsNullOrEmpty(_doubleAdPlacement);
+    internal string DoubleCaption => string.IsNullOrEmpty(_doubleAdPlacement) ? "翻倍奖励 · 暂未开放"
+        : _adPending ? "广告加载中…" : _adRetryCaption ?? "看广告翻倍领取";
 
     public void BeginSettlement(bool showRewardPopup = true)
     {
@@ -59,9 +66,11 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         _doubled = false;
         _baseGold = 0;
         _baseDiamond = 0;
+        BrassKeyReward = CrystalKeyReward = 0;
         _adPending = false;
         _adRetryCaption = null;
         _rewardGranted = false;
+        _doubleAdPlacement = null;
         if (showRewardPopup && _legacyDoubleCaption == null)
             _legacyDoubleCaption = GetComponentInChildren<TMP_Text>(true);
         Refresh();
@@ -112,6 +121,7 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         }
 
         GrantVictoryReward();
+        if (_baseGold > 0 || _baseDiamond > 0) _doubleAdPlacement = ResolveDoubleAdPlacement();
 
         if (goldRoot != null) goldRoot.SetActive(_baseGold > 0);
         if (diamondRoot != null) diamondRoot.SetActive(_baseDiamond > 0);
@@ -173,13 +183,21 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
             StageProgression.RecordVictory(info, config.stageId, false);
         }
 
+        if (GameOverManager.Instance)
+        {
+            (BrassKeyReward, CrystalKeyReward) =
+                GameOverManager.Instance.SettleVictoryChestKeys(info, config, master, master ? !masterCleared : !normalCleared);
+        }
         ShopSecondaryDialogs.GrantCurrency(info, _baseGold, _baseDiamond, _showRewardPopup);
+        if (_showRewardPopup && (BrassKeyReward > 0 || CrystalKeyReward > 0))
+            ShopSecondaryDialogs.ItemReward(ChestKeyRewardLabel, null, icon =>
+                icon.url = CrystalKeyReward > 0 ? "ui://cgshop01chmkey" : "ui://cgshop01chkey");
     }
 
     /// <summary>旧版结算按钮的点按反馈和广告入口。</summary>
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left || pressing)
+        if (!CanRequestDouble || eventData.button != PointerEventData.InputButton.Left || pressing)
             return;
 
         // 点按反馈：缩放回弹 + UI Click 音效（与结算面板其它按钮一致）。
@@ -193,22 +211,21 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         TryDouble();
     }
 
+    private string ResolveDoubleAdPlacement()
+    {
+        string entryId = RewardedAdSettings.Current?.victoryAdUnitId;
+        if (string.IsNullOrWhiteSpace(entryId))
+            entryId = string.IsNullOrWhiteSpace(adUnitId)
+                ? (FairyGuiMenuServices.Instance?.Data ?? Resources.Load<FairyGuiMenuData>("FairyGUI/MenuData"))?.victoryRewardAdUnitId
+                : adUnitId;
+        return RewardedAdSettings.Resolve(entryId);
+    }
+
     internal void TryDouble()
     {
         if (!CanRequestDouble)
             return;
-
-        string entryId = RewardedAdSettings.Current?.victoryAdUnitId;
-        if (string.IsNullOrWhiteSpace(entryId))
-            entryId = string.IsNullOrWhiteSpace(adUnitId) ? FairyGuiMenuServices.Ensure().Data?.victoryRewardAdUnitId : adUnitId;
-        string placement = RewardedAdSettings.Resolve(entryId);
-        if (string.IsNullOrWhiteSpace(placement))
-        {
-            _adRetryCaption = "暂不可用";
-            RefreshDoubleOffer();
-            Debug.LogWarning("[GameOverRewards] 尚未配置胜利翻倍广告位。", this);
-            return;
-        }
+        string placement = _doubleAdPlacement;
 
         UserGlobalInfo info = UserGlobalInfo.Instance;
         if (info == null)
@@ -253,7 +270,7 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
     private void UpdateLegacyDoubleOffer()
     {
         if (_legacyDoubleCaption != null)
-            _legacyDoubleCaption.text = _adPending ? "加载中…" : _adRetryCaption ?? "看广告翻倍领取";
+            _legacyDoubleCaption.text = DoubleCaption;
         gameObject.SetActive(_showRewardPopup && ShowDoubleOffer);
     }
 }

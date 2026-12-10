@@ -49,13 +49,16 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
-    explainText: "\u57FA\u7840\u547D\u4E2D\u738720%\u3002\u6BCF\u6BB5\u653B\u51FB\u72EC\u7ACB\u67091/9\u6982\u7387\u9020\u6210\u4E09\u500D\u4F24\u5BB3\u5E76\u5077\u53D6\u751F\u547D\u503C\u3002\u2014\u2014\n\u770B\u4E0D\u89C1\u7684\u624B\u6252\u7A83\u4F60\u770B\u4E0D\u89C1\u7684\u4E1C\u897F\uFF01"
+    repelText: 0.1
+    quantityText: 2
+    scopeText: "1\xD72"
+    timeText: 12
+    weightText: 1.5
+    coinText: 35
+    normalDamage: 10
+    engineeringDamage: 10
+    buildingTrait: 0
+    explainText: "\u547D\u4E2D\u738720%\uFF1B\u6BCF\u6BB5\u67091/9\u6982\u7387\u6253\u51FA\u4E09\u500D\u4F24\u5BB3\u5E76\u5438\u8840\u3002\u2014\u2014\n\u770B\u4E0D\u89C1\u7684\u624B\u6252\u7A83\u4F60\u770B\u4E0D\u89C1\u7684\u4E1C\u897F\uFF01"
   - id: Scavenger
     cardKind: 0
     enemyPerformance: 
@@ -74,12 +77,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
+    repelText: 0
     quantityText: 2
-    scopeText: 2
-    timeText: 9
+    scopeText: "8\xD74"
+    timeText: 14
     weightText: 1
-    coinText: 30
+    coinText: 35
+    normalDamage: 15
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u6709\u6548\u7684\u8FDC\u7A0B\u6253\u51FB\u3002\u2014\u2014\n\u201C\u7B80-\u62C9\u57FA\u8328\u5FB7\u201D"
   - id: Miner rat
     cardKind: 0
@@ -99,12 +105,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
+    repelText: 0.4
     quantityText: 3
-    scopeText: 2
-    timeText: 9
+    scopeText: "1\xD72"
+    timeText: 14
     weightText: 1
     coinText: 30
+    normalDamage: 20
+    engineeringDamage: 20
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u4F1A\u4EA7\u751F1\u91D1\u5E01\u3002\u2014\u2014\n\u201C\u77FF\u6D1E\u7684\u82B1\u6735\uFF0C\u77FF\u6D1E\u7684\u660E\u5929\u3002\u201D"
   - id: Daidai
     cardKind: 0
@@ -124,12 +133,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
+    repelText: 0.5
+    quantityText: 2
+    scopeText: "2\xD72"
+    timeText: 10
+    weightText: 2
+    coinText: 40
+    normalDamage: 20
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u5730\u4E0B\u77FF\u6D1E\u6700\u5446\u7684\u62F3\u51FB\u624B\u3002\u2014\u2014\n\u5927\u8111\u6700\u5149\u6ED1\u4E4B\u9F20\u3002"
   - id: Miaosuan
     cardKind: 0
@@ -149,12 +161,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
+    repelText: 0.5
+    quantityText: 1
+    scopeText: "6\xD74"
+    timeText: 10
     weightText: 1
-    coinText: 30
+    coinText: 45
+    normalDamage: 15
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u4E3A10\u53D1\u6563\u5C04\u3002\u2014\u2014\n\u73E0\u7B97\u9009\u624B\uFF0C\u4ECE\u65E0\u771F\u8D26\uFF01"
   - id: Shenji
     cardKind: 0
@@ -175,11 +190,14 @@ MonoBehaviour:
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
     repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
+    quantityText: 1
+    scopeText: "3\xD72"
+    timeText: 15
+    weightText: 2
+    coinText: 40
+    normalDamage: 20
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u65F6\u83B7\u5F97\u4E00\u5C42\u201C\u987B\u81FE\u4E4B\u70EC\u201D\u2014\u2014\n\u771F\u771F\u5047\u5047\uFF0C\u5047\u5047\u771F\u771F\u3002"
   - id: Harm eyebrow
     cardKind: 0
@@ -199,12 +217,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
+    repelText: 0.5
     quantityText: 3
-    scopeText: 2
-    timeText: 9
+    scopeText: "2\xD71"
+    timeText: 14
     weightText: 1
-    coinText: 30
+    coinText: 40
+    normalDamage: 45
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u51FB\u8D25\u654C\u4EBA\u5373\u53EF\u83B7\u5F97100\u91D1\u5E01\u3002\u2014\u2014\n\u8FD9\u4E9B\u91D1\u5E01\u90FD\u662F\u4FFA\u6361\u5230\u7684\u3002"
   - id: Transparent
     cardKind: 0
@@ -224,13 +245,16 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1.5
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
+    repelText: 1
+    quantityText: 2
+    scopeText: "1\xD72"
+    timeText: 11
     weightText: 1
-    coinText: 30
-    explainText: "\u8131\u6218 1.5 \u79D2\u540E\u9690\u8EAB\u3002\u653B\u51FB\u65F6\u9501\u5B9A\u4E00\u540D\u654C\u4EBA\uFF0C\u8D77\u8DF3\u540E\u6700\u591A\u8FFD\u6251 2.8 \u683C\uFF0C\u843D\u68D2\u91CD\u51FB\u5E76\u51FB\u9000\u76EE\u6807\u3002\u2014\u2014\n.............."
+    coinText: 40
+    normalDamage: 100
+    engineeringDamage: 20
+    buildingTrait: 0
+    explainText: "\u8131\u6218\u540E\u9690\u8EAB\uFF0C\u653B\u51FB\u65F6\u6251\u5411\u654C\u4EBA\u5E76\u51FB\u9000\u3002\u2014\u2014\n.............."
   - id: Dice hand
     cardKind: 0
     enemyPerformance: 
@@ -249,12 +273,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
+    repelText: 0.3
+    quantityText: 2
+    scopeText: "8\xD76"
+    timeText: 14
+    weightText: 1.5
+    coinText: 40
+    normalDamage: 10
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u968F\u673A1-6\u500D\u4F24\u30021-2\u500D+\"\u9893\u5E9F\"(3s)\uFF1B5-6\u500D+\"\u72C2\u66B4\"3s\u2014\u2014\n\u518D\u6765\u4E00\u628A\uFF0C\u6700\u540E\u4E00\u628A\uFF01"
   - id: Board friend
     cardKind: 0
@@ -274,12 +301,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
+    repelText: 0.2
+    quantityText: 1
+    scopeText: "11\xD76"
+    timeText: 14
     weightText: 1
-    coinText: 30
+    coinText: 40
+    normalDamage: 20
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u968F\u673A\u9644\u52A0\"\u5BD2\u51B7\"\"\u9ECF\u9ECF\"\"\u9893\u5E9F\"4s\uFF0C\u8FDE\u4E2D\u4E00\u4E2A\u6548\u679C3\u6B21+100\u91D1\u5E01\u3002\u2014\u2014\n\u53D1\u724C\uFF01"
   - id: Miner head
     cardKind: 0
@@ -299,12 +329,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
+    repelText: 5
+    quantityText: 1
+    scopeText: "8\xD74"
+    timeText: 14
+    weightText: 5
+    coinText: 40
+    normalDamage: 10
+    engineeringDamage: 20
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u4E3A\u629B\u5C04\u4E00\u4E2A\u77FF\u5DE5\u9F20\u3002\u2014\u2014\n\u53BB\u4F60\u7684\uFF01\u5FEB\u53BB\u5E72\u6D3B\uFF01"
   - id: BOOM brothers
     cardKind: 0
@@ -324,12 +357,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
+    repelText: 3
+    quantityText: 1
+    scopeText: "8\xD74"
+    timeText: 11
     weightText: 1
-    coinText: 30
+    coinText: 40
+    normalDamage: 50
+    engineeringDamage: 60
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u4E5F\u4F1A\u7ED9\u81EA\u5DF1\u51FB\u98DE\u3002\u2014\u2014\n\u597D\u5403\u8981\u5206\u4EAB\u3002"
   - id: Mouse eyes
     cardKind: 0
@@ -349,12 +385,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
+    repelText: 0.1
+    quantityText: 1
+    scopeText: "10\xD76"
+    timeText: 14
     weightText: 1
-    coinText: 30
+    coinText: 45
+    normalDamage: 20
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u83B7\u5F97\u4E00\u5C42\u201C\u7CBE\u51C6\u201D\uFF0C\u7BAD\u77E2\u53EF\u7A7F\u900F\u4E00\u6B21\u3002\u2014\u2014\n\u6211\u770B\u5230\u4F60\u4E86\u3002"
   - id: Invincible
     cardKind: 0
@@ -374,12 +413,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
+    repelText: 4
+    quantityText: 1
+    scopeText: "3\xD72"
+    timeText: 14
+    weightText: 6
+    coinText: 55
+    normalDamage: 60
+    engineeringDamage: 20
+    buildingTrait: 0
     explainText: "\u53D7\u5230\u7684\u6240\u6709dbuff\u5168\u90E8\u8F6C\u5316\u4E3A\u6124\u60123s\u3002\u2014\u2014\n\u6CA1\u4EBA\u53EF\u4EE5\u538B\u529B\u6211\uFF01"
   - id: Hege monster
     cardKind: 0
@@ -399,12 +441,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
+    repelText: 3
+    quantityText: 1
+    scopeText: "3\xD72"
+    timeText: 14
+    weightText: 5
+    coinText: 55
+    normalDamage: 100
+    engineeringDamage: 40
+    buildingTrait: 0
     explainText: "\u88AB\u51FB\u4E2D\u7684\u8D28\u91CF\u4F4E\u4E8E3\u7684\u76EE\u680720%\u83B7\u5F97\u4E00\u5C42\u201C\u754F\u60E7\u201D\u2014\u2014\n\u5473-\u771F-\u62F3\uFF01"
   - id: Jierui
     cardKind: 0
@@ -424,12 +469,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
+    repelText: 0
+    quantityText: 2
+    scopeText: "1\xD71"
+    timeText: 12
+    weightText: 2
+    coinText: 50
+    normalDamage: 40
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u63D0\u5347\u6700\u5927\u751F\u547D\u503C\u3002\u79BB\u573A\u65F6\u53EC\u5524\u5976\u916A\uFF0C\u57FA\u4E8E\u81EA\u8EAB\u6700\u5927\u751F\u547D\u503C\u6CBB\u7597\u53CB\u65B9\u3002\u2014\u2014\n\uFF08\u6CA1\u6709\u8C10\u97F3\u82F1\u6587\u540D\uFF09"
   - id: Skunk
     cardKind: 0
@@ -449,12 +497,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
+    repelText: 0.2
+    quantityText: 1
+    scopeText: "10\xD74"
+    timeText: 16
+    weightText: 5
+    coinText: 55
+    normalDamage: 60
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u88AB\u653B\u51FB\u8986\u76D6\u7684\u654C\u4EBA\u83B7\u5F97\u4E00\u5C42\u201C\u521B\u4F24\u201D\uFF080.5s\uFF09\u3002\u2014\u2014\n\u841D\u535C\uFF0C\u53E3\u7F69\u3002\n"
   - id: B-39
     cardKind: 0
@@ -474,13 +525,17 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
-    explainText: "\u53D7\u5230\u51CF\u76CA\u65F6\uFF0C\u6709 50% \u6982\u7387\u5C06\u5176\u8F6C\u4E3A\u4E00\u5C42\u6301\u7EED 3 \u79D2\u7684\u62A4\u7532\uFF0C\u53EF\u53E0\u52A0\u3002\u2014\u2014\n\u79D1\u6280\u6539\u53D8\u751F\u6D3B\u3002"
+    repelText: 3
+    quantityText: 1
+    scopeText: "2\xD72"
+    timeText: 10
+    weightText: 4
+    coinText: 55
+    normalDamage: 200
+    engineeringDamage: 20
+    buildingTrait: 0
+    explainText: "\u53D7\u5230\u51CF\u76CA\u65F6\uFF0C\u6709 50% \u6982\u7387\u5C06\u5176\u8F6C\u4E3A\u4E00\u5C42\u6301\u7EED
+      3 \u79D2\u7684\u62A4\u7532\uFF0C\u53EF\u53E0\u52A0\u3002\u2014\u2014\n\u79D1\u6280\u6539\u53D8\u751F\u6D3B\u3002"
   - id: Boulder
     cardKind: 0
     enemyPerformance: 
@@ -499,12 +554,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
+    repelText: 5
+    quantityText: 1
+    scopeText: "3\xD72"
+    timeText: 15
+    weightText: 5
+    coinText: 50
+    normalDamage: 80
+    engineeringDamage: 150
+    buildingTrait: 0
     explainText: "\u7ED9\u547D\u4E2D\u7684\u8D28\u91CF\u5C0F\u4E8E4\u7684\u5355\u4F4D50%\u7838\u62415s\u3002\u2014\u2014\n\u591F\u52B2\u513F\u3002"
   - id: Loser cannon
     cardKind: 0
@@ -524,12 +582,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
+    repelText: 4
+    quantityText: 1
+    scopeText: "14\xD76"
+    timeText: 14
+    weightText: 5
+    coinText: 60
+    normalDamage: 30
+    engineeringDamage: 40
+    buildingTrait: 0
     explainText: "\u968F\u673A\u53D1\u5C04\u53EA\u670950%HP\u7684\u201C\u724C\u53CB\u201D\u201C\u9AB0\u624B\u201D\u201C\u4E09\u53EA\u624B\u201D\u3002\u2014\u2014\n\u8D25\u8005\u8BA4\u6CE8\uFF0C\u8D62\u5BB6\u53D1\u5C04\uFF01"
   - id: Fortress
     cardKind: 0
@@ -549,13 +610,16 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
-    explainText: "\u653B\u57CE\u5175\u79CD\u3002\u70AE\u5F39\u8D2F\u7A7F\u6CBF\u9014\u654C\u4EBA\u5E76\u9020\u6210\u4F24\u5BB3\uFF0C\u649E\u5230\u9996\u5EA7\u654C\u65B9\u5EFA\u7B51\u65F6\u7206\u70B8\uFF0C\u989D\u5916\u9020\u621050%\u70AE\u5F39\u4F24\u5BB3\u3002\u8F66\u4F53\u78B0\u649E\u9020\u6210\u5C11\u91CF\u4F24\u5BB3\u5E76\u51FB\u9000\u654C\u65B9\u5175\u79CD\uFF0C\u5185\u7F6Ecd\u51B7\u53740.4\u79D2\u3002\u2014\u2014\n\u9F20\u7528\u79D1\u6280\u3002"
+    repelText: 8
+    quantityText: 1
+    scopeText: "11\xD76"
+    timeText: 20
+    weightText: 9
+    coinText: 60
+    normalDamage: 40
+    engineeringDamage: 320
+    buildingTrait: 0
+    explainText: "\u70AE\u5F39\u7A7F\u5175\u3001\u649E\u5EFA\u7B51\u7206\u70B8\uFF1B\u8F66\u4F53\u4E5F\u80FD\u649E\u9000\u654C\u5175\u3002\u2014\u2014\n\u9F20\u7528\u79D1\u6280\u3002"
   - id: DabaDoctorC1
     cardKind: 0
     enemyPerformance: 
@@ -575,11 +639,14 @@ MonoBehaviour:
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
     repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
+    quantityText: 1
+    scopeText: "11\xD76"
+    timeText: 10
     weightText: 1
-    coinText: 30
+    coinText: 65
+    normalDamage: 40
+    engineeringDamage: 40
+    buildingTrait: 0
     explainText: "\u4F7F\u547D\u4E2D\u7684\u6240\u6709\u5355\u4F4D\u83B7\u5F97\u4E00\u5C42\u201C\u6676\u5316\u201D\uFF083s\uFF09\u3002\u2014\u2014\n\u5DF4\u5DF4\u535A\u58EBC\u7CFB\u5217\u4EA7\u54C11\u4EE3\u3002"
   - id: BabaDoctor Y-7
     cardKind: 0
@@ -600,11 +667,14 @@ MonoBehaviour:
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
     repelText: 5
-    quantityText: 1
-    scopeText: "\u6A2A 8 \u683C / \u7EB5 6 \u683C"
+    quantityText: "\u2014"
+    scopeText: "8\xD76"
     timeText: "\u2014"
-    weightText: "\u2014"
+    weightText: 15
     coinText: "\u2014"
+    normalDamage: 300
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u9F20\u6D1E\u6700\u7EC8\u9996\u9886\u3002\u53D7\u5230dbuff\u65F6\u8F6C\u4E3A\u4E00\u5C42\u201C\u575A\u6BC5\u201D\u3002\u2014\u2014\n\u5DF4\u5DF4\u535A\u58EBY\u7CFB\u5217\u6700\u65B0\u6700\u5927\u6700\u575A\u56FA\u7684\u4EA7\u54C1\uFF01"
   - id: Y-3
     cardKind: 0
@@ -624,12 +694,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: "5\u20137.5"
-    quantityText: 1
-    scopeText: "\u6A2A 6 \u683C / \u7EB5 4 \u683C"
+    repelText: 5
+    quantityText: "\u2014"
+    scopeText: "6\xD74"
     timeText: "\u2014"
-    weightText: "\u2014"
+    weightText: 9
     coinText: "\u2014"
+    normalDamage: 300
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u62E5\u6709\u4E00\u5B9A\u81EA\u6211\u4FEE\u590D\u80FD\u529B\u548C\u9632\u62A4\u80FD\u529B\u3002\u80FD\u5E94\u5BF9\u5404\u79CD\u573A\u666F\u3002\u2014\u2014\n\u5176\u5B9E\u8FD9\u4E2AY\u7CFB\u5217\u662F\u4E3A\u4E86\u5F00\u91C7\u6316\u6D1E..."
   - id: Crystallized giant beast
     cardKind: 0
@@ -649,12 +722,15 @@ MonoBehaviour:
     heroTroopId: horrible_monster
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
-    quantityText: 3
-    scopeText: 2
-    timeText: 9
-    weightText: 1
-    coinText: 30
+    repelText: 10
+    quantityText: "\u2014"
+    scopeText: "4\xD72"
+    timeText: "\u2014"
+    weightText: 10
+    coinText: "\u2014"
+    normalDamage: 220
+    engineeringDamage: 100
+    buildingTrait: 0
     explainText: "\u6BCF\u6B21\u5012\u4E0B\u90FD\u4F1A\u6263\u9664\u751F\u547D\u4E0A\u9650\u5E76\u590D\u6D3B\uFF0C\u76F4\u5230\u751F\u547D\u4E0A\u9650\u8017\u5C3D\u3002\u2014\u2014\n\u5C79\u7ACB\u4E0D\u5012\uFF01"
   - id: space_mouse
     cardKind: 0
@@ -674,12 +750,15 @@ MonoBehaviour:
     heroTroopId: space_mouse
     heroRule: {fileID: 11400000, guid: 1c4af7518e24d48e79e9301c49d71208, type: 2}
     heroPortrait: {fileID: 511004101, guid: bb2c0bf7de70ca54c8d8af37a964f06a, type: 3}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: "\u2014"
+    quantityText: "\u2014"
+    scopeText: "\u2014"
+    timeText: "\u2014"
+    weightText: "\u2014"
+    coinText: "\u2014"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5269\u4F59\u5C40\u5185\u6BCF\u79D2\u91D1\u5E01\u4EA7\u51FA\u589E\u52A0100\u3002\u2014\u2014\n\u79D1\u6280\u5E26\u52A8\u7ECF\u6D4E\u3002"
   - id: w73_angel_formula
     cardKind: 0
@@ -699,12 +778,15 @@ MonoBehaviour:
     heroTroopId: w73_angel_formula
     heroRule: {fileID: 11400000, guid: 8d2c893629f444c9be43f6659d8da2f0, type: 2}
     heroPortrait: {fileID: 511004102, guid: bb2c0bf7de70ca54c8d8af37a964f06a, type: 3}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: "\u2014"
+    quantityText: "\u2014"
+    scopeText: "\u2014"
+    timeText: "\u2014"
+    weightText: "\u2014"
+    coinText: "\u2014"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5269\u4F59\u5C40\u5185\u4EA7\u51FA\u5175\u79CD\u90FD\u4F1A\u83B7\u5F973\u5C42\u201C\u5984\u4E1A\u4E4B\u529B\u201D\u3002\u2014\u2014\n\u6765\u81EA\u5DF4\u5DF4\u535A\u58EB\u6DF1\u6E0A\u4E2D\u7684\u7ED3\u6676\u3002"
   - id: gulu
     cardKind: 0
@@ -724,12 +806,15 @@ MonoBehaviour:
     heroTroopId: gulu
     heroRule: {fileID: 11400000, guid: 42b1a5672e7e4683b70d56f4d6c739b4, type: 2}
     heroPortrait: {fileID: 511004103, guid: 5572f06974f76f14c8c5d311ff9876d9, type: 3}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: "\u2014"
+    quantityText: "\u2014"
+    scopeText: "\u2014"
+    timeText: "\u2014"
+    weightText: "\u2014"
+    coinText: "\u2014"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u6211\u65B9\u65B0\u751F\u4EA7\u7684\u6BCF\u4E2A\u5175\u79CD\u6C38\u4E45\u83B7\u5F97
       1 \u5C42\u300C\u72C2\u66B4\u300D\u548C 1 \u5C42\u300C\u5DE8\u5316\u300D\u3002"
   - id: nian_gao
@@ -750,12 +835,15 @@ MonoBehaviour:
     heroTroopId: nian_gao
     heroRule: {fileID: 11400000, guid: 545650ab363340adb965469033da48bf, type: 2}
     heroPortrait: {fileID: 511004104, guid: 5572f06974f76f14c8c5d311ff9876d9, type: 3}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: "\u2014"
+    quantityText: "\u2014"
+    scopeText: "\u2014"
+    timeText: "\u2014"
+    weightText: "\u2014"
+    coinText: "\u2014"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u672C\u5C40\u4F59\u4E0B\u65F6\u95F4\uFF0C\u6211\u65B9\u5DE5\u7A0B\u5E08\u6BCF\u6B21\u65BD\u6CD5\u90FD\u4F1A\u5728
       0.5 \u79D2\u540E\u518D\u91CA\u653E\u4E00\u6B21\uFF0C\u7B2C\u4E8C\u6B21\u65BD\u6CD5\u65E0\u9700\u989D\u5916\u6D88\u8017\u91D1\u5E01\u3002"
   - id: Cat apprentice
@@ -776,12 +864,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 1
+    repelText: 0.5
     quantityText: 2
-    scopeText: 2
-    timeText: 9
+    scopeText: "2\xD71"
+    timeText: 14
     weightText: 1
     coinText: 30
+    normalDamage: 25
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u53EA\u662F\u4E00\u4E2A\u666E\u901A\u7684\u5B66\u5F92\u5C0F\u732B\u3002\u2014\u2014\n\u597D\u597D\u4E0A\u5B66..."
   - id: Cat mom
     cardKind: 0
@@ -796,17 +887,20 @@ MonoBehaviour:
     roleSprite: {fileID: -1460891134, guid: 161da151378304c4fa9ca30d5971b347, type: 3}
     avatarSpriteKey: Cat Troop UI_6
     roleSpriteKey: Cat Mom_0
-    star: 1
+    star: 2
     prefabKey: Cat Mom
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 0
+    quantityText: 1
+    scopeText: "9\xD76"
+    timeText: 14
+    weightText: 3
+    coinText: 40
+    normalDamage: 26
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u547D\u4E2D\u76EE\u6807\u9644\u52A010%\u201C\u9893\u5E9F\u201D\uFF0C\u6301\u7EED3\u79D2\u3002\u653B\u51FB\u53EF\u6563\u5C04\u5E76\u7A7F\u900F\u2014\u2014\n\u6041\u8FD9\u90FD\u662F\u73A9\u624B\u673A\u73A9\u7684\uFF01\u4F60\u4E2A\u4F60\u4E2A\u4F60\u4E2A...."
   - id: Cat son
     cardKind: 0
@@ -826,12 +920,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 0.5
+    quantityText: 2
+    scopeText: "1\xD71"
+    timeText: 12
+    weightText: 1
+    coinText: 35
+    normalDamage: 34
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u670930%\u51E0\u7387\u843D\u7A7A\u3002\u6BCF\u6B21\u843D\u7A7A\u65F6\uFF0C\u81EA\u8EAB\u83B7\u5F97\u201C\u9893\u5E9F\u201D\u4E0E\u201C\u72C2\u66B4\u201D\uFF0C\u6301\u7EED4\u79D2\u3002\u2014\u2014\n\u4ECA\u5929\u4E0D\u662F\u5468\u4E09\u5BF9\u5427\u3002"
   - id: Cat Bonze
     cardKind: 0
@@ -851,12 +948,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 1
+    quantityText: 2
+    scopeText: "2\xD73"
+    timeText: 12
+    weightText: 2
+    coinText: 45
+    normalDamage: 26
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u83B7\u5F973\u5C42\u201C\u62A4\u7532\u201D5s\u3002\u88AB\u653B\u51FB\u65F6\u6D88\u80171\u5C42\u2014\u2014\n\u4ED9\u4EBA\u629A\u6211\u9876
       \u7ED3\u53D1\u53D7\u957F\u751F\u3002"
   - id: Cat soldier
@@ -877,12 +977,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 2
+    quantityText: 2
+    scopeText: "2\xD72"
+    timeText: 12
+    weightText: 2
+    coinText: 45
+    normalDamage: 30
+    engineeringDamage: 20
+    buildingTrait: 0
     explainText: "\u79FB\u52A8\u65F6\u6BCF\u79D2\u6062\u590D8%\u6700\u5927HP/s\u2014\u2014\n\u4E00\u53EA\u52AA\u529B\u7684\u5C0F\u732B"
   - id: Cat Mix
     cardKind: 0
@@ -902,12 +1005,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 1.5
+    quantityText: 1
+    scopeText: "2\xD72"
+    timeText: 12
+    weightText: 2
+    coinText: 40
+    normalDamage: 24
+    engineeringDamage: 20
+    buildingTrait: 0
     explainText: "\u9644\u8FD1\u82E5\u6709\u201D\u5B66\u5F92\u6DF7\u5B50\u201D\u79BB\u573A\uFF0C\u5219\u4F1A\u964D\u4F4E20%HP\u3002\u2014\u2014\n\u732B\u4E2D\u9EC4\u6BDB\u3002"
   - id: Iron Wall Guard
     cardKind: 0
@@ -927,12 +1033,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 2
+    quantityText: 1
+    scopeText: "2\xD72"
+    timeText: 12
+    weightText: 2.5
+    coinText: 45
+    normalDamage: 20
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u6BCF\u79D2\u83B7\u5F97\u201C\u575A\u6BC5\u201D4s2\u5C42\u2014\u2014\n\u6B63\u89C4\u519B\u3002"
   - id: General Cat
     cardKind: 0
@@ -952,12 +1061,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 5
+    quantityText: 1
+    scopeText: "3\xD72"
+    timeText: 12
+    weightText: 5
+    coinText: 40
+    normalDamage: 45
+    engineeringDamage: 30
+    buildingTrait: 0
     explainText: "\u6BCF\u6B21\u53D7\u5230\u4F24\u5BB3\uFF0C\u83B7\u5F97\u4E00\u5C42\u201C\u62A4\u7532\u201D3s\u2014\u2014\n\u5403\u996D\uFF0C\u7761\u89C9\uFF0C\u7BA1\u55B5\u5175"
   - id: Cat Dad
     cardKind: 0
@@ -977,12 +1089,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 3
+    quantityText: 1
+    scopeText: "2\xD72"
+    timeText: 14
+    weightText: 5
+    coinText: 40
+    normalDamage: 70
+    engineeringDamage: 30
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u670950%\u51E0\u7387\u672A\u547D\u4E2D\u3002\u6BCF\u6B21\u672A\u547D\u4E2D\u65F6\uFF0C\u83B7\u5F971\u5C42\u201C\u72C2\u66B4\u201D\uFF0C\u6301\u7EED4\u79D2\u3002\u2014\u2014\n\u7236\u7231\u5982\u62F3\u3002"
   - id: Cat addict
     cardKind: 0
@@ -1002,12 +1117,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 0
+    quantityText: 1
+    scopeText: "11\xD76"
+    timeText: 12
+    weightText: 1.5
+    coinText: 45
+    normalDamage: 0
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u653B\u51FB\u4F7F\u654C\u65B9\u83B7\u5F97\u201C\u6D53\u7F29\u201D4s\uFF1B\u81EA\u8EAB\u83B7\u5F971\u5C42\u201C\u72C2\u66B4\u201D4s\u5E76\u6CBB\u75977%\u6700\u5927HP\u3002\u2014\u2014\n\u563F\uFF0C\u6765\u70B9\u5417\uFF1F"
   - id: Championship
     cardKind: 0
@@ -1027,12 +1145,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 0.3
+    quantityText: 1
+    scopeText: "2\xD71"
+    timeText: 12
+    weightText: 4
+    coinText: 40
+    normalDamage: 26
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5F53\u654C\u65B9\u751F\u547D\u503C\u4F4E\u4E8E15%\u4E14\u8D28\u91CF\u4F4E\u4E8E4\u65F6\uFF0C\u8D4B\u4E88\u51762\u5C42\u201C\u5984\u4E1A\u4E4B\u529B\u201D\u5E76\u7ACB\u5373\u5904\u51B3\u2014\u2014\n\u4E00\u51FB\u6BD9\u547D\uFF01\u4E86\u5417\uFF1F"
   - id: Fat Cat
     cardKind: 0
@@ -1052,12 +1173,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 0
+    quantityText: 2
+    scopeText: "2\xD71"
+    timeText: 15
+    weightText: 5
+    coinText: 55
+    normalDamage: 45
+    engineeringDamage: 20
+    buildingTrait: 0
     explainText: "\u6BCF\u6B21\u653B\u51FB\u83B7\u5F97\u4E00\u5C42\u201C\u865A\u5047\u529B\u91CF\u201D4s\u2014\u2014\n\u662F\u98DF\u7269\u7684\u91CD\u91CF\u8FD8\u662F\u9B54\u6CD5\uFF1F"
   - id: Fork apprentice
     cardKind: 0
@@ -1077,13 +1201,16 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
-    explainText: "\u5E38\u9A7B1\u5C42\u300C\u865A\u9B47\u4E4B\u529B\u300D\uFF0C\u53D7\u5230\u7684\u521B\u4F24\u4F24\u5BB3\u51CF\u534A\u3002\u6BCF\u79D2\u81EA\u53E01\u5C42\u521B\u4F24\uFF08\u6700\u591A5\u5C42\uFF09\uFF0C\u653B\u51FB\u65F6\u6BCF\u5C42\u589E\u4F2435%\u3002\u2014\u2014\n\u4EE5\u6211\u70C8\u706B\u5316\u6B8B\u8EAF\uFF01"
+    repelText: 1
+    quantityText: 1
+    scopeText: "6\xD74"
+    timeText: 12
+    weightText: 1.5
+    coinText: 50
+    normalDamage: 45
+    engineeringDamage: 10
+    buildingTrait: 0
+    explainText: "\u5E38\u9A7B\u865A\u9B47\uFF0C\u521B\u4F24\u51CF\u534A\uFF1B\u81EA\u8EAB\u521B\u4F24\u8D8A\u591A\uFF0C\u653B\u51FB\u8D8A\u5F3A\u3002\u2014\u2014\n\u4EE5\u6211\u70C8\u706B\u5316\u6B8B\u8EAF\uFF01"
   - id: Water_breath_cat_38
     cardKind: 0
     enemyPerformance: 
@@ -1102,12 +1229,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 3
+    quantityText: 1
+    scopeText: "3\xD72"
+    timeText: 14
+    weightText: 3
+    coinText: 55
+    normalDamage: 50
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u547D\u4E2D\u654C\u4EBA\u65F6\uFF0C\u4F7F\u5176\u83B7\u5F971\u5C42\u201C\u5BD2\u51B7\u201D\uFF0C\u81EA\u8EAB\u83B7\u5F971\u5C42\u201C\u62A4\u7532\u201D\uFF0C\u6301\u7EED5\u79D2\u3002\u2014\u2014\n\u53CC\u5B50\u661F\uFF01"
   - id: Flame_cat_37
     cardKind: 0
@@ -1127,12 +1257,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 0.3
+    quantityText: 1
+    scopeText: "6\xD72"
+    timeText: 14
+    weightText: 2
+    coinText: 50
+    normalDamage: 15
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u547D\u4E2D\u654C\u4EBA\u4F7F\u5176\u83B7\u5F97\u4E00\u5C42\u201C\u521B\u4F24\u201D10s\u3002\u2014\u2014\n\u9B54\u6CD5\u5B66\u9662\u7684\u5929\u624D\u53CC\u5B50\u661F\uFF01"
   - id: Lightning Cat
     cardKind: 0
@@ -1152,12 +1285,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 0
+    quantityText: 1
+    scopeText: "7\xD74"
+    timeText: 12
+    weightText: 4
+    coinText: 55
+    normalDamage: 55
+    engineeringDamage: 30
+    buildingTrait: 0
     explainText: "\u540C\u65F6\u653B\u51FB2\u4E2A\u4E14\u9020\u6210\u201D\u9EBB\u75F9\u201C\u2014\u2014\n\u6212\u7F51\u763E\u4E13\u4E1A\u8001\u5E08\u3002"
   - id: Connect Master
     cardKind: 0
@@ -1177,12 +1313,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 0
+    quantityText: 2
+    scopeText: "10\xD76"
+    timeText: 16
+    weightText: 2
+    coinText: 55
+    normalDamage: 30
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u53EC\u5524\u9B54\u6CD5\u9635\u3002\u82E5\u573A\u4E0A6\u4E2A\u6CD5\u9635\u76F8\u4E92\u8FDE\u7ED3\uFF0C\u6E05\u9664\u6CD5\u9635\uFF0C\u9020\u6210200%\u4F24\u5BB3\u3002\u2014\u2014\n\u4EBA\u591A\u529B\u91CF\u5927\u3002"
   - id: Hungry
     cardKind: 0
@@ -1202,13 +1341,16 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
-    explainText: "\u9965\u8F98\u4E3A\u9644\u8FD1\u5176\u4ED6\u53CB\u519B\u7EF4\u63013\u5C42\u5984\u4E1A\u4E4B\u529B\u3002\u540C\u4E00\u76EE\u6807\u540C\u65F6\u53EA\u63A5\u53D7\u4E00\u9053\u9965\u8F98\u5149\u73AF\u3002\u9644\u8FD1\u975E\u9965\u8F98\u5355\u4F4D\u79BB\u573A\u65F6\uFF0C\u9965\u8F98\u83B7\u5F971%\u6700\u5927\u751F\u547D\u548C\u653B\u51FB\u529B\u3002\u2014\u2014\n\u5176\u5B9E\u4ED6\u96B6\u5C5E\u4E8E\u9ED1\u6697\u5927\u6CD5\u5E08\u3002"
+    repelText: 1
+    quantityText: 1
+    scopeText: "4\xD72"
+    timeText: 14
+    weightText: 5
+    coinText: 60
+    normalDamage: 40
+    engineeringDamage: 10
+    buildingTrait: 0
+    explainText: "\u7ED9\u9644\u8FD1\u53CB\u519B\u53E0\u5984\u4E1A\uFF1B\u9644\u8FD1\u5355\u4F4D\u79BB\u573A\uFF0C\u81EA\u8EAB\u751F\u547D\u4E0E\u653B\u51FB\u6210\u957F\u3002\u2014\u2014\n\u5176\u5B9E\u4ED6\u96B6\u5C5E\u4E8E\u9ED1\u6697\u5927\u6CD5\u5E08\u3002"
   - id: Dark cat
     cardKind: 0
     enemyPerformance: 
@@ -1227,13 +1369,16 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
-    explainText: "\u81EA\u5E264\u5C42\u5E38\u9A7B\u300C\u865A\u9B47\u4E4B\u529B\u300D\u3002\u6BCF\u6B21\u6700\u591A\u653B\u51FB3\u4E2A\u76EE\u6807\uFF0C\u6309\u9020\u6210\u7684\u603B\u4F24\u5BB3\u5438\u8840\u3002\u51FB\u6740+1\u201C\u5984\u4E1A\u4E4B\u529B\u201D\u3002\r\u2014\u2014\n\u95F4\u63A5\u5438\u8840\u548C\u76F4\u63A5\u5438\u8840\u6709\u4EC0\u4E48\u533A\u522B\u5462\uFF1F"
+    repelText: 0
+    quantityText: 1
+    scopeText: "6\xD74"
+    timeText: 14
+    weightText: 3
+    coinText: 55
+    normalDamage: 45
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u5E38\u9A7B4\u5C42\u865A\u9B47\uFF1B\u7FA4\u653B\u5438\u8840\uFF0C\u51FB\u6740\u53E0\u5984\u4E1A\u3002\u2014\u2014\n\u95F4\u63A5\u5438\u8840\u548C\u76F4\u63A5\u5438\u8840\u6709\u4EC0\u4E48\u533A\u522B\u5462\uFF1F"
   - id: Great Master mirror
     cardKind: 0
     enemyPerformance: 
@@ -1252,12 +1397,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 0
+    quantityText: 1
+    scopeText: "8\xD76"
+    timeText: 18
+    weightText: 3
+    coinText: 60
+    normalDamage: 50
+    engineeringDamage: 10
+    buildingTrait: 0
     explainText: "\u53EC\u5524\u201C\u5965\u672F\u661F\u4E91\u201D\u2014\u2014\n\u6211\u5DF2\u53C2\u900F\u9B54\u6CD5\uFF01"
   - id: Ruifa
     cardKind: 0
@@ -1277,12 +1425,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 1
+    quantityText: 1
+    scopeText: "13\xD76"
+    timeText: 15
+    weightText: 3.5
+    coinText: 65
+    normalDamage: 0
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u53EC\u55241\u8840\u5206\u8EAB\u534F\u540C\u8FDB\u653B\uFF0C\u6BCF\u6B21\u6D88\u80171%HP\u3002\u2014\u2014\n..."
   - id: Thunderstorm cat
     cardKind: 0
@@ -1302,13 +1453,16 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
-    explainText: "\u8FDB\u5165\u96F7\u9706\u72B6\u6001\uFF1A+200%\u6700\u5927HP\u62A4\u76FE\uFF0C\u53D7\u51FB\u53CD\u4F24\u5BF9\u654C\u65B9+\u201C\u9EBB\u75F9\u201D\u3002\u76FE\u7834\u81EA\u8EAB\u201C\u9EBB\u75F9\u201D(3s)\u3002\u2014\u2014\n\u8EAB\u9AD8\u4E0D\u7B49\u4E8E\u5F3A\u5EA6\u3002"
+    repelText: 3
+    quantityText: 1
+    scopeText: "2\xD72"
+    timeText: 18
+    weightText: 3
+    coinText: 70
+    normalDamage: 0
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u96F7\u9706\u62A4\u76FE\u53D7\u51FB\u53CD\u4F24\u5E76\u9EBB\u75F9\u654C\u4EBA\uFF1B\u76FE\u7834\u65F6\u81EA\u8EAB\u9EBB\u75F9\u3002\u2014\u2014\n\u8EAB\u9AD8\u4E0D\u7B49\u4E8E\u5F3A\u5EA6\u3002"
   - id: Messenger of order
     cardKind: 0
     enemyPerformance: 
@@ -1327,18 +1481,22 @@ MonoBehaviour:
     heroTroopId: messenger_of_order
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
-    explainText: "\u968F\u673A\u5728\u76EE\u6807\u811A\u4E0B\u5E03\u7F6E\u4E00\u4E2A\u60E9\u7F5A\u6CD5\u9635\uFF0C\u6700\u591A\u4E00\u6B212\u4E2A\u3002\u9759\u6B62\u60E9\u7F5A\u9635\u5BF9\u5728\u9635\u5185\u505C\u7559\u4E0D\u52A8\u7684\u654C\u4EBA\u9020\u6210\u4F24\u5BB3\u5E76\u65BD\u52A0\u4E24\u5C42\u5BD2\u51B7\uFF0C\u540C\u4E00\u6B21\u505C\u7559\u53EA\u89E6\u53D1\u4E00\u6B21\uFF1B\u79FB\u52A8\u60E9\u7F5A\u9635\u9EBB\u75F9\u79FB\u52A8\u7684\u654C\u4EBA\u3002\u2014\u2014\n\u738B\u56FD\u6D3E\u6CD5\u5E08\u6267\u884C\u4F7F\u3002"
+    repelText: 1
+    quantityText: "\u2014"
+    scopeText: "14\xD76"
+    timeText: "\u2014"
+    weightText: 8
+    coinText: "\u2014"
+    normalDamage: 70
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u6700\u591A\u5E03\u4E24\u9635\uFF1A\u654C\u4EBA\u9759\u6B62\u53D7\u4F24\u5E76\u53E0\u5BD2\u51B7\uFF0C\u79FB\u52A8\u53D7\u9EBB\u75F9\u3002\u2014\u2014\n\u738B\u56FD\u6D3E\u6CD5\u5E08\u6267\u884C\u4F7F\u3002"
   - id: spell.brick_slam
     cardKind: 2
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u51b7\u5374 2 \u79d2\n\u6d88\u8017 20 \u91d1\u5e01\n\u98de\u884c 0.36 \u79d2"
+    detailText: "\u51B7\u5374 2 \u79D2\n\u6D88\u8017 20 \u91D1\u5E01\n\u98DE\u884C
+      0.36 \u79D2\n\u5DE5\u7A0B\u4F24\u5BB3\uFF1A\u56FA\u5B9A 13"
     statusPreview: {fileID: 0}
     displayName: "\u4E00\u677F\u7816"
     categoryId: magic
@@ -1358,6 +1516,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u677F\u7816\u843D\u5730\u788E\u88C2\uFF0C\u4E2D\u5FC3\u9020\u6210
       18 \u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\uFF0C\u5468\u56F4\u9020\u6210
       9 \u70B9\uFF0C\u5E76\u8F7B\u5FAE\u51FB\u9000\u8F7B\u578B\u654C\u4EBA\u3002"
@@ -1386,6 +1547,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u6CBF\u629B\u7269\u7EBF\u63B7\u51FA\u77FF\u77F3\uFF0C\u843D\u5730\u65F6\u7206\u70B8\uFF0C\u5BF9\u5468\u56F4\u654C\u4EBA\u9020\u6210\u4F24\u5BB3\u4E0E\u51FB\u9000\u3002"
   - id: status.TraumaDebuff
     cardKind: 1
@@ -1411,6 +1575,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5404\u5C42\u72EC\u7ACB\u5230\u671F\uFF0C\u4F24\u5BB3\u548C\u6301\u7EED\u65F6\u95F4\u7531\u65BD\u52A0\u8005\u51B3\u5B9A\u3002"
   - id: status.CourageBuff
     cardKind: 1
@@ -1437,13 +1604,17 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u591A\u5C42\u51CF\u514D\u76F8\u52A0\uFF0C\u6700\u9AD8\u53EF\u8FBE
       100%\u3002"
   - id: spell.hundred_years_ice
     cardKind: 2
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u51b7\u5374 20 \u79d2\n\u6d88\u8017 300 \u91d1\u5e01\n\u6301\u7eed 7 \u79d2"
+    detailText: "\u51B7\u5374 20 \u79D2\n\u6D88\u8017 300 \u91D1\u5E01\n\u6301\u7EED
+      7 \u79D2"
     statusPreview: {fileID: 0}
     displayName: "\u5343\u5E74\u8001\u51B0"
     categoryId: magic
@@ -1463,7 +1634,13 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u51b0\u533a\u6301\u7eed 7 \u79d2\u3002\u5185\u5708\u692d\u5706\u6a2a\u3001\u7eb5\u534a\u5f84\u7ea6 4.5 \u00d7 1.4 \u683c\uff0c\u6bcf 0.5 \u79d2\u53e0 1 \u5c42\u5bd2\u51b7\uff1b\u6de1\u96fe\u5916\u5708\u6a2a\u3001\u7eb5\u534a\u5f84\u7ea6 9 \u00d7 2.79 \u683c\uff0c\u6bcf\u79d2\u53e0 1 \u5c42\u3002\u4e24\u5708\u4e0d\u4f1a\u91cd\u590d\u53e0\u52a0\uff0c\u6bcf\u5c42\u72ec\u7acb\u6301\u7eed 9 \u79d2\uff0c\u6ee1 10 \u5c42\u51bb\u7ed3\u3002"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u51B0\u533A\u6301\u7EED 7 \u79D2\u3002\u5185\u5708\u692D\u5706\u6A2A\u3001\u7EB5\u534A\u5F84\u7EA6
+      4.5 \xD7 1.4 \u683C\uFF0C\u6BCF 0.5 \u79D2\u53E0 1 \u5C42\u5BD2\u51B7\uFF1B\u6DE1\u96FE\u5916\u5708\u6A2A\u3001\u7EB5\u534A\u5F84\u7EA6
+      9 \xD7 2.79 \u683C\uFF0C\u6BCF\u79D2\u53E0 1 \u5C42\u3002\u4E24\u5708\u4E0D\u4F1A\u91CD\u590D\u53E0\u52A0\uFF0C\u6BCF\u5C42\u72EC\u7ACB\u6301\u7EED
+      9 \u79D2\uFF0C\u6EE1 10 \u5C42\u51BB\u7ED3\u3002"
   - id: spell.Broom cat magic
     cardKind: 2
     enemyPerformance: 
@@ -1489,6 +1666,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u4ECE\u626B\u5E1A\u732B\u811A\u4E0B\u5411\u5DE6\u6216\u5411\u53F3\u5C55\u5F00\u987A\u98CE\u75BE\u884C\u9635\uFF0C\u811A\u4E0B\u4F4D\u4E8E\u8D77\u59CB\u8FB9\u7684\u4E2D\u70B9\u3002\u6A2A\u5411\u62D6\u5F97\u8D8A\u8FDC\uFF0C\u6CD5\u9635\u8D8A\u957F\u3001\u8D8A\u7A84\uFF0C\u9762\u79EF\u59CB\u7EC8\u4E3A
       15 \u5E73\u65B9\u683C\u3002\u53CB\u65B9\u5355\u4F4D\u5728\u9635\u5185\u83B7\u5F97\u4E00\u5C42\u72C2\u66B4\uFF0C\u79BB\u9635\u5373\u5931\u53BB\u8BE5\u5C42\u3002\u6CD5\u9635\u6301\u7EED
       9 \u79D2\u3002"
@@ -1517,12 +1697,16 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u6BCF\u4E00\u5C42\u63D0\u4F9B\u4E00\u6B21\u683C\u6321\u673A\u4F1A\u3002"
   - id: spell.meteor_fall
     cardKind: 2
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u51b7\u5374 20 \u79d2\n\u6d88\u8017 250 \u91d1\u5e01\n\u98de\u884c 0.82 \u79d2"
+    detailText: "\u51B7\u5374 20 \u79D2\n\u6D88\u8017 250 \u91D1\u5E01\n\u98DE\u884C
+      0.82 \u79D2\n\u5DE5\u7A0B\u4F24\u5BB3\uFF1A\u56FA\u5B9A 100"
     statusPreview: {fileID: 0}
     displayName: "\u5929\u9668"
     categoryId: magic
@@ -1542,6 +1726,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u9668\u77F3\u4ECE\u5DE6\u4E0A\u65B9\u659C\u7838\u843D\u70B9\uFF0C\u706B\u6D6A\u8D34\u5730\u6269\u6563\u3002\u4E2D\u5FC3\u654C\u4EBA\u53D7\u5230\u9AD8\u989D\u9B54\u6CD5\u4F24\u5BB3\uFF0C\u5916\u56F4\u654C\u4EBA\u53D7\u4F24\uFF0C\u8F7B\u578B\u654C\u4EBA\u88AB\u5411\u5916\u9707\u98DE\u3002"
   - id: spell.last_minecart
     cardKind: 2
@@ -1568,6 +1755,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u77FF\u8F66\u6CBF\u94FA\u597D\u7684\u8F68\u9053\u51B2\u5411\u843D\u70B9\uFF0C\u649E\u4F24\u6CBF\u9014\u654C\u4EBA\u5E76\u94F2\u8D77\u6700\u591A\u56DB\u540D\u8F7B\u578B\u654C\u4EBA\u3002\u6025\u505C\u540E\u629B\u51FA\u7D2B\u6C34\u6676\u548C\u4E58\u5458\uFF0C\u5BF9\u524D\u65B9\u6247\u5F62\u533A\u57DF\u9020\u6210\u9B54\u6CD5\u4F24\u5BB3\u3002"
   - id: spell.magic_energy_sing
     cardKind: 2
@@ -1594,6 +1784,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u8B66\u62A5\u54CD\u8D77\u540E\uFF0C\u77FF\u77F3\u8FDE\u7EED\u5760\u843D\u5E76\u5728\u843D\u5730\u65F6\u70B9\u4EAE\u7206\u70B8\u8303\u56F4\u3002\u8BFB\u6761\u7ED3\u675F\u518D\u54CD\u8B66\u62A5\uFF0C\u968F\u540E\u5F15\u7206\uFF0C\u5BF9\u5C0F\u8303\u56F4\u5185\u654C\u4EBA\u9020\u6210
       180 \u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\u548C\u51FB\u9000\u3002"
   - id: status.FalseLifeBuff
@@ -1620,6 +1813,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u89E6\u53D1\u65F6\u7684\u5C42\u6570\u51B3\u5B9A\u751F\u547D\u6D41\u5931\u9636\u6BB5\u7684\u65F6\u957F\u3002"
   - id: status.ColdDebuff
     cardKind: 1
@@ -1645,6 +1841,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5C42\u6570\u4F4E\u4E8E\u51BB\u7ED3\u95E8\u69DB\u540E\u89E3\u9664\u51BB\u7ED3\u3002"
   - id: status.GiantBuff
     cardKind: 1
@@ -1670,12 +1869,16 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u589E\u52A0\u7684\u751F\u547D\u4F1A\u968F\u5BF9\u5E94\u7684\u5DE8\u5316\u5C42\u4E00\u540C\u6D88\u9000\u3002"
   - id: spell.huge_cheese_magic
     cardKind: 2
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u51b7\u5374 12 \u79d2\n\u6d88\u8017 200 \u91d1\u5e01\n\u6700\u591a\u50a8\u5b58 3 \u6b21"
+    detailText: "\u51B7\u5374 12 \u79D2\n\u6D88\u8017 200 \u91D1\u5E01\n\u6700\u591A\u50A8\u5B58
+      3 \u6B21"
     statusPreview: {fileID: 0}
     displayName: "\u5DE8\u5316\u5976\u916A"
     categoryId: magic
@@ -1695,7 +1898,13 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u6218\u6597\u5f00\u573a\u62e5\u6709 3 \u6b21\u50a8\u5b58\u3002\u6bcf\u6b21\u65bd\u6cd5\u6d88\u8017 1 \u6b21\u548c 200 \u57fa\u7840\u91d1\u5e01\uff0c\u7f3a\u5c11\u7684\u6b21\u6570\u6bcf 12 \u79d2\u4f9d\u6b21\u8865\u56de 1 \u6b21\u3002\u7ed9\u843d\u70b9\u9644\u8fd1\u7684\u53cb\u5175\u65bd\u52a0 1 \u5c42\u5de8\u5316\uff0c\u6301\u7eed 10 \u79d2\uff0c\u63d0\u9ad8\u6700\u5927\u751f\u547d\u548c\u6297\u51fb\u9000\u3002"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u6218\u6597\u5F00\u573A\u62E5\u6709 3 \u6B21\u50A8\u5B58\u3002\u6BCF\u6B21\u65BD\u6CD5\u6D88\u8017
+      1 \u6B21\u548C 200 \u57FA\u7840\u91D1\u5E01\uFF0C\u7F3A\u5C11\u7684\u6B21\u6570\u6BCF
+      12 \u79D2\u4F9D\u6B21\u8865\u56DE 1 \u6B21\u3002\u7ED9\u843D\u70B9\u9644\u8FD1\u7684\u53CB\u5175\u65BD\u52A0
+      1 \u5C42\u5DE8\u5316\uFF0C\u6301\u7EED 10 \u79D2\uFF0C\u63D0\u9AD8\u6700\u5927\u751F\u547D\u548C\u6297\u51FB\u9000\u3002"
   - id: status.AngerBuff
     cardKind: 1
     enemyPerformance: 
@@ -1720,6 +1929,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u6124\u6012\u7531\u8F6E\u5ED3\u5411\u5185\u67D3\u7EA2\u5E76\u663E\u51FA\u8840\u4E1D\u88C2\u7EB9\u3002\u5C42\u6570\u8D8A\u9AD8\uFF0C\u989C\u8272\u8D8A\u6DF1\u3002\u66B4\u51FB\u9020\u6210\u53CC\u500D\u4F24\u5BB3\uFF0C\u989D\u5916\u53D7\u4F24\u98CE\u9669\u4E5F\u968F\u5C42\u6570\u589E\u52A0\u3002"
   - id: status.ArmorBuff
     cardKind: 1
@@ -1746,6 +1958,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u591A\u5C42\u62A4\u7532\u76F8\u52A0\uFF0C\u5728\u6BD4\u4F8B\u4FEE\u6B63\u4E4B\u540E\u7ED3\u7B97\u3002"
   - id: spell.shield_spell
     cardKind: 2
@@ -1772,12 +1987,16 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u62D6\u5230\u4E00\u540D\u53CB\u519B\u6216\u5DE5\u7A0B\u5E08\u8EAB\u4E0A\uFF0C\u4F7F\u5176\u65E0\u654C10\u79D2\u3002\u6301\u7EED\u671F\u95F4\u53EF\u62B5\u6321\u4EFB\u610F\u6B21\u6570\u7684\u653B\u51FB\u3002"
   - id: spell.crowbar
     cardKind: 2
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u51b7\u5374 5 \u79d2\n\u6d88\u8017 100 \u91d1\u5e01\n\u57fa\u7840\u9b54\u6cd5\u4f24\u5bb3 50"
+    detailText: "\u51B7\u5374 5 \u79D2\n\u6D88\u8017 100 \u91D1\u5E01\n\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3
+      50"
     statusPreview: {fileID: 0}
     displayName: "\u64AC\u68CD"
     categoryId: magic
@@ -1797,7 +2016,11 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u65cb\u8f6c\u63b7\u51fa\u64ac\u68cd\uff0c\u547d\u4e2d\u654c\u4eba\u9020\u6210 50 \u70b9\u57fa\u7840\u9b54\u6cd5\u4f24\u5bb3\u5e76\u51fb\u9000\u3002"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u65CB\u8F6C\u63B7\u51FA\u64AC\u68CD\uFF0C\u547D\u4E2D\u654C\u4EBA\u9020\u6210
+      50 \u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\u5E76\u51FB\u9000\u3002"
   - id: status.AttackHealBuff
     cardKind: 1
     enemyPerformance: 
@@ -1823,6 +2046,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5355\u5C42\u6301\u7EED 10 \u79D2\uFF0C\u53EF\u53E0\u52A0\u3002"
   - id: spell.Omniscient magic
     cardKind: 2
@@ -1849,6 +2075,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5168\u77E5\u8005\u4E13\u5C5E\u3002\u6CD5\u9635\u81EA\u5185\u5411\u5916\u523B\u753B\u5E76\u8F6C\u52A8\uFF0C2.5
       \u79D2\u663E\u5F62\uFF0C\u5171\u6301\u7EED 9 \u79D2\u3002\u8303\u56F4\u5185\u53CC\u65B9\u5175\u79CD\u5316\u4E3A\u9ED1\u7EA2\u3001\u773C\u6CDB\u7089\u706B\uFF0C\u5E76\u6BCF\u79D2\u83B7\u5F97\u4E00\u5C42\u6301\u7EED
       3 \u79D2\u7684\u6124\u6012\u3002"
@@ -1856,7 +2085,8 @@ MonoBehaviour:
     cardKind: 2
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u51b7\u5374 24 \u79d2\n\u6d88\u8017 200 \u91d1\u5e01\n\u6301\u7eed 3 \u79d2"
+    detailText: "\u51B7\u5374 24 \u79D2\n\u6D88\u8017 200 \u91D1\u5E01\n\u6301\u7EED
+      3 \u79D2"
     statusPreview: {fileID: 0}
     displayName: "\u6CBB\u7597\u4E4B\u73AF"
     categoryId: magic
@@ -1876,7 +2106,12 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u6cbb\u7597\u5708\u7684\u6a2a\u5411\u534a\u5f84\u4e3a 6.12 \u683c\uff0c\u8986\u76d6\u5bbd\u6df1\u5747\u4e3a\u539f\u6765\u7684 1.7 \u500d\u3002\u5708\u5185\u53d7\u4f24\u53cb\u519b\u6bcf\u79d2\u6062\u590d 20 \u70b9\u751f\u547d\uff0c\u6301\u7eed 3 \u79d2\uff0c\u79bb\u5f00\u540e\u505c\u6b62\u6cbb\u7597\u3002"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u6CBB\u7597\u5708\u7684\u6A2A\u5411\u534A\u5F84\u4E3A 6.12 \u683C\uFF0C\u8986\u76D6\u5BBD\u6DF1\u5747\u4E3A\u539F\u6765\u7684
+      1.7 \u500D\u3002\u5708\u5185\u53D7\u4F24\u53CB\u519B\u6BCF\u79D2\u6062\u590D
+      20 \u70B9\u751F\u547D\uFF0C\u6301\u7EED 3 \u79D2\uFF0C\u79BB\u5F00\u540E\u505C\u6B62\u6CBB\u7597\u3002"
   - id: status.ConcentratedBuff
     cardKind: 1
     enemyPerformance: 
@@ -1902,14 +2137,19 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u591A\u5C42\u52A0\u6210\u76F8\u52A0\uFF0C\u9632\u5FA1\u9B54\u6CD5\u7B49\u7EA7\u5F71\u54CD\u5F3A\u5EA6\u3002"
   - id: spell.fireball
     cardKind: 2
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u51b7\u5374 48 \u79d2\n\u6d88\u8017 800 \u91d1\u5e01\n\u9884\u8b66 8 \u79d2\n\u4e2d\u5fc3 1200\uff0f\u8fb9\u7f18 600"
+    detailText: "\u51B7\u5374 48 \u79D2\n\u6D88\u8017 800 \u91D1\u5E01\n\u9884\u8B66
+      8 \u79D2\n\u4E2D\u5FC3 1200\uFF0F\u8FB9\u7F18 600\n\u5DE5\u7A0B\u4F24\u5BB3\uFF1A\u56FA\u5B9A
+      600"
     statusPreview: {fileID: 0}
-    displayName: 陨石术
+    displayName: "\u9668\u77F3\u672F"
     categoryId: magic
     raceId: 
     avatarSprite: {fileID: 21300000, guid: 873aee2cdb12467e90f4503b9775ef12, type: 3}
@@ -1927,7 +2167,11 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: 拖拽瞄准大范围落点。地面法阵与空中引力环依次点亮。8 秒预警结束后陨石沿牵引线坠落，命中范围内敌我双方的兵种、建筑与工程师，施法者也会受伤。基础伤害从中心向外衰减，并受法术总等级影响。
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u62D6\u62FD\u7784\u51C6\u5927\u8303\u56F4\u843D\u70B9\u3002\u5730\u9762\u6CD5\u9635\u4E0E\u7A7A\u4E2D\u5F15\u529B\u73AF\u4F9D\u6B21\u70B9\u4EAE\u30028
+      \u79D2\u9884\u8B66\u7ED3\u675F\u540E\u9668\u77F3\u6CBF\u7275\u5F15\u7EBF\u5760\u843D\uFF0C\u547D\u4E2D\u8303\u56F4\u5185\u654C\u6211\u53CC\u65B9\u7684\u5175\u79CD\u3001\u5EFA\u7B51\u4E0E\u5DE5\u7A0B\u5E08\uFF0C\u65BD\u6CD5\u8005\u4E5F\u4F1A\u53D7\u4F24\u3002\u57FA\u7840\u4F24\u5BB3\u4ECE\u4E2D\u5FC3\u5411\u5916\u8870\u51CF\uFF0C\u5E76\u53D7\u6CD5\u672F\u603B\u7B49\u7EA7\u5F71\u54CD\u3002"
   - id: status.RageBuff
     cardKind: 1
     enemyPerformance: 
@@ -1953,6 +2197,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u6BCF\u5C42\u5355\u72EC\u8BA1\u65F6\uFF0C\u653B\u51FB\u9B54\u6CD5\u7B49\u7EA7\u4F1A\u63D0\u9AD8\u52A0\u6210\u3002"
   - id: status.FearDebuff
     cardKind: 1
@@ -1978,6 +2225,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5C42\u6570\u72EC\u7ACB\u8BA1\u65F6\uFF0C\u6700\u540E\u4E00\u5C42\u7ED3\u675F\u540E\u6062\u590D\u884C\u52A8\u3002"
   - id: status.BlindDebuff
     cardKind: 1
@@ -2003,6 +2253,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u524D\u516B\u5C42\u9010\u5C42\u9012\u51CF\uFF0C\u5408\u8BA1\u6700\u9AD8
       36% \u672A\u547D\u4E2D\u7387\u3002"
   - id: status.PreciseBuff
@@ -2030,6 +2283,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u6BCF\u5C42\u5355\u72EC\u8BA1\u65F6\uFF0C\u653B\u51FB\u9B54\u6CD5\u7B49\u7EA7\u4F1A\u63D0\u9AD8\u52A0\u6210\u3002"
   - id: status.CrystallizationDebuff
     cardKind: 1
@@ -2055,6 +2311,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u7ED3\u6676\u89E3\u9664\u540E\u6062\u590D\u539F\u672C\u7684\u5355\u4F4D\u7C7B\u578B\u3002"
   - id: spell.Kende magic
     cardKind: 2
@@ -2081,6 +2340,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u80AF\u5FB7\u4E13\u5C5E\u3002\u6CD5\u9635\u81EA\u5185\u5411\u5916\u523B\u753B\u5E76\u8F6C\u52A8\uFF0C2.5
       \u79D2\u663E\u5F62\uFF0C\u5171\u6301\u7EED 9 \u79D2\u3002\u8303\u56F4\u5185\u654C\u65B9\u5175\u79CD\u5916\u5F62\u5931\u5E8F\uFF0C\u653B\u51FB\u989D\u5916\u6709
       30% \u6982\u7387\u843D\u7A7A\u3002\u547D\u4E2D\u540E\uFF0C\u57FA\u7840\u4F24\u5BB3\u5728
@@ -2111,6 +2373,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u6BCF\u6B21\u65BD\u6CD5\u90FD\u4F1A\u5927\u7B11\u5E76\u83B7\u5F97\u4E00\u5708\u96F7\u7535\u3002\u6BCF\u5C42\u72EC\u7ACB\u8BA1\u65F6\uFF0C\u6BCF\u79D2\u968F\u673A\u7535\u51FB
       \u4EE5\u81EA\u8EAB\u4E3A\u4E2D\u5FC3\u3001\u6A2A\u5411\u534A\u5F84 5 \u683C\u548C\u7EB5\u5411\u534A\u5F84
       3.6 \u683C\u7684\u692D\u5706\u5185\u4E00\u540D\u654C\u519B\uFF0C\u9020\u6210\u6CD5\u672F\u4F24\u5BB3\u548C
@@ -2140,7 +2405,12 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u5728\u843D\u70B9\u53EC\u51FA\u821E\u52A8\u7684\u96D5\u50CF\uFF0C\u6BCF 1.3 \u79D2\u7535\u51FB\u534A\u5F84 6.3 \u683C\u5185\u7684\u654C\u4EBA\u5E76\u4F7F\u5176\u9EBB\u75F9 0.5 \u79D2\uFF0C\u6253\u65AD\u5176\u884C\u52A8\u3002"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u5728\u843D\u70B9\u53EC\u51FA\u821E\u52A8\u7684\u96D5\u50CF\uFF0C\u6BCF
+      1.3 \u79D2\u7535\u51FB\u534A\u5F84 6.3 \u683C\u5185\u7684\u654C\u4EBA\u5E76\u4F7F\u5176\u9EBB\u75F9
+      0.5 \u79D2\uFF0C\u6253\u65AD\u5176\u884C\u52A8\u3002"
   - id: spell.entangling_roots
     cardKind: 2
     enemyPerformance: 
@@ -2166,6 +2436,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u62D6\u5230\u5730\u9762\uFF0C\u5B9A\u4F4F\u843D\u70B9\u8303\u56F4\u5185\u7684\u6240\u6709\u654C\u517510\u79D2\uFF0C\u6BCF\u79D2\u9020\u621012\u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\u3002\u88AB\u7F20\u7ED5\u7684\u654C\u5175\u4ECD\u80FD\u653B\u51FB\u3002"
   - id: spell.Bababoyi magic
     cardKind: 2
@@ -2193,6 +2466,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5728\u843D\u70B9\u94BB\u51FA\u4E00\u53F0\u88C5\u6709\u7D2B\u8272\u9B54\u80FD\u77FF\u77F3\u7684\u673A\u68B0\u88C5\u7F6E\u3002\u88C5\u7F6E\u6709
       380 \u70B9\u57FA\u7840\u751F\u547D\uFF0C\u6301\u7EED 16 \u79D2\uFF0C\u6BCF
       1.5 \u79D2\u5C06\u5468\u56F4\u654C\u4EBA\u5411\u4E2D\u5FC3\u62C9\u8FD1\u6700\u591A
@@ -2224,6 +2500,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5404\u5C42\u72EC\u7ACB\u8BA1\u65F6\uFF0C\u653B\u51FB\u9B54\u6CD5\u7B49\u7EA7\u5F71\u54CD\u5F3A\u5EA6\u3002"
   - id: status.PhantomNightmareBuff
     cardKind: 1
@@ -2250,6 +2529,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u9ED1\u6CD5\u5996\u548C\u9ED1\u6697\u732B\u54AA\u81EA\u5E264\u5C42\uFF0C\u6301\u7EED\u6574\u6B21\u5728\u573A\u65F6\u95F4\u3002\u5176\u4ED6\u6765\u6E90\u7684\u5C42\u6570\u6309\u5404\u81EA\u65F6\u957F\u72EC\u7ACB\u5230\u671F\u3002"
   - id: spell.chain_lightning
     cardKind: 2
@@ -2276,6 +2558,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u62D6\u5230\u4E00\u540D\u654C\u5175\u8EAB\u4E0A\u677E\u624B\uFF0C\u843D\u96F7\u547D\u4E2D\u540E\u8DF3\u5411\u9644\u8FD1\u6700\u8FD1\u7684\u654C\u5175\u3002\u6700\u591A\u547D\u4E2D\u56DB\u540D\u654C\u5175\uFF0C\u6BCF\u8DF3\u4F24\u5BB3\u9012\u51CF\u3002"
   - id: status.HeavyWoundDebuff
     cardKind: 1
@@ -2301,6 +2586,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u751F\u547D\u4F4E\u4E8E 30% \u65F6\u4E5F\u4F1A\u89E6\u53D1\u3002"
   - id: status.ThunderstormParalysisDebuff
     cardKind: 1
@@ -2326,6 +2614,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u8BE5\u53D8\u4F53\u9ED8\u8BA4\u6301\u7EED 3 \u79D2\u3002"
   - id: status.TransientAshBuff
     cardKind: 1
@@ -2351,6 +2642,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u4E34\u65F6\u751F\u547D\u88AB\u6253\u5149\u65F6\uFF0C\u5269\u4F59\u5C42\u6570\u4E00\u8D77\u6D88\u5931\u3002"
   - id: status.DecadentDebuff
     cardKind: 1
@@ -2376,12 +2670,16 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5404\u5C42\u72EC\u7ACB\u8BA1\u65F6\uFF0C\u5230\u671F\u65F6\u91CD\u65B0\u8BA1\u7B97\u964D\u5E45\u3002"
   - id: spell.strange_mine_magic
     cardKind: 2
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u51b7\u5374 15 \u79d2\n\u6d88\u8017 300 \u91d1\u5e01\n\u88c2\u75d5\u76f4\u4f24 10 \u00b7 \u521b\u4f24 8 \u79d2"
+    detailText: "\u51B7\u5374 15 \u79D2\n\u6D88\u8017 300 \u91D1\u5E01\n\u88C2\u75D5\u76F4\u4F24
+      10 \xB7 \u521B\u4F24 8 \u79D2"
     statusPreview: {fileID: 0}
     displayName: "\u9B54\u80FD\u6CD5\u672F"
     categoryId: magic
@@ -2401,12 +2699,18 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u9b54\u80fd\u77ff\u77f3\u6bcf\u6b21\u54ac\u5408\u6cbf\u692d\u5706\u968f\u673a\u5c04\u51fa\u56db\u9053\u88c2\u75d5\uff0c\u4e0d\u518d\u6301\u7eed\u7ed9\u843d\u70b9\u8303\u56f4\u53e0\u521b\u4f24\u3002\u88c2\u75d5\u547d\u4e2d\u654c\u4eba\u540e\u5c0f\u8303\u56f4\u7206\u7834\uff0c\u9020\u6210 10 \u70b9\u57fa\u7840\u9b54\u6cd5\u4f24\u5bb3\u5e76\u9644\u52a0 1 \u5c42\u6301\u7eed 8 \u79d2\u7684\u521b\u4f24\uff0c\u521b\u4f24\u4f24\u5bb3\u968f\u65bd\u6cd5\u65b9\u7684\u6cd5\u672f\u7b49\u7ea7\u63d0\u9ad8\u3002"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u9B54\u80FD\u77FF\u77F3\u6BCF\u6B21\u54AC\u5408\u6CBF\u692D\u5706\u968F\u673A\u5C04\u51FA\u56DB\u9053\u88C2\u75D5\uFF0C\u4E0D\u518D\u6301\u7EED\u7ED9\u843D\u70B9\u8303\u56F4\u53E0\u521B\u4F24\u3002\u88C2\u75D5\u547D\u4E2D\u654C\u4EBA\u540E\u5C0F\u8303\u56F4\u7206\u7834\uFF0C\u9020\u6210
+      10 \u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\u5E76\u9644\u52A0 1 \u5C42\u6301\u7EED
+      8 \u79D2\u7684\u521B\u4F24\uFF0C\u521B\u4F24\u4F24\u5BB3\u968F\u65BD\u6CD5\u65B9\u7684\u6CD5\u672F\u7B49\u7EA7\u63D0\u9AD8\u3002"
   - id: spell.whale_fall
     cardKind: 2
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u51b7\u5374 22 \u79d2\n\u6d88\u8017 500 \u91d1\u5e01\n\u5c3e\u51fb\u57fa\u7840\u9b54\u6cd5\u4f24\u5bb3 124"
+    detailText: "\u51B7\u5374 22 \u79D2\n\u6D88\u8017 500 \u91D1\u5E01\n\u5C3E\u51FB\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3
+      124"
     statusPreview: {fileID: 0}
     displayName: "\u9CB8\u843D"
     categoryId: magic
@@ -2426,7 +2730,12 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u94c1\u9aa8\u9cb8\u6cbf\u9014\u66f4\u5f3a\u529b\u5730\u6311\u98de\u8f7b\u578b\u654c\u5175\u3002\u9cb8\u5c3e\u91cd\u51fb\u843d\u70b9\uff0c\u9020\u6210 124 \u70b9\u57fa\u7840\u9b54\u6cd5\u4f24\u5bb3\uff0c\u5e76\u4f7f\u53d7\u5230\u5c3e\u51fb\u4f24\u5bb3\u7684\u5b58\u6d3b\u654c\u5175\u83b7\u5f97 1 \u5c42\u300c\u6241\u300d\uff0c\u6301\u7eed 4 \u79d2\u3002"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u94C1\u9AA8\u9CB8\u6CBF\u9014\u66F4\u5F3A\u529B\u5730\u6311\u98DE\u8F7B\u578B\u654C\u5175\u3002\u9CB8\u5C3E\u91CD\u51FB\u843D\u70B9\uFF0C\u9020\u6210
+      124 \u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\uFF0C\u5E76\u4F7F\u53D7\u5230\u5C3E\u51FB\u4F24\u5BB3\u7684\u5B58\u6D3B\u654C\u5175\u83B7\u5F97
+      1 \u5C42\u300C\u6241\u300D\uFF0C\u6301\u7EED 4 \u79D2\u3002"
   - id: status.ParalysisDebuff
     cardKind: 1
     enemyPerformance: 
@@ -2452,6 +2761,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u63A7\u5236\u89E3\u9664\u540E\u6062\u590D\u884C\u52A8\u3002"
   - id: status.StickyDebuff
     cardKind: 1
@@ -2478,6 +2790,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u524D\u5341\u5C42\u63D0\u4F9B\u6709\u6548\u51CF\u901F\u3002"
   - id: Family follow
     cardKind: 0
@@ -2498,12 +2813,15 @@ MonoBehaviour:
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
     repelText: 1
-    quantityText: 3
-    scopeText: "1 \u683C"
-    timeText: "5 \u79D2"
-    weightText: 
-    coinText: "\u2014"
-    explainText: "\u5F39\u5E55\u6700\u591A\u51FB\u4E2D\u4E09\u4E2A\u654C\u65B9\u76EE\u6807\u3002\u7B2C\u4E09\u6B21\u63A5\u89E6\u65F6\u5F39\u5E55\u5316\u4E3A\u7075\u624B\uFF0C\u547D\u4E2D\u540E\u5C06\u53EF\u79FB\u52A8\u7684\u654C\u5175\u5411\u81EA\u5DF1\u62D6\u62FD\u6700\u591A 1.8 \u683C\u3002\u2014\u2014\n\u6211\u5FC3\u5373\u6211\u884C\u3002"
+    quantityText: 2
+    scopeText: "6\xD73"
+    timeText: 13
+    weightText: 1
+    coinText: 40
+    normalDamage: 32
+    engineeringDamage: 5
+    buildingTrait: 0
+    explainText: "\u5F39\u5E55\u53EF\u547D\u4E2D3\u4E2A\u76EE\u6807\uFF0C\u7B2C3\u6B21\u547D\u4E2D\u65F6\u7528\u7075\u624B\u62D6\u62FD\u654C\u5175\u3002\u2014\u2014\n\u6211\u5FC3\u5373\u6211\u884C\u3002"
   - id: Mass-produce mouse
     cardKind: 0
     enemyPerformance: March
@@ -2523,12 +2841,15 @@ MonoBehaviour:
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
     repelText: 1
-    quantityText: 4
-    scopeText: "1 \u683C"
-    timeText: "7 \u79D2"
-    weightText: 
-    coinText: "\u2014"
-    explainText: "\u91CF\u4EA7\u6B65\u5175\uFF0C\u6210\u6279\u51FA\u573A\uFF0C\u9760\u8FD1\u76EE\u6807\u540E\u53D1\u5C04\u77ED\u7A0B\u5F39\u5E55\u3002\u2014\u2014\n\u91CF\u4EA7\u578B\u7B80\u6613\u673A\u5668\u9F20\uFF0C\u76F8\u6BD4\u4E8E\u7834\u574F\u529B\u548C\u673A\u52A8\u6027\u6027\u4EF7\u6BD4\u6781\u9AD8\u3002"
+    quantityText: 3
+    scopeText: "1\xD71"
+    timeText: 14
+    weightText: 1
+    coinText: 35
+    normalDamage: 18
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u6210\u6279\u51FA\u573A\uFF0C\u63A5\u8FD1\u654C\u4EBA\u540E\u53D1\u5C04\u77ED\u7A0B\u5F39\u5E55\u3002\u2014\u2014\n\u91CF\u4EA7\u578B\u7B80\u6613\u673A\u5668\u9F20\uFF0C\u76F8\u6BD4\u4E8E\u7834\u574F\u529B\u548C\u673A\u52A8\u6027\u6027\u4EF7\u6BD4\u6781\u9AD8\u3002"
   - id: BabaDoctor Believer
     cardKind: 0
     enemyPerformance: Volley
@@ -2548,12 +2869,16 @@ MonoBehaviour:
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
     repelText: 1
-    quantityText: 2
-    scopeText: "1 \u683C"
-    timeText: "5 \u79D2"
-    weightText: 
-    coinText: "\u2014"
-    explainText: "\u5DF4\u5DF4\u535A\u58EB\u7684\u4FE1\u4F17\uFF0C\u62B5\u8FD1\u654C\u519B\u540E\u53D1\u5C04\u5F39\u5E55\u3002\u5175\u8425\u8FBE\u5230 2 \u7EA7\u53EF\u4EE5\u8BAD\u7EC3\u3002\u2014\u2014\n\u201C\u7816\u5BB6\u201D"
+    quantityText: 1
+    scopeText: "2\xD72"
+    timeText: 16
+    weightText: 1
+    coinText: 55
+    normalDamage: 66
+    engineeringDamage: 5
+    buildingTrait: 0
+    explainText: "\u5DF4\u5DF4\u535A\u58EB\u7684\u4FE1\u4F17\uFF0C\u62B5\u8FD1\u654C\u519B\u540E\u53D1\u5C04\u5F39\u5E55\u3002\u5175\u8425\u8FBE\u5230
+      2 \u7EA7\u53EF\u4EE5\u8BAD\u7EC3\u3002\u2014\u2014\n\u201C\u7816\u5BB6\u201D"
   - id: Eternal follow
     cardKind: 0
     enemyPerformance: Spectre
@@ -2573,12 +2898,15 @@ MonoBehaviour:
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
     repelText: 1
-    quantityText: 2
-    scopeText: "2\u00D73 \u683C"
-    timeText: "5 \u79D2"
-    weightText: 
-    coinText: "\u2014"
-    explainText: "\u547D\u4E2D\u654C\u5175\u65F6\u5077\u53D6\u76F8\u5F53\u4E8E\u5B9E\u9645\u4F24\u5BB3 10% \u7684\u751F\u547D\u4E0A\u9650\u3002\u751F\u547D\u5F52\u96F6\u540E\u5316\u4E3A\u900F\u660E\u5E7D\u7075\uFF0C\u5728\u5012\u4E0B\u7684\u4F4D\u7F6E\u9644\u8FD1\u6E38\u8D70\uFF0C20 \u79D2\u5185\u9010\u6B65\u6062\u590D\u751F\u547D\u548C\u5916\u5F62\uFF0C\u518D\u56DE\u5230\u6218\u6597\u3002\u2014\u2014\n\u6211\u5FC3\u6C38\u6052\u3002"
+    quantityText: 1
+    scopeText: "2\xD73"
+    timeText: 24
+    weightText: 1
+    coinText: 50
+    normalDamage: 48
+    engineeringDamage: 5
+    buildingTrait: 0
+    explainText: "\u547D\u4E2D\u5077\u53D6\u751F\u547D\u4E0A\u9650\uFF1B\u5012\u4E0B\u5316\u4E3A\u5E7D\u7075\uFF0C20\u79D2\u5185\u590D\u8D77\u3002\u2014\u2014\n\u6211\u5FC3\u6C38\u6052\u3002"
   - id: engineer.Omniscient
     cardKind: 3
     enemyPerformance: 
@@ -2605,6 +2933,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u4ECE\u540E\u6392\u5E03\u4E0B\u8D64\u7089\u6CD5\u9635\u3002\u9635\u5185\u53CC\u65B9\u5175\u79CD\u5316\u4E3A\u9ED1\u7EA2\u526A\u5F71\uFF0C\u9010\u79D2\u79EF\u7D2F\u6124\u6012\u3002"
   - id: engineer.Bababoyi
     cardKind: 3
@@ -2631,6 +2962,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u91CD\u7532\u6297\u51FB\u9000\u3002\u5F15\u529B\u94BB\u4F1A\u53CD\u590D\u628A\u654C\u4EBA\u62C9\u5411\u4E2D\u5FC3\uFF0C\u635F\u6BC1\u6216\u5230\u671F\u65F6\u5F15\u7206\u3002"
   - id: engineer.Broom cat
     cardKind: 3
@@ -2657,6 +2991,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u626B\u5E1A\u732B\u79FB\u52A8\u8FC5\u901F\u3001\u65BD\u6CD5\u8DDD\u79BB\u8FDC\u3002\u53CB\u519B\u8E0F\u8FDB\u987A\u98CE\u75BE\u884C\u9635\u83B7\u5F97\u72C2\u66B4\uFF0C\u79BB\u9635\u540E\u5931\u6548\u3002"
   - id: engineer.Kende
     cardKind: 3
@@ -2684,6 +3021,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u5012\u51A0\u6CD5\u9635\u6270\u4E71\u654C\u65B9\u5175\u79CD\uFF0C\u8BA9\u5B83\u4EEC\u7684\u653B\u51FB\u66F4\u5BB9\u6613\u843D\u7A7A\uFF0C\u547D\u4E2D\u65F6\u4F24\u5BB3\u4E5F\u4F1A\u6CE2\u52A8\u3002"
   - id: engineer.Goat Professor
     cardKind: 3
@@ -2710,6 +3050,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u89C6\u91CE 4.6\uFF0C\u751F\u547D\u9AD8\u3001\u8DD1\u5F97\u5FEB\u3001\u65BD\u6CD5\u8DDD\u79BB\u77ED\u3002\n\u8D34\u8FD1\u654C\u7FA4\uFF0C\u7528\u6CD5\u529B\u65E0\u8FB9\u6301\u7EED\u653E\u7535\u3002"
   - id: engineer.mouse_engineer_1
     cardKind: 3
@@ -2736,6 +3079,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u89C6\u91CE 5\uFF0C\u9002\u5408\u5B88\u7EBF\u7EF4\u4FEE\u3002\n\u53EF\u5728
       2.8 \u683C\u5185\u7EF4\u4FEE\u5EFA\u7B51\u3002"
   - id: Great Dark Mage
@@ -2757,11 +3103,14 @@ MonoBehaviour:
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
     repelText: 0
-    quantityText: 1
-    scopeText: "\u9ED1\u95EA 18 \u683C"
+    quantityText: "\u2014"
+    scopeText: "10\xD75"
     timeText: "\u2014"
-    weightText: "\u2014"
+    weightText: 9
     coinText: "\u2014"
+    normalDamage: 280
+    engineeringDamage: 280
+    buildingTrait: 0
     explainText: "\u9ED1\u6697\u6D3E\u6CD5\u5E08\u4E00\u76F4\u4EE5\u6548\u4EFF\u6743\u80FD\u4E4B\u529B\u4E3A\u7814\u7A76\u6838\u5FC3\uFF0C\u9ED1\u6697\u5927\u6CD5\u5E08\u4E5F\u53EF\u80FD\u56E0\u4E3A\u957F\u7684\u9ED1\u5927\u5BB6\u624D\u53EB\u8FD9\u4E2A\u540D\u5B57\u3002"
   - id: Dark Magic Beast
     cardKind: 0
@@ -2781,18 +3130,22 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 4.2 / 8.4
-    quantityText: 3 / 10
-    scopeText: "\u6325\u722A / \u692D\u5706\u91CD\u51FB"
+    repelText: 4.2
+    quantityText: "\u2014"
+    scopeText: "1\xD71"
     timeText: "\u2014"
-    weightText: "\u2014"
+    weightText: 100
     coinText: "\u2014"
+    normalDamage: 280
+    engineeringDamage: 5
+    buildingTrait: 0
     explainText: "\u5927\u6CD5\u5E08\u7684\u4F34\u751F\u62A4\u536B\u3002\u5B83\u4EE3\u5927\u6CD5\u5E08\u627F\u53D7\u4F24\u5BB3\u4E0E\u51CF\u76CA\uFF0C\u51FB\u7834\u540E\u624D\u6709\u673A\u4F1A\u76F4\u653B\u672C\u4F53\u3002\u2014\u2014\n\u7EAF\u9B54\u6CD5\u6784\u9020\u751F\u7269\u3002"
   - id: spell.thunder_lance
     cardKind: 2
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u51b7\u5374 4.8 \u79d2\n\u6d88\u8017 100 \u91d1\u5e01\n\u843d\u9489\u4f24\u5bb3 10"
+    detailText: "\u51B7\u5374 4.8 \u79D2\n\u6D88\u8017 100 \u91D1\u5E01\n\u843D\u9489\u4F24\u5BB3
+      10"
     statusPreview: {fileID: 0}
     displayName: "\u5929\u96F7"
     categoryId: magic
@@ -2812,6 +3165,9 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
     explainText: "\u6BCF\u6B21\u964D\u4E0B\u4E00\u9897\u96F7\u9489\uFF0C\u5BF9\u843D\u70B9\u9644\u8FD1\u7684\u654C\u4EBA\u9020\u6210
       10 \u70B9\u57FA\u7840\u6CD5\u672F\u4F24\u5BB3\u5E76\u9EBB\u75F9 0.5 \u79D2\u3002\u4E09\u9489\u8FDE\u9635\u540E\u5148\u54CD\u8D77\u96F7\u58F0\uFF0C\u7EA6
       0.28 \u79D2\u540E\u96F7\u66B4\u89E6\u5730\uFF0C\u5728\u692D\u5706\u8303\u56F4\u5185\u7ED3\u7B97
@@ -2820,7 +3176,8 @@ MonoBehaviour:
     cardKind: 2
     enemyPerformance: 
     theatreCaption: 
-    detailText: "\u51b7\u5374 24 \u79d2\n\u6d88\u8017 400 \u91d1\u5e01\n\u6f29\u6da1\u6301\u7eed 6 \u79d2 \u00b7 \u6c72\u53d6 7 \u6b21"
+    detailText: "\u51B7\u5374 24 \u79D2\n\u6D88\u8017 400 \u91D1\u5E01\n\u6F29\u6DA1\u6301\u7EED
+      6 \u79D2 \xB7 \u6C72\u53D6 7 \u6B21"
     statusPreview: {fileID: 0}
     displayName: "\u9ED1\u6697\u6C72\u53D6"
     categoryId: magic
@@ -2840,7 +3197,13 @@ MonoBehaviour:
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u751f\u6210\u6a2a\u5411\u534a\u5f84\u7ea6 8.68 \u683c\u3001\u7eb5\u5411\u534a\u5f84\u7ea6 3.43 \u683c\u7684\u6536\u7f29\u6f29\u6da1\uff0c\u6301\u7eed 6 \u79d2\uff0c\u5171 7 \u6b21\u6c72\u53d6\uff0c\u6bcf\u6b21 12 \u70b9\u57fa\u7840\u9b54\u6cd5\u4f24\u5bb3\u3002\u654c\u5175\u9996\u6b21\u5165\u9635\u83b7\u5f97\u4e24\u5c42\u9ecf\u9ecf\u3002\u7ed3\u675f\u540e\u6309\u5b9e\u9645\u6c72\u53d6\u91cf\u53ec\u5524\u9ed1\u6cd5\u5996\uff0c\u9ed1\u6cd5\u5996\u751f\u547d\u4e0a\u9650\u4e3a\u5b9e\u9645\u6c72\u53d6\u91cf\u7684 200%\u3002"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u751F\u6210\u6A2A\u5411\u534A\u5F84\u7EA6 8.68 \u683C\u3001\u7EB5\u5411\u534A\u5F84\u7EA6
+      3.43 \u683C\u7684\u6536\u7F29\u6F29\u6DA1\uFF0C\u6301\u7EED 6 \u79D2\uFF0C\u5171
+      7 \u6B21\u6C72\u53D6\uFF0C\u6BCF\u6B21 12 \u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\u3002\u654C\u5175\u9996\u6B21\u5165\u9635\u83B7\u5F97\u4E24\u5C42\u9ECF\u9ECF\u3002\u7ED3\u675F\u540E\u6309\u5B9E\u9645\u6C72\u53D6\u91CF\u53EC\u5524\u9ED1\u6CD5\u5996\uFF0C\u9ED1\u6CD5\u5996\u751F\u547D\u4E0A\u9650\u4E3A\u5B9E\u9645\u6C72\u53D6\u91CF\u7684
+      200%\u3002"
   - id: Cage Envoy
     cardKind: 0
     enemyPerformance: 
@@ -2859,12 +3222,15 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
-    repelText: 
-    quantityText: 
-    scopeText: 
-    timeText: 
-    weightText: 
-    coinText: 
+    repelText: 1
+    quantityText: "\u2014"
+    scopeText: "10\xD74"
+    timeText: "\u2014"
+    weightText: 7
+    coinText: "\u2014"
+    normalDamage: 365
+    engineeringDamage: 5
+    buildingTrait: 0
     explainText: "\u7B3C\u4F7F\u4F5C\u4E3A\u738B\u56FD\u6D3E\u6CD5\u5E08\uFF0C\u6DF1\u8C19\u5965\u672F\u4E4B\u529B\u3002\u5E76\u83B7\u5F97\u4E86\u5BD2\u51B0\u4E0E\u96F7\u7535\u6297\u6027\u3002"
   - id: Cage Envoy Fusion
     cardKind: 0
@@ -2884,10 +3250,158 @@ MonoBehaviour:
     heroTroopId: 
     heroRule: {fileID: 0}
     heroPortrait: {fileID: 0}
+    repelText: 1
+    quantityText: "\u2014"
+    scopeText: "1\xD71"
+    timeText: "\u2014"
+    weightText: 1
+    coinText: "\u2014"
+    normalDamage: 95
+    engineeringDamage: 5
+    buildingTrait: 0
+    explainText: "\u878D\u5408\u591A\u4E2A\u5175\u79CD\u7684\u9B42\u5F71\u5E76\u7EE7\u627F\u653B\u51FB\uFF0C\u767B\u573A\u540E5\u79D2\u5185\u51FA\u624B\u66F4\u5FEB\u3002"
+  - id: srsti
+    cardKind: 0
+    enemyPerformance: 
+    theatreCaption: 
+    detailText: 
+    statusPreview: {fileID: 0}
+    displayName: "\u65AF\u745E\u65AF\u63D0"
+    categoryId: cat
+    raceId: cat
+    avatarSprite: {fileID: 21300000, guid: b93079c2f5ea2ec4fb331f6de1282856, type: 3}
+    roleSprite: {fileID: 21300000, guid: f62b9c67a3134c54384ed3d183d2f775, type: 3}
+    avatarSpriteKey: Srsti Avatar
+    roleSpriteKey: Srsti Portrait
+    star: 1
+    prefabKey: Srsti
+    heroTroopId: 
+    heroRule: {fileID: 0}
+    heroPortrait: {fileID: 0}
+    repelText: 0.25
+    quantityText: "\u2014"
+    scopeText: "1\xD71"
+    timeText: "\u2014"
+    weightText: 0.8
+    coinText: "\u2014"
+    normalDamage: 12
+    engineeringDamage: 0
+    buildingTrait: 0
+    mechanicsOnly: 1
+    explainText: "\u53EA\u968F\u53EC\u5524\u767B\u573A\uFF0C\u4E0D\u80FD\u8BAD\u7EC3\u6216\u62DB\u52DF\u3002\u8FD1\u8EAB\u6325\u722A\uFF0C\u653B\u51FB\u5E26\u7D2B\u5370\u7684\u654C\u4EBA\u65F6\u51FA\u624B\u66F4\u5FEB\u3002\n\u7EF7\u5E26\u8FD8\u6CA1\u7F20\u597D\uFF0C\u5C31\u5DF2\u7ECF\u5F80\u524D\u8D70\u4E86\u3002"
+  - id: rune_summoner
+    cardKind: 0
+    enemyPerformance: 
+    theatreCaption: 
+    detailText: 
+    statusPreview: {fileID: 0}
+    displayName: "\u4E4C\u5854\u7EB3"
+    categoryId: cat
+    raceId: cat
+    avatarSprite: {fileID: 21300000, guid: bb1517d4ea113cd4d989479f414d07e0, type: 3}
+    roleSprite: {fileID: 21300000, guid: ab4edf0339d550f4990b740350ba70e3, type: 3}
+    avatarSpriteKey: Rune Summoner Avatar
+    roleSpriteKey: Rune Summoner Portrait
+    star: 4
+    prefabKey: Rune Summoner
+    heroTroopId: 
+    heroRule: {fileID: 0}
+    heroPortrait: {fileID: 0}
+    repelText: 3.2
+    quantityText: 2
+    scopeText: "2\xD73"
+    timeText: 17
+    weightText: 2.2
+    coinText: 65
+    normalDamage: 90
+    engineeringDamage: 0
+    buildingTrait: 0
+    mechanicsOnly: 1
+    explainText: "\u6325\u6756\u53EF\u540C\u65F6\u6253\u4E2D\u591A\u540D\u654C\u4EBA\uFF0C\u5E76\u7559\u4E0B\u7D2B\u5370\u3002\u53CB\u65B9\u51FB\u6740\u5E26\u5370\u654C\u4EBA\u65F6\uFF0C\u4F1A\u53EC\u6765\u65AF\u745E\u65AF\u63D0\u3002\n\u5979\u4ECE\u4E0D\u6572\u68FA\u6750\uFF0C\u91CC\u9762\u7684\u732B\u4F1A\u81EA\u5DF1\u51FA\u6765\u3002"
+  - id: udaya
+    cardKind: 0
+    enemyPerformance: 
+    theatreCaption: 
+    detailText: 
+    statusPreview: {fileID: 0}
+    displayName: "\u4E4C\u8FBE\u4E9A"
+    categoryId: cat
+    raceId: cat
+    avatarSprite: {fileID: 21300000, guid: 3bf9e1bd9f68b2546930136e039c943e, type: 3}
+    roleSprite: {fileID: 21300000, guid: 4e56d5f427440d94dace6153381c92a6, type: 3}
+    avatarSpriteKey: Udaya Avatar
+    roleSpriteKey: Udaya Portrait
+    star: 6
+    prefabKey: Udaya
+    heroTroopId: 
+    heroRule: {fileID: 0}
+    heroPortrait: {fileID: 0}
+    repelText: 0
+    quantityText: 1
+    scopeText: "11\xD75"
+    timeText: 22
+    weightText: 2
+    coinText: 82
+    normalDamage: 0
+    engineeringDamage: 0
+    buildingTrait: 0
+    mechanicsOnly: 1
+    explainText: "\u94FE\u63A5\u6CA1\u6709\u7D2B\u5370\u7684\u654C\u4EBA\uFF0C\u9020\u6210\u6301\u7EED\u4F24\u5BB3\u5E76\u7559\u4E0B\u7D2B\u5370\u3002\u53EF\u7EF4\u6301\u591A\u6761\u94FE\u63A5\uFF0C\u8FDE\u6EE1\u4FBF\u540E\u64A4\u3002\u4F24\u5BB3\u79EF\u591F\u540E\u53EC\u5524\u4E4C\u5854\u7EB3\u3002\n\u5979\u4ECE\u4E0D\u56DE\u5934\u770B\u77F3\u68FA\u91CC\u662F\u8C01\u3002"
+  - id: status.building_damage_rule
+    cardKind: 1
+    enemyPerformance: 
+    theatreCaption: 
+    detailText: "\u5EFA\u7B51\uFF1A\u666E\u901A50%\n\u5DE5\u7A0B100%\n\u5175\u79CD\u548C\u73A9\u5BB6\uFF1A\u666E\u901A100%\n\u5DE5\u7A0B0%"
+    statusPreview: {fileID: -86098379, guid: 997f3efc2a80d6040908a452bfa8eb74, type: 3}
+    displayName: "\u5EFA\u7B51\u627F\u4F24"
+    categoryId: buff
+    raceId: 
+    avatarSprite: {fileID: -86098379, guid: 997f3efc2a80d6040908a452bfa8eb74, type: 3}
+    roleSprite: {fileID: 0}
+    avatarSpriteKey: 
+    roleSpriteKey: 
+    star: 1
+    prefabKey: 
+    heroTroopId: 
+    heroRule: {fileID: 0}
+    heroPortrait: {fileID: 0}
     repelText: 
     quantityText: 
     scopeText: 
     timeText: 
     weightText: 
     coinText: 
-    explainText: "\u7531\u7B3C\u4F7F\u91C7\u6837\u7684\u771F\u5B9E\u5175\u79CD\u4EE5\u534A\u900F\u660E\u9B42\u5F71\u878D\u5408\uFF0C\u53EF\u540C\u65F6\u4F7F\u7528\u591A\u4E2A\u7EE7\u627F\u653B\u51FB\u3002\u968F\u7075\u9B42\u6837\u672C\u589E\u52A0\u3002\u767B\u573A\u540E\u524D5\u79D2\u7EE7\u627F\u653B\u51FB\u52A0\u901F\u3002"
+    normalDamage: -1
+    engineeringDamage: 0
+    buildingTrait: 0
+    explainText: "\u5DE5\u7A0B\u4F24\u5BB3\u53EA\u5BF9\u5EFA\u7B51\u751F\u6548\u3002\n\u540C\u4E00\u6B21\u547D\u4E2D\u7684\u666E\u901A\u548C\u5DE5\u7A0B\u4F24\u5BB3\u5408\u5E76\u7ED3\u7B97\uFF0C\u62A4\u7532\u7B49\u6548\u679C\u53EA\u5224\u5B9A\u4E00\u6B21\u3002"
+  - id: blast_egg
+    cardKind: 0
+    enemyPerformance:
+    theatreCaption: "\u53D7\u51FB\u6216\u63A5\u8FD1\u654C\u4EBA\u65F6\u70B9\u71C3\u3002"
+    detailText:
+    statusPreview: {fileID: 0}
+    displayName: "\u70B8\u86CB"
+    categoryId: chicken
+    raceId: chicken
+    avatarSprite: {fileID: 21300000, guid: 5ae870afa06b42d393d7cecbc6c184be, type: 3}
+    roleSprite: {fileID: 21300000, guid: 983c8e42bf63f5a4ab1246a324e49346, type: 3}
+    avatarSpriteKey: Book Avatar Blast Egg
+    roleSpriteKey: Blast Egg Icon
+    star: 1
+    prefabKey: Blast Egg
+    heroTroopId:
+    heroRule: {fileID: 0}
+    heroPortrait: {fileID: 0}
+    repelText: 4
+    quantityText: 2
+    scopeText: "1\xD72"
+    timeText: "6\u79D2"
+    weightText: 1
+    coinText: 20
+    normalDamage: 80
+    normalDamageLabel: "\u7206\u70B8\u4F24\u5BB3"
+    engineeringDamage: 0
+    buildingTrait: 0
+    mechanicsOnly: 1
+    explainText: "\u88AB\u51FB\u4E2D\u6216\u63A5\u8FD1\u654C\u4EBA\u65F6\u70B9\u71C3\u5F15\u4FE1\uFF0C\u8FFD\u7740\u654C\u4EBA\u8DD1\u3002\u5F15\u4FE1\u70E7\u5B8C\u5C31\u81EA\u7206\uFF1B\u63D0\u524D\u88AB\u51FB\u8D25\uFF0C\u5F15\u4FE1\u5C31\u7184\u706D\u3002"

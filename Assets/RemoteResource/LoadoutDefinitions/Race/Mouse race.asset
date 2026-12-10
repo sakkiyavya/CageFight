@@ -15,7 +15,8 @@ MonoBehaviour:
   id: mouse_race_1
   displayName: Mouse race
   iconKey: Race AP_0
-  description: No additional race effect.
+  bannerTint: {r: 0.49, g: 0.66, b: 0.84, a: 1}
+  description: 欢迎来到笼斗！
   runtimeEffectPrefabKey: 
   buildings:
   - buildingType: 4

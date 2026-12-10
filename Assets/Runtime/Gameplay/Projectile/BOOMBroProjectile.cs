@@ -11,6 +11,8 @@ public class BOOMBroProjectile : InterceptableFlight
 
     [Header("飞行")]
     [SerializeField] private Sprite flightSprite;
+    [SerializeField, Tooltip("无爆炸 Animator 的轻量弹幕，可用此图短暂呈现爆点。")]
+    private Sprite impactSprite;
     [SerializeField] private float moveSpeed = 8f;
     [SerializeField] private float arriveDistance = 0.1f;
 
@@ -243,7 +245,13 @@ public class BOOMBroProjectile : InterceptableFlight
         {
             DealExplosionDamage();
             PlayExplosionAudio();
-            StartFallbackRelease(0.01f);
+            if (impactSprite && spriteRenderer)
+            {
+                spriteRenderer.sprite = impactSprite;
+                transform.rotation = Quaternion.identity;
+                StartFallbackRelease(fallbackExplosionDuration);
+            }
+            else StartFallbackRelease(0.01f);
             return;
         }
 

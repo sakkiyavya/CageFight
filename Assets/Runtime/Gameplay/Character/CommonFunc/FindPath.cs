@@ -93,6 +93,8 @@ public class FindPath : BehaviourBase
             return body.AttackCellsAt(position, footprint, range, targetX < position.x).Overlaps(targetCells);
         RectInt occupied = CharacterBase.OccupiedCells(footprint, position);
         bool faceLeft = usesBossAim ? targetX < cell.x + .5f : targetCells.xMin < occupied.xMin;
+        if (body && body.AttackStartsInFront)
+            return body.AttackCellsAt(position, footprint, range, faceLeft).Overlaps(targetCells);
         return CharacterBase.AttackCells(occupied.min, footprint, range, faceLeft).Overlaps(targetCells);
     }
 }

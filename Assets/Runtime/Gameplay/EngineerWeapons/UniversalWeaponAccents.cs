@@ -108,7 +108,7 @@ internal sealed class UniversalWeaponAccents
         spark.velocity = velocity;
         spark.color = color;
         spark.size = size;
-        spark.started = Time.time;
+        spark.started = GlobalRuleManager.WeaponTime;
         spark.duration = duration;
         if (spark.steam != steam)
         {

@@ -237,9 +237,12 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         config && config.battleGuideDialogues != null &&
         config.battleGuideDialogues.Exists(line => line != null && !string.IsNullOrWhiteSpace(line.text));
 
-    internal bool TryPlayBattle(StageConfig config)
+    internal bool TryPlayBattle(StageConfig config) =>
+        HasBattleGuide(config) && TryPlayBattleLines(config.battleGuideDialogues);
+
+    internal bool TryPlayBattleLines(IReadOnlyList<GuideDialogueEntry> lines)
     {
-        if (!HasBattleGuide(config) || !isActiveAndEnabled || IsBattleGuidePlaying) return false;
+        if (lines == null || lines.Count == 0 || !isActiveAndEnabled || IsBattleGuidePlaying) return false;
         if (!FairyGuiPackageLoader.EnsureReady("StageSelect"))
         {
             Debug.LogWarning("[GuideDialoguePlayer] 入场引导界面资源尚未就绪，已跳过本次引导。", this);
@@ -280,7 +283,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         LayoutBattleGuide();
         _previousTimeScale = Time.timeScale;
         Time.timeScale = 0f;
-        _sequence = StartCoroutine(PlaySequence(config.battleGuideDialogues));
+        _sequence = StartCoroutine(PlaySequence(lines));
         return true;
     }
 

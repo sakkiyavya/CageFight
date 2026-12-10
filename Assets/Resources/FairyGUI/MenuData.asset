@@ -60,11 +60,13 @@ MonoBehaviour:
   - id: cat
     sprite: {fileID: -2017981639, guid: f2f18647da05cd74584402527f4f0cb2, type: 3}
   - id: goat
-    sprite: {fileID: -967595803, guid: 06777b75daf772d40a1dce7f57ce55d8, type: 3}
+    sprite: {fileID: 0}
+    spriteKey: Race Portrait Sheep
   - id: insect
     sprite: {fileID: 945174923, guid: f2f18647da05cd74584402527f4f0cb2, type: 3}
   - id: chicken
-    sprite: {fileID: 1855694440, guid: f2f18647da05cd74584402527f4f0cb2, type: 3}
+    sprite: {fileID: 0}
+    spriteKey: Race Portrait Chicken
   - id: rabbit
     sprite: {fileID: -853944753, guid: f2f18647da05cd74584402527f4f0cb2, type: 3}
   - id: dog

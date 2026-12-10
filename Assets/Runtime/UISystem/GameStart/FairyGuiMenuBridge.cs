@@ -11,6 +11,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     const int WeaponPageIndex = 14;
     const float StageSelectLoadTimeout = 15f;
     static FairyGuiMenuBridge _instance;
+    static SceneFSM _firstClearSpellGuideFlow;
     GComponent _view, _weaponPanel;
     GComponent _showcase, _idleActor;
     GObject _idleWeaponAnchor;
@@ -20,7 +21,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     readonly Dictionary<string,float> _leftEntryDesignX=new Dictionary<string,float>();
     FairyGuiMenuServices _services;
     bool _visible,_warned;
-    bool _requestedMainPortraits, _requestedLoadoutCatalog;
+    bool _requestedMainPortraits, _requestedLoadoutCatalog, _requestedRaceArt;
     bool _openingStageSelect;
     float _retryAt,_refreshAt,_noticeUntil;
     GTextField _notice;
@@ -30,19 +31,40 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     readonly Dictionary<Sprite,NTexture> _textures=new Dictionary<Sprite,NTexture>();
     readonly Dictionary<Sprite,NTexture> _miningFrames=new Dictionary<Sprite,NTexture>();
     string _previewSpellId;
+    string _viewedRaceId;
     int? _spellTargetSlot;
     FairyGuiSpellSelectionPreview _spellSelectionPreview;
     FairyGuiBookPresenter _bookPresenter;
     FairyGuiEngineerRoster _engineerRoster;
+    FairyGuiRaceRoster _raceRoster;
     PresentationMap _map;
     readonly FairyGuiEngineerIdle _engineerIdle = new FairyGuiEngineerIdle();
     static readonly string[] MenuPackages = { "Shop", "MenuPanels", "MainMenu" };
-    static readonly string[] RaceBannerOrder = { "mouse_race_1", "Cat" };
     [Serializable] sealed class PresentationMap { public Panel[] panels; }
     [Serializable] sealed class Panel { public string name; public Visual[] visuals; public Command[] actions; }
     [Serializable] sealed class Visual { public string target,path; }
     [Serializable] sealed class Command { public string target,path,nativeName; }
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics(){_instance=null;}
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics()
+    {
+        _instance = null;
+        _firstClearSpellGuideFlow = null;
+    }
+
+    internal static void QueueFirstClearSpellGuide(SceneFSM flow) => _firstClearSpellGuideFlow = flow;
+
+    private void ShowFirstClearSpellGuide(SceneFSM flow)
+    {
+        if (_firstClearSpellGuideFlow != flow || ShopSecondaryDialogs.IsOpen || FairyGuiShopBridge.IsOpen) return;
+        _firstClearSpellGuideFlow = null;
+        SetPage(0);
+        ShopSecondaryDialogs.Confirm(this, "新法术到手！",
+            "「一板砖」和「治疗之环」都到手啦！\n空栏会自动装备。想换招？去「法术」页选一张卡片，再点「装备」或「卸下」。",
+            () =>
+            {
+                if (_visible && SceneFSM.Instance == flow && flow.CurrentStateEnum == GameState.Menu)
+                    SetPage(10);
+            }, gift: true, videoAction: "去装备");
+    }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Bootstrap()
     {if(_instance!=null)return;var host=new GameObject(nameof(FairyGuiMenuBridge));DontDestroyOnLoad(host);_instance=host.AddComponent<FairyGuiMenuBridge>();}
     bool HomeShowcaseVisible => _view.GetController("MenuPage").selectedIndex == 0 &&
@@ -82,6 +104,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             FairyGuiCameraVisibility.Refresh();
             RemoteStartup.Instance?.HideLoading(this);
         }
+        ShowFirstClearSpellGuide(fsm);
         FitToScreen();RefreshMiningRat();if(_view.GetController("MenuPage").selectedIndex==4)RefreshMineIncome();
         _view.touchable = !FairyGuiShopBridge.CoversMenu;
         if (_view.touchable && !ShopSecondaryDialogs.IsOpen && Input.GetKeyDown(KeyCode.Escape))
@@ -265,12 +288,15 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
                 }
             }
             Text(panel, "WeaponName", EngineerWeaponEquipment.Names[selected]);
-            Text(panel, "WeaponType", EngineerWeaponEquipment.IsStarter(selected) ? "初始武器" : "通用武器");
+            Text(panel, "WeaponType", selected == EngineerWeaponEquipment.StarterCannonIndex ? "初始武器" : "通用武器");
             description.text = EngineerWeaponEquipment.Description(selected);
             bool equipped = user.EquippedEngineerWeaponIndex == selected;
-            equip.title = equipped ? "已装备" : "装备武器";
+            bool owned = user.OwnsEngineerWeapon(selected);
+            equip.title = equipped ? "已装备" : owned ? "装备武器" : "前往商店";
             equip.touchable = !equipped;
             equip.grayed = equipped;
+            if (!owned)
+                Text(panel, "WeaponType", $"未解锁 · {EngineerWeaponEquipment.UnlockDiamondPrice(selected)} 钻石");
         }
 
         for (int i = 0; i < Mathf.Min(options.Length, optionCount); i++)
@@ -299,6 +325,11 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         equip.onClick.Set(() =>
         {
             if (UserGlobalInfo.Instance != user) return;
+            if (!user.OwnsEngineerWeapon(selected))
+            {
+                if (FairyGuiShopBridge.OpenWeaponOffer(selected)) CloseWeaponPanel();
+                return;
+            }
             user.SetEngineerWeapon(selected);
             RefreshSelection();
         });
@@ -461,6 +492,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     void BindLoadouts()
     {
         _engineerRoster = null;
+        _raceRoster = null;
         if (Page("Spell")?.GetChild("SpellPreview") != null && _view.GetChild("CloseSpell") is GObject oldClose)
             oldClose.visible = false;
         foreach(string type in new[]{"Engineer","Race","Spell"}){
@@ -481,19 +513,15 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
                 foreach(var visual in data.visuals)if(visual.path.Contains("/Engineer/")){var old=Page(kind).GetChild(visual.target);if(old!=null)old.visible=false;}
             }else{
                 var page = Page(kind);
-                if (kind == "Race" && page?.GetChild("RaceLocked") != null)
+                if (kind == "Race" && page?.GetChild("RaceBoard") != null)
                 {
                     SetLoadoutMarker(_view, "CloseRace", false);
-                    for (int i = 0; i < RaceBannerOrder.Length; i++)
+                    _raceRoster = new FairyGuiRaceRoster(page, Texture, raceId =>
                     {
-                        string raceId = RaceBannerOrder[i];
-                        Bind(page, $"RaceOption{i + 1}", () =>
-                        {
-                            SelectDefinition("Race", raceId);
-                            RefreshLoadout("Race");
-                            _refreshAt = 0;
-                        });
-                    }
+                        SelectDefinition("Race", raceId);
+                        RefreshLoadout("Race");
+                        _refreshAt = 0;
+                    });
                     continue;
                 }
                 bool manuscript = kind == "Spell" && page?.GetChild("SpellPreview") != null;
@@ -540,13 +568,21 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
                 Bind(Page(kind),"PreviousCategoryButton",()=>SetPage(kind=="Race"?11:9));Bind(Page(kind),"NextCategoryButton",()=>SetPage(kind=="Race"?10:11));}
         }
     }
+    IEnumerator PreloadRaceArt()
+    {
+        var resources = ResourceManager.Instance;
+        if (!resources || _raceRoster == null) yield break;
+        yield return _raceRoster.PreloadArt(resources);
+        _refreshAt = 0;
+    }
+
     static int Capacity(string kind)=>kind=="Race"?3:kind=="Engineer"?5:6;
     List<string> DefinitionIds(string kind)
     {
         var ids=new List<string>();var resources=ResourceManager.Instance;if(resources==null)return ids;
         if(kind=="Engineer"){foreach(var item in resources.EngineerDefinitions)if(item!=null)ids.Add(item.Id);}
         else if(kind=="Race"){foreach(var item in resources.RaceDefinitions)if(item!=null)ids.Add(item.Id);}
-        else{var innate=new HashSet<string>();foreach(var item in resources.EngineerDefinitions)if(item!=null)innate.Add(item.InnateSpellId);foreach(var item in resources.SpellDefinitions)if(item!=null&&!innate.Contains(item.Id))ids.Add(item.Id);}return ids;
+        else{foreach(var item in resources.SpellDefinitions)if(item!=null&&ShopProductCatalog.IsSelectableSpell(item.Id,resources))ids.Add(item.Id);}return ids;
     }
     void TurnOptions(string kind,int delta){int max=Mathf.Max(0,(DefinitionIds(kind).Count-1)/Capacity(kind));_loadoutPages[kind]=Mathf.Clamp(_loadoutPages[kind]+delta,0,max);_refreshAt=0;}
     public bool SelectDefinition(string kind,string id)
@@ -555,6 +591,12 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         if(kind=="Engineer"&&resources.TryGetEngineer(id,out var engineer))return loadout.SelectEngineer(engineer);
         if(kind=="Race"&&resources.TryGetRace(id,out var race))
         {
+            _viewedRaceId = race.Id;
+            if (race.PreviewOnly)
+            {
+                _refreshAt = 0;
+                return false;
+            }
             if (!UserGlobalInfo.Instance.CanSelectRace(id))
             {
                 ShowCatRaceUnlock();
@@ -609,6 +651,12 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         if (info == null || resources == null || loadout == null || !loadout.IsReady ||
             string.IsNullOrEmpty(_previewSpellId) || !resources.TryGetSpell(_previewSpellId, out var spell))
             return;
+
+        if (!info.CanSelectSpell(spell.Id))
+        {
+            FairyGuiShopBridge.OpenSpellOffer(spell.Id);
+            return;
+        }
 
         bool equipped = spell.Id == info.SelectedSpellSlot1Id || spell.Id == info.SelectedSpellSlot2Id || spell.Id == info.SelectedSpellSlot3Id;
         bool changed = equipped || !_spellTargetSlot.HasValue
@@ -765,18 +813,22 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         }
         confirm.visible = true;
         Text(page, "SpellName", preview.DisplayName);
-        Text(page, "SpellCooldown", $"冷却 {preview.Cooldown:0.#} 秒 · {EngineerWeaponEquipment.PlayerSpellCost(preview.GoldCost)} 金币");
+        Text(page, "SpellCooldown", $"冷却 {preview.Cooldown:0.#} 秒 · 局内 {EngineerWeaponEquipment.PlayerSpellCost(preview.GoldCost)} 金币");
         var entry = _services.Data?.bookCatalog?.GetSpellEntry(preview.Id);
         Text(page, "Description", string.IsNullOrWhiteSpace(entry?.explainText) ? preview.Description ?? string.Empty : entry.explainText);
         Sprite icon = resources.GetSprite(preview.IconKey);
         if (_spellSelectionPreview != null) _spellSelectionPreview.Show(preview.Id, entry, icon, resources);
         else SetLoadoutArt(page.GetChild("SpellPreview").asLoader, Texture(icon));
         bool equipped = preview.Id == firstEquipped || preview.Id == secondEquipped || preview.Id == thirdEquipped;
-        confirm.title = equipped ? "卸下法术" : "装备法术";
+        bool owned = info.CanSelectSpell(preview.Id);
+        bool listed = ShopProductCatalog.TryGetProduct("spell/" + preview.Id, out var offer);
+        confirm.title = equipped ? "卸下法术" : owned ? "装备法术" :
+            listed ? $"解锁 · {offer.diamondPrice} 钻石" :
+            UserGlobalInfo.IsFirstClearSpell(preview.Id) ? "第 1 关首胜赠送" : "暂未开放";
         var action = confirm.GetController("Action");
         if (action != null) action.selectedIndex = equipped ? 1 : 0;
-        confirm.touchable = ready;
-        confirm.grayed = !ready;
+        confirm.touchable = ready && (owned || listed);
+        confirm.grayed = !confirm.touchable;
     }
 
     void RefreshLoadout(string kind)
@@ -788,21 +840,9 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             return;
         }
         var panel = Page(kind);
-        if (kind == "Race" && panel?.GetChild("RaceLocked") != null)
+        if (kind == "Race" && _raceRoster != null)
         {
-            bool ready = _services.Loadout?.IsReady == true;
-            for (int i = 0; i < RaceBannerOrder.Length; i++)
-            {
-                var card = panel.GetChild($"RaceOption{i + 1}").asButton;
-                string raceId = RaceBannerOrder[i];
-                card.touchable = ready && resources.TryGetRace(raceId, out _);
-                bool unlocked = info.CanSelectRace(raceId);
-                card.GetChild("icon").alpha = unlocked ? 1f : .55f;
-                var choose = card.GetChild("Choose").asTextField;
-                choose.autoSize = AutoSizeType.Shrink;
-                choose.text = unlocked ? "选择" : $"看广告解锁 {info.RewardedVideoCompletedCount}/{UserGlobalInfo.CatRaceVideoGoal}";
-                card.GetController("Equipped").selectedIndex = info.SelectedRaceId == raceId ? 1 : 0;
-            }
+            _raceRoster.Refresh(resources, info, _viewedRaceId, _services.Loadout?.IsReady == true);
             return;
         }
         var ids=DefinitionIds(kind);
@@ -870,7 +910,12 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
                 _requestedMainPortraits = true;
                 StartCoroutine(_services.Loadout.PreloadPresentationResources(selectedOnly: true));
             }
-            if (page >= 9 && page <= 11 && !_requestedLoadoutCatalog)
+            if (page == 9 && !_requestedRaceArt)
+            {
+                _requestedRaceArt = true;
+                StartCoroutine(PreloadRaceArt());
+            }
+            if ((page == 10 || page == 11 || (page == 9 && Page("Race")?.GetChild("RaceBoard") == null)) && !_requestedLoadoutCatalog)
             {
                 _requestedLoadoutCatalog = true;
                 StartCoroutine(_services.Loadout.PreloadPresentationResources());
@@ -995,7 +1040,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         var mine=Page("Mine");if(mine==null)return;
         var status=info.GetMineStatus();
         SetMineRow(mine,"GoldResourceRow",UserGlobalInfo.MineGoldPerHour,status.GoldWhole,status.GoldCapacity,status.GoldProgress);
-        SetMineRow(mine,"DiamondResourceRow",UserGlobalInfo.MineDiamondPerHour,status.DiamondWhole,status.DiamondCapacity,status.DiamondProgress);
+        SetMineRow(mine,"DiamondResourceRow",info.CurrentMineDiamondPerHour,status.DiamondWhole,status.DiamondCapacity,status.DiamondProgress);
     }
     static void SetMineRow(GComponent mine,string rowName,float rate,float whole,double capacity,float progress)
     {
@@ -1075,8 +1120,14 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     void ShowCatRaceUnlock()
     {
         var info = UserGlobalInfo.Instance;
-        string progress = $"累计完整观看 {UserGlobalInfo.CatRaceVideoGoal} 次激励视频解锁猫族，1～7 星各随机获得一名。\n当前进度 {info.RewardedVideoCompletedCount}/{UserGlobalInfo.CatRaceVideoGoal}";
+        if (info == null) return;
+        string progress = $"完整观看 {UserGlobalInfo.CatRaceVideoGoal} 次可用猫族出战，随机获 6 名兵种和 1 名英雄。\n当前进度 {info.RewardedVideoCompletedCount}/{UserGlobalInfo.CatRaceVideoGoal}\n猫族战役不用看广告：通关第一章普通第 {StageProgression.CatUnlockStage} 关即可开放。";
         string placement = RewardedAdSettings.Resolve(RewardedAdSettings.Current?.homeGoldAdUnitId, _services.Data.goldAdUnitId);
+        if (string.IsNullOrEmpty(placement))
+        {
+            ShopSecondaryDialogs.Confirm(this, "解锁猫族", progress + "\n激励视频暂未开放。", null, gift: true);
+            return;
+        }
         ShopSecondaryDialogs.Confirm(this, "解锁猫族", progress, () =>
         {
             if (info != UserGlobalInfo.Instance || info.CatRaceUnlocked) return;
@@ -1114,6 +1165,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         {
             if (scale > 0)
                 _homeLayout.Fit(new Rect(-_view.x / scale, -_view.y / scale, root.width / scale, root.height / scale));
+            FitLocalOverlays(root);
             return;
         }
         // Protect the two left-side entry targets without scaling the entire
@@ -1136,6 +1188,24 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         }
         var background=_view.GetChild("Backdrop_0");
         if(background!=null){background.SetXY(0,0);background.SetSize(1920,824);}
+        FitLocalOverlays(root);
+    }
+
+    void FitLocalOverlays(GRoot root)
+    {
+        bool fallbackWeapon = _weaponPanel != null && _weaponPanel != Page("Weapon");
+        if (!fallbackWeapon && (_notice == null || !_notice.visible)) return;
+        Rect safe = FairyGuiViewport.RootSafe;
+        Vector2 min = _view.GlobalToLocal(root.LocalToGlobal(safe.min));
+        Vector2 max = _view.GlobalToLocal(root.LocalToGlobal(safe.max));
+        var local = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        if (fallbackWeapon) FairyGuiViewport.FitCentered(_weaponPanel, local, 1f);
+        if (_notice != null && _notice.visible)
+        {
+            float scale = Mathf.Min(1f, local.width / (_notice.width + 32f));
+            _notice.SetScale(scale, scale);
+            _notice.SetXY(local.center.x - _notice.width * scale * .5f, local.yMin + 65f * scale);
+        }
     }
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
     void OnApplicationFocus(bool focused)

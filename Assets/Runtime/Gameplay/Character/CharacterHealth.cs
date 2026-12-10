@@ -100,6 +100,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     {
         _prop = GetComponent<GameObjectProperty>();
         _hitPropertyBlock = new MaterialPropertyBlock();
+        if (GlobalRuleManager.IronVanguardActive) PrepareTrainedResolute();
         CacheHitColorTargets();
 
         // 缓存血条在预制体里的设计缩放：运行时刷新只在设计缩放基础上叠加血量比例与补偿，
@@ -156,6 +157,9 @@ public class CharacterHealth : MonoBehaviour, ICollide
             damage.target = receiver.gameObject;
             return receiver.OnCollide(damage);
         }
+        damage.target = gameObject;
+        if (!DamageComputor.HasBuildingTrait(_prop) && DamageComputor.IsEngineeringOnly(damage))
+            return DamageComputor.ImmuneResult(damage);
         if (ShieldSpell.TryBlock(_prop, ref damage))
             return damage;
 
@@ -233,6 +237,23 @@ public class CharacterHealth : MonoBehaviour, ICollide
         }
         for (int i = 0; i < layers; i++)
             ApplyBuff(_trainingFalseLife);
+    }
+
+    private ResoluteBuff trainingResolute;
+
+    // Only called while setting up a match or initializing a newly created actor.
+    internal void PrepareTrainedResolute()
+    {
+        if (trainingResolute || !TryGetComponent<CharacterBase>(out _)) return;
+        trainingResolute = gameObject.AddComponent<ResoluteBuff>();
+        trainingResolute.SetDuration(0f);
+        if (!TryGetComponent<ResoluteState>(out _))
+            gameObject.AddComponent<ResoluteState>().enabled = false;
+    }
+
+    internal void ApplyTrainedResolute()
+    {
+        if (trainingResolute) ApplyBuff(trainingResolute);
     }
 
     internal void ApplyTrainedRage()
@@ -398,13 +419,16 @@ public class CharacterHealth : MonoBehaviour, ICollide
             damage.target = receiver.gameObject;
             return receiver.TakeDamage(damage);
         }
+        damage.target = gameObject;
+        if (!DamageComputor.HasBuildingTrait(_prop) && DamageComputor.IsEngineeringOnly(damage))
+            return DamageComputor.ImmuneResult(damage);
         if (ShieldSpell.TryBlock(_prop, ref damage)) return damage;
         return ResolveDamage(damage);
     }
 
     private Damage ResolveDamage(Damage damage)
     {
-        Damage d = DamageComputor.DamageCompute(damage);
+        Damage d = DamageComputor.DamageCompute(damage, _prop, DamageComputor.HasBuildingTrait(_prop));
         if (_prop.isDead)
             return d;
 
@@ -523,6 +547,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
         if (_prop.isDead && _deathEffectCoroutine != null)
             return;
 
+        GlobalRuleManager.OnHostileDefeated(damage, _prop);
         Died?.Invoke(gameObject);
 
         _prop.currentHp = 0;

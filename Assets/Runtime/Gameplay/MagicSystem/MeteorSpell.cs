@@ -9,6 +9,7 @@ public sealed class MeteorSpell : MonoBehaviour, ISpellLandingPoint, ISpellWarni
     [SerializeField, Min(1f)] float radius = 11f;
     [SerializeField, Min(1)] int centerDamage = 1200;
     [SerializeField, Min(1)] int edgeDamage = 600;
+    [SerializeField, Min(0)] int buildingEngineeringDamage;
     [SerializeField] Material effectMaterial;
     [SerializeField] Texture2D flightAtlas, runeCircle;
     [SerializeField] AudioClip warningChant, approachSound, impactSound;
@@ -158,6 +159,7 @@ public sealed class MeteorSpell : MonoBehaviour, ISpellLandingPoint, ISpellWarni
         hit.type = DamageType.magic;
         hit.affectsAlliances = true;
         hit.initialDamage = amount;
+        hit.engineeringDamage = buildingEngineeringDamage;
         hit.collideDir = position.x < footprint.center.x ? -1 : 1;
         var result = receiver.OnCollide(hit);
         if (receiver is EngineerController && result.finalDamage > 0 && DamageTextPool.Instance)

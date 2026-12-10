@@ -49,10 +49,10 @@ public sealed class ReturningWrenchProjectile : InterceptableFlight
     }
     void Update()
     {
-        if (!launched || Time.deltaTime <= 0) return;
+        if (!launched || GlobalRuleManager.WeaponDeltaTime <= 0) return;
         if (!owner || !owner.isActiveAndEnabled || !weapon || !weapon.isActiveAndEnabled || !weapon.muzzle)
         { ReturnToPool(); return; }
-        age += Time.deltaTime;
+        age += GlobalRuleManager.WeaponDeltaTime;
         if (age > 8) { ReturnToPool(); return; }
         Vector2 start = transform.position;
         float step;
@@ -63,10 +63,10 @@ public sealed class ReturningWrenchProjectile : InterceptableFlight
             float distance = delta.magnitude;
             heading = distance > .001f ? delta / distance : Vector2.right;
             // Faster return catches a moving owner; hard lifetime handles teleports or extreme buffs.
-            step = Mathf.Min(distance, Mathf.Max(speed * 1.35f, owner.moveSpeed + 3) * Time.deltaTime);
+            step = Mathf.Min(distance, Mathf.Max(speed * 1.35f, owner.moveSpeed + 3) * GlobalRuleManager.WeaponDeltaTime);
             caught = distance - step < .10f;
         }
-        else step = Mathf.Min(remaining, speed * Time.deltaTime);
+        else step = Mathf.Min(remaining, speed * GlobalRuleManager.WeaponDeltaTime);
         Physics2D.CircleCast(start, radius, heading, filter, hits, step);
         var hitSet = Returning ? inboundHits : outboundHits;
         foreach (var hit in hits)
@@ -86,8 +86,8 @@ public sealed class ReturningWrenchProjectile : InterceptableFlight
         transform.position = new Vector3(next.x, next.y, transform.position.z);
         float dockDistance = Vector2.Distance(transform.position, weapon.muzzle.position);
         if (Returning && dockDistance < 1.1f)
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, weapon.barrelPivot.rotation * Quaternion.Euler(0, 0, 90), 1440 * Time.deltaTime);
-        else transform.Rotate(0, 0, spinSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, weapon.barrelPivot.rotation * Quaternion.Euler(0, 0, 90), 1440 * GlobalRuleManager.WeaponDeltaTime);
+        else transform.Rotate(0, 0, spinSpeed * GlobalRuleManager.WeaponDeltaTime);
         if (Returning) { if (caught) { if (weapon.feedback) weapon.feedback.Docked(); ReturnToPool(); } }
         else
         {

@@ -175,6 +175,7 @@ public class DamageSource : MonoBehaviour
         // Targets are assigned by the shooter after Get(); never inherit a previous shot.
         target = null;
         damage.target = null;
+        damage.engineeringDamage = 0;
         Init();
     }
     #endregion

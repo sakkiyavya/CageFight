@@ -20501,30 +20501,6 @@ MonoBehaviour:
         Culture=neutral, PublicKeyToken=null
       m_EditorAssetChanged: 1
     sprite: {fileID: 21300000, guid: e221208548144808a9d519499741be4a, type: 3}
-  - key: Book Scenery Dark Laboratory
-    spriteReference:
-      m_AssetGUID: aa8d5c67c7184b29a1a6e8986455e1b1
-      m_SubObjectName: DarkLaboratory
-      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
-        Culture=neutral, PublicKeyToken=null
-      m_EditorAssetChanged: 1
-    sprite: {fileID: 21300000, guid: aa8d5c67c7184b29a1a6e8986455e1b1, type: 3}
-  - key: Book Scenery Slate Forge
-    spriteReference:
-      m_AssetGUID: aa8d5c67c7184b29a1a6e8986455e1b2
-      m_SubObjectName: SlateForge
-      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
-        Culture=neutral, PublicKeyToken=null
-      m_EditorAssetChanged: 1
-    sprite: {fileID: 21300000, guid: aa8d5c67c7184b29a1a6e8986455e1b2, type: 3}
-  - key: Book Scenery Chicken Theatre
-    spriteReference:
-      m_AssetGUID: aa8d5c67c7184b29a1a6e8986455e1b3
-      m_SubObjectName: ChickenTheatre
-      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
-        Culture=neutral, PublicKeyToken=null
-      m_EditorAssetChanged: 1
-    sprite: {fileID: 21300000, guid: aa8d5c67c7184b29a1a6e8986455e1b3, type: 3}
   - key: Book Scenery Dark Laboratory Backdrop
     spriteReference:
       m_AssetGUID: aa8d5c67c7184b29a1a6e8986455e201
@@ -20621,11 +20597,571 @@ MonoBehaviour:
         Culture=neutral, PublicKeyToken=null
       m_EditorAssetChanged: 1
     sprite: {fileID: 21300000, guid: aa8d5c67c7184b29a1a6e8986455e20c, type: 3}
-  - key: Cage Envoy Arcane Barrier
+  - key: Shop Open Wooden Chest
     spriteReference:
-      m_AssetGUID: 50a691de6d0641fd9c2968dbde55ff72
-      m_SubObjectName: Arcane Barrier
+      m_AssetGUID: 3f17b5ac52ce4307a093dd818aad9821
+      m_SubObjectName: WoodChestOpen
       m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
         Culture=neutral, PublicKeyToken=null
       m_EditorAssetChanged: 1
-    sprite: {fileID: 21300000, guid: 50a691de6d0641fd9c2968dbde55ff72, type: 3}
+    sprite: {fileID: 21300000, guid: 3f17b5ac52ce4307a093dd818aad9821, type: 3}
+  - key: Shop Open Crystal Chest
+    spriteReference:
+      m_AssetGUID: 3f17b5ac52ce4307a093dd818aad9822
+      m_SubObjectName: CrystalChestOpen
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 3f17b5ac52ce4307a093dd818aad9822, type: 3}
+  - key: Srsti-Attack-000
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-000
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 329971649, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-002
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-002
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1969607684, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-004
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-004
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -2079860703, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-006
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-006
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -773483598, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-008
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-008
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1714158763, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-009
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-009
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -435804911, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-010
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-010
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -875241626, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-011
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-011
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1612353492, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-012
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-012
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1730886076, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-013
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-013
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 562151298, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-014
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-014
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 279544944, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-016
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-016
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2047976496, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-018
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-018
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1691752307, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-020
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-020
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1260185226, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-022
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-022
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1595840702, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-024
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-024
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2136650240, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Attack-026
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Attack-026
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1695567360, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti-Move-000
+    spriteReference:
+      m_AssetGUID: 7620b503e905ec349bb4112ea38b519b
+      m_SubObjectName: Srsti-Move-000
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 367053185, guid: 7620b503e905ec349bb4112ea38b519b, type: 3}
+  - key: Srsti Avatar
+    spriteReference:
+      m_AssetGUID: b93079c2f5ea2ec4fb331f6de1282856
+      m_SubObjectName: Srsti Avatar
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: b93079c2f5ea2ec4fb331f6de1282856, type: 3}
+  - key: Srsti Portrait
+    spriteReference:
+      m_AssetGUID: f62b9c67a3134c54384ed3d183d2f775
+      m_SubObjectName: Srsti Portrait
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: f62b9c67a3134c54384ed3d183d2f775, type: 3}
+  - key: Rune Summoner-Attack-000
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-000
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1552864288, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-006
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-006
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -236962870, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-012
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-012
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 264702852, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-016
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-016
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -82015446, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-017
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-017
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1913661650, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-019
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-019
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -237397430, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-021
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-021
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 449747581, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-023
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-023
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1930321190, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-025
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-025
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 501372743, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-027
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-027
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2116492722, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-029
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-029
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 618194407, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-031
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-031
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -184006111, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-033
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-033
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -316269007, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-034
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-034
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -489787590, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-035
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-035
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 990977319, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-036
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-036
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1512291439, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-037
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-037
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1099832588, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-038
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-038
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -362333056, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-040
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-040
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1396836569, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-044
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-044
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1716532615, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Attack-048
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Attack-048
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2012749524, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner-Move-000
+    spriteReference:
+      m_AssetGUID: 2d37dd0c648ff324eac5b83deb5a8fcb
+      m_SubObjectName: Rune Summoner-Move-000
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2082858693, guid: 2d37dd0c648ff324eac5b83deb5a8fcb, type: 3}
+  - key: Rune Summoner Avatar
+    spriteReference:
+      m_AssetGUID: bb1517d4ea113cd4d989479f414d07e0
+      m_SubObjectName: Rune Summoner Avatar
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: bb1517d4ea113cd4d989479f414d07e0, type: 3}
+  - key: Rune Summoner Portrait
+    spriteReference:
+      m_AssetGUID: ab4edf0339d550f4990b740350ba70e3
+      m_SubObjectName: Rune Summoner Portrait
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: ab4edf0339d550f4990b740350ba70e3, type: 3}
+  - key: Udaya Avatar
+    spriteReference:
+      m_AssetGUID: 3bf9e1bd9f68b2546930136e039c943e
+      m_SubObjectName: Udaya Avatar
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 3bf9e1bd9f68b2546930136e039c943e, type: 3}
+  - key: Udaya Portrait
+    spriteReference:
+      m_AssetGUID: 4e56d5f427440d94dace6153381c92a6
+      m_SubObjectName: Udaya Portrait
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 4e56d5f427440d94dace6153381c92a6, type: 3}
+  - key: Udaya-Move-001
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Move-001
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 229378165, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Udaya-Draw-008
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Draw-008
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1909894968, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Udaya-Draw-020
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Draw-020
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -601717084, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Udaya-Draw-026
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Draw-026
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1782231875, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Udaya-Draw-032
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Draw-032
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1092270530, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Udaya-Draw-038
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Draw-038
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -2136143099, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Udaya-Draw-044
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Draw-044
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 30328030, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Udaya-Draw-048
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Draw-048
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1964507882, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Udaya-Draw-051
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Draw-051
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 154010260, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Udaya-Draw-053
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Draw-053
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -498444846, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Udaya-Draw-061
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Draw-061
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 208512338, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Udaya-Draw-074
+    spriteReference:
+      m_AssetGUID: 82402d9ec50236a4f8753d332e58d689
+      m_SubObjectName: Udaya-Draw-074
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1473061237, guid: 82402d9ec50236a4f8753d332e58d689, type: 3}
+  - key: Race Portrait Chicken
+    spriteReference:
+      m_AssetGUID: 2cdf6097f8c746bbaa41a65eb8784cf1
+      m_SubObjectName: Race Portrait Chicken
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 2cdf6097f8c746bbaa41a65eb8784cf1, type: 3}
+  - key: Race Portrait Sheep
+    spriteReference:
+      m_AssetGUID: 2cdf6097f8c746bbaa41a65eb8784cf2
+      m_SubObjectName: Race Portrait Sheep
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 2cdf6097f8c746bbaa41a65eb8784cf2, type: 3}
+  - key: Race Banner Board Four
+    spriteReference:
+      m_AssetGUID: 2cdf6097f8c746bbaa41a65eb8784cf3
+      m_SubObjectName: Race Banner Board Four
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 2cdf6097f8c746bbaa41a65eb8784cf3, type: 3}
+  - key: Race Banner Cloth
+    spriteReference:
+      m_AssetGUID: 2cdf6097f8c746bbaa41a65eb8784cf5
+      m_SubObjectName: Race Banner Cloth
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 2cdf6097f8c746bbaa41a65eb8784cf5, type: 3}
+  - key: Blast Egg Icon
+    spriteReference:
+      m_AssetGUID: 983c8e42bf63f5a4ab1246a324e49346
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+    sprite: {fileID: 21300000, guid: 983c8e42bf63f5a4ab1246a324e49346, type: 3}
+  - key: Map-3-Lawn
+    spriteReference:
+      m_AssetGUID: b17da5082d634e84a10d9cb051500b32
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    sprite: {fileID: 21300000, guid: b17da5082d634e84a10d9cb051500b32, type: 3}
+  - key: Map-3-Backdrop
+    spriteReference:
+      m_AssetGUID: b17da5082d634e84a10d9cb051500b31
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    sprite: {fileID: 21300000, guid: b17da5082d634e84a10d9cb051500b31, type: 3}
+  - key: Map-3-Facades
+    spriteReference:
+      m_AssetGUID: b17da5082d634e84a10d9cb051500b33
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    sprite: {fileID: 21300000, guid: b17da5082d634e84a10d9cb051500b33, type: 3}
+  - key: Map-3-foregroundleft
+    spriteReference:
+      m_AssetGUID: b17da5082d634e84a10d9cb051500b34
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    sprite: {fileID: 21300000, guid: b17da5082d634e84a10d9cb051500b34, type: 3}
+  - key: Map-3-foregroundright
+    spriteReference:
+      m_AssetGUID: b17da5082d634e84a10d9cb051500b35
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    sprite: {fileID: 21300000, guid: b17da5082d634e84a10d9cb051500b35, type: 3}
+  - key: ClockMarketChapter
+    spriteReference:
+      m_AssetGUID: b17da5082d634e84a10d9cb051500b36
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    sprite: {fileID: 21300000, guid: b17da5082d634e84a10d9cb051500b36, type: 3}
+  - key: Book Avatar Blast Egg
+    spriteReference:
+      m_AssetGUID: 5ae870afa06b42d393d7cecbc6c184be
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    sprite: {fileID: 21300000, guid: 5ae870afa06b42d393d7cecbc6c184be, type: 3}

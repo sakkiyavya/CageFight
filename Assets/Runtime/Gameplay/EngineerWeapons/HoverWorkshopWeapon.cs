@@ -182,9 +182,9 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
             if (positioned) ResetAttack();
             return;
         }
-        if (Time.deltaTime <= 0 || !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, tuning.cooldown)) return;
+        if (GlobalRuleManager.WeaponDeltaTime <= 0 || !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, tuning.cooldown)) return;
 
-        float now = Time.time;
+        float now = GlobalRuleManager.WeaponTime;
         UpdateFollow(now);
         float age = now - started;
         switch (phase)
@@ -297,7 +297,7 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
 
         Vector3 currentAim = GroundPoint(target, targetCollider);
         if (now - started < tuning.chargeTime * .80f)
-            aimPoint = Vector3.MoveTowards(aimPoint, currentAim, Time.deltaTime * 12f);
+            aimPoint = Vector3.MoveTowards(aimPoint, currentAim, GlobalRuleManager.WeaponDeltaTime * 12f);
         Vector2 offset = aimPoint - transform.position;
         if (((Vector2)(currentAim - transform.position)).sqrMagnitude > tuning.range * tuning.range)
         {
@@ -306,7 +306,7 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
         }
         if (offset.sqrMagnitude > .001f)
         {
-            float angle = Mathf.MoveTowardsAngle(Angle(heading), Angle(offset), 430f * Time.deltaTime);
+            float angle = Mathf.MoveTowardsAngle(Angle(heading), Angle(offset), 430f * GlobalRuleManager.WeaponDeltaTime);
             heading = Quaternion.Euler(0, 0, angle) * Vector3.right;
         }
         if (now - started < tuning.chargeTime) return;
@@ -495,8 +495,8 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
     void AdvanceFire(float age)
     {
         float t = Mathf.Clamp01(age / FireTime);
-        if ((t > .80f && strikeReach >= FireLength(1f)) || Time.time < nextFlameCheck) return;
-        nextFlameCheck = Time.time + .024f;
+        if ((t > .80f && strikeReach >= FireLength(1f)) || GlobalRuleManager.WeaponTime < nextFlameCheck) return;
+        nextFlameCheck = GlobalRuleManager.WeaponTime + .024f;
         float reach = FireLength(t);
         if (reach <= .01f) return;
         strikeReach = reach;
@@ -627,9 +627,9 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
     bool CanGuard(int side)
     {
         if (!OwnerAlive || owner.IsStunned || TeamRules.IsSameAlliance(owner.Side, side)) return false;
-        if (phase == Phase.Idle) return Time.time >= nextAttack;
+        if (phase == Phase.Idle) return GlobalRuleManager.WeaponTime >= nextAttack;
         return phase == Phase.Guarding &&
-            Time.time - started < (IsMask ? MaskGuardTime : FanGuardTime) && (!IsMask || absorbed < MaskCapacity);
+            GlobalRuleManager.WeaponTime - started < (IsMask ? MaskGuardTime : FanGuardTime) && (!IsMask || absorbed < MaskCapacity);
     }
 
     void StartGuard(float side, float now)
@@ -720,8 +720,8 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
     Vector2 Intercept(Vector3 contact, float side, Transform projectile)
     {
         if (phase == Phase.Idle)
-            StartGuard(side, Time.time);
-        lastIntercept = Time.time;
+            StartGuard(side, GlobalRuleManager.WeaponTime);
+        lastIntercept = GlobalRuleManager.WeaponTime;
         absorbed++;
         if (IsMask)
         {
@@ -895,7 +895,7 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
             case Phase.Returning:
                 float back = Mathf.Clamp01(age / KnifeReturnTime);
                 position = KnifeReturnPoint(back, out var tangent);
-                angle = Mathf.MoveTowardsAngle(bodyAngle, Angle(tangent) + 130f, 780f * Time.deltaTime);
+                angle = Mathf.MoveTowardsAngle(bodyAngle, Angle(tangent) + 130f, 780f * GlobalRuleManager.WeaponDeltaTime);
                 position -= Offset(KnifeTip, angle, size) * (1f - Smooth(back));
                 effects.Trail(position, .085f, true, now);
                 break;

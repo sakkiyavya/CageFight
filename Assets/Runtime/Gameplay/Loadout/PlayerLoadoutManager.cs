@@ -267,14 +267,16 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
                 out string spellSlot2Id))
             return false;
 
+        string selectedRaceId = userGlobalInfo.SelectedRaceId;
+        bool useDefaultRace = string.IsNullOrWhiteSpace(selectedRaceId) || !userGlobalInfo.CanSelectRace(selectedRaceId);
         return userGlobalInfo.SetLoadoutSelection(
             string.IsNullOrWhiteSpace(userGlobalInfo.SelectedEngineerId)
                 ? engineerId : userGlobalInfo.SelectedEngineerId,
-            string.IsNullOrWhiteSpace(userGlobalInfo.SelectedRaceId)
-                ? raceId : userGlobalInfo.SelectedRaceId,
+            useDefaultRace ? raceId : selectedRaceId,
             string.IsNullOrWhiteSpace(userGlobalInfo.SelectedSpellSlot1Id)
                 ? spellSlot1Id : userGlobalInfo.SelectedSpellSlot1Id,
             string.IsNullOrWhiteSpace(userGlobalInfo.SelectedSpellSlot2Id)
-                ? spellSlot2Id : userGlobalInfo.SelectedSpellSlot2Id);
+                ? spellSlot2Id : userGlobalInfo.SelectedSpellSlot2Id,
+            useDefaultRace ? string.Empty : userGlobalInfo.SelectedRaceMainBasePrefabKey);
     }
 }

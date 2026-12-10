@@ -5,7 +5,7 @@ using UnityEngine;
 
 internal sealed class FairyGuiEngineerRoster
 {
-    const string StarterEngineerId = "mouse_engineer_1";
+    const string StarterEngineerId = UserGlobalInfo.StarterEngineerId;
     internal const string ArtPrefix = "ui://cgpanl01resprite";
     const float CardGap = 17f;
 
@@ -129,8 +129,16 @@ internal sealed class FairyGuiEngineerRoster
     void Confirm()
     {
         if (!_ready || _preview == null || _preview.Definition.Id == _equippedId) return;
-        if (!_selectEngineer(_preview.Definition.Id)) return;
-        _equippedId = _preview.Definition.Id;
+        string id = _preview.Definition.Id;
+        var user = UserGlobalInfo.Instance;
+        if (user == null) return;
+        if (!user.CanSelectEngineer(id))
+        {
+            FairyGuiShopBridge.OpenEngineerOffer(id);
+            return;
+        }
+        if (!_selectEngineer(id)) return;
+        _equippedId = id;
         Render(ResourceManager.Instance);
     }
 
@@ -164,8 +172,16 @@ internal sealed class FairyGuiEngineerRoster
 
         bool equipped = definition.Id == _equippedId;
         _confirm.GetController("Equipped").selectedIndex = equipped ? 1 : 0;
-        _confirm.touchable = _ready && !equipped;
-        _confirm.grayed = !_ready;
+        var user = UserGlobalInfo.Instance;
+        bool owned = user != null && user.CanSelectEngineer(definition.Id);
+        bool listed = ShopProductCatalog.TryGetProduct("engineer/" + definition.Id, out var offer);
+        bool forSale = !owned && listed;
+        if (forSale)
+            _confirm.GetChild("Select").text = $"解锁 · {offer.diamondPrice}钻石";
+        else
+            _confirm.GetChild("Select").text = owned ? "选择出战" : "暂未上架";
+        _confirm.touchable = _ready && !equipped && (owned || forSale);
+        _confirm.grayed = !_ready || (!owned && !forSale);
     }
 
     void SetArt(GLoader loader, string packageUrl, ResourceManager resources, EngineerDefinition definition, bool portrait)

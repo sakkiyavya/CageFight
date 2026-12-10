@@ -1,0 +1,1060 @@
+fileFormatVersion: 2
+guid: 7620b503e905ec349bb4112ea38b519b
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Srsti-Move-000
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 1178
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95c159d286a1f5a4abc49502613a6cd9
+      internalID: 367053185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-001
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 1178
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6e9310d7e4df134da9a98e4ffa7495d
+      internalID: 2036659582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-002
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 1178
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04c019555fb028b4b82ff2d425ef3635
+      internalID: 879260064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-003
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 1178
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41075e452a401a34398910529cbc9470
+      internalID: -1601307760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-004
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 1178
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e14a77e435c465478e012cc10611d1a
+      internalID: 107755984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-005
+      rect:
+        serializedVersion: 2
+        x: 1302
+        y: 1178
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34dbc9d2321c95c49ad61245a8705d69
+      internalID: 1070099123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-006
+      rect:
+        serializedVersion: 2
+        x: 1562
+        y: 1178
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1dd17c61cf690641a1aa16b1cbfb4f5
+      internalID: 1006162099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-007
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 982
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: beb1986f37fc4a541b33f98b02b40d31
+      internalID: 1775376793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-008
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 982
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 062510cbff579964686869311d533261
+      internalID: -396969536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-009
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 982
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37a5de9b086e8784bbb2875253a1382e
+      internalID: 1919411365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-010
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 982
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b7f027d098dc1142add54fc33c71e1c
+      internalID: 1692694428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-011
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 982
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78dd71a83a9706f49afc53a1fa00f9af
+      internalID: 1579549522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-012
+      rect:
+        serializedVersion: 2
+        x: 1302
+        y: 982
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b598c75012c8f0840a375b3308b04b51
+      internalID: -1576338610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-013
+      rect:
+        serializedVersion: 2
+        x: 1562
+        y: 982
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe94081d245ffdf42a1c9f61078a26e6
+      internalID: 2067545587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-014
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 786
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10b9ce4465ab5f1459b1f347886c934d
+      internalID: 1208464138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Move-015
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 786
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbc8d5e4c25fa6140a36daa82345b013
+      internalID: -564407783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-000
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 786
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0e953e85df359b49b1b5cd07eb7d799
+      internalID: 329971649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-001
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 786
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2c36f0c484a34f49bea2f469a8655fb
+      internalID: -828806178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-002
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 786
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3719df2817f44874e8ded712c1414bce
+      internalID: -1969607684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-003
+      rect:
+        serializedVersion: 2
+        x: 1302
+        y: 786
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9c2a9de30422e24980c87007dbffe2f
+      internalID: -828304814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-004
+      rect:
+        serializedVersion: 2
+        x: 1562
+        y: 786
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca2785c227ee1c249bc7153c22275453
+      internalID: -2079860703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-005
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 590
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e4179ea93ea78b4d8e0c8f1fe2699d3
+      internalID: 1665771456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-006
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 590
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a65e304abe785d4e9c157fd9a07cc74
+      internalID: -773483598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-007
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 590
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ea52b4265c42694bbf534949c65091c
+      internalID: 1619667342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-008
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 590
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef337bf1d59d869499364b5758380d1e
+      internalID: 1714158763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-009
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 590
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcce997bb20f34a4fbe7fee7ebabca13
+      internalID: -435804911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-010
+      rect:
+        serializedVersion: 2
+        x: 1302
+        y: 590
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cea2c9742f2caf4c886634f55ac35e2
+      internalID: -875241626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-011
+      rect:
+        serializedVersion: 2
+        x: 1562
+        y: 590
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4b280a7f5c67ac49ba17a165cc43cbf
+      internalID: 1612353492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-012
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 394
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87b57b2573dd92b4bbd07f2fc330701a
+      internalID: -1730886076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-013
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 394
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5eef3fab8592fd74babc1a6643a9e308
+      internalID: 562151298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-014
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 394
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d646c72a5e161f048a9477d5436934d3
+      internalID: 279544944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-015
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 394
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c07cbe2673733554ab72422032e9eb45
+      internalID: 1924672818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-016
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 394
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ac3c16830d8d414993cfb7b934e63b1
+      internalID: 2047976496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-017
+      rect:
+        serializedVersion: 2
+        x: 1302
+        y: 394
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e68d7b967450e9847aa25f85348b44be
+      internalID: -640808655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-018
+      rect:
+        serializedVersion: 2
+        x: 1562
+        y: 394
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5289c399f52c7d64a8958a35fc775b86
+      internalID: 1691752307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-019
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 198
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e20a5f3e1b55f4542a32b3e7016ee4e6
+      internalID: 1642971733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-020
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 198
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13b260ad1047ba2438612c1d90af21da
+      internalID: 1260185226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-021
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 198
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b373eb2911e012945923e96a97ae1c10
+      internalID: 1001713374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-022
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 198
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72a6d1ad7cfee6d4490c0c8ba7222fe0
+      internalID: -1595840702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-023
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 198
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cac69d12800e6b9488e38e42d106ab38
+      internalID: -1234720351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-024
+      rect:
+        serializedVersion: 2
+        x: 1302
+        y: 198
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07269908bd47d4a4eaaebfe7dc09a877
+      internalID: 2136650240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-025
+      rect:
+        serializedVersion: 2
+        x: 1562
+        y: 198
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9dacf65ebc576254585ca03534812ca1
+      internalID: -1353144300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Srsti-Attack-026
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 2
+        width: 256
+        height: 192
+      alignment: 9
+      pivot: {x: 0.359375, y: 0.1354167}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25aeb2ab8d474784083c32e824ab47de
+      internalID: -1695567360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Srsti-Attack-000: 329971649
+      Srsti-Attack-001: -828806178
+      Srsti-Attack-002: -1969607684
+      Srsti-Attack-003: -828304814
+      Srsti-Attack-004: -2079860703
+      Srsti-Attack-005: 1665771456
+      Srsti-Attack-006: -773483598
+      Srsti-Attack-007: 1619667342
+      Srsti-Attack-008: 1714158763
+      Srsti-Attack-009: -435804911
+      Srsti-Attack-010: -875241626
+      Srsti-Attack-011: 1612353492
+      Srsti-Attack-012: -1730886076
+      Srsti-Attack-013: 562151298
+      Srsti-Attack-014: 279544944
+      Srsti-Attack-015: 1924672818
+      Srsti-Attack-016: 2047976496
+      Srsti-Attack-017: -640808655
+      Srsti-Attack-018: 1691752307
+      Srsti-Attack-019: 1642971733
+      Srsti-Attack-020: 1260185226
+      Srsti-Attack-021: 1001713374
+      Srsti-Attack-022: -1595840702
+      Srsti-Attack-023: -1234720351
+      Srsti-Attack-024: 2136650240
+      Srsti-Attack-025: -1353144300
+      Srsti-Attack-026: -1695567360
+      Srsti-Move-000: 367053185
+      Srsti-Move-001: 2036659582
+      Srsti-Move-002: 879260064
+      Srsti-Move-003: -1601307760
+      Srsti-Move-004: 107755984
+      Srsti-Move-005: 1070099123
+      Srsti-Move-006: 1006162099
+      Srsti-Move-007: 1775376793
+      Srsti-Move-008: -396969536
+      Srsti-Move-009: 1919411365
+      Srsti-Move-010: 1692694428
+      Srsti-Move-011: 1579549522
+      Srsti-Move-012: -1576338610
+      Srsti-Move-013: 2067545587
+      Srsti-Move-014: 1208464138
+      Srsti-Move-015: -564407783
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -81,10 +81,10 @@ internal sealed class HoverCollapseWinchWeapon : MonoBehaviour
             if (positioned) ResetAttack();
             return;
         }
-        if (Time.deltaTime <= 0 || !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, Tuning.cooldown))
+        if (GlobalRuleManager.WeaponDeltaTime <= 0 || !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, Tuning.cooldown))
             return;
 
-        float now = Time.time;
+        float now = GlobalRuleManager.WeaponTime;
         UpdateFollow(now);
         switch (phase)
         {
@@ -144,7 +144,7 @@ internal sealed class HoverCollapseWinchWeapon : MonoBehaviour
 
     bool TryAim()
     {
-        nextAttack = Time.time + Tuning.scanInterval;
+        nextAttack = GlobalRuleManager.WeaponTime + Tuning.scanInterval;
         Search(transform.position, Tuning.range);
         float nearest = Tuning.range * Tuning.range;
         foreach (var collider in nearby)
@@ -183,7 +183,7 @@ internal sealed class HoverCollapseWinchWeapon : MonoBehaviour
 
         Vector2 aim = anchor - follow;
         float desiredAngle = aim.sqrMagnitude > .0001f ? Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg : aimAngle;
-        aimAngle = Mathf.MoveTowardsAngle(aimAngle, desiredAngle, Time.deltaTime * 260f);
+        aimAngle = Mathf.MoveTowardsAngle(aimAngle, desiredAngle, GlobalRuleManager.WeaponDeltaTime * 260f);
         if (now - started < Tuning.chargeTime || Mathf.Abs(Mathf.DeltaAngle(aimAngle, desiredAngle)) > 5f) return;
 
         origin = follow + (Vector3)AimDirection * .48f;
@@ -342,7 +342,7 @@ internal sealed class HoverCollapseWinchWeapon : MonoBehaviour
         float charge = phase == Phase.Charging ? Mathf.Clamp01(age / Tuning.chargeTime) : 0f;
         float recoil = phase == Phase.Flight ? Mathf.Exp(-age * 15f) : 0f;
         if (phase == Phase.Idle)
-            aimAngle = Mathf.MoveTowardsAngle(aimAngle, Mathf.Sin(now * 4f) * 4f * Tuning.motion, Time.deltaTime * 180f);
+            aimAngle = Mathf.MoveTowardsAngle(aimAngle, Mathf.Sin(now * 4f) * 4f * Tuning.motion, GlobalRuleManager.WeaponDeltaTime * 180f);
         Vector3 body = follow - (Vector3)AimDirection * ((.13f * charge + .21f * recoil) * Tuning.motion);
         effects.BeginFrame(body, aimAngle, charge, now);
         switch (phase)

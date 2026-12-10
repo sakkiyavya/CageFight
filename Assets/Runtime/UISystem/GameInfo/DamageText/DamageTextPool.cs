@@ -76,7 +76,7 @@ public class DamageTextPool : MonoBehaviour
         DamageText textComp = obj.GetComponent<DamageText>();                                             // 控制文本内容和动画的组件。
         if (textComp != null)
         {
-            textComp.Init(damage.finalDamage, damageColor, this);
+            textComp.Init(damage.finalDamage, damageColor, this, dropArc: true);
         }
     }
 

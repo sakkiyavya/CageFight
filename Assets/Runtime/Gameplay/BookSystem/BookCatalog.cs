@@ -33,8 +33,8 @@ public sealed class BookEntry
     [TextArea(3, 8)] public string detailText = string.Empty;
     [Tooltip("Buff 在战斗单位身上的效果图")] public Sprite statusPreview;
     public bool IsReferenceCard => cardKind != BookCardKind.Unit;
-    public string UpperHeading => cardKind == BookCardKind.Buff ? "buff效果" : "数据";
-    public string LowerHeading => cardKind == BookCardKind.Buff ? "备注" : cardKind == BookCardKind.Spell ? "效果描述" : "描述";
+    public string UpperHeading => id == "status.building_damage_rule" ? "承伤倍率" : cardKind == BookCardKind.Buff ? "buff效果" : "数据";
+    public string LowerHeading => id == "status.building_damage_rule" ? "规则说明" : cardKind == BookCardKind.Buff ? "备注" : cardKind == BookCardKind.Spell ? "效果描述" : "描述";
     [Tooltip("角色显示名")]
     public string displayName = string.Empty;
     [Tooltip("所属派系（对应 BookCatalog.categories 里的页签 ID）")]
@@ -72,6 +72,26 @@ public sealed class BookEntry
     public string timeText = string.Empty;
     public string weightText = string.Empty;
     public string coinText = string.Empty;
+    [Tooltip("由当前正式预制体读取的白板伤害，-1 表示此条目没有战斗单位。")]
+    public int normalDamage = -1;
+    [Tooltip("普通伤害的自定义显示名称（例如自爆兵种显示“爆炸伤害”）。")]
+    public string normalDamageLabel;
+    public int engineeringDamage;
+    public bool buildingTrait;
+    [Tooltip("卡牌简介只展示机制，不追加伤害和承伤数值。")] public bool mechanicsOnly;
+
+    public string UnitDescription
+    {
+        get
+        {
+            if (cardKind != BookCardKind.Unit || mechanicsOnly || normalDamage < 0) return explainText;
+            string type = buildingTrait ? "建筑承伤\n普通50% / 工程100%" : "兵种承伤\n普通100% / 工程0%";
+            bool hasCustomLabel = !string.IsNullOrWhiteSpace(normalDamageLabel);
+            string damageLine = $"{(hasCustomLabel ? normalDamageLabel : "普攻")} {normalDamage}";
+            if (!hasCustomLabel || engineeringDamage > 0) damageLine += $" / 工程伤害 {engineeringDamage}";
+            return $"{damageLine}\n{type}\n\n{explainText}";
+        }
+    }
 
     [Header("Card 简介")]
     [TextArea(3, 8)]

@@ -14,14 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stageId: 35
   chapterId: 1
-  stageType: 1
+  stageType: 2
   DefenseTime: 0
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: -378042027, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: -1734723383, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: 360135241, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
-  - {fileID: -2095667181, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
+  - {fileID: -182805030, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+  - {fileID: -1876860874, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
+  - {fileID: 708522151, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
@@ -56,31 +55,22 @@ MonoBehaviour:
     stepAmount: 10
   hasPlayerStartGold: 1
   playerStartGold: 4000
-  enemyBarracksLevel: 20
-  enemyDarkBarracksLevel: 21
-  enemySentryTowerLevel: 20
-  enemyDefenseMagicLevel: 11
-  enemyAttackMagicLevel: 11
+  enemyBarracksLevel: 17
+  enemyDarkBarracksLevel: 18
+  enemySentryTowerLevel: 17
+  enemyDefenseMagicLevel: 6
+  enemyAttackMagicLevel: 6
   enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
     raceId: mouse_race_1
-    engineer:
-      character: {fileID: 11400000, guid: 0e359c575c3bb31408b11a6003834e75, type: 2}
-      spawnDelay: 12
-      engineerLevel: 20
-      weaponIndex: 10
-      weaponLevel: 16
-      useInnateSpell: 0
-      spell1: {fileID: 0}
-      spell2: {fileID: 0}
-    startGold: 9500
-    baseGoldPerSecond: 100
+    startGold: 6200
+    baseGoldPerSecond: 148
     incomeGrowth:
     - startTime: 0
-      endTime: 400
-      stepInterval: 10
-      stepAmount: 13
+      endTime: 285
+      stepInterval: 15
+      stepAmount: 8
     reserve: 0
     defenseSpendRatio: 0.4
     surplusSeconds: 10
@@ -93,74 +83,36 @@ MonoBehaviour:
     - buildingType: 1
       gridPosition: {x: 58, y: 6}
     - buildingType: 1
-      gridPosition: {x: 57, y: 3}
+      gridPosition: {x: 55, y: 3}
     - buildingType: 1
-      gridPosition: {x: 55, y: 6}
-    - buildingType: 1
-      gridPosition: {x: 54, y: 3}
-    - buildingType: 1
-      gridPosition: {x: 52, y: 6}
-    - buildingType: 2
-      gridPosition: {x: 51, y: 3}
-    - buildingType: 2
-      gridPosition: {x: 49, y: 6}
-    - buildingType: 2
-      gridPosition: {x: 48, y: 3}
-    - buildingType: 2
-      gridPosition: {x: 46, y: 6}
-    - buildingType: 2
-      gridPosition: {x: 45, y: 3}
-    - buildingType: 3
-      gridPosition: {x: 42, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 42, y: 2}
-    - buildingType: 3
-      gridPosition: {x: 42, y: 6}
-    - buildingType: 3
-      gridPosition: {x: 39, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 39, y: 2}
+      gridPosition: {x: 54, y: 6}
     randomizeBuildOrder: 0
     buildGapRange: {x: 1.5, y: 5}
     positionJitter: 0
-    maxBarracks: 5
-    maxDarkBarracks: 5
-    maxSentries: 5
+    maxBarracks: 3
+    maxDarkBarracks: 0
+    maxSentries: 0
     troopUnlocks:
-    - troop: {fileID: 11400000, guid: 7a374a17331a45a59ffac658c78ddb0a, type: 2}
-      unlockTime: 0
-      preferred: 0
     - troop: {fileID: 11400000, guid: e79511e1415fcd04fa348f6e0e1d47c9, type: 2}
-      unlockTime: 22
-      preferred: 1
-    - troop: {fileID: 11400000, guid: 278325967edcda5429ae294ac904c073, type: 2}
-      unlockTime: 40
-      preferred: 0
-    - troop: {fileID: 11400000, guid: 9a5565c4ccee416dbdafdcd4f484d0e7, type: 2}
-      unlockTime: 50
+      unlockTime: 0
       preferred: 1
     - troop: {fileID: 11400000, guid: 355898652cc8a0f4cbf621fb8c502529, type: 2}
-      unlockTime: 62
-      preferred: 1
-    - troop: {fileID: 11400000, guid: 8edda74ef25f48d9aeb54a0acc858dc6, type: 2}
-      unlockTime: 100
-      preferred: 1
-    - troop: {fileID: 11400000, guid: 1dcc8a68ee6d41c88d3c618294578a0b, type: 2}
-      unlockTime: 155
-      preferred: 1
-    - troop: {fileID: 11400000, guid: 3071e56d01cd4ef0baf80bdab986e96d, type: 2}
-      unlockTime: 170
+      unlockTime: 40
       preferred: 1
   globalRules: []
-  victoryGoldBars: 80
+  victoryGoldBars: 168
   victoryDiamonds: 40
   customNormalReward: 1
-  normalVictoryGoldBars: 40
+  normalVictoryGoldBars: 80
   normalVictoryDiamonds: 20
-  attackTimeLimit: 800
+  attackTimeLimit: 0
   bossTimeLimit: 0
-  bossPrefabKey: 
-  bossGridPosition: {x: 0, y: 0}
+  bossSpawnDelay: 160
+  bossPrefabKey: BabaDoctor Y-7
+  bossGridPosition: {x: 48, y: 3}
+  spawnEnemyBaseInBossStage: 1
+  bossHealthOverride: 0
+  bossDamageMultiplier: 1
   references:
     version: 2
     RefIds: []

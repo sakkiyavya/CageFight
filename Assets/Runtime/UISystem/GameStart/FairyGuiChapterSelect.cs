@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using FairyGUI;
 
 /// <summary>按章节目录与关卡 chapterId 绑定章节卡片、进度和关卡列表。</summary>
@@ -10,14 +11,19 @@ public sealed class FairyGuiChapterSelect : IDisposable
     readonly GTextField[] counts=new GTextField[3];
     readonly GTextField heading,status;
     readonly Action enterFirst;
-    readonly string[] titles={"地底矿洞","森林草地","遗迹深处"};
+    readonly string[] titles={"地底矿洞","森林草地","歪钟商街"};
     readonly string[] numbers={"第一章","第二章","第三章"};
     StageConfigLoader loader;
     int selected, page;
     float nextProgressRefresh;
-    readonly GObject[] routeControls=new GObject[2];
-    readonly bool[] routeVisibility=new bool[2];
+    readonly GObject[] routeControls=new GObject[4];
+    readonly bool[] routeVisibility=new bool[4];
     bool routeSuppressed;
+    [ResourceKey(typeof(UnityEngine.Sprite))]
+    const string CityCoverKey = "ClockMarketChapter";
+    NTexture cityArtwork;
+    bool cityArtworkLoading;
+    float cityRetryAt;
     public bool IsOpen=>!panel.isDisposed&&panel.visible;
     public FairyGuiChapterSelect(GComponent host,Action enterFirst)
     {
@@ -27,6 +33,8 @@ public sealed class FairyGuiChapterSelect : IDisposable
         if(entry==null||panel==null)throw new InvalidOperationException("请重新发布包含章节页面的 StageSelect 包。");
         routeControls[0]=host.GetChild("DetailPanel");
         routeControls[1]=host.GetChild("Back");
+        routeControls[2]=host.GetChild("ModeButton");
+        routeControls[3]=entry;
         panel.name="ChapterSelection";panel.visible=false;host.AddChild(panel);
         entry.onClick.Add(Open);panel.GetChild("CloseChapters").onClick.Add(Close);
         for(int i=0;i<3;i++)
@@ -60,13 +68,13 @@ public sealed class FairyGuiChapterSelect : IDisposable
             int chapter=page*3+i+1,total=0,cleared=0;
             if(loader!=null) foreach(var config in loader.AllConfigs)
             {
-                if(UnityEngine.Mathf.Max(1,config.chapterId)!=chapter)continue;
+                if(UnityEngine.Mathf.Max(1,config.chapterId)!=chapter || !StageProgression.IsPlayableStage(config.stageId))continue;
                 total++;
                 if(UserGlobalInfo.Instance!=null&&UserGlobalInfo.Instance.IsStageCleared(config.stageId,GlobalRuleManager.IsMasterMode))cleared++;
             }
             cards[i].visible=chapter<=chapters;
             if (cards[i].GetChild("Artwork") is GLoader artwork)
-                artwork.url = chapter switch { 1 => "ui://cgstage1chminecard", 2 => "ui://cgstage1chgrasscard", _ => null };
+                SetArtwork(artwork, chapter, false);
             cards[i].GetChild("Name").text=Title(chapter-1);
             cards[i].GetController("Locked").selectedIndex=total>0 && ChapterUnlocked(chapter)?0:1;
             cards[i].GetController("Selected").selectedIndex=selected==chapter-1?1:0;
@@ -77,7 +85,9 @@ public sealed class FairyGuiChapterSelect : IDisposable
             if(UnityEngine.Mathf.Max(1,config.chapterId)==selected+1){available=true;break;}
         bool locked = available && !ChapterUnlocked(selected+1);
         if (available && LocalContentPreview.Active) status.text="测试预览（不存档）";
-        else if (locked) status.text="通关鼠族普通第10关后解锁猫族";
+        else if (locked) status.text=selected+1==StageProgression.CityChapter
+            ? "普通模式通关前两章全部关卡后开放"
+            : $"通关第一章普通第{StageProgression.CatUnlockStage}关后开放";
         else if (available && selected+1==StageProgression.CatChapter) status.text="猫族战役已开放";
         else status.text=available?"已开放":"暂无关卡";
         available &= !locked;
@@ -90,8 +100,8 @@ public sealed class FairyGuiChapterSelect : IDisposable
         return target >= 0 && target * 3 < (loader?.ChapterCount ?? 2);
     }
 
-    static bool ChapterUnlocked(int chapter) => LocalContentPreview.Active || chapter != StageProgression.CatChapter ||
-        StageProgression.IsCatCampaignOpen(UserGlobalInfo.Instance);
+    static bool ChapterUnlocked(int chapter) => LocalContentPreview.Active ||
+        StageProgression.IsChapterOpen(UserGlobalInfo.Instance, chapter);
     string Title(int index)=>index<numbers.Length?numbers[index]+" "+titles[index]:"第"+(index+1)+"章";
     void Turn(int delta)
     {
@@ -122,7 +132,7 @@ public sealed class FairyGuiChapterSelect : IDisposable
     {
         selected=index;heading.text=Title(index);
         if (panel.GetChild("SelectedArtwork") is GLoader artwork)
-            artwork.url = index switch { 0 => "ui://cgstage1chminedetail", 1 => "ui://cgstage1chgrassdetail", _ => null };
+            SetArtwork(artwork, index + 1, true);
         nextProgressRefresh = 0f;
         Update(loader);
     }
@@ -134,5 +144,46 @@ public sealed class FairyGuiChapterSelect : IDisposable
         if(!available || !ChapterUnlocked(selected+1))return;
         loader.SelectChapter(selected+1);Close();enterFirst();
     }
-    public void Dispose(){Close();if(!entry.isDisposed)entry.onClick.Remove(Open);panel.Dispose();}
+    void SetArtwork(GLoader artwork, int chapter, bool detail)
+    {
+        if (chapter == StageProgression.CityChapter)
+        {
+            if (cityArtwork == null && !cityArtworkLoading &&
+                UnityEngine.Time.unscaledTime >= cityRetryAt && ResourceManager.Instance)
+            {
+                cityArtworkLoading = true;
+                var resources = ResourceManager.Instance;
+                resources.StartCoroutine(LoadCityArtwork(resources));
+            }
+            if (artwork.texture != cityArtwork) artwork.texture = cityArtwork;
+            return;
+        }
+
+        artwork.url = chapter switch
+        {
+            1 => detail ? "ui://cgstage1chminedetail" : "ui://cgstage1chminecard",
+            2 => detail ? "ui://cgstage1chgrassdetail" : "ui://cgstage1chgrasscard",
+            _ => null
+        };
+    }
+
+    IEnumerator LoadCityArtwork(ResourceManager resources)
+    {
+        yield return resources.LoadPresentationSprite(CityCoverKey);
+        cityArtworkLoading = false;
+        cityRetryAt = UnityEngine.Time.unscaledTime + 5f;
+        if (!resources || panel.isDisposed) yield break;
+        var sprite = resources.GetSprite(CityCoverKey);
+        if (!sprite) yield break;
+        var rect = sprite.rect;
+        rect.y = sprite.texture.height - rect.yMax;
+        cityArtwork = new NTexture(sprite.texture, rect) { destroyMethod = DestroyMethod.None };
+        nextProgressRefresh = 0f;
+        if (!IsOpen) yield break;
+        if (selected + 1 == StageProgression.CityChapter && panel.GetChild("SelectedArtwork") is GLoader detail)
+            SetArtwork(detail, StageProgression.CityChapter, true);
+        Update(loader);
+    }
+
+    public void Dispose(){Close();if(!entry.isDisposed)entry.onClick.Remove(Open);panel.Dispose();cityArtwork?.Dispose();}
 }

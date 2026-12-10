@@ -149,7 +149,7 @@ public sealed partial class BattleTestArena
         Panel(new Rect(10, 8, 420, 42), Ink, Border);
         Fill(new Rect(11, 9, 3, 40), Gold);
         GUI.Label(new Rect(20, 8, 105, 42), "对撞演练", heading);
-        if (Button(new Rect(125, 13, 82, 32), chapter == 1 ? "第一章 ▾" : "第二章 ▾", Slate))
+        if (Button(new Rect(125, 13, 82, 32), chapter switch { 1 => "第一章 ▾", 2 => "第二章 ▾", _ => "第三章 ▾" }, Slate))
             showViewOptions = !showViewOptions;
         if (Button(new Rect(213, 13, 90, 32), "镜头 / 网格", Slate)) showViewOptions = !showViewOptions;
         if (Button(new Rect(309, 13, 114, 32), controlsVisible ? "收起编队" : "展开编队", Slate))
@@ -185,12 +185,13 @@ public sealed partial class BattleTestArena
         GUI.enabled = !preparing;
         if (Button(new Rect(16, 60, 78, 30), "第一章", chapter == 1 ? Blue : Slate)) SelectChapter(1);
         if (Button(new Rect(100, 60, 78, 30), "第二章", chapter == 2 ? Blue : Slate)) SelectChapter(2);
+        if (Button(new Rect(184, 60, 78, 30), "第三章", chapter == 3 ? Blue : Slate)) SelectChapter(3);
         GUI.enabled = true;
-        if (Button(new Rect(185, 60, 99, 30), overview ? "战斗近景" : "查看全图", Slate))
+        if (Button(new Rect(267, 60, 74, 30), overview ? "战斗近景" : "查看全图", Slate))
         {
             overview = !overview; CenterCamera(); ResetBackdrop();
         }
-        if (Button(new Rect(291, 60, 132, 30), gridVisible ? "隐藏网格" : "显示网格", Slate))
+        if (Button(new Rect(346, 60, 77, 30), gridVisible ? "隐藏网格" : "显示网格", Slate))
             gridVisible = !gridVisible;
         if (Button(new Rect(16, 98, 95, 30), "镜头归中", Slate)) CenterCamera();
         DrawPanButton(119, "←", Vector2.left * 4);

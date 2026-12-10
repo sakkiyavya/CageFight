@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stageId: 1015
   chapterId: 2
-  stageType: 0
-  DefenseTime: 500
+  stageType: 2
+  DefenseTime: 0
   icon: {fileID: 0}
   displayIcons:
+  - {fileID: -1692979876, guid: 2c44d11cbc2b5c143a2e899c97174511, type: 3}
   - {fileID: -1175045800, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   - {fileID: -1894981418, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   - {fileID: -1097288955, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
-  - {fileID: -56255004, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
@@ -43,8 +43,8 @@ MonoBehaviour:
   useIncomeCurve: 1
   guideDialogues:
   - avatarSpriteKey: Guide_8
-    text: "\u7236\u7231\u5982\u5C71\u6307\u6325\u5B98\u3002"
-    audioKey: 
+    text: "别全挤在一起！笼使会推开前排，再把落单的拖过去。"
+    audioKey:
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0
@@ -53,31 +53,22 @@ MonoBehaviour:
     stepAmount: 10
   hasPlayerStartGold: 1
   playerStartGold: 4000
-  enemyBarracksLevel: 16
-  enemyDarkBarracksLevel: 16
-  enemySentryTowerLevel: 16
-  enemyDefenseMagicLevel: 9
-  enemyAttackMagicLevel: 9
+  enemyBarracksLevel: 12
+  enemyDarkBarracksLevel: 12
+  enemySentryTowerLevel: 12
+  enemyDefenseMagicLevel: 4
+  enemyAttackMagicLevel: 4
   enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
     raceId: Cat
-    engineer:
-      character: {fileID: 11400000, guid: 21fa41c755eeaed4c96aeec22f423f85, type: 2}
-      spawnDelay: 18
-      engineerLevel: 16
-      weaponIndex: 5
-      weaponLevel: 13
-      useInnateSpell: 0
-      spell1: {fileID: 0}
-      spell2: {fileID: 0}
-    startGold: 6200
-    baseGoldPerSecond: 172
+    startGold: 8200
+    baseGoldPerSecond: 146
     incomeGrowth:
     - startTime: 0
-      endTime: 250
-      stepInterval: 10
-      stepAmount: 13
+      endTime: 240
+      stepInterval: 15
+      stepAmount: 7
     reserve: 0
     defenseSpendRatio: 0.4
     surplusSeconds: 10
@@ -90,57 +81,44 @@ MonoBehaviour:
     - buildingType: 1
       gridPosition: {x: 58, y: 6}
     - buildingType: 1
-      gridPosition: {x: 57, y: 3}
+      gridPosition: {x: 55, y: 3}
     - buildingType: 1
-      gridPosition: {x: 55, y: 6}
-    - buildingType: 1
-      gridPosition: {x: 54, y: 3}
-    - buildingType: 1
-      gridPosition: {x: 52, y: 6}
-    - buildingType: 1
-      gridPosition: {x: 51, y: 3}
+      gridPosition: {x: 54, y: 6}
     - buildingType: 3
-      gridPosition: {x: 49, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 49, y: 2}
-    - buildingType: 3
-      gridPosition: {x: 49, y: 6}
-    - buildingType: 3
-      gridPosition: {x: 47, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 47, y: 2}
+      gridPosition: {x: 55, y: 1}
     randomizeBuildOrder: 0
     buildGapRange: {x: 1.5, y: 5}
-    positionJitter: 1
-    maxBarracks: 6
+    positionJitter: 0
+    maxBarracks: 3
     maxDarkBarracks: 0
-    maxSentries: 5
+    maxSentries: 1
     troopUnlocks:
     - troop: {fileID: 11400000, guid: b04f301f7bbf438cb2ae8ead33256617, type: 2}
       unlockTime: 0
       preferred: 0
-    - troop: {fileID: 11400000, guid: 8f9d7f254006e0549b2669b243efa3a2, type: 2}
-      unlockTime: 22
-      preferred: 1
     - troop: {fileID: 11400000, guid: 5ff25f57930146fcb64ccb145840b7d4, type: 2}
-      unlockTime: 40
+      unlockTime: 30
       preferred: 1
     - troop: {fileID: 11400000, guid: 3bf78ec44d1c41559b12e0e57c2f6c31, type: 2}
-      unlockTime: 76
+      unlockTime: 62
       preferred: 1
     - troop: {fileID: 11400000, guid: c0f49f79b462419798783c60c88f5513, type: 2}
-      unlockTime: 112
+      unlockTime: 92
       preferred: 1
   globalRules: []
-  victoryGoldBars: 50
-  victoryDiamonds: 30
+  victoryGoldBars: 152
+  victoryDiamonds: 40
   customNormalReward: 1
-  normalVictoryGoldBars: 20
-  normalVictoryDiamonds: 10
+  normalVictoryGoldBars: 70
+  normalVictoryDiamonds: 20
   attackTimeLimit: 0
   bossTimeLimit: 0
-  bossPrefabKey: 
-  bossGridPosition: {x: 0, y: 0}
+  bossSpawnDelay: 110
+  bossPrefabKey: Cage Envoy
+  bossGridPosition: {x: 47, y: 3}
+  spawnEnemyBaseInBossStage: 1
+  bossHealthOverride: 0
+  bossDamageMultiplier: 1
   references:
     version: 2
     RefIds: []

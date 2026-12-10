@@ -153,9 +153,9 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
             return;
         }
         visuals.gameObject.SetActive(true);
-        if (Time.deltaTime <= 0f ||
+        if (GlobalRuleManager.WeaponDeltaTime <= 0f ||
             !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, Tuning.Cooldown)) return;
-        float now = Time.time;
+        float now = GlobalRuleManager.WeaponTime;
         var desired = Tuning.FollowPosition(transform.position, now);
         if (!positioned)
         {
@@ -234,7 +234,7 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
         if (phase == Phase.Return)
         {
             position = Vector3.Lerp(from, follow, t * (2f - t));
-            angle = Mathf.MoveTowardsAngle(angle, -22f, 760f * Time.deltaTime);
+            angle = Mathf.MoveTowardsAngle(angle, -22f, 760f * GlobalRuleManager.WeaponDeltaTime);
         }
         else if (phase == Phase.Charge)
         {
@@ -350,13 +350,13 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
             var point = new Vector3(contact.point.x, contact.point.y, position.z);
             hit |= Hit(contact.collider, point, heading, Tuning.DamageMultiplier, true);
         }
-        if (hit && Time.time - lastContactSound > .03f)
+        if (hit && GlobalRuleManager.WeaponTime - lastContactSound > .03f)
         {
-            float gain = Time.time - lastContactSound < .10f ? .62f : 1f;
+            float gain = GlobalRuleManager.WeaponTime - lastContactSound < .10f ? .62f : 1f;
             PlayTake(Tuning.contactSounds, contactTake, blade.transform, gain: gain, fallback: Tuning.hitSound,
                 fallbackGain: .28f, fallbackPitch: phase == Phase.CrossSlash ? 1.13f : 1f);
             contactTake = (contactTake + 1) % Mathf.Max(1, Tuning.contactSounds?.Length ?? 0);
-            lastContactSound = Time.time;
+            lastContactSound = GlobalRuleManager.WeaponTime;
         }
     }
 

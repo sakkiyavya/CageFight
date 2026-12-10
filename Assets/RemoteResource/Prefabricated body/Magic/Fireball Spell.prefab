@@ -47,6 +47,7 @@ MonoBehaviour:
   radius: 11
   centerDamage: 1200
   edgeDamage: 600
+  buildingEngineeringDamage: 600
   effectMaterial: {fileID: 2100000, guid: b24fdb2dd51edee43b5bafbc4351e568, type: 2}
   flightAtlas: {fileID: 2800000, guid: 3c33208e648045f1968aaf7bd3885cde, type: 3}
   runeCircle: {fileID: 2800000, guid: 21feec8be6234224a3cbb6faa17530e0, type: 3}

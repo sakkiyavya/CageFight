@@ -86,10 +86,10 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
             positioned = false;
             return;
         }
-        if (Time.deltaTime <= 0f ||
+        if (GlobalRuleManager.WeaponDeltaTime <= 0f ||
             !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, Tuning.Cooldown)) return;
 
-        float now = Time.time;
+        float now = GlobalRuleManager.WeaponTime;
         var desired = Tuning.FollowPosition(transform.position, now);
         if (!positioned || (desired - follow).sqrMagnitude > 16f)
         {
@@ -224,7 +224,7 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
             for (int i = 0; i < 3; i++)
             {
                 impactOrigins[impactCursor] = point;
-                impactTimes[impactCursor] = Time.time;
+                impactTimes[impactCursor] = GlobalRuleManager.WeaponTime;
                 impactCursor = (impactCursor + 1) % impacts.Length;
             }
         }

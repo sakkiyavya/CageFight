@@ -100,7 +100,8 @@ public static class StageObjectInstantiator
             }
         }
 
-        if (!TryInstantiateFriendlyMainBase(config, friendlyMainBasePrefabKey, ref spawnedCount))
+        if (!TryInstantiateFriendlyMainBase(config, friendlyMainBasePrefabKey, ref spawnedCount) ||
+            !TryInstantiateStartingSentries(config, ref spawnedCount))
             return false;
 
         Debug.Log($"[StageObjectInstantiator] 关卡 {config.stageId} 实例化完成，共生成 {spawnedCount} 个对象。");
@@ -202,11 +203,61 @@ public static class StageObjectInstantiator
         return true;
     }
 
+    private static bool TryInstantiateStartingSentries(StageConfig config, ref int spawnedCount)
+    {
+        if (config.friendlyStartingSentries == null || config.friendlyStartingSentries.Count == 0)
+            return true;
+
+        var info = UserGlobalInfo.Instance;
+        var prefab = BuildingButton.TryResolveBuilding(info ? info.SelectedRaceId : null, BuildingType.Sentry);
+        if (!prefab || !prefab.TryGetComponent(out GameObjectProperty template) ||
+            !prefab.GetComponent<BuildingBase>())
+        {
+            Debug.LogError($"[StageObjectInstantiator] 关卡 {config.stageId} 的初始哨塔预制体不可用。");
+            return false;
+        }
+
+        int bonus = GlobalRuleManager.IsEnabled(GlobalRuleId.Strengthen2)
+            ? GlobalRuleManager.Strengthen2BonusLevel : 0;
+        foreach (var cell in config.friendlyStartingSentries)
+        {
+            var instance = GameObjectPool.Instance.Get(prefab);
+            if (!instance) return false;
+            var property = instance.GetComponent<GameObjectProperty>();
+            var building = instance.GetComponent<BuildingBase>();
+            building.SetPlacementPreview(true);
+            instance.transform.position = new Vector3(cell.x + (template.occupySpace.x - 1) * .5f,
+                cell.y + (template.occupySpace.y - 1) * .5f, prefab.transform.position.z);
+            instance.transform.rotation = prefab.transform.rotation;
+            instance.transform.localScale = prefab.transform.localScale;
+            property.side = 1;
+            property.sentryTowerLevel = LevelScale.WithBonus(info ? info.SentryTowerLevel : 1, bonus);
+            property.defenseMagicLevel = Mathf.Max(1, info ? info.DefenseMagicLevel : 1);
+            property.attackMagicLevel = Mathf.Max(1, info ? info.AttackMagicLevel : 1);
+            if (!building.ChechValid())
+            {
+                Debug.LogError($"[StageObjectInstantiator] 关卡 {config.stageId} 的初始哨塔位置无效：{cell}。");
+                GameObjectPool.Instance.Release(instance);
+                return false;
+            }
+            building.SetPlacementPreview(false);
+            if (instance.TryGetComponent(out BuildUP upgrade))
+                upgrade.SetStageStartLevel(1, false);
+            building.RefreshOccupancy();
+            building.CompleteStageConstruction();
+            spawnedCount++;
+        }
+        return true;
+    }
+
     /// <summary>
     /// 从所选种族的建筑表中解析大本营预制体 Key（BuildingType.MainBase 条目）；
     /// 种族未配置该条目时返回传入的默认 Key（选装按钮携带的旧绑定）。
     /// </summary>
-    internal static string ResolveRaceMainBaseKey(string fallbackKey)
+    internal static string ResolveRaceMainBaseKey(string fallbackKey) =>
+        ResolvePlayerBuildingKey(BuildingType.MainBase, fallbackKey);
+
+    internal static string ResolvePlayerBuildingKey(BuildingType type, string fallbackKey = null)
     {
         if (UserGlobalInfo.Instance == null || ResourceManager.Instance == null)
             return fallbackKey;
@@ -220,7 +271,7 @@ public static class StageObjectInstantiator
         for (int i = 0; i < race.Buildings.Count; i++)
         {
             RaceBuildingEntry entry = race.Buildings[i];
-            if (entry != null && entry.buildingType == BuildingType.MainBase &&
+            if (entry != null && entry.buildingType == type &&
                 !string.IsNullOrEmpty(entry.prefabKey))
                 return entry.prefabKey;
         }

@@ -10,10 +10,13 @@ public sealed class SpellSlotButton : MonoBehaviour,
     [SerializeField, Range(0, 2)] private int slotIndex;
 
     private bool aiming;
+    private bool guideConsumedPress;
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        aiming = spellBar && spellBar.BeginAim(slotIndex, eventData.position);
+        guideConsumedPress = spellBar && spellBar.TryGetSpell(slotIndex, out var spell) &&
+            FairyGuiBattleBridge.TryShowFirstSpellGuide(spell);
+        aiming = !guideConsumedPress && spellBar && spellBar.BeginAim(slotIndex, eventData.position);
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -23,6 +26,11 @@ public sealed class SpellSlotButton : MonoBehaviour,
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        if (guideConsumedPress)
+        {
+            guideConsumedPress = false;
+            return;
+        }
         if (aiming)
         {
             spellBar.UpdateAim(slotIndex, eventData.position);
@@ -38,6 +46,7 @@ public sealed class SpellSlotButton : MonoBehaviour,
 
     private void OnDisable()
     {
+        guideConsumedPress = false;
         if (aiming && spellBar) spellBar.CancelAim();
         aiming = false;
     }

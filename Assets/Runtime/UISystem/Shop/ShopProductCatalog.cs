@@ -28,6 +28,9 @@ public sealed class ShopProductDefinition
     public int recruitTrainingLevel;
     public int catStar;
     public string bookEntryId;
+    public bool chestEligible;
+    public string chestRaceId;
+    public int chestStar;
     public ShopProductKind kind;
     public ShopCurrency currency;
     [Min(1)] public int diamondPrice = ShopProductCatalog.DefaultDiamondPrice;
@@ -84,12 +87,16 @@ public static class ShopProductCatalog
         EnsureLoaded();
         product = null;
         if (string.IsNullOrWhiteSpace(productId) || !byProductId.TryGetValue(productId, out var candidate) ||
-            (candidate.kind == ShopProductKind.Spell && IsEngineerInnateSpell(candidate.contentId, ResourceManager.Instance)))
+            (candidate.kind == ShopProductKind.Spell && !IsSelectableSpell(candidate.contentId, ResourceManager.Instance)))
             return false;
 
         product = candidate;
         return true;
     }
+
+    internal static bool IsSelectableSpell(string spellId, ResourceManager resources) =>
+        !string.IsNullOrWhiteSpace(spellId) && !UserGlobalInfo.IsRetiredSpell(spellId) &&
+        !IsEngineerInnateSpell(spellId, resources);
 
     internal static bool IsEngineerInnateSpell(string spellId, ResourceManager resources)
     {
@@ -109,7 +116,8 @@ public static class ShopProductCatalog
         for (int i = 0; i < data.products.Count; i++)
         {
             ShopProductDefinition product = data.products[i];
-            if (product != null && product.kind == kind)
+            if (product != null && product.kind == kind &&
+                (kind != ShopProductKind.Spell || IsSelectableSpell(product.contentId, ResourceManager.Instance)))
                 yield return product;
         }
     }

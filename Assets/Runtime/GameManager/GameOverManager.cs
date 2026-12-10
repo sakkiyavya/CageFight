@@ -22,6 +22,23 @@ public sealed class GameOverManager : MonoBehaviour
     public bool IsVictory { get; private set; }
     public BattleDefeatReason DefeatReason { get; private set; }
     internal BuildingHealth DefeatFocus { get; private set; }
+    private bool chestKeysSettled;
+    private (int brass, int crystal) chestKeyAwards;
+
+    /// <summary>每关每个难度首胜只抽一次木钥匙；Boss 首胜额外发一把水晶钥匙。</summary>
+    internal (int brass, int crystal) SettleVictoryChestKeys(UserGlobalInfo info, StageConfig stage,
+        bool master, bool firstInMode)
+    {
+        if (!IsGameOver || !IsVictory || !info || !stage || LocalContentPreview.Active ||
+            !StageProgression.IsPlayableStage(stage.stageId) || StageProgression.IsLocalTestStage(stage.stageId) ||
+            (master && !StageProgression.IsMasterUnlocked(info, stage.stageId))) return default;
+        if (chestKeysSettled) return chestKeyAwards;
+        chestKeysSettled = true;
+        chestKeyAwards = info.GrantVictoryChestKeys(
+            firstInMode && UnityEngine.Random.Range(0, master ? 3 : 4) == 0,
+            firstInMode && stage.stageType == UserGlobalInfo.StageType.Boss);
+        return chestKeyAwards;
+    }
 
     private void Awake()
     {
@@ -78,5 +95,7 @@ public sealed class GameOverManager : MonoBehaviour
         IsVictory = false;
         DefeatReason = BattleDefeatReason.None;
         DefeatFocus = null;
+        chestKeysSettled = false;
+        chestKeyAwards = default;
     }
 }

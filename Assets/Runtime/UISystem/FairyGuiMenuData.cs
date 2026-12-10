@@ -19,7 +19,13 @@ public sealed class FairyGuiMenuData : ScriptableObject
     public Vector2 mineRatSize = new Vector2(183.76f,179.31f);
     public Sprite[] bookStarIcons=Array.Empty<Sprite>();
     public BookRaceIcon[] bookRaceIcons=Array.Empty<BookRaceIcon>();
-    [Serializable] public sealed class BookRaceIcon{public string id;public Sprite sprite;}
+    [Serializable]
+    public sealed class BookRaceIcon
+    {
+        public string id;
+        public Sprite sprite;
+        [ResourceKey(typeof(Sprite))] public string spriteKey;
+    }
     public float avatarPopDuration=.35f, avatarHoldDelay=.15f, lineDuration=1.8f,
         riseDistance=60, fadeStart=.55f, lineInterval=.25f;
     [Serializable] public sealed class RaceBase { public string id, prefabKey; }

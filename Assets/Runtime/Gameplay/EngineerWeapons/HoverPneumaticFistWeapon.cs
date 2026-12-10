@@ -119,9 +119,9 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         }
 
         visuals.gameObject.SetActive(true);
-        if (Time.deltaTime <= 0f ||
+        if (GlobalRuleManager.WeaponDeltaTime <= 0f ||
             !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, Tuning.cooldown)) return;
-        float now = Time.time;
+        float now = GlobalRuleManager.WeaponTime;
         FollowOwner(now);
         UpdateCarrier(now);
         if (!isActiveAndEnabled) return;
@@ -240,7 +240,7 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
     void Aim(Vector2 desired)
     {
         if (heading == Vector2.zero) heading = Vector2.right;
-        float angle = Mathf.MoveTowardsAngle(AngleOf(heading), AngleOf(desired), Tuning.turnSpeed * Time.deltaTime);
+        float angle = Mathf.MoveTowardsAngle(AngleOf(heading), AngleOf(desired), Tuning.turnSpeed * GlobalRuleManager.WeaponDeltaTime);
         heading = Quaternion.Euler(0f, 0f, angle) * Vector3.right;
     }
 
@@ -249,7 +249,7 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
     void AdvancePunch(float now)
     {
         Physics2D.SyncTransforms();
-        float step = Mathf.Min(remaining, Tuning.dashSpeed * Time.deltaTime);
+        float step = Mathf.Min(remaining, Tuning.dashSpeed * GlobalRuleManager.WeaponDeltaTime);
         Physics2D.CircleCast(flight, Tuning.hitRadius, heading, Tuning.TargetFilter(), hits, step);
         float closest = float.PositiveInfinity;
         RaycastHit2D contact = default;

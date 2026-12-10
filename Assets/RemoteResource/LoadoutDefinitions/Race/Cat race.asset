@@ -15,7 +15,8 @@ MonoBehaviour:
   id: Cat
   displayName: Cat
   iconKey: Race AP_1
-  description: 
+  bannerTint: {r: 0.56, g: 0.66, b: 0.4, a: 1}
+  description: 可靠的武装和神秘的魔法。
   runtimeEffectPrefabKey: 
   buildings:
   - buildingType: 4

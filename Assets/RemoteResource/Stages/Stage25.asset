@@ -25,6 +25,16 @@ MonoBehaviour:
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
+  friendlyMainBaseStartLevel: 1
+  freeFriendlyMainBaseUpgrade: 0
+  disableHeroSummoning: 0
+  heroTrialEnabled: 0
+  hasEnemyMainBaseGridPosition: 0
+  enemyMainBaseGridPosition: {x: 0, y: 0}
+  enemyMainBaseStartHealth: 1
+  enemyMainBaseStartLevel: 1
+  hasPlayerSpawnGridPosition: 0
+  playerSpawnGridPosition: {x: 0, y: 0}
   prefabs:
   - Cat Base1
   - Cat Barracks1
@@ -41,6 +51,7 @@ MonoBehaviour:
   sprites: []
   useIncomeCurve: 1
   guideDialogues: []
+  battleGuideDialogues: []
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0
@@ -49,11 +60,11 @@ MonoBehaviour:
     stepAmount: 10
   hasPlayerStartGold: 1
   playerStartGold: 4000
-  enemyBarracksLevel: 14
-  enemyDarkBarracksLevel: 16
-  enemySentryTowerLevel: 16
-  enemyDefenseMagicLevel: 8
-  enemyAttackMagicLevel: 8
+  enemyBarracksLevel: 12
+  enemyDarkBarracksLevel: 14
+  enemySentryTowerLevel: 14
+  enemyDefenseMagicLevel: 4
+  enemyAttackMagicLevel: 4
   enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
@@ -67,6 +78,7 @@ MonoBehaviour:
       useInnateSpell: 0
       spell1: {fileID: 0}
       spell2: {fileID: 0}
+      spell3: {fileID: 0}
     startGold: 7300
     baseGoldPerSecond: 100
     incomeGrowth:
@@ -84,7 +96,7 @@ MonoBehaviour:
     homeGridPosition: {x: 60, y: 3}
     buildSlots:
     - buildingType: 1
-      gridPosition: {x: 44, y: 4}
+      gridPosition: {x: 43, y: 3}
     - buildingType: 2
       gridPosition: {x: 50, y: 2}
     - buildingType: 3
@@ -113,16 +125,20 @@ MonoBehaviour:
     - troop: {fileID: 11400000, guid: a232f8922195f33418bb445cb87404b3, type: 2}
       unlockTime: 159
       preferred: 1
+  trialTroops: []
   globalRules: []
-  victoryGoldBars: 80
+  victoryGoldBars: 123
   victoryDiamonds: 40
   customNormalReward: 1
-  normalVictoryGoldBars: 40
+  normalVictoryGoldBars: 61
   normalVictoryDiamonds: 20
   attackTimeLimit: 800
   bossTimeLimit: 0
   bossPrefabKey: 
   bossGridPosition: {x: 0, y: 0}
+  spawnEnemyBaseInBossStage: 0
+  bossHealthOverride: 0
+  bossDamageMultiplier: 1
   references:
     version: 2
     RefIds: []

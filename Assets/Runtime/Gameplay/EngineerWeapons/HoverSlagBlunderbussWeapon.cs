@@ -125,9 +125,9 @@ internal sealed class HoverSlagBlunderbussWeapon : MonoBehaviour
         }
 
         visuals.gameObject.SetActive(true);
-        if (Time.deltaTime <= 0f ||
+        if (GlobalRuleManager.WeaponDeltaTime <= 0f ||
             !EngineerWeaponEquipment.TryArmFirstAttack(ref nextShot, Tuning.cooldown)) return;
-        float now = Time.time;
+        float now = GlobalRuleManager.WeaponTime;
         Vector3 desired = Tuning.FollowPosition(transform.position, now);
         if (!positioned || (desired - follow).sqrMagnitude > 16f)
         {
@@ -233,8 +233,8 @@ internal sealed class HoverSlagBlunderbussWeapon : MonoBehaviour
         float currentAngle = AngleOf(heading);
         // Follow changes in the sight line immediately, while easing out the remaining aim error.
         float eased = Mathf.SmoothDampAngle(currentAngle + trackingDelta, desiredAngle, ref aimAngularVelocity,
-            .075f, speed, Time.deltaTime);
-        float angle = Mathf.MoveTowardsAngle(currentAngle, eased, speed * Time.deltaTime) * Mathf.Deg2Rad;
+            .075f, speed, GlobalRuleManager.WeaponDeltaTime);
+        float angle = Mathf.MoveTowardsAngle(currentAngle, eased, speed * GlobalRuleManager.WeaponDeltaTime) * Mathf.Deg2Rad;
         heading = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
     }
 
@@ -339,11 +339,11 @@ internal sealed class HoverSlagBlunderbussWeapon : MonoBehaviour
     {
         float age = now - firedAt;
         chargeVisual = Mathf.MoveTowards(chargeVisual, lockedCollider ? 1f : 0f,
-            Time.deltaTime / (lockedCollider ? Mathf.Max(.01f, Tuning.chargeTime) : .19f));
+            GlobalRuleManager.WeaponDeltaTime / (lockedCollider ? Mathf.Max(.01f, Tuning.chargeTime) : .19f));
         float windup = lockedCollider
             ? Mathf.Sin(Mathf.PI * Mathf.Clamp01((now - chargeStartedAt) / Mathf.Max(.01f, Tuning.chargeTime))) * .13f
             : 0f;
-        windupVisual = Mathf.MoveTowards(windupVisual, windup, 2.5f * Time.deltaTime);
+        windupVisual = Mathf.MoveTowards(windupVisual, windup, 2.5f * GlobalRuleManager.WeaponDeltaTime);
         float recoil = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .042f, age)) *
             Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(.042f, .24f, age)) * .19f;
         Vector3 point = follow - (Vector3)heading * ((windupVisual + recoil) * Tuning.motion);

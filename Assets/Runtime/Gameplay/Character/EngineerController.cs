@@ -14,7 +14,7 @@ public class EngineerController : MonoBehaviour, ICollide
     internal static GameObjectProperty HostilePlayerFor(int side)
     {
         var player = Active;
-        if (!player || !player.isActiveAndEnabled || !player.property || player.defeated ||
+        if (!player || !player.isActiveAndEnabled || !player.property ||
             player.property.isDead || player.property.isUntargetable ||
             TeamRules.IsSameAlliance(side, player.Side)) return null;
         return player.property;
@@ -98,6 +98,7 @@ public class EngineerController : MonoBehaviour, ICollide
     private UnitFreezeLock paralysisLock;
     public bool IsStunned => Time.time < stunnedUntil || (property && property.IsDarkTimeStopped) ||
                              (paralysisLock && paralysisLock.IsLocked);
+    internal bool BlocksTargetSelection => defeated || IsStunned;
     internal void TrackParalysis(UnitFreezeLock control) => paralysisLock = control;
     internal bool WaitingForSelfHeal => CurrentHp < MaxHp && Time.timeAsDouble < selfHealFromTime;
 
@@ -275,8 +276,10 @@ public class EngineerController : MonoBehaviour, ICollide
     public Damage OnCollide(Damage damage)
     {
         if (defeated || (!damage.affectsAlliances && IsFriendly(damage))) return damage;
+        damage.target = gameObject;
+        if (DamageComputor.IsEngineeringOnly(damage)) return DamageComputor.ImmuneResult(damage);
         if (ShieldSpell.TryBlock(property, ref damage)) return damage;
-        damage = DamageComputor.DamageCompute(damage);
+        damage = DamageComputor.DamageCompute(damage, property, false);
         if (damage.finalDamage > 0)
         {
             CurrentHp = Mathf.Max(0, CurrentHp - damage.finalDamage);
@@ -288,13 +291,25 @@ public class EngineerController : MonoBehaviour, ICollide
         if (hitRoutine != null) StopCoroutine(hitRoutine);
         hitRoutine = StartCoroutine(HitVisual());
 
-        if (CurrentHp <= 0) Defeat();
+        if (CurrentHp <= 0)
+        {
+            GlobalRuleManager.OnHostileDefeated(damage, property);
+            property.MedalUsed = false;
+            Defeat();
+        }
         else if (damage.repel > 0f)
         {
             Vector3 push = Vector3.right * damage.collideDir * (damage.repel / antiRepel);
             StartForcedMove(ClampToMap(transform.position + push), .12f);
         }
         return damage;
+    }
+
+    internal void HealFromMedal(int value)
+    {
+        CurrentHp = Mathf.Min(MaxHp, CurrentHp + value);
+        OnHealthChanged?.Invoke(CurrentHp, MaxHp);
+        DamageTextPool.Instance?.ShowHeal(value, transform.position + Vector3.up);
     }
 
     void Defeat()

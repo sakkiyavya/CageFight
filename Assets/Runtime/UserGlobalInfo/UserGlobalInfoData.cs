@@ -10,7 +10,7 @@ using UnityEngine.Serialization;
 [Serializable]
 public sealed class UserGlobalInfoData
 {
-    public const int CurrentSchemaVersion = 7;
+    public const int CurrentSchemaVersion = 9;
     public DailyRecruitmentState dailyRecruitment;
 
     [HideInInspector]
@@ -29,6 +29,9 @@ public sealed class UserGlobalInfoData
     [Min(0)] public int diamondCount;
     [Min(0)] public int brassKeyCount;
     [Min(0)] public int crystalKeyCount;
+    [HideInInspector] public bool starterBrassKeyGranted;
+    [HideInInspector] public int crystalChestAdDay;
+    [HideInInspector] public int crystalChestAdsUsed;
     [Min(0)] public int rewardedVideoCompletedCount;
     public List<string> catStarterTroopIds = new List<string>();
     [FormerlySerializedAs("coinCount")]
@@ -71,6 +74,7 @@ public sealed class UserGlobalInfoData
     public List<string> ownedEngineerIds = new List<string>();
     public List<int> ownedEngineerWeaponIndices = new List<int>();
     public List<string> ownedSpellIds = new List<string>();
+    public bool firstSpellGuideSeen;
     public List<string> claimedGiftPackIds = new List<string>();
 
     [Header("通关奖励进度")]

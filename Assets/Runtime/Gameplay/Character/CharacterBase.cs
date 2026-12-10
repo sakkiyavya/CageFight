@@ -7,6 +7,9 @@ public class CharacterBase : MonoBehaviour
 {
     [SerializeField, Tooltip("按照角色中心镜像左右攻击格，适用于占据多格的近战攻击。")]
     private bool mirrorAttackRange;
+    [SerializeField, Tooltip("攻击区域从角色前方第一格开始，不包含角色自身占地。")]
+    private bool attackStartsInFront;
+    internal bool AttackStartsInFront => attackStartsInFront;
     private GameObjectProperty _prop;                                                                 // 提供占地、朝向和攻击范围的角色属性。
     private Vector2Int lastOccupyBasePos = new Vector2Int(int.MinValue, int.MinValue);                // 最近登记占用矩形的左下坐标。
     private Vector2Int lastOccupySpace = new Vector2Int(int.MinValue, int.MinValue);                  // 最近登记的占地尺寸。
@@ -161,8 +164,11 @@ public class CharacterBase : MonoBehaviour
 
     internal RectInt AttackCellsAt(Vector2 position, Vector2Int footprint, Vector2Int range, bool faceLeft)
     {
-        Vector2Int anchor = OccupiedCells(footprint, position).min;
-        if (mirrorAttackRange && faceLeft)
+        RectInt occupied = OccupiedCells(footprint, position);
+        Vector2Int anchor = occupied.min;
+        if (attackStartsInFront)
+            anchor.x = faceLeft ? occupied.xMin - 1 : occupied.xMax;
+        else if (mirrorAttackRange && faceLeft)
         {
             // Mirror the rounding used for the right-facing left edge, including between grid centres.
             int rightExclusive = Mathf.CeilToInt(position.x + footprint.x * .5f - .5f);

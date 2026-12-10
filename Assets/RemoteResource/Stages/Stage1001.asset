@@ -16,6 +16,7 @@ MonoBehaviour:
   chapterId: 2
   stageType: 0
   DefenseTime: 150
+  requireFullDefenseTime: 0
   icon: {fileID: 0}
   displayIcons:
   - {fileID: 1291600291, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
@@ -23,8 +24,15 @@ MonoBehaviour:
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 2, y: 3}
+  friendlyStartingSentries: []
+  friendlyMainBaseStartLevel: 1
+  freeFriendlyMainBaseUpgrade: 0
+  disableHeroSummoning: 0
+  heroTrialEnabled: 0
   hasEnemyMainBaseGridPosition: 1
   enemyMainBaseGridPosition: {x: 90, y: 3}
+  enemyMainBaseStartHealth: 1
+  enemyMainBaseStartLevel: 1
   hasPlayerSpawnGridPosition: 0
   playerSpawnGridPosition: {x: 0, y: 0}
   prefabs:
@@ -43,7 +51,7 @@ MonoBehaviour:
   sprites: []
   useIncomeCurve: 1
   guideDialogues:
-  - avatarSpriteKey: Guide_8
+  - avatarSpriteKey: Guide_4
     text: "\u54DF\uFF0C\u6765\u65B0\u5730\u65B9\u4E86\uFF1F"
     audioKey: 
   battleGuideDialogues: []
@@ -55,11 +63,11 @@ MonoBehaviour:
     stepAmount: 10
   hasPlayerStartGold: 1
   playerStartGold: 2500
-  enemyBarracksLevel: 8
-  enemyDarkBarracksLevel: 8
-  enemySentryTowerLevel: 8
-  enemyDefenseMagicLevel: 5
-  enemyAttackMagicLevel: 5
+  enemyBarracksLevel: 7
+  enemyDarkBarracksLevel: 7
+  enemySentryTowerLevel: 7
+  enemyDefenseMagicLevel: 3
+  enemyAttackMagicLevel: 3
   enemyBaseDistance: 60
   enemyTeams:
   - teamId: 2
@@ -73,6 +81,7 @@ MonoBehaviour:
       useInnateSpell: 0
       spell1: {fileID: 0}
       spell2: {fileID: 0}
+      spell3: {fileID: 0}
     startGold: 3000
     baseGoldPerSecond: 135
     incomeGrowth:
@@ -111,6 +120,10 @@ MonoBehaviour:
     maxBarracks: 4
     maxDarkBarracks: 0
     maxSentries: 4
+    headquartersHero: {fileID: 0}
+    headquartersLevel2Time: 120
+    headquartersLevel3Time: 180
+    headquartersHeroTime: 195
     troopUnlocks:
     - troop: {fileID: 11400000, guid: fd6160265b49451fabf1c8ef8110e01c, type: 2}
       unlockTime: 0
@@ -118,16 +131,20 @@ MonoBehaviour:
     - troop: {fileID: 11400000, guid: b04f301f7bbf438cb2ae8ead33256617, type: 2}
       unlockTime: 30
       preferred: 1
+  trialTroops: []
   globalRules: []
-  victoryGoldBars: 50
-  victoryDiamonds: 30
+  victoryGoldBars: 78
+  victoryDiamonds: 32
   customNormalReward: 1
-  normalVictoryGoldBars: 20
-  normalVictoryDiamonds: 10
+  normalVictoryGoldBars: 38
+  normalVictoryDiamonds: 12
   attackTimeLimit: 0
   bossTimeLimit: 0
   bossPrefabKey: 
   bossGridPosition: {x: 0, y: 0}
+  spawnEnemyBaseInBossStage: 0
+  bossHealthOverride: 0
+  bossDamageMultiplier: 1
   references:
     version: 2
     RefIds: []

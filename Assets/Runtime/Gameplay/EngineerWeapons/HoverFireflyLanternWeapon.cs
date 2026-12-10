@@ -99,7 +99,7 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
     {
         positioned = false;
         nextAttack = float.PositiveInfinity;
-        nextSearch = Time.time;
+        nextSearch = GlobalRuleManager.WeaponTime;
         ClearFlight();
     }
 
@@ -120,10 +120,10 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
             return;
         }
         visuals.gameObject.SetActive(true);
-        if (Time.deltaTime <= 0f ||
+        if (GlobalRuleManager.WeaponDeltaTime <= 0f ||
             !EngineerWeaponEquipment.TryArmFirstAttack(ref nextAttack, Tuning.Cooldown)) return;
 
-        float now = Time.time;
+        float now = GlobalRuleManager.WeaponTime;
         var desired = Tuning.FollowPosition(transform.position, now);
         if (!positioned || (desired - lampPosition).sqrMagnitude > 16f)
         {
@@ -156,7 +156,7 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
         }
         if (flying) AdvanceFlight(now);
 
-        lidOpen = Mathf.MoveTowards(lidOpen, flying && openLamp ? 1f : 0f, Time.deltaTime * (flying ? 10f : 6f));
+        lidOpen = Mathf.MoveTowards(lidOpen, flying && openLamp ? 1f : 0f, GlobalRuleManager.WeaponDeltaTime * (flying ? 10f : 6f));
         float poseAge = now - poseAt;
         float settle = poseAge < .45f ? Mathf.Sin(poseAge * 24f) * Mathf.Exp(-poseAge * 8f) : 0f;
         float sway = Mathf.Sin(now * 4f) * 4f + settle * 21f * Tuning.motion;

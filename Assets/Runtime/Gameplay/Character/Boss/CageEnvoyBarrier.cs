@@ -36,6 +36,7 @@ public sealed class CageEnvoyBarrier : MonoBehaviour
     private int _direction;
     private float _start;
     internal GameObjectProperty Owner { get; private set; }
+    internal CageEnvoyMothArt PresentationArt => _mothArt;
 
     private void Awake()
     {

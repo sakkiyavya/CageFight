@@ -14,8 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   chapterOne: {x: 72, y: 8}
   chapterTwo: {x: 96, y: 8}
+  chapterThree: {x: 80, y: 14}
   chapterOneLeft: {fileID: 21300000, guid: 28385730b96730e43a36fec587f3680a, type: 3}
   chapterOneRight: {fileID: 21300000, guid: ce896269fecdc9d4ba01d51c895d291a, type: 3}
   chapterTwoLeft: {fileID: 21300000, guid: 13c34929986a14c4b8f45565bcde8616, type: 3}
   chapterTwoRight: {fileID: 21300000, guid: a6279917216700a4295ff6cea4162667, type: 3}
+  citySpriteKeys:
+  - Map-3-Lawn
+  - Map-3-Backdrop
+  - Map-3-Facades
+  - Map-3-foregroundleft
+  - Map-3-foregroundright
   horizontalMargin: 9

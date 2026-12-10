@@ -1,0 +1,941 @@
+fileFormatVersion: 2
+guid: 2d37dd0c648ff324eac5b83deb5a8fcb
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 56
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Rune Summoner-Move-000
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 266
+        width: 233
+        height: 232
+      alignment: 9
+      pivot: {x: 0.369098712, y: 0.026939655}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ca01101eb033884ba27cf37ad23ed26
+      internalID: 2082858693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Move-002
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 291
+        width: 237
+        height: 231
+      alignment: 9
+      pivot: {x: 0.362869198, y: 0.027056277}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01a8721bbcf8f6b4ca2f5fca6b3f6d90
+      internalID: -2112345631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Move-004
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 308
+        width: 241
+        height: 232
+      alignment: 9
+      pivot: {x: 0.365145228, y: 0.026939655}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47ee889138f2d644c9d3310a4ccb2371
+      internalID: 1087197375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Move-006
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 475
+        width: 245
+        height: 239
+      alignment: 9
+      pivot: {x: 0.383673469, y: 0.030334728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7246ef3b2aa61b4c8a1542221c4837a
+      internalID: 2107022887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Move-008
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 485
+        width: 248
+        height: 241
+      alignment: 9
+      pivot: {x: 0.399193548, y: 0.034232365}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7aea5d89d504b4149a20a2ed9fd92c51
+      internalID: 1542958690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Move-009
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 510
+        width: 249
+        height: 240
+      alignment: 9
+      pivot: {x: 0.409638554, y: 0.034375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0312b6f8e7e280f4aa12798092c8b181
+      internalID: -826202555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Move-011
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 766
+        width: 256
+        height: 236
+      alignment: 9
+      pivot: {x: 0.43359375, y: 0.030720339}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c296a717f8adc8d4da251b2a08a96358
+      internalID: -1212271246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Move-013
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 808
+        width: 258
+        height: 236
+      alignment: 9
+      pivot: {x: 0.437984496, y: 0.030720339}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b9dd7c65113ea543bcef9dadbf8028b
+      internalID: -2123919540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Move-015
+      rect:
+        serializedVersion: 2
+        x: 1290
+        y: 557
+        width: 256
+        height: 235
+      alignment: 9
+      pivot: {x: 0.43359375, y: 0.026595745}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0c76ea962feca44c9a3085f9da2d507
+      internalID: -1743434196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Move-017
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 539
+        width: 254
+        height: 235
+      alignment: 9
+      pivot: {x: 0.421259843, y: 0.026595745}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bb31dc724600674f85292b5feb214e0
+      internalID: -1836578936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Move-018
+      rect:
+        serializedVersion: 2
+        x: 1518
+        y: 1404
+        width: 251
+        height: 234
+      alignment: 9
+      pivot: {x: 0.410358566, y: 0.026709402}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d601fee2741be354d8d38c4ec7665d9d
+      internalID: -1996926525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-000
+      rect:
+        serializedVersion: 2
+        x: 1560
+        y: 563
+        width: 198
+        height: 229
+      alignment: 9
+      pivot: {x: 0.434343434, y: 0.027292576}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52f1706cbee56d74a85f08c98082557a
+      internalID: -1552864288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-003
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 9
+        width: 214
+        height: 225
+      alignment: 9
+      pivot: {x: 0.406542056, y: 0.027777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ae80a7cb4bf05d45bef897b3f267d9d
+      internalID: 539180708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-006
+      rect:
+        serializedVersion: 2
+        x: 1128
+        y: 71
+        width: 222
+        height: 223
+      alignment: 9
+      pivot: {x: 0.423423423, y: 0.032511211}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30d85e7510aa7e549b7ef2471a7f43f8
+      internalID: -236962870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-009
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 61
+        width: 221
+        height: 215
+      alignment: 9
+      pivot: {x: 0.50678733, y: 0.03372093}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b727a9edce9c434a8f642bc31437f82
+      internalID: 372880972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-012
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 247
+        width: 225
+        height: 215
+      alignment: 9
+      pivot: {x: 0.604444444, y: 0.03372093}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd29623d57a5a30449be638195b2f3b0
+      internalID: 264702852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-014
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 35
+        width: 215
+        height: 217
+      alignment: 9
+      pivot: {x: 0.604651163, y: 0.033410138}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09e87f6238ada334f98dd4d32badd386
+      internalID: -810699718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-016
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 11
+        width: 213
+        height: 217
+      alignment: 9
+      pivot: {x: 0.600938967, y: 0.033410138}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2f28fae07f5b97439ea6582fc5e7ca3
+      internalID: -82015446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-017
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 786
+        width: 256
+        height: 246
+      alignment: 9
+      pivot: {x: 0.49609375, y: 0.029471545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e120f363fdcb6f40ac5788210d40389
+      internalID: 1913661650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-019
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 1060
+        width: 266
+        height: 266
+      alignment: 9
+      pivot: {x: 0.458646617, y: 0.027255639}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e28ee007917ca04dafeaef6db2f42a0
+      internalID: -237397430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-021
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 1045
+        width: 283
+        height: 281
+      alignment: 9
+      pivot: {x: 0.402826855, y: 0.040035587}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e10f0a8ebc3732243b5147abf69b8e8d
+      internalID: 449747581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-023
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 731
+        width: 284
+        height: 283
+      alignment: 9
+      pivot: {x: 0.39084507, y: 0.043286219}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 497ba9eebc7491f4884efcff5dcd6680
+      internalID: -1930321190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-025
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 739
+        width: 280
+        height: 299
+      alignment: 9
+      pivot: {x: 0.410714286, y: 0.034280936}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8cd46f075e6c4e4c86e9b9e0283a7e1
+      internalID: 501372743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-027
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 1050
+        width: 261
+        height: 324
+      alignment: 9
+      pivot: {x: 0.448275862, y: 0.034722222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae58a45cb559ecb4a94da58414901d9d
+      internalID: 2116492722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-029
+      rect:
+        serializedVersion: 2
+        x: 1374
+        y: 1655
+        width: 282
+        height: 325
+      alignment: 9
+      pivot: {x: 0.524822695, y: 0.037692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a833b164e084ff43937236b6b377b44
+      internalID: 618194407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-031
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 1340
+        width: 315
+        height: 298
+      alignment: 9
+      pivot: {x: 0.574603175, y: 0.034395973}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f1078fcbb31f3b4cb095683cabb3182
+      internalID: -184006111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-033
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 1026
+        width: 299
+        height: 318
+      alignment: 9
+      pivot: {x: 0.551839465, y: 0.038522013}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6290e405df95674faa4061b995e2214
+      internalID: -316269007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-034
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 1343
+        width: 256
+        height: 325
+      alignment: 9
+      pivot: {x: 0.4765625, y: 0.037692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c9498f28ba121b47b0482f1a0230012
+      internalID: -489787590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-035
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 1018
+        width: 265
+        height: 308
+      alignment: 9
+      pivot: {x: 0.456603774, y: 0.026785714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: def1921beb0a41247bbad2fdbe7c857e
+      internalID: 990977319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-036
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 1358
+        width: 441
+        height: 304
+      alignment: 9
+      pivot: {x: 0.442176871, y: 0.204769737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 310f0dc065e9ca942b74438620cf95ae
+      internalID: -1512291439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-037
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 1684
+        width: 444
+        height: 296
+      alignment: 9
+      pivot: {x: 0.439189189, y: 0.183277027}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 286b27782f0395a4399cd010399a8bf1
+      internalID: 1099832588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-038
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 1677
+        width: 444
+        height: 303
+      alignment: 9
+      pivot: {x: 0.439189189, y: 0.205445545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8205720ce0d3cb2409aff8136c611451
+      internalID: -362333056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-040
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 1681
+        width: 444
+        height: 299
+      alignment: 9
+      pivot: {x: 0.439189189, y: 0.20819398}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5347bab6517322408c056fedabb198d
+      internalID: -1396836569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-042
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 1387
+        width: 444
+        height: 281
+      alignment: 9
+      pivot: {x: 0.439189189, y: 0.221530249}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60673bc83efa8834d9a0b18cd13c5237
+      internalID: -2122609191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-044
+      rect:
+        serializedVersion: 2
+        x: 1410
+        y: 78
+        width: 224
+        height: 222
+      alignment: 9
+      pivot: {x: 0.441964286, y: 0.032657658}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65e03775502b32f49af0b5287498ac51
+      internalID: -1716532615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-046
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 242
+        width: 207
+        height: 226
+      alignment: 9
+      pivot: {x: 0.410628019, y: 0.027654867}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caa250068b153864e90cdd87ffe49ff9
+      internalID: -1931193251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rune Summoner-Attack-048
+      rect:
+        serializedVersion: 2
+        x: 1560
+        y: 317
+        width: 198
+        height: 229
+      alignment: 9
+      pivot: {x: 0.434343434, y: 0.027292576}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 511072bd6458c1245907263e234fbe05
+      internalID: 2012749524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Rune Summoner-Attack-000: -1552864288
+      Rune Summoner-Attack-003: 539180708
+      Rune Summoner-Attack-006: -236962870
+      Rune Summoner-Attack-009: 372880972
+      Rune Summoner-Attack-012: 264702852
+      Rune Summoner-Attack-014: -810699718
+      Rune Summoner-Attack-016: -82015446
+      Rune Summoner-Attack-017: 1913661650
+      Rune Summoner-Attack-019: -237397430
+      Rune Summoner-Attack-021: 449747581
+      Rune Summoner-Attack-023: -1930321190
+      Rune Summoner-Attack-025: 501372743
+      Rune Summoner-Attack-027: 2116492722
+      Rune Summoner-Attack-029: 618194407
+      Rune Summoner-Attack-031: -184006111
+      Rune Summoner-Attack-033: -316269007
+      Rune Summoner-Attack-034: -489787590
+      Rune Summoner-Attack-035: 990977319
+      Rune Summoner-Attack-036: -1512291439
+      Rune Summoner-Attack-037: 1099832588
+      Rune Summoner-Attack-038: -362333056
+      Rune Summoner-Attack-040: -1396836569
+      Rune Summoner-Attack-042: -2122609191
+      Rune Summoner-Attack-044: -1716532615
+      Rune Summoner-Attack-046: -1931193251
+      Rune Summoner-Attack-048: 2012749524
+      Rune Summoner-Move-000: 2082858693
+      Rune Summoner-Move-002: -2112345631
+      Rune Summoner-Move-004: 1087197375
+      Rune Summoner-Move-006: 2107022887
+      Rune Summoner-Move-008: 1542958690
+      Rune Summoner-Move-009: -826202555
+      Rune Summoner-Move-011: -1212271246
+      Rune Summoner-Move-013: -2123919540
+      Rune Summoner-Move-015: -1743434196
+      Rune Summoner-Move-017: -1836578936
+      Rune Summoner-Move-018: -1996926525
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
