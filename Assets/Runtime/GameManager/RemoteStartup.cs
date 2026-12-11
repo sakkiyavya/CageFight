@@ -31,10 +31,15 @@ public sealed class RemoteStartup : MonoBehaviour
     private static readonly int MotionWeight = Shader.PropertyToID("_MotionWeight");
     private GameObject overlay;
     private float elapsed;
-    private string message;
+    private enum StartupLabel { Loading, Initializing, Downloading, Opening, Failed, Retry }
+    private StartupLabel message;
+    private float downloadProgress = -1;
+    private Texture2D chineseLabels;
+    private Text progressText;
+    private int shownLabel = -1, shownPercent = -2;
     private bool failed;
     private bool complete;
-    private Text statusText;
+    private RawImage statusText;
     private Button retryButton;
     private GameObject retryEvents;
     private AsyncOperationHandle<IList<Object>> assets;
@@ -100,8 +105,8 @@ public sealed class RemoteStartup : MonoBehaviour
         }
         if (complete)
         {
-            message = "Loading resources...";
-            statusText.text = message;
+            message = StartupLabel.Loading;
+            UpdateStatusLabel();
             retryButton.gameObject.SetActive(false);
             if (immediate) overlay.SetActive(true);
         }
@@ -178,15 +183,17 @@ public sealed class RemoteStartup : MonoBehaviour
         animationImage.transform.SetParent(loadingContent, false);
         animationImage.rectTransform.sizeDelta = new Vector2(300, 300);
         animationImage.preserveAspect = true;
-        statusText = CreateText("Status", loadingContent, new Vector2(0, -210), new Vector2(1100, 60));
+        chineseLabels = Resources.Load<Texture2D>("StartupTextCn");
+        statusText = CreateLabel("Startup status", loadingContent, new Vector2(0, -210), message);
+        progressText = CreateText("Download progress", loadingContent, new Vector2(0, -244), new Vector2(160, 32));
+        progressText.gameObject.SetActive(false);
         retryButton = new GameObject("Retry", typeof(RectTransform), typeof(Image), typeof(Button)).GetComponent<Button>();
         retryButton.transform.SetParent(loadingContent, false);
         var retryRect = (RectTransform)retryButton.transform;
         retryRect.sizeDelta = new Vector2(180, 55);
         retryRect.anchoredPosition = new Vector2(0, -285);
         retryButton.targetGraphic = retryButton.GetComponent<Image>();
-        var retryText = CreateText("Retry label", retryButton.transform, Vector2.zero, new Vector2(180, 55));
-        retryText.text = "Retry";
+        var retryText = CreateLabel("Retry label", retryButton.transform, Vector2.zero, StartupLabel.Retry);
         retryText.color = Color.black;
         retryButton.onClick.AddListener(() => { if (failed) StartCoroutine(LoadMenu()); });
         retryButton.gameObject.SetActive(false);
@@ -209,7 +216,7 @@ public sealed class RemoteStartup : MonoBehaviour
             overlay.SetActive(true);
         if (overlay && overlay.activeInHierarchy)
             FairyGuiViewport.FitCanvasPanel(loadingContent, loadingCanvas, false);
-        if (statusText) statusText.text = message ?? "Loading...";
+        if (statusText && overlay.activeInHierarchy) UpdateStatusLabel();
         if (!complete && coverMaterial)
         {
             coverTime += Time.unscaledDeltaTime;
@@ -227,7 +234,7 @@ public sealed class RemoteStartup : MonoBehaviour
         ApplyLoadingVisuals();
         retryButton.gameObject.SetActive(false);
         if (retryEvents) Destroy(retryEvents);
-        message = "Initializing...";
+        message = StartupLabel.Initializing;
         var initialize = Addressables.InitializeAsync(false);
         yield return initialize;
         bool initialized = initialize.Status == AsyncOperationStatus.Succeeded;
@@ -245,15 +252,14 @@ public sealed class RemoteStartup : MonoBehaviour
             Fail(error);
             yield break;
         }
-        message = "Downloading resources...";
+        message = StartupLabel.Downloading;
         // Keep one load handle so platforms without a disk cache fetch each bundle only once.
         assets = Addressables.LoadAssetsAsync<Object>(locations.Result, null, true);
         while (!assets.IsDone)
         {
             var status = assets.GetDownloadStatus();
-            message = status.TotalBytes > status.DownloadedBytes
-                ? $"Downloading resources... {status.Percent:P0}"
-                : "Loading resources...";
+            message = status.TotalBytes > status.DownloadedBytes ? StartupLabel.Downloading : StartupLabel.Loading;
+            downloadProgress = status.TotalBytes > 0 ? status.Percent : -1f;
             yield return null;
         }
         Addressables.Release(locations);
@@ -266,7 +272,7 @@ public sealed class RemoteStartup : MonoBehaviour
             yield break;
         }
 
-        message = "Opening menu...";
+        message = StartupLabel.Opening;
         // No menu GameObject exists before the preloading operation above succeeds.
         menu = Addressables.LoadSceneAsync(MenuAddress, LoadSceneMode.Single, true);
         yield return menu;
@@ -293,7 +299,7 @@ public sealed class RemoteStartup : MonoBehaviour
         startupCover = null;
         if (coverMaterial) Destroy(coverMaterial);
         coverMaterial = null;
-        message = "Loading resources...";
+        message = StartupLabel.Loading;
         overlay.SetActive(false);
     }
 
@@ -307,8 +313,40 @@ public sealed class RemoteStartup : MonoBehaviour
             retryEvents = new GameObject("Startup retry input", typeof(EventSystem), typeof(StandaloneInputModule));
             retryEvents.transform.SetParent(transform, false);
         }
-        message = "Loading failed. Check your connection and retry.";
+        message = StartupLabel.Failed;
+        UpdateStatusLabel();
         Debug.LogError("[RemoteStartup] " + error);
+    }
+
+    // Small built-in labels remain readable while remote fonts and bundles are unavailable.
+    private static Rect LabelUv(StartupLabel label) => new Rect(0f, 1f - ((int)label + 1) * .125f, 1f, .125f);
+
+    private RawImage CreateLabel(string name, Transform parent, Vector2 position, StartupLabel label)
+    {
+        var image = new GameObject(name, typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+        image.transform.SetParent(parent, false);
+        image.rectTransform.anchoredPosition = position;
+        image.rectTransform.sizeDelta = new Vector2(512, 32);
+        image.texture = chineseLabels;
+        image.uvRect = LabelUv(label);
+        image.raycastTarget = false;
+        image.enabled = chineseLabels != null;
+        return image;
+    }
+
+    private void UpdateStatusLabel()
+    {
+        if (shownLabel != (int)message)
+        {
+            shownLabel = (int)message;
+            statusText.uvRect = LabelUv(message);
+        }
+        int percent = message == StartupLabel.Downloading && downloadProgress >= 0f
+            ? Mathf.Clamp(Mathf.RoundToInt(downloadProgress * 100f), 0, 100) : -1;
+        if (percent == shownPercent) return;
+        shownPercent = percent;
+        progressText.gameObject.SetActive(percent >= 0);
+        if (percent >= 0) progressText.text = percent + "%";
     }
 
     private static Text CreateText(string name, Transform parent, Vector2 position, Vector2 size)
