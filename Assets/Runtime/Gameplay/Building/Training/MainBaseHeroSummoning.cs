@@ -19,6 +19,8 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
     private BuildingBase building;
     private readonly List<TroopDefinition> availableHeroes = new List<TroopDefinition>();
 
+    internal static event Action<TroopDefinition> EnemyHeroSummoned;
+
     internal static MainBaseHeroSummoning ActiveSelection { get; private set; }
     internal static bool IsSelectionPending => ActiveSelection;
     internal IReadOnlyList<TroopDefinition> AvailableHeroes => availableHeroes;
@@ -133,7 +135,34 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
             !IsConfiguredCombatHero(hero))
             return false;
 
-        return TrySpawnHero(hero, out _);
+        if (!TrySpawnHero(hero, out _)) return false;
+
+        // Notify only after the unit is placed; a failed placement can be retried silently.
+        try
+        {
+            var audio = AudioManager.Instance;
+            if (audio)
+            {
+                var cue = Resources.Load<AudioClip>("Audio/HeroArrivals/" + hero.Id);
+                if (!cue) cue = Resources.Load<AudioClip>("Audio/HeroArrivals/generic_enemy_arrival");
+                // A null world origin uses the normal SFX mixer with no distance or camera panning.
+                if (cue) audio.PlayEffectClip(cue, 0, null, .88f);
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e, this);
+        }
+
+        try
+        {
+            EnemyHeroSummoned?.Invoke(hero);
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e, this);
+        }
+        return true;
     }
 
     private bool TrySpawnHero(TroopDefinition hero, out string failure)

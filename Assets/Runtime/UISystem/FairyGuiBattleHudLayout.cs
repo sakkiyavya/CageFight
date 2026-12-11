@@ -118,6 +118,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private Vector2 stickOffset;
     private int displayedBalance = -1, displayedIncome = -1, displayedTimer = -1;
     public bool Expanded { get; private set; }
+    internal GComponent HintRoot => view;
+    internal bool HintFanExpanded => Expanded;
     internal bool ModalOpen => settings.IsOpen || bookModal != null || heroSelection?.IsOpen == true || FairyGuiBattleBridge.IsEntryGuideOpen;
 
     internal FairyGuiBattleHudLayout(FairyGuiBattleControls controls, FairyGuiSettingsPanel settings, Func<Sprite, NTexture> texture)
@@ -477,7 +479,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         if (ModalOpen || buildingTouch != NoTouch || spellTouch != NoTouch) return;
         var input = context.inputEvent;
         if (input.button > 0 || !controls.Spells.TryGetSpell(index, out var definition)) return;
-        if (FairyGuiBattleBridge.TryShowFirstSpellGuide(definition)) return;
+        FairyGuiBattleBridge.ShowFirstSpellHint(definition);
         bool aiming = controls.Spells.BeginAim(index, ScreenPoint(input));
         if (definition.DragAim && !aiming) return;
         draggingSpell = aiming;

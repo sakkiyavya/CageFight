@@ -273,6 +273,16 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     /// 取消当前出兵：清除正在训练的兵种，隐藏头像角标与冷却遮罩，
     /// 并注销该兵种维护费（每秒收入恢复全额）。面板打开时由面板刷新槽位高亮。
     /// </summary>
+    internal bool TroopUpkeepBlocksAvailableUnit()
+    {
+        if (!prop || prop.side != 1 || troops == null) return false;
+        foreach (var troop in troops)
+            if (troop && troop != currentTroop && HasTroopAccess(troop) &&
+                !IsTrainingLevelLocked(troop) && !CanAffordUpkeep(troop))
+                return true;
+        return false;
+    }
+
     public void CancelTraining()
     {
         if (currentTroop == null)

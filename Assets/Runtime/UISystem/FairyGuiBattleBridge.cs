@@ -50,6 +50,9 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
     bool warnedMissingControls;
     bool entryGuideChecked;
     GuideDialoguePlayer entryGuide;
+    BattleContextHints contextHints;
+    string pendingHero;
+    float pendingHeroUntil;
 
     internal static bool BlocksWorldPointer(Vector2 screenPoint) =>
         instance != null && (instance.EntryGuideOpen || (instance.hud != null && instance.hud.BlocksWorldPoint(screenPoint)));
@@ -81,8 +84,8 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         instance = host.AddComponent<FairyGuiBattleBridge>();
     }
 
-    void OnEnable() { Canvas.willRenderCanvases += HideNativeGraphics; }
-    void OnDisable() { Canvas.willRenderCanvases -= HideNativeGraphics; Clear(); }
+    void OnEnable() { Canvas.willRenderCanvases += HideNativeGraphics; MainBaseHeroSummoning.EnemyHeroSummoned += OnEnemyHeroSummoned; }
+    void OnDisable() { Canvas.willRenderCanvases -= HideNativeGraphics; MainBaseHeroSummoning.EnemyHeroSummoned -= OnEnemyHeroSummoned; Clear(); }
     void OnApplicationFocus(bool focused) { if (!focused) hud?.CancelTouches(); }
     void OnApplicationPause(bool paused) { if (paused) hud?.CancelTouches(); }
 
@@ -112,6 +115,10 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
                 {
                     if (!settings) settings = gameObject.AddComponent<FairyGuiSettingsPanel>();
                     hud = new FairyGuiBattleHudLayout(controls, settings, Texture);
+                    contextHints = new BattleContextHints(hud.HintRoot);
+                    if (!string.IsNullOrEmpty(pendingHero) && Time.unscaledTime < pendingHeroUntil)
+                        contextHints.AnnounceEnemyHero(pendingHero);
+                    pendingHero = null;
                 }
                 else if (!warnedMissingControls)
                 {
@@ -121,10 +128,15 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
             }
             ShowEntryGuide(fsm.CurrentStageConfig);
             hud?.Update();
+            if (hud != null)
+                contextHints?.Tick(fsm.CurrentStageConfig, hud.ModalOpen || DialogueManager.IsInputBlocked ||
+                    (BuildingPlace.Instance && BuildingPlace.Instance.IsPlacing), hud.HintFanExpanded);
         }
         else
         {
             ClearEntryGuide();
+            // During loading, retain a just-arrived notification until the HUD is attached.
+            if (hud != null || fsm.CurrentStateEnum == GameState.GameOver) ClearContextHints();
             hud?.Dispose();
             hud = null;
         }
@@ -140,56 +152,63 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         if (entryGuideChecked || DialogueManager.IsInputBlocked || Time.timeScale <= 0f) return;
         entryGuideChecked = true;
         var neutralRules = GlobalRuleManager.CampaignNeutralRules;
-        if (neutralRules.Count == 0 && !GuideDialoguePlayer.HasBattleGuide(stage)) return;
+        bool passive = stage && stage.stageId >= 1 && stage.stageId <= 7;
+        if (neutralRules.Count == 0 && (passive || !GuideDialoguePlayer.HasBattleGuide(stage))) return;
 
         entryGuide = FairyGuiMenuServices.Ensure().Guide;
         if (neutralRules.Count > 0)
         {
-            var lines = new List<GuideDialogueEntry>(neutralRules.Count + (stage?.battleGuideDialogues?.Count ?? 0));
+            var lines = new List<GuideDialogueEntry>(neutralRules.Count + (passive ? 0 : (stage?.battleGuideDialogues?.Count ?? 0)));
             foreach (var neutral in neutralRules)
                 lines.Add(new GuideDialogueEntry
                 {
                     text = $"本局中立规则：{neutral.DisplayName}\n{neutral.Description}"
                 });
-            if (stage && stage.battleGuideDialogues != null) lines.AddRange(stage.battleGuideDialogues);
+            if (!passive && stage && stage.battleGuideDialogues != null) lines.AddRange(stage.battleGuideDialogues);
             if (entryGuide.TryPlayBattleLines(lines)) hud?.CancelTouches();
         }
         else if (entryGuide.TryPlayBattle(stage))
             hud?.CancelTouches();
     }
 
-    internal static bool TryShowFirstSpellGuide(SpellDefinition spell)
+    internal static void ShowFirstSpellHint(SpellDefinition spell)
     {
         var bridge = instance;
         var fsm = SceneFSM.Instance;
         var player = UserGlobalInfo.Instance;
         var stage = fsm ? fsm.CurrentStageConfig : null;
-        if (!bridge || !spell || !player || !stage || stage.stageId != 1 ||
+        if (!bridge || bridge.contextHints == null || !spell || !player || !stage ||
+            stage.stageId < 1 || stage.stageId > 7 ||
             fsm.CurrentStateEnum != GameState.Gameplay || fsm.IsTransitioning ||
             GlobalRuleManager.IsMasterMode || player.FirstSpellGuideSeen ||
-            player.IsStageCleared(1, false) || player.UnlockedStage > 1 ||
             bridge.EntryGuideOpen || DialogueManager.IsInputBlocked || Time.timeScale <= 0f)
-            return false;
+            return;
 
-        var services = FairyGuiMenuServices.Ensure();
-        string spellName = services.Data?.bookCatalog?.GetSpellEntry(spell.Id)?.displayName;
-        if (string.IsNullOrEmpty(spellName)) spellName = spell.DisplayName;
-        string gold = EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost) > 0
-            ? $"看来你发现这个按钮了吼？「{spellName}」施放时扣除对应的局内金币进行释放。"
-            : $"看来你发现这个按钮了吼？「{spellName}」施放时不消耗金币。";
-        bridge.entryGuide = services.Guide;
-        if (!bridge.entryGuide || !bridge.entryGuide.TryPlayBattleLines(new[]
-        {
-            new GuideDialogueEntry { text = gold },
-            new GuideDialogueEntry { text = "法术要等待冷却时间哦。" }
-        }))
-            return false;
-
-        player.MarkFirstSpellGuideSeen();
-        bridge.hud?.CancelTouches();
-        return true;
+        if (bridge.contextHints.ShowSpell(spell)) player.MarkFirstSpellGuideSeen();
     }
 
+    private void OnEnemyHeroSummoned(TroopDefinition hero)
+    {
+        var fsm = SceneFSM.Instance;
+        if (!hero || !fsm || fsm.CurrentStateEnum != GameState.Gameplay ||
+            (GameOverManager.Instance && GameOverManager.Instance.IsGameOver)) return;
+
+        string name = string.IsNullOrWhiteSpace(hero.DisplayName) ? hero.Id : hero.DisplayName;
+        if (contextHints != null) contextHints.AnnounceEnemyHero(name);
+        else
+        {
+            pendingHero = name;
+            pendingHeroUntil = Time.unscaledTime + 5.3f;
+        }
+    }
+
+    private void ClearContextHints()
+    {
+        contextHints?.Dispose();
+        contextHints = null;
+        pendingHero = null;
+        pendingHeroUntil = 0f;
+    }
     private void ClearEntryGuide()
     {
         if (entryGuide) entryGuide.StopBattleGuide();
@@ -450,6 +469,7 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
     {
         active = false;
         ClearEntryGuide();
+        ClearContextHints();
         hud?.Dispose();
         hud = null;
         warnedMissingControls = false;

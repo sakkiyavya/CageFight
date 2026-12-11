@@ -6,6 +6,7 @@ public class BuildingUpgradeButton : MonoBehaviour
     static readonly List<BuildUP> buildings =
         new List<BuildUP>();
 
+    internal static IReadOnlyList<BuildUP> RegisteredBuildingsForHints => buildings;
     public static bool Active { get; private set; }
     Coins subscribedCoins;
 
