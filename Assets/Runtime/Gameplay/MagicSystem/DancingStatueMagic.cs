@@ -13,6 +13,8 @@ public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInst
     [SerializeField, Min(.05f)] float fadeOutTime = .45f;
     [SerializeField] LayerMask targetLayers = ~0;
 
+    const int PulseDamage = 10;
+
     readonly List<Collider2D> hits = new List<Collider2D>(32);
     readonly HashSet<GameObjectProperty> targets = new HashSet<GameObjectProperty>();
     ClockworkDancerVisual dance;
@@ -69,13 +71,30 @@ public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInst
         Physics2D.OverlapCircle(transform.position, radius, filter, hits);
         foreach (var collider in hits)
         {
+            if (!collider) continue;
             var target = collider.GetComponentInParent<GameObjectProperty>();
-            if (!target || target.isDead || TeamRules.IsSameAlliance(target.side, side) || !targets.Add(target)) continue;
-            if (target.TryGetComponent<CharacterHealth>(out var health) && health.ApplyBuff(paralysisBuff))
+            if (!target || target.isDead || TeamRules.IsSameAlliance(target.side, side) ||
+                !target.TryGetComponent<CharacterHealth>(out var health)) continue;
+
+            if (health.EffectReceiver is CharacterHealth receiver) health = receiver;
+            if (!health.TryGetComponent(out GameObjectProperty victim) || victim.isDead ||
+                TeamRules.IsSameAlliance(victim.side, side) || DamageComputor.HasBuildingTrait(victim) ||
+                !targets.Add(victim)) continue;
+
+            if (health.ApplyBuff(paralysisBuff))
             {
-                var state = target.GetComponent<ParalysisState>();
+                var state = victim.GetComponent<ParalysisState>();
                 dance.AddContact(state ? state.ContactPoint : collider.bounds.center);
             }
+
+            if (victim.isUntargetable) continue;
+            var hit = Damage.DefaultDamage;
+            hit.source = gameObject;
+            hit.target = victim.gameObject;
+            hit.side = side;
+            hit.type = DamageType.magic;
+            hit.initialDamage = PulseDamage;
+            health.TakeDamage(hit);
         }
         dance.Stamp(NextBeat());
     }

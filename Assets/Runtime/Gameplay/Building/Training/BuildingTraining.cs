@@ -44,6 +44,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
 
     private TroopDefinition currentTroop;
     private float readyTime = float.NegativeInfinity;
+    private float trainingInterval;
     private bool selected;
 
     private static BuildingTraining activeBuilding;
@@ -151,7 +152,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
         float remaining = readyTime - Time.time;
         if (remaining > 0f)
         {
-            ApplyCooldownMask(Mathf.Clamp01(remaining / Mathf.Max(.1f, currentTroop.Cooldown)));
+            ApplyCooldownMask(Mathf.Clamp01(remaining / Mathf.Max(.1f, trainingInterval)));
             return;
         }
 
@@ -160,7 +161,8 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
         SpawnTroops();
         if (LastProductionTime > previousProduction)
             ProductionCompleted?.Invoke(this);
-        readyTime = Time.time + currentTroop.Cooldown;
+        trainingInterval = GlobalRuleManager.RollTrainingInterval(currentTroop.Cooldown);
+        readyTime = Time.time + trainingInterval;
         ApplyCooldownMask(1f);
     }
 
@@ -303,7 +305,8 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
         if (currentTroop == troop) return false;
         currentTroop = troop;
         LastProductionTime = float.NegativeInfinity;
-        readyTime = Time.time + troop.Cooldown;
+        trainingInterval = troop.Cooldown;
+        readyTime = Time.time + trainingInterval;
         ApplyAvatar(troop);
         ApplyCooldownMask(1f);
         TeamEconomy.RegisterUpkeep(prop, this, troop.Upkeep);

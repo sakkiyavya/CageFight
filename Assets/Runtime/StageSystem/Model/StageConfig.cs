@@ -205,8 +205,6 @@ public class StageConfig : ScriptableObject
 
     [Tooltip("防守关卡时限（秒）")]
     public float DefenseTime;
-    [Tooltip("坚守至倒计时结束才胜利；摧毁敌方大本营不提前结算。")]
-    public bool requireFullDefenseTime;
 
     [Tooltip("Stage icon.")]
     public Sprite icon;                                                    // 选关界面用于展示该关卡的图标。

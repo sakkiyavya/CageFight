@@ -33,6 +33,11 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private bool _plateLoading;
     private float _plateRetryAt;
     private NTexture _numberPlate;
+    private const float ModeFlipDuration = 0.34f;
+    private GButton _modeButton;
+    private GImage _normalCoin, _masterCoin;
+    private float _modeFlipStart;
+    private bool _modeFlipActive, _modeFlipCommitted, _modeFlipTargetMaster;
     private float _nextProgressRefresh;
     private bool _lastProgressMaster;
 
@@ -88,6 +93,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         if (_loader != null && (_chapter != _loader.CurrentChapter || _count != _loader.LoadedConfigs.Count))
             RefreshStages();
         RefreshMode();
+        UpdateModeFlip();
         _chapters?.Update(_loader);
         if (Time.unscaledTime >= _nextProgressRefresh || _lastProgressMaster != GlobalRuleManager.IsMasterMode)
         {
@@ -110,11 +116,19 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             if (_view == null)
                 throw new InvalidOperationException("请重新发布含 MainRoute 的 StageSelect 包。");
             _clickEffect = new StageSelectClickEffect(_view);
-            var modeButton = _view.GetChild("ModeButton");
-            _modePosition = modeButton.xy;
-            var modeNotice = modeButton.asCom?.GetChild("MasterNotice");
-            if (modeNotice != null) modeNotice.visible = false;
-            modeButton.onClick.Add(ToggleMode);
+            _modeButton = _view.GetChild("ModeButton").asButton;
+            _modePosition = _modeButton.xy;
+            _modeButton.changeStateOnClick = false;
+            _normalCoin = _modeButton.GetChild("NormalLantern")?.asImage;
+            _masterCoin = _modeButton.GetChild("MasterLantern")?.asImage;
+            if (_normalCoin != null) _normalCoin.SetPivot((130f - _normalCoin.x) / _normalCoin.width, (154.5f - _normalCoin.y) / _normalCoin.height);
+            if (_masterCoin != null) _masterCoin.SetPivot((130f - _masterCoin.x) / _masterCoin.width, (154.5f - _masterCoin.y) / _masterCoin.height);
+            foreach (string name in new[] { "NormalPulse", "MasterPulse", "MasterNotice" })
+            {
+                var oldEffect = _modeButton.GetChild(name);
+                if (oldEffect != null) oldEffect.visible = false;
+            }
+            _modeButton.onClick.Add(ToggleMode);
             var backButton = _view.GetChild("Back");
             _backRightInset = _view.sourceWidth - backButton.x - backButton.width;
             backButton.onClick.Add(Back);
@@ -413,22 +427,77 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private void ToggleMode()
     {
-        if (UserGlobalInfo.Instance == null) return;
-        UserGlobalInfo.Instance.SetMasterModeEnabled(!GlobalRuleManager.IsMasterMode);
+        if (UserGlobalInfo.Instance == null || _modeFlipActive) return;
+        _modeFlipTargetMaster = !GlobalRuleManager.IsMasterMode;
+
+        // A stale package can still switch difficulty even if its artwork is missing.
+        if (_normalCoin == null || _masterCoin == null)
+        {
+            CommitModeFlip();
+            return;
+        }
+
+        _modeFlipStart = Time.unscaledTime;
+        _modeFlipCommitted = false;
+        _modeFlipActive = true;
+        _modeButton.touchable = false;
+    }
+
+    private void UpdateModeFlip()
+    {
+        if (!_modeFlipActive) return;
+
+        float t = Mathf.Clamp01((Time.unscaledTime - _modeFlipStart) / ModeFlipDuration);
+        if (!_modeFlipCommitted && t >= 0.5f) CommitModeFlip();
+        float faceWidth = Mathf.Max(0.045f, Mathf.Abs(Mathf.Cos(t * Mathf.PI)));
+        SetModeCoinScale(faceWidth);
+        if (t >= 1f) FinishModeFlip();
+    }
+
+    private void CommitModeFlip()
+    {
+        _modeFlipCommitted = true;
+        var info = UserGlobalInfo.Instance;
+        if (info == null) return;
+        if (GlobalRuleManager.IsMasterMode != _modeFlipTargetMaster)
+            info.SetMasterModeEnabled(_modeFlipTargetMaster);
         RefreshMode();
+    }
+
+    private void FinishModeFlip()
+    {
+        if (!_modeFlipActive) return;
+        if (!_modeFlipCommitted) CommitModeFlip();
+        _modeFlipActive = false;
+        SetModeCoinScale(1f);
+        _modeButton.touchable = true;
+    }
+
+    private void SetModeCoinScale(float width)
+    {
+        _normalCoin?.SetScale(width, 1f);
+        _masterCoin?.SetScale(width, 1f);
     }
 
     private void RefreshMode()
     {
         bool master = GlobalRuleManager.IsMasterMode;
-        _view.GetChild("ModeButton").asButton.selected = master;
+        if (_modeButton != null && _modeButton.selected != master)
+        {
+            _modeButton.selected = master;
+            // These old, authored lantern effects would fight the coin's flip scale.
+            _modeButton.GetTransition("MasterSwitch")?.Stop(false, false);
+            _modeButton.GetTransition("NormalSwitch")?.Stop(false, false);
+            if (_normalCoin != null) _normalCoin.rotation = 0f;
+            if (_masterCoin != null) _masterCoin.rotation = 0f;
+            if (!_modeFlipActive) SetModeCoinScale(1f);
+        }
         if (_lastProgressMaster != master)
         {
             RefreshProgressVisuals();
             RefreshDetails();
         }
     }
-
     private void ClearSelection()
     {
         _selectedSlot = -1;
@@ -440,6 +509,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private void Back() { if(_chapters!=null&&_chapters.IsOpen){_chapters.Close();return;}SceneFSM.Instance.LoadState(GameState.Menu); }
     private void StartStage()
     {
+        FinishModeFlip();
         if (IsAvailable(UserGlobalInfo.Instance, _selected, GlobalRuleManager.IsMasterMode) &&
             SceneFSM.Instance != null && !SceneFSM.Instance.IsTransitioning)
             SceneFSM.Instance.BeginStageLoad(_selected);
@@ -511,6 +581,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private void Hide()
     {
+        FinishModeFlip();
         _clickEffect?.Clear();
         _masterEdges?.Detach();
         _chapters?.Close();

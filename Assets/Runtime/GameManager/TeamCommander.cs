@@ -58,6 +58,7 @@ public sealed class TeamCommander : MonoBehaviour
     private BuildingType _goalType;
     private bool _needsNewLine;
     private int _productionReserve;
+    private bool _savingForHeadquarters;
     private float _nextTick;
     private float _surplusSince = -1f;   // 净收入盈余的持续起点（-1 = 无盈余）。
     private float _nextUpgradeTime;      // 下一次评估建筑升级的时间。
@@ -166,6 +167,7 @@ public sealed class TeamCommander : MonoBehaviour
         _engineer = null;
         _engineerSpawnAttempted = false;
         _headquartersHeroSummoned = false;
+        _savingForHeadquarters = false;
         foreach (var barracks in _barracks)
             if (barracks != null) barracks.ProductionCompleted -= OnProductionCompleted;
         _plannedTroops.Clear();
@@ -315,14 +317,19 @@ public sealed class TeamCommander : MonoBehaviour
         EvaluatePlayerPresence(out float threat, out TroopTag dominantPlayerTag);
         float danger = Mathf.Max(0f, threat - _friendlyDefense);
         _defending = danger > 0f && danger >= _config.threatThreshold * (_defending ? 0.65f : 1f);
-        if (!AdvanceHeadquartersHeroPlan())
-        {
+        _productionReserve = 0;
+        _savingForHeadquarters = AdvanceHeadquartersHeroPlan();
+        if (!_savingForHeadquarters)
             PlanProduction(dominantPlayerTag);
-            RotateTroops(dominantPlayerTag);
+
+        // 攒升本金币时仍可调整现有兵线，但不提高每秒维护费。
+        RotateTroops(dominantPlayerTag);
+        if (!_savingForHeadquarters)
+        {
             PlanSupportBuildings();
             TryUpgradeSentry();
         }
-        if (_engineer) _engineer.Think(this, _defending ? _gold : Mathf.Max(0f, _gold - _productionReserve), _defending);
+        if (_engineer) _engineer.Think(this, GoldBeyondPlan, _defending);
     }
 
     // 计划只保留到期的升本费用；已开工与等待召唤期间不暂停兵营。
@@ -524,6 +531,17 @@ public sealed class TeamCommander : MonoBehaviour
         return TryBuildDynamic(type);
     }
 
+    // 回防改变优先级，不开第二份账本。每次按实际余额重算，补塔、升塔、施法共用同一笔可花金币。
+    private float GoldBeyondPlan => Mathf.Max(0f, _gold - _productionReserve);
+
+    private bool LeavesProductionIncome(int addedUpkeep)
+    {
+        if (!_goalTroop) return true;
+        int currentUpkeep = _goalLine && _goalLine.CurrentTroop ? _goalLine.CurrentTroop.Upkeep : 0;
+        int reservedUpkeep = Mathf.Max(0, _goalTroop.Upkeep - currentUpkeep);
+        return CurrentCoinPerSec - _totalUpkeep - addedUpkeep - reservedUpkeep >= Mathf.Max(1, _config.reserve);
+    }
+
     private void PlanSupportBuildings()
     {
         if (_slotOrder.Count == 0 || Time.time < _nextBuildTime) return;
@@ -537,11 +555,9 @@ public sealed class TeamCommander : MonoBehaviour
         var tower = BuildingButton.TryResolveBuilding(_config.raceId, BuildingType.Sentry, false);
         if (tower && CanBuildSentry(tower))
         {
-            int reservedUpkeep = _goalTroop ? Mathf.Max(0, _goalTroop.Upkeep - (_goalLine && _goalLine.CurrentTroop ? _goalLine.CurrentTroop.Upkeep : 0)) : 0;
             int towerUpkeep = tower.TryGetComponent(out BuildingUpkeep upkeep) ? upkeep.GetUpkeepForLevel(0) : 0;
-            bool leavesProductionIncome = CurrentCoinPerSec - _totalUpkeep - towerUpkeep - reservedUpkeep >= Mathf.Max(1, _config.reserve);
-            if (!IsSlotTypeAtCap(BuildingType.Sentry) && (_defending || !_goalTroop || leavesProductionIncome) &&
-                _gold - (_defending ? 0 : _productionReserve) >= GetBuildCost(tower) &&
+            if (!IsSlotTypeAtCap(BuildingType.Sentry) && LeavesProductionIncome(towerUpkeep) &&
+                GoldBeyondPlan >= GetBuildCost(tower) &&
                 (!_buildTypeRetryAt.TryGetValue(BuildingType.Sentry, out float next) || Time.time >= next))
             {
                 if (TryBuildType(BuildingType.Sentry)) return;
@@ -564,11 +580,11 @@ public sealed class TeamCommander : MonoBehaviour
         foreach (var building in _buildings)
         {
             if (!building.IsCompleted || !building.TryGetComponent(out BuildingTowerAI tower) ||
-                !tower.TryGetComponent(out BuildUP upgrade) || !upgrade.CanUpgrade || upgrade.Cost > _gold) continue;
+                !tower.TryGetComponent(out BuildUP upgrade) || !upgrade.CanUpgrade || upgrade.Cost > GoldBeyondPlan) continue;
             var upkeep = building.GetComponent<BuildingUpkeep>();
             int next = upgrade.CurrentLevel + 1;
             int extra = upkeep ? upkeep.GetUpkeepForLevel(next) - upkeep.GetUpkeepForLevel(next - 1) : 0;
-            if (extra > 0 && !CanOpenUpkeep(extra, true)) continue;
+            if (extra > 0 && (!CanOpenUpkeep(extra, true) || !LeavesProductionIncome(extra))) continue;
             if (!upgrade.TryUpgradeByTeam()) continue;
             if (upkeep) upkeep.CommitUpgrade(next);
             _nextUpgradeTime = Time.time + UnityEngine.Random.Range(3f, 6f);
@@ -641,6 +657,7 @@ public sealed class TeamCommander : MonoBehaviour
         if (_config == null || !IsLiveFacility(barracks) || troop == null || RemainingDeploymentSlots(troop) <= 0 ||
             (!troop.StageEnemyOnly && !IsTroopUnlocked(troop.Id))) return;
         int oldCost = barracks.CurrentTroop != null ? barracks.CurrentTroop.Upkeep : 0;
+        if (_savingForHeadquarters && troop.Upkeep > oldCost) return;
         if (CurrentCoinPerSec - _totalUpkeep + oldCost - troop.Upkeep < Mathf.Max(0, _config.reserve)) return;
         barracks.TryStartTraining(troop);
     }
@@ -1234,6 +1251,7 @@ public sealed class TeamCommander : MonoBehaviour
 
             // 转产只计算维护费差额，不能把当前生产线的费用重复计算。
             int oldUpkeep = barracks.CurrentTroop != null ? barracks.CurrentTroop.Upkeep : 0;
+            if (_savingForHeadquarters && troop.Upkeep > oldUpkeep) continue;
             int projectedUpkeep = _totalUpkeep - oldUpkeep + troop.Upkeep;
             if (CurrentCoinPerSec - projectedUpkeep < Mathf.Max(0, _config.reserve) ||
                 !barracks.CanTrain(troop))

@@ -109,6 +109,14 @@ public sealed class BookEntry
     public Sprite AvatarEditorFallback => ConfiguredEditorAvatar ? ConfiguredEditorAvatar :
         heroPortrait ? heroPortrait : heroRule ? heroRule.Icon : null;
 
+    internal Sprite ResolveHeroAvatar()
+    {
+        if (ConfiguredEditorAvatar) return ConfiguredEditorAvatar;
+        var resources = ResourceManager.Instance;
+        var portrait = resources ? resources.GetSprite(avatarSpriteKey) : null;
+        return portrait ? portrait : AvatarEditorFallback;
+    }
+
     /// <summary>使用编辑器预览立绘，或在构建中使用不在场英雄的规则画像。</summary>
 #if UNITY_EDITOR
     public Sprite RoleEditorFallback => roleSprite ? roleSprite : heroRule ? heroRule.Icon : null;
@@ -203,6 +211,18 @@ public static class BookProgress
     {
         if (catalog != null)
             _catalog = catalog;
+    }
+
+    internal static BookEntry FindHeroEntry(string troopId = null, string ruleId = null)
+    {
+        if (!_catalog) return null;
+        foreach (var entry in _catalog.Entries)
+        {
+            if (entry == null) continue;
+            if (!string.IsNullOrEmpty(troopId) && entry.heroTroopId == troopId) return entry;
+            if (!string.IsNullOrEmpty(ruleId) && entry.heroRule && entry.heroRule.RuleId == ruleId) return entry;
+        }
+        return null;
     }
 
     /// <summary>标记“遇见”：关卡实例化出该预制体键时调用（仅解锁，不视为拥有）。</summary>

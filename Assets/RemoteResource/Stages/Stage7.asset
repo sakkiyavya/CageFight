@@ -16,7 +16,6 @@ MonoBehaviour:
   chapterId: 1
   stageType: 0
   DefenseTime: 420
-  requireFullDefenseTime: 1
   icon: {fileID: 0}
   displayIcons:
   - {fileID: 92428464, guid: f50910754816ee444a6218c9ba4ce643, type: 3}
@@ -140,7 +139,11 @@ MonoBehaviour:
     - troop: {fileID: 11400000, guid: 75bd0ca2117712c41a9e5a755cae391a, type: 2}
       unlockTime: 125
       preferred: 0
-  trialTroops: []
+  trialTroops:
+  - {fileID: 11400000, guid: 9cb6e31f0a0d47c4b47a7277d5336d66, type: 2}
+  - {fileID: 11400000, guid: 026c88abb6be4a0686493fbba68b455e, type: 2}
+  - {fileID: 11400000, guid: 9a5565c4ccee416dbdafdcd4f484d0e7, type: 2}
+  - {fileID: 11400000, guid: 3071e56d01cd4ef0baf80bdab986e96d, type: 2}
   globalRules: []
   victoryGoldBars: 100
   victoryDiamonds: 15

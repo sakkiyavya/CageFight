@@ -347,7 +347,10 @@ MonoBehaviour:
   - avatarSpriteKey: Guide_19
     text: "\u4ED6\u4EEC\u53EF\u8981\u4E00\u8D77\u4E0A\u4E86\u3002"
     audioKey: DabaDoctor talk1
-  battleGuideDialogues: []
+  battleGuideDialogues:
+  - avatarSpriteKey: Guide_18
+    text: "\u9ED1\u6697\u5175\u8425\u4E5F\u80FD\u5347\u7EA7\u3002\u5347\u5230\u4E8C\u7EA7\u8BD5\u8BAD\u5DE8\u77F3\uFF0C\u4E09\u7EA7\u8BD5\u8BAD\u5821\u5792\u3002\u8FD9\u4E9B\u5173\u5361\u4E0D\u7528\u5148\u62DB\u52DF\uFF0C\u7EF4\u62A4\u8D39\u7167\u5E38\u6263\u3002"
+    audioKey:
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0
@@ -425,7 +428,11 @@ MonoBehaviour:
     - troop: {fileID: 11400000, guid: 1325a0c91aad48e9bdddb408f92f6c4d, type: 2}
       unlockTime: 75
       preferred: 0
-  trialTroops: []
+  trialTroops:
+  - {fileID: 11400000, guid: 9cb6e31f0a0d47c4b47a7277d5336d66, type: 2}
+  - {fileID: 11400000, guid: 026c88abb6be4a0686493fbba68b455e, type: 2}
+  - {fileID: 11400000, guid: 9a5565c4ccee416dbdafdcd4f484d0e7, type: 2}
+  - {fileID: 11400000, guid: 3071e56d01cd4ef0baf80bdab986e96d, type: 2}
   globalRules: []
   victoryGoldBars: 48
   victoryDiamonds: 20

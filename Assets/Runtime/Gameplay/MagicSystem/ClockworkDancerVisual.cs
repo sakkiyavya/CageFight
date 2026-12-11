@@ -73,7 +73,7 @@ public sealed class ClockworkDancerVisual : MonoBehaviour, ISpellCastWindup
         beat = Time.time;
         nextBeat = upcoming;
         if (accent && AudioManager.Instance)
-            AudioManager.Instance.PlayEffectClip(accent, 32, transform, .52f);
+            AudioManager.Instance.PlayEffectClip(accent, 32, transform, .84f);
         if (playing) Draw();
     }
 

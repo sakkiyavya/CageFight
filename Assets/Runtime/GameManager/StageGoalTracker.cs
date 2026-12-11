@@ -3,10 +3,8 @@ using UnityEngine;
 
 /// <summary>
 /// 阶段 4：局内胜负判定器（挂 GameplayState，进入局内时 Setup）。
-/// 三种模式：
-///   Defense：计时结束且我方大本营存活 → 胜；提前推掉敌方大本营 → 胜；我方大本营被拆 → 败。
-///   Attack ：摧毁敌方大本营 → 胜；计时到点未摧毁 → 败；我方大本营被拆 → 败。
-///   Boss   ：首领按局内时间登场，击败后获胜；我方大本营被拆则失败，无超时。
+/// 击破敌方大本营在任何模式下均获胜；否则我方大本营被拆时失败。
+/// Defense 另可坚守至时间结束；Attack 超时失败；Boss 另可击败首领获胜，无超时。
 /// 工程师无敌（失败判定不含工程师阵亡）。
 /// 敌方大本营使用关卡配置坐标和第一支敌方队伍的种族；
 /// Boss 按 bossPrefabKey / bossGridPosition 生成（Boss 血条由预制体 CharacterHealth.alwaysShowBar 常显）。
@@ -26,7 +24,7 @@ public sealed class StageGoalTracker : MonoBehaviour
     private BuildingHealth _enemyHealth;
     private CharacterHealth _bossHealth;
     private bool _friendlyBaseDestroyed;
-    private bool _enemyBaseSpawned;
+    private bool _enemyBaseDestroyed;
     private bool _bossSpawned;
     private bool _bossSpawnAttempted;
     private bool _bossDefeated;
@@ -51,8 +49,8 @@ public sealed class StageGoalTracker : MonoBehaviour
         _config = config;
         _finished = false;
         _enemyBase = null;
-        _enemyHealth = null;
-        _enemyBaseSpawned = false;
+        UntrackEnemyBase();
+        _enemyBaseDestroyed = false;
         _boss = null;
         _bossHealth = null;
         _bossSpawned = false;
@@ -104,8 +102,8 @@ public sealed class StageGoalTracker : MonoBehaviour
         _config = null;
         UntrackFriendlyBase();
         UntrackBoss();
+        UntrackEnemyBase();
         _enemyBase = _boss = null;
-        _enemyHealth = null;
         _bossHealth = null;
         LastEnemyMainBase = null;
         _timeLimit = 0f;
@@ -129,6 +127,12 @@ public sealed class StageGoalTracker : MonoBehaviour
             }
         }
 
+        if (_enemyBaseDestroyed || (_enemyHealth != null && _enemyHealth.IsDead()))
+        {
+            FinishVictory();
+            return;
+        }
+
         if (_friendlyBaseDestroyed || (_friendlyHealth != null && _friendlyHealth.IsDead()))
         {
             FinishDefeat(BattleDefeatReason.FriendlyMainBaseDestroyed, _friendlyHealth);
@@ -140,20 +144,12 @@ public sealed class StageGoalTracker : MonoBehaviour
         switch (_stageType)
         {
             case UserGlobalInfo.StageType.Defense:
-                bool enemyBaseDead = _enemyBaseSpawned &&
-                    (_enemyHealth == null || _enemyHealth.IsDead() ||
-                     !_enemyBase.activeInHierarchy);
-                if (timeExpired || (enemyBaseDead && !_config.requireFullDefenseTime))
+                if (timeExpired)
                     FinishVictory();
                 break;
 
             case UserGlobalInfo.StageType.Attack:
-                bool enemyDead = _enemyBaseSpawned &&
-                    (_enemyHealth == null || _enemyHealth.IsDead() ||
-                     !_enemyBase.activeInHierarchy);
-                if (enemyDead)
-                    FinishVictory();
-                else if (timeExpired)
+                if (timeExpired)
                     FinishDefeat(BattleDefeatReason.AttackTimedOut, _enemyHealth);
                 break;
 
@@ -183,12 +179,22 @@ public sealed class StageGoalTracker : MonoBehaviour
 
     private void OnFriendlyBaseDied(GameObject _) => _friendlyBaseDestroyed = true;
 
+    private void OnEnemyBaseDied(GameObject _) => _enemyBaseDestroyed = true;
+
     private void OnBossDied(GameObject _) => _bossDefeated = true;
 
     private void OnDestroy()
     {
         UntrackFriendlyBase();
+        UntrackEnemyBase();
         UntrackBoss();
+    }
+
+    private void UntrackEnemyBase()
+    {
+        if (_enemyHealth != null)
+            _enemyHealth.Died -= OnEnemyBaseDied;
+        _enemyHealth = null;
     }
 
     private void UntrackFriendlyBase()
@@ -254,13 +260,15 @@ public sealed class StageGoalTracker : MonoBehaviour
 
         _enemyHealth = _enemyBase.GetComponent<BuildingHealth>();
         if (_enemyHealth != null)
+        {
             _enemyHealth.SetPercentHp(config.enemyMainBaseStartHealth > 0f ? config.enemyMainBaseStartHealth : 1f);
+            _enemyHealth.Died += OnEnemyBaseDied;
+        }
 
         BuildingBase building = _enemyBase.GetComponent<BuildingBase>();
         if (building != null)
             building.RefreshOccupancy();
 
-        _enemyBaseSpawned = true;
         LastEnemyMainBase = _enemyBase;   // 记录本局敌方大本营（局内等级规则等读取）。
     }
 

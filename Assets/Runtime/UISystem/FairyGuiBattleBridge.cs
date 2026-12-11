@@ -139,10 +139,22 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
     {
         if (entryGuideChecked || DialogueManager.IsInputBlocked || Time.timeScale <= 0f) return;
         entryGuideChecked = true;
-        if (!GuideDialoguePlayer.HasBattleGuide(stage)) return;
+        var neutralRules = GlobalRuleManager.CampaignNeutralRules;
+        if (neutralRules.Count == 0 && !GuideDialoguePlayer.HasBattleGuide(stage)) return;
 
         entryGuide = FairyGuiMenuServices.Ensure().Guide;
-        if (entryGuide.TryPlayBattle(stage))
+        if (neutralRules.Count > 0)
+        {
+            var lines = new List<GuideDialogueEntry>(neutralRules.Count + (stage?.battleGuideDialogues?.Count ?? 0));
+            foreach (var neutral in neutralRules)
+                lines.Add(new GuideDialogueEntry
+                {
+                    text = $"本局中立规则：{neutral.DisplayName}\n{neutral.Description}"
+                });
+            if (stage && stage.battleGuideDialogues != null) lines.AddRange(stage.battleGuideDialogues);
+            if (entryGuide.TryPlayBattleLines(lines)) hud?.CancelTouches();
+        }
+        else if (entryGuide.TryPlayBattle(stage))
             hud?.CancelTouches();
     }
 

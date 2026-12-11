@@ -102,11 +102,11 @@ internal sealed class BattleHeroSelection : IDisposable
         var accent = offField ? new Color(.78f, .67f, .99f) : Gold;
         AddRect(card, 0, 0, 374, 294, new Color(.19f, .15f, .11f), accent);
 
-        Sprite portrait = offField ? hero.HeroRule.Icon :
-            ResourceManager.Instance ? ResourceManager.Instance.GetSprite(hero.IconKey) : null;
+        Sprite portrait = BookProgress.FindHeroEntry(hero.Id)?.ResolveHeroAvatar();
+        if (!portrait && ResourceManager.Instance) portrait = ResourceManager.Instance.GetSprite(hero.IconKey);
         if (portrait)
         {
-            var icon = new GLoader { texture = texture(portrait), fill = FillType.Scale,
+            var icon = new GLoader { name = "HeroBookAvatar", texture = texture(portrait), fill = FillType.Scale,
                 align = AlignType.Center, verticalAlign = VertAlignType.Middle, touchable = false };
             icon.SetXY(143, 12);
             icon.SetSize(88, 88);
@@ -125,35 +125,99 @@ internal sealed class BattleHeroSelection : IDisposable
         card.onClick.Add(() =>
         {
             if (!mainBase.TrySummon(hero, out string failure)) status.text = failure;
-            else if (offField) ShowArrival(hero);
+            else if (offField) ShowArrival(hero, portrait);
         });
     }
 
-    private void ShowArrival(TroopDefinition hero)
+    private void ShowArrival(TroopDefinition hero, Sprite portrait)
     {
         overlay.touchable = false;
         shade.visible = panel.visible = false;
-        arrival = new GComponent { name = "HeroArrival", touchable = false };
-        arrival.SetSize(460, 240);
+        arrival = new GComponent { name = "HeroRuleArrival", touchable = false };
+        arrival.SetSize(536, 270);
         overlay.AddChild(arrival);
+        var accent = hero.Id switch
+        {
+            "space_mouse" => new Color(.44f, .84f, 1f),
+            "w73_angel_formula" => new Color(.83f, .69f, 1f),
+            "gulu" => new Color(1f, .55f, .38f),
+            _ => new Color(.69f, .96f, .78f)
+        };
+
+        GGraph outerRing = ArrivalRing(172, accent);
+        GGraph innerRing = ArrivalRing(130, accent);
+        var figure = new GLoader
+        {
+            texture = texture(hero.HeroRule.Icon), fill = FillType.Scale,
+            align = AlignType.Center, verticalAlign = VertAlignType.Middle, touchable = false
+        };
+        figure.SetSize(142, 142);
+        figure.SetPivot(.5f, .5f, true);
+        arrival.AddChild(figure);
+
+        var sparks = new GGraph[6];
+        for (int i = 0; i < sparks.Length; i++)
+        {
+            var spark = AddRect(arrival, 0, 0, i % 2 == 0 ? 7 : 4, i % 2 == 0 ? 7 : 4, accent, Color.clear);
+            spark.SetPivot(.5f, .5f, true);
+            spark.rotation = 45;
+            sparks[i] = spark;
+        }
+
         var ribbon = new GComponent { touchable = false };
         arrival.AddChild(ribbon);
-        AddRect(ribbon, 28, 127, 404, 82, new Color(.14f, .095f, .15f, .94f), Gold);
-        var figure = new GLoader { texture = texture(hero.HeroRule.Icon), fill = FillType.Scale,
-            align = AlignType.Center, verticalAlign = VertAlignType.Bottom, touchable = false };
-        ribbon.AddChild(figure);
-        figure.SetXY(145, -12);
-        figure.SetSize(170, 145);
-        Label(ribbon, hero.DisplayName, 32, 129, 396, 43, 32, Cream);
-        Label(ribbon, "英雄规则已生效", 32, 171, 396, 28, 19, Gold);
-        arrivalMotion = GTween.To(0f, 1f, 1.45f).SetEase(EaseType.Linear).SetIgnoreEngineTimeScale(true)
+        AddRect(ribbon, 28, 151, 480, 108, new Color(.11f, .082f, .075f, .95f), Gold);
+        var portraitIcon = new GLoader
+        {
+            name = "HeroRuleBookAvatar", texture = portrait ? texture(portrait) : null, fill = FillType.Scale,
+            align = AlignType.Center, verticalAlign = VertAlignType.Middle, touchable = false
+        };
+        portraitIcon.SetXY(43, 177);
+        portraitIcon.SetSize(56, 56);
+        ribbon.AddChild(portraitIcon);
+        AddRect(ribbon, 111, 192, 377, 1, new Color(accent.r, accent.g, accent.b, .55f), Color.clear);
+        Label(ribbon, hero.DisplayName, 111, 153, 232, 38, 29, Cream).align = AlignType.Left;
+        Label(ribbon, "英雄规则已生效", 346, 156, 142, 34, 18, accent).align = AlignType.Right;
+        Label(ribbon, hero.HeroRule.Description, 111, 196, 377, 53, 21, Cream, true).align = AlignType.Left;
+
+        const float duration = 3.25f;
+        arrival.alpha = 0;
+        arrivalMotion = GTween.To(0f, duration, duration).SetEase(EaseType.Linear).SetIgnoreEngineTimeScale(true)
             .OnUpdate(t =>
             {
-                float p = t.value.x;
-                float rise = Mathf.SmoothStep(0f, 1f, p / .23f);
-                ribbon.y = 36f * (1f - rise);
-                ribbon.alpha = rise * Mathf.Clamp01((1f - p) / .23f);
+                float age = t.value.x;
+                float unfold = Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / .46f));
+                float reveal = Mathf.SmoothStep(0, 1, Mathf.Clamp01((age - .20f) / .36f));
+                arrival.alpha = Mathf.Min(unfold, Mathf.Clamp01((duration - age) / .36f));
+                float shift = hero.Id == "space_mouse" ? -43 : 34;
+                float size = Mathf.Lerp(hero.Id == "gulu" ? .49f : .76f, 1, unfold);
+                figure.SetXY(268, 79 + shift * (1 - unfold));
+                figure.SetScale(size, size);
+                ribbon.y = 22 * (1 - reveal);
+                ribbon.alpha = reveal;
+                outerRing.SetScale(.72f + unfold * .42f, .72f + unfold * .42f);
+                outerRing.alpha = .56f * Mathf.Clamp01((1.6f - age) / 1.2f);
+                innerRing.SetScale(.61f + unfold * .57f, .61f + unfold * .57f);
+                innerRing.alpha = .70f * Mathf.Clamp01((1.15f - age) / .78f);
+                for (int i = 0; i < sparks.Length; i++)
+                {
+                    float angle = i * (Mathf.PI / 3) + age * .42f;
+                    float radius = 55 + 75 * Mathf.Clamp01(age / 1.4f);
+                    sparks[i].SetXY(268 + Mathf.Cos(angle) * radius, 79 + Mathf.Sin(angle) * radius * .60f);
+                    sparks[i].alpha = .85f * Mathf.Clamp01((1.64f - age) / 1.12f);
+                }
             }).OnComplete(() => arrivalMotion = null);
+    }
+
+    private GGraph ArrivalRing(float size, Color color)
+    {
+        var ring = new GGraph { touchable = false };
+        ring.SetSize(size, size);
+        ring.SetPivot(.5f, .5f, true);
+        ring.SetXY(268, 79);
+        ((Shape)ring.displayObject).DrawEllipse(2f, Color.clear, color, Color.clear, 0, 360);
+        arrival.AddChild(ring);
+        return ring;
     }
 
     private static GGraph AddRect(GComponent parent, float x, float y, float width, float height, Color fill, Color border)

@@ -111,6 +111,13 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
 
         usedThisBattle = true;
         CancelSelection();
+        var audio = AudioManager.Instance;
+        if (audio)
+        {
+            var cue = Resources.Load<AudioClip>("Audio/HeroArrivals/" + hero.Id);
+            var listener = audio.MainCamera;
+            if (cue) audio.PlayEffectClip(cue, 0, listener ? listener.transform : transform, .88f);
+        }
         failure = null;
         return true;
     }

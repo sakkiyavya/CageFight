@@ -33,7 +33,8 @@ public class LoadingState : SceneStateBase
 
         Debug.Log($"[LoadingState] Loading resources for stage: {CurrentStageConfig.stageId}");
         BookProgress.RegisterCatalog(bookCatalog);
-        bool hasGuide = GuideDialoguePlayer.HasBattleGuide(CurrentStageConfig);
+        bool hasGuide = GuideDialoguePlayer.HasBattleGuide(CurrentStageConfig) ||
+            GlobalRuleManager.DrawsCampaignNeutralRule(CurrentStageConfig);
         if (hasGuide) FairyGuiPackageLoader.EnsureReady("StageSelect");
         if (!ResourceManager.Instance.LoadStageResources(CurrentStageConfig, SceneFSM.Instance?.BattleMusicKey))
         {
@@ -118,7 +119,7 @@ public class LoadingState : SceneStateBase
         }
 
         GlobalRulePool rulePool = null;
-        if (GlobalRuleManager.IsMasterMode)
+        if (GlobalRuleManager.RequiresRulePool(CurrentStageConfig))
         {
             bool completed = false;
             ResourceManager.Instance.LoadExtraResourceAsync<GlobalRulePool>(GlobalRuleManager.PoolAddress, pool =>
@@ -162,9 +163,15 @@ public class LoadingState : SceneStateBase
         var mainBase = resources.GetGameObject(key);
         if (!mainBase || !mainBase.TryGetComponent(out MainBaseHeroSummoning summoning)) yield break;
         var keys = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        var avatarKeys = new HashSet<string>(System.StringComparer.Ordinal);
         foreach (var hero in summoning.HeroesForStage(stage, UserGlobalInfo.Instance))
         {
-            if (!hero || !hero.HeroOnly || hero.HeroRule || string.IsNullOrWhiteSpace(hero.PrefabKey) ||
+            if (!hero || !hero.HeroOnly) continue;
+            string avatarKey = BookProgress.FindHeroEntry(hero.Id)?.avatarSpriteKey;
+            if (!string.IsNullOrEmpty(avatarKey) && avatarKeys.Add(avatarKey))
+                yield return resources.LoadRegisteredSprite(avatarKey);
+
+            if (hero.HeroRule || string.IsNullOrWhiteSpace(hero.PrefabKey) ||
                 !keys.Add(hero.PrefabKey)) continue;
             TroopPreloader.Preload(hero);
             yield return resources.PreloadGameObjectWithDependencies(hero.PrefabKey);

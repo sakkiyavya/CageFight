@@ -127,6 +127,9 @@ MonoBehaviour:
   - avatarSpriteKey: Guide_18
     text: "\u6CE8\u610F\u597D\u4F60\u7684\u642D\u914D\u548C\u6218\u672F\uFF0C\u8FD9\u81F3\u5173\u91CD\u8981\u3002"
     audioKey: 
+  - avatarSpriteKey: Guide_18
+    text: "\u70B9\u300C\u5347\u7EA7\u300D\uFF0C\u518D\u70B9\u5175\u8425\u4E0A\u65B9\u7684\u91D1\u5E01\u3002\u5347\u5230\u4E8C\u7EA7\u80FD\u8BAD\u7EC3\u5446\u5446\uFF0C\u4E09\u7EA7\u8FD8\u80FD\u8BD5\u8BAD\u77FF\u5DE5\u5934\u3002\u5347\u5B8C\u5173\u6389\u300C\u5347\u7EA7\u300D\uFF0C\u70B9\u5175\u8425\u5C31\u80FD\u9009\u65B0\u5175\u3002"
+    audioKey:
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0
@@ -195,7 +198,8 @@ MonoBehaviour:
     - troop: {fileID: 11400000, guid: 1325a0c91aad48e9bdddb408f92f6c4d, type: 2}
       unlockTime: 20
       preferred: 1
-  trialTroops: []
+  trialTroops:
+  - {fileID: 11400000, guid: 9cb6e31f0a0d47c4b47a7277d5336d66, type: 2}
   globalRules: []
   victoryGoldBars: 39
   victoryDiamonds: 20

@@ -435,12 +435,12 @@ MonoBehaviour:
     maxHp: 6000
     attack: 0
     attackRange: {x: 0, y: 0}
-    cost: 6000
+    cost: 5000
   - sprite: {fileID: -2040994778, guid: 3ede0ea036caf7a44b85705acfef9a56, type: 3}
     maxHp: 10000
     attack: 0
     attackRange: {x: 0, y: 0}
-    cost: 5000
+    cost: 6000
   upgradeMark: {fileID: 2868415141154602266}
   coinIcon: {fileID: 3870501680943201725}
   costText: {fileID: 5596715123396565643}

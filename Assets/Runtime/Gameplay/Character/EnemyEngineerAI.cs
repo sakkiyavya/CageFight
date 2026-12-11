@@ -5,10 +5,11 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class EnemyEngineerAI : MonoBehaviour
 {
-    enum Aim { Enemy, Ally, WoundedAlly, Shield }
+    enum Aim { Enemy, Ally, HealingCircle, Shield, Meteor }
 
     readonly SpellDefinition[] spells = new SpellDefinition[4];
     readonly Aim[] aim = new Aim[4];
+    readonly GameObject[] spellExecutors = new GameObject[4];
     int equippedWeapon;
     readonly SpellChargeState[] spellCharges = new SpellChargeState[4];
     readonly List<GameObjectProperty> troops = new List<GameObjectProperty>();
@@ -84,9 +85,11 @@ public sealed class EnemyEngineerAI : MonoBehaviour
             ai.spells[i] = System.Array.IndexOf(ai.spells, spell, 0, i) < 0 ? spell : null;
             ai.spellCharges[i] = default;
             var executor = spell ? resources.GetGameObject(spell.CastPrefabKey) : null;
-            ai.aim[i] = executor && executor.TryGetComponent<HealingCircleSpell>(out _) ? Aim.WoundedAlly :
+            ai.spellExecutors[i] = executor;
+            ai.aim[i] = executor && executor.TryGetComponent<HealingCircleSpell>(out _) ? Aim.HealingCircle :
                 executor && executor.TryGetComponent<HugeCheeseMagic>(out _) ? Aim.Ally :
-                executor && executor.TryGetComponent<ShieldSpell>(out _) ? Aim.Shield : Aim.Enemy;
+                executor && executor.TryGetComponent<ShieldSpell>(out _) ? Aim.Shield :
+                executor && executor.TryGetComponent<MeteorSpell>(out _) ? Aim.Meteor : Aim.Enemy;
         }
         return ai;
     }
@@ -137,7 +140,7 @@ public sealed class EnemyEngineerAI : MonoBehaviour
         hostiles.Clear();
         if (Valid(playerUnit) && !TeamRules.IsSameAlliance(playerUnit.side, team.TeamId))
             hostiles.Add(playerUnit);
-        GameObjectProperty front = null, ally = null, wounded = null;
+        GameObjectProperty front = null, ally = null;
         foreach (var entry in TeamArmyScan.Entries)
         {
             var unit = entry.prop;
@@ -148,7 +151,6 @@ public sealed class EnemyEngineerAI : MonoBehaviour
             {
                 troops.Add(unit);
                 ChooseNearest(ref ally, unit, transform.position);
-                if (unit.currentHp < unit.maxHp) ChooseNearest(ref wounded, unit, transform.position);
                 // 敌军从右向左推进，选择最靠前的同队士兵作为兵线锚点。
                 if (unit.side == team.TeamId && (!front || unit.transform.position.x < front.transform.position.x ||
                     (unit.transform.position.x == front.transform.position.x && unit.GetInstanceID() < front.GetInstanceID())))
@@ -157,34 +159,138 @@ public sealed class EnemyEngineerAI : MonoBehaviour
         }
         var opponent = PlanMovement(front, playerUnit, defending);
         destination = Controller.ClampToMap(destination);
-        if (!opponent || Controller.IsStunned || Time.timeScale <= 0f) return;
+        if (Controller.IsStunned || Time.timeScale <= 0f) return;
         for (int i = 0; i < spells.Length; i++)
         {
             int slot = (nextSlot + i) % spells.Length;
             var spell = spells[slot];
-            if (!spell || spellCharges[slot].Count(spell, Time.time) == 0 || gold < EngineerWeaponEquipment.SpellCost(spell.GoldCost, equippedWeapon)) continue;
+            if (!spell || spellCharges[slot].Count(spell, Time.time) == 0) continue;
+            int cost = EngineerWeaponEquipment.SpellCost(spell.GoldCost, equippedWeapon);
+            if (gold < cost) continue;
             float range = spell.CastRangeFor(Controller);
             float rangeSquared = range * range;
+            var executor = spellExecutors[slot];
             GameObjectProperty target = opponent;
             switch (aim[slot])
             {
-                case Aim.Ally: target = ally; break;
-                case Aim.WoundedAlly: target = wounded; break;
+                case Aim.Ally:
+                    target = opponent ? ally : null;
+                    break;
+                case Aim.HealingCircle:
+                    target = FindHealingTarget(spell, executor, rangeSquared);
+                    break;
                 case Aim.Shield:
-                    if ((opponent.transform.position - transform.position).sqrMagnitude > rangeSquared)
-                        continue;
-                    target = ally && (ally.transform.position - transform.position).sqrMagnitude <= rangeSquared
-                        ? ally : GetComponent<GameObjectProperty>();
+                    target = FindShieldTarget(spell, executor, rangeSquared);
+                    break;
+                case Aim.Meteor:
+                    if (!opponent || !InRange(opponent, rangeSquared) ||
+                        !IsWorthMeteor(spell, executor, opponent.transform.position)) continue;
                     break;
             }
-            if (!target || (target.transform.position - transform.position).sqrMagnitude > rangeSquared)
-                continue;
+            if (!target || !InRange(target, rangeSquared)) continue;
             if (!EngineerSpellCaster.Cast(spell, Controller, target.transform.position)) continue;
-            team.TrySpendGold(EngineerWeaponEquipment.SpellCost(spell.GoldCost, equippedWeapon));
+            team.TrySpendGold(cost);
             spellCharges[slot].Spend(spell, Time.time);
             nextSlot = (slot + 1) % spells.Length;
             break;
         }
+    }
+
+    bool InRange(GameObjectProperty unit, float squaredRange) =>
+        ((Vector2)(unit.transform.position - transform.position)).sqrMagnitude <= squaredRange;
+
+    GameObjectProperty FindHealingTarget(SpellDefinition spell, GameObject executor, float rangeSquared)
+    {
+        GameObjectProperty best = null;
+        float bestScore = 0f;
+        foreach (var troop in troops)
+        {
+            int missing = troop.maxHp - troop.currentHp;
+            if (missing < 10 || !InRange(troop, rangeSquared)) continue;
+            float score = Mathf.Min(60, missing) * (1f + missing / (float)Mathf.Max(1, troop.maxHp));
+            if (score <= bestScore) continue;
+            best = troop;
+            bestScore = score;
+        }
+        if (!best) return null;
+
+        // The first pulse is delayed: skip scratches, but allow several wounded allies to justify the circle.
+        var circle = executor.GetComponent<HealingCircleSpell>();
+        Vector2 center = circle.GetLandingPoint(Controller, spell, best.transform.position);
+        Vector2 radius = circle.WarningRadii;
+        int expectedHealing = 0, woundedCount = 0;
+        foreach (var troop in troops)
+        {
+            int missing = troop.maxHp - troop.currentHp;
+            if (missing < 10 || !WithinEllipse(troop.transform.position, center, radius)) continue;
+            if (missing >= 30 && missing >= troop.maxHp * .20f) return best;
+            expectedHealing += Mathf.Min(60, missing);
+            if (++woundedCount >= 2 && expectedHealing >= 60) return best;
+        }
+        return null;
+    }
+
+    GameObjectProperty FindShieldTarget(SpellDefinition spell, GameObject executor, float rangeSquared)
+    {
+        GameObjectProperty best = null;
+        float lowestHealth = float.PositiveInfinity;
+        foreach (var hostile in hostiles)
+        {
+            if (!hostile.isAttack || !hostile.target ||
+                !hostile.target.TryGetComponent<GameObjectProperty>(out var target) ||
+                !Valid(target) || target.ActiveShield || !TeamRules.IsSameAlliance(target.side, Controller.Side) ||
+                (target.objectType & GameObjectType.Building) != 0 || !InRange(target, rangeSquared)) continue;
+            float fraction = target.TryGetComponent<EngineerController>(out var engineer)
+                ? engineer.CurrentHp / (float)Mathf.Max(1, engineer.MaxHp)
+                : target.currentHp / (float)Mathf.Max(1, target.maxHp);
+            if (fraction >= lowestHealth) continue;
+            best = target;
+            lowestHealth = fraction;
+        }
+        if (!best) return null;
+
+        // A point near overlapping units may resolve to someone other than the intended recipient.
+        SpellWarningFootprint.Resolve(executor, Controller, spell, best.transform.position, out _, out _, out var resolved);
+        return resolved == best ? best : null;
+    }
+
+    bool IsWorthMeteor(SpellDefinition spell, GameObject executor, Vector3 aimPoint)
+    {
+        var meteor = executor.GetComponent<MeteorSpell>();
+        Vector2 center = meteor.GetLandingPoint(Controller, spell, aimPoint);
+        Vector2 radius = meteor.WarningRadii;
+        // Meteor can hurt either alliance. Use the same snapshot and ground footprint as the cast.
+        if (WithinEllipse(transform.position, center, radius)) return false;
+        int targets = 0;
+        bool buildingTarget = false;
+        foreach (var entry in TeamArmyScan.Entries)
+        {
+            var unit = entry.prop;
+            if (!Valid(unit) || unit.TryGetComponent<EngineerController>(out _)) continue;
+            Vector2 point = unit.transform.position;
+            if (unit.TryGetComponent<BoxCollider2D>(out var body) && body.enabled)
+                point = body.ClosestPoint(center);
+            if (!WithinEllipse(point, center, radius)) continue;
+            if (TeamRules.IsSameAlliance(unit.side, Controller.Side)) return false;
+            if ((unit.objectType & GameObjectType.Building) != 0) buildingTarget = true;
+            targets++;
+        }
+        foreach (var engineer in EngineerController.ActiveEngineers)
+        {
+            if (!engineer || !engineer.isActiveAndEnabled || !WithinEllipse(engineer.transform.position, center, radius) ||
+                !engineer.TryGetComponent<GameObjectProperty>(out var unit) || !Valid(unit)) continue;
+            if (TeamRules.IsSameAlliance(unit.side, Controller.Side)) return false;
+            targets++;
+        }
+        return buildingTarget || targets >= 2;
+    }
+
+    static bool WithinEllipse(Vector2 point, Vector2 center, Vector2 radius)
+    {
+        Vector2 offset = point - center;
+        offset.x /= Mathf.Max(.01f, radius.x);
+        offset.y /= Mathf.Max(.01f, radius.y);
+        return offset.sqrMagnitude <= 1f;
     }
 
     static bool Valid(GameObjectProperty unit) =>

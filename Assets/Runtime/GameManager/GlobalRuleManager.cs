@@ -85,7 +85,22 @@ public static partial class GlobalRuleManager
     private static readonly HashSet<string> activeIds = new HashSet<string>(System.StringComparer.Ordinal);
 
     public static IReadOnlyList<GlobalRuleDefinition> ActiveRules => activeRules;
+    private static readonly List<GlobalRuleDefinition> campaignNeutralRules = new List<GlobalRuleDefinition>(2);
+    internal static IReadOnlyList<GlobalRuleDefinition> CampaignNeutralRules => campaignNeutralRules;
+
+    private const string TrainingShuffleRule = "trainingShuffle";
+
+    internal static float RollTrainingInterval(float baseSeconds) =>
+        activeIds.Contains(TrainingShuffleRule)
+            ? baseSeconds * (Random.Range(0, 2) == 0 ? .75f : 1.25f)
+            : baseSeconds;
     internal static int Revision { get; private set; }
+
+    internal static bool DrawsCampaignNeutralRule(StageConfig config) =>
+        config && config.chapterId == StageProgression.CatChapter;
+
+    internal static bool RequiresRulePool(StageConfig config) =>
+        IsMasterMode || DrawsCampaignNeutralRule(config);
 
     public static bool IsMasterMode =>
         UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.MasterModeEnabled;
@@ -106,6 +121,7 @@ public static partial class GlobalRuleManager
         BattleHeadquarters.Reset();
         activeRules.Clear();
         activeIds.Clear();
+        campaignNeutralRules.Clear();
         enemyHealthMultiplier = enemyAttackMultiplier = 1f;
         PlayerHeroIncomeBonus = 0;
         trainedTroopsGainFalseLife = false;
@@ -128,25 +144,37 @@ public static partial class GlobalRuleManager
             }
         }
 
-        if (!IsMasterMode || !pool || pool.Rules == null) return;
-        DrawRule(pool.Rules, GlobalRuleCategory.Negative);
-        DrawRule(pool.Rules, GlobalRuleCategory.Neutral);
+        if (!pool || pool.Rules == null) return;
+        bool master = IsMasterMode;
+        bool campaignNeutral = DrawsCampaignNeutralRule(config);
+        if (master) DrawRule(pool.Rules, GlobalRuleCategory.Negative);
+        if (!master && !campaignNeutral) return;
+
+        int neutralCount = (campaignNeutral ? 1 : 0) + (master ? 1 : 0);
+        for (int i = 0; i < neutralCount; i++)
+        {
+            var neutral = DrawRule(pool.Rules, GlobalRuleCategory.Neutral, campaignNeutral);
+            if (!neutral) break;
+            if (campaignNeutral) campaignNeutralRules.Add(neutral);
+        }
     }
 
-    private static void DrawRule(List<GlobalRuleDefinition> rules, GlobalRuleCategory category)
+    private static GlobalRuleDefinition DrawRule(List<GlobalRuleDefinition> rules, GlobalRuleCategory category, bool allowCampaignRules = false)
     {
         var candidates = new List<GlobalRuleDefinition>();
         var ids = new HashSet<string>(System.StringComparer.Ordinal);
         foreach (var rule in rules)
         {
             if (!rule || rule.Category != category || !HasImplementedEffect(rule)
-                || activeIds.Contains(rule.RuleId) || !ids.Add(rule.RuleId))
+                || (!allowCampaignRules && rule.RuleId == TrainingShuffleRule) ||
+                activeIds.Contains(rule.RuleId) || !ids.Add(rule.RuleId))
                 continue;
 
             candidates.Add(rule);
         }
-        if (candidates.Count > 0)
-            Activate(candidates[Random.Range(0, candidates.Count)]);
+        if (candidates.Count == 0) return null;
+        var selected = candidates[Random.Range(0, candidates.Count)];
+        return Activate(selected) ? selected : null;
     }
 
     private static bool HasImplementedEffect(GlobalRuleDefinition rule)
@@ -165,6 +193,7 @@ public static partial class GlobalRuleManager
             case SupplyDiscount:
             case VictoryMedal:
             case FullFirepowerRule:
+            case TrainingShuffleRule:
             case SpaceMouseRule:
             case W73AngelFormulaRule:
             case GuluRule:

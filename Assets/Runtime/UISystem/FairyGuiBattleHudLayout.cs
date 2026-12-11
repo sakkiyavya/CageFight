@@ -96,6 +96,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private readonly GObject[] buildingHits = new GObject[3];
     private readonly SpellSlot[] spellSlots = new SpellSlot[4];
     private readonly GLoader[] ruleIcons = new GLoader[10];
+    private readonly GGraph[] heroRuleFrames = new GGraph[10];
     private readonly Rect firstRuleBounds;
     private readonly GGraph ruleCatcher;
     private readonly GComponent rulePopup;
@@ -341,6 +342,11 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             icon.SetSize(RuleIconSize, RuleIconSize);
             icon.AddRelation(target, RelationType.Size);
             target.AddChild(icon);
+            var heroFrame = new GGraph { name = "ActiveHeroRuleFrame", touchable = false, visible = false };
+            heroFrame.DrawRect(RuleIconSize, RuleIconSize, 3, new Color(.98f, .78f, .39f), Color.clear);
+            heroFrame.AddRelation(target, RelationType.Size);
+            target.AddChild(heroFrame);
+            heroRuleFrames[i] = heroFrame;
             target.onClick.Add(() => ShowRule(index));
             ruleIcons[i] = icon;
         }
@@ -793,9 +799,10 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             objectiveUsesClock = goal && goal.HasCountdown && stage.stageType != UserGlobalInfo.StageType.Boss;
             objectiveAttack = objectiveUsesClock && stage.stageType == UserGlobalInfo.StageType.Attack;
             if (!objectiveUsesClock)
-                timer.text = stage.stageType == UserGlobalInfo.StageType.Boss ? "击败敌方 Boss" :
+                timer.text = stage.stageType == UserGlobalInfo.StageType.Boss
+                    ? (stage.spawnEnemyBaseInBossStage ? "拆营或击败 Boss" : "击败敌方 Boss") :
                     stage.stageType == UserGlobalInfo.StageType.Attack ? "击破敌方大本营" : "守住我方大本营";
-            objectiveLabel.text = objectiveAttack ? "在" : "坚守至倒计时结束";
+            objectiveLabel.text = objectiveAttack ? "在" : "坚守至倒计时结束，或击破敌营";
             objectiveSuffix.text = "内击破敌方大本营";
 
             int bonus = GlobalRuleManager.EnemyLevelBonus;
@@ -807,12 +814,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         Rect timerHome = Fit(authored[timer], Anchor.TopCenter);
         // Give the existing dialogue and settings priority without changing battle time.
         bool obscured = ModalOpen || DialogueManager.IsInputBlocked || Time.timeScale <= 0f;
+        bool heroArriving = heroSelection?.ShowingArrival == true;
         if (!obscured)
             objectiveAge = Mathf.Min(ObjectiveHold + ObjectiveRise + EnemyLevelHold + EnemyLevelRise,
                 objectiveAge + Mathf.Min(Time.unscaledDeltaTime, .1f));
         float firstEnd = ObjectiveHold + ObjectiveRise;
         objectiveFinished = objectiveAge >= firstEnd;
-        bool showing = !obscured && !objectiveFinished;
+        bool showing = !obscured && !heroArriving && !objectiveFinished;
         objectivePlate.visible = objectiveAccent.visible = showing;
         objectiveLabel.visible = showing && objectiveUsesClock;
         objectiveSuffix.visible = showing && objectiveAttack;
@@ -854,7 +862,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             SetScaledFont(objectiveLabel, 34f * scale);
             if (objectiveAttack) SetScaledFont(objectiveSuffix, 34f * scale);
         }
-        UpdateEnemyLevelBadge(timerHome, objectiveAge - firstEnd, obscured);
+        UpdateEnemyLevelBadge(timerHome, objectiveAge - firstEnd, obscured || heroArriving);
     }
 
     private void UpdateEnemyLevelBadge(Rect timerHome, float age, bool obscured)
@@ -962,6 +970,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         {
             var icon = ruleIcons[i];
             icon.parent.visible = i < rules.Count && rules[i].icon != null;
+            heroRuleFrames[i].visible = icon.parent.visible && rules[i].isHero;
             if (icon.parent.visible)
                 icon.texture = texture(rules[i].icon);
         }

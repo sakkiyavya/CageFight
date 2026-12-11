@@ -52,8 +52,11 @@ MonoBehaviour:
   useIncomeCurve: 1
   guideDialogues:
   - avatarSpriteKey: Guide_4
-    text: "\u54DF\uFF0C\u6765\u65B0\u5730\u65B9\u4E86\uFF1F"
+    text: "..."
     audioKey: 
+  - avatarSpriteKey: Guide_5
+    text: "\u6211\u8FD9\u91CC\u53EF\u6CA1\u6709\u8FD9\u4E48\u7B80\u5355\u3002"
+    audioKey:
   battleGuideDialogues: []
   baseGoldPerSecond: 100
   incomeGrowth:

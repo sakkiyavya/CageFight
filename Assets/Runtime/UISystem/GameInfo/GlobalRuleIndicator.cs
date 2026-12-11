@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 局内全局规则图标组：仅在局内（FSM = Gameplay）显示，主菜单/选关不显示。
-/// 图标行 = 本关 StageConfig.globalRules 拖入的规则（按顺序）+ 选关界面点亮的 Strengthen1/2，
+/// 图标行 = 已生效的英雄规则 + 本关规则 + 选关界面点亮的 Strengthen1/2，
 /// 按槽位顺序向右侧依次排列延伸。
 /// 点击图标弹出该规则的效果字幕（小半透明窗），再点任意区域（全屏透明关闭层）自动关闭。
 /// 每帧对比局内状态、选中掩码与关卡规则签名，变化时刷新（整数比较，成本可忽略）。
@@ -21,6 +21,7 @@ public class GlobalRuleIndicator : MonoBehaviour
     {
         public Sprite icon;
         public string description;
+        public bool isHero;
     }
 
     [SerializeField, Tooltip("图标槽（顺序 = 从左到右的排列顺序）")]
@@ -157,13 +158,15 @@ public class GlobalRuleIndicator : MonoBehaviour
             clickCatcher.SetActive(false);
     }
 
-    /// <summary>组装本局图标行：先关卡规则（StageConfig 拖入顺序），再大师难度随机追加规则，最后选关点亮的 Strengthen 规则。</summary>
+    /// <summary>英雄规则优先占用可见槽位，其余规则保留原本顺序。</summary>
     private void BuildEntries()
     {
         _entries.Clear();
 
         foreach (var rule in GlobalRuleManager.ActiveRules)
-            AddRuleEntry(rule);
+            if (rule && rule.Category == GlobalRuleCategory.Hero) AddRuleEntry(rule);
+        foreach (var rule in GlobalRuleManager.ActiveRules)
+            if (rule && rule.Category != GlobalRuleCategory.Hero) AddRuleEntry(rule);
 
         if (strengthen1Icon && GlobalRuleManager.IsEnabled(GlobalRuleId.Strengthen1))
         {
@@ -190,7 +193,10 @@ public class GlobalRuleIndicator : MonoBehaviour
         if (rule == null)
             return;
 
-        if (rule.Icon == null)
+        bool isHero = rule.Category == GlobalRuleCategory.Hero;
+        Sprite icon = isHero ? BookProgress.FindHeroEntry(ruleId: rule.RuleId)?.ResolveHeroAvatar() : null;
+        if (!icon) icon = rule.Icon;
+        if (!icon)
         {
             Debug.LogWarning($"[GlobalRuleIndicator] 全局规则 '{rule.DisplayName}' 未拖入渲染图，局内不显示图标。", this);
             return;
@@ -198,7 +204,8 @@ public class GlobalRuleIndicator : MonoBehaviour
 
         _entries.Add(new DisplayEntry
         {
-            icon = rule.Icon,
+            icon = icon,
+            isHero = isHero,
             description = string.IsNullOrEmpty(rule.DisplayName)
                 ? rule.Description
                 : RuleTitle(rule) + "\n" + rule.Description

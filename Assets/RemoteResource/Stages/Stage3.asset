@@ -51,7 +51,7 @@ MonoBehaviour:
   useIncomeCurve: 1
   guideDialogues:
   - avatarSpriteKey: Guide_8
-    text: "\u770B\u5230\u4E86\u5417\uFF1F\u8FD9\u5BB6\u4F19\u4F1A\u6572\u4F60\u95F7\u68CD\uFF0C\u522B\u7ED9\u6572\u6655\u4E86"
+    text: "\u770B\u5230\u4E86\u5417\uFF1F\u6CE8\u610F\u65B0\u5355\u4F4D\u54E6...."
     audioKey: DabaDoctor talk1
   baseGoldPerSecond: 100
   incomeGrowth:
@@ -117,6 +117,9 @@ MonoBehaviour:
     - troop: {fileID: 11400000, guid: 3ddbfbadf61c4b6b824c6e639df0af3e, type: 2}
       unlockTime: 20
       preferred: 1
+  trialTroops:
+  - {fileID: 11400000, guid: 9cb6e31f0a0d47c4b47a7277d5336d66, type: 2}
+  - {fileID: 11400000, guid: 026c88abb6be4a0686493fbba68b455e, type: 2}
   globalRules: []
   victoryGoldBars: 44
   victoryDiamonds: 20
