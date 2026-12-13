@@ -52,7 +52,7 @@ public sealed class SlagBlunderbussBarrage : MonoBehaviour
         transform.SetPositionAndRotation(origin, Quaternion.Euler(0f, 0f, angle));
         int layer = ownerArt ? ownerArt.gameObject.layer : gameObject.layer;
         int sortingLayer = ownerArt ? ownerArt.sortingLayerID : 0;
-        int order = (ownerArt ? ownerArt.sortingOrder : 0) + 22;
+        int order = ownerArt ? ownerArt.sortingOrder : 0;
 
         int frontCount = (shards.Length + 1) / 2;
         for (int i = 0; i < shards.Length; i++)
@@ -68,13 +68,13 @@ public sealed class SlagBlunderbussBarrage : MonoBehaviour
             shard.delay = (front ? 0f : secondRowDelay) + .01f * (i % 3);
             shard.renderer.gameObject.layer = layer;
             shard.renderer.sortingLayerID = sortingLayer;
-            shard.renderer.sortingOrder = order + (front ? 1 : 0);
+            shard.renderer.sortingOrder = order + (front ? 23 : -1);
             shard.renderer.transform.localRotation = rotation;
         }
 
         flash.gameObject.layer = layer;
         flash.sortingLayerID = sortingLayer;
-        flash.sortingOrder = order + 2;
+        flash.sortingOrder = order + 24;
         flash.transform.localPosition = Vector3.right * (shardWidth * .35f);
         flash.transform.localScale = new Vector3(shardWidth * 1.38f, shardWidth * 1.62f, 1f);
         firedAt = Time.time;
@@ -102,10 +102,14 @@ public sealed class SlagBlunderbussBarrage : MonoBehaviour
 
             float advance = progress * (1.34f - .34f * progress);
             float fade = Mathf.InverseLerp(1f, .68f, progress);
-            shard.renderer.color = new Color(1f, Mathf.Lerp(.82f, 1f, fade), Mathf.Lerp(.6f, 1f, fade), fade);
+            // Keep the jet visible until the individual streaks separate.
+            float spread = Mathf.SmoothStep(0f, 1f, progress / .32f);
+            shard.renderer.color = new Color(1f, Mathf.Lerp(.82f, 1f, fade), Mathf.Lerp(.6f, 1f, fade),
+                fade * Mathf.Lerp(.48f, 1f, spread));
             var node = shard.renderer.transform;
             node.localPosition = shard.travel * advance;
-            node.localScale = new Vector3(shard.width, shard.width, 1f) * Mathf.Lerp(.76f, 1f, fade);
+            float width = shard.width * Mathf.Lerp(.76f, 1f, fade);
+            node.localScale = new Vector3(width, width * Mathf.Lerp(.48f, 1f, spread), 1f);
         }
         if (!active) Stop();
     }

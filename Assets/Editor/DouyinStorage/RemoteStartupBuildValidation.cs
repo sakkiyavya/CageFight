@@ -49,6 +49,11 @@ public sealed class RemoteStartupBuildValidation : IPreprocessBuildWithReport
     internal static List<string> CollectErrors()
     {
         var errors = new List<string>();
+        var startupFiles = new HashSet<string>
+        {
+            RemoteStartup.StartupCoverPath, RemoteStartup.StartupCoverShaderPath, RemoteStartup.StageAnimationPath,
+            RemoteStartup.LogoPath, RemoteStartup.FontPath, RemoteStartup.ProgressRimPath, RemoteStartup.ProgressAmberPath
+        };
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).ToArray();
         if (scenes.Length != 1 || scenes[0].path != "Assets/Scenes/Startup.unity")
             errors.Add("首包必须仅包含 Assets/Scenes/Startup.unity；菜单场景应由 Addressables 远程加载。");
@@ -76,7 +81,7 @@ public sealed class RemoteStartupBuildValidation : IPreprocessBuildWithReport
                         if (!entry.labels.Contains(RemoteStartup.PreloadLabel))
                             errors.Add("启动资源缺少 StartupPreload 标签：[" + group.Name + "] " + entry.AssetPath);
             }
-            foreach (string localPath in new[] { RemoteStartup.StartupCoverPath, RemoteStartup.StageAnimationPath })
+            foreach (string localPath in startupFiles)
                 if (settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(localPath)) != null)
                     errors.Add("加载画面应直接内置在启动场景，不应另外打入 Addressables：" + localPath);
         }
@@ -84,10 +89,11 @@ public sealed class RemoteStartupBuildValidation : IPreprocessBuildWithReport
         foreach (string path in dependencies)
         {
             if (path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || path == "Assets/Scenes/Startup.unity" ||
-                path == RemoteStartup.StageAnimationPath || path == RemoteStartup.StartupCoverPath ||
-                path == RemoteStartup.StartupCoverShaderPath) continue;
+                startupFiles.Remove(path)) continue;
             errors.Add("启动场景出现额外资源依赖：" + path);
         }
+        foreach (string missing in startupFiles)
+            errors.Add("启动场景缺少本地资源：" + missing);
         return errors;
     }
 

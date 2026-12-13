@@ -189,7 +189,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
         if (prop == null || prop.side != 1) return;
 
         // 建筑本体轻微下压反馈（0.96 更含蓄，不影响选中变绿逻辑）。
-        UIClickFeedback.Play(this, body ? body.transform : transform, 0.96f);
+        UIClickFeedback.Play(this, body ? body.transform : transform, 0.96f, cue: ClickCue.Build);
 
         TroopTrainingPanel.Open(this);
     }
@@ -315,7 +315,7 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
         if (currentTroop == troop) return false;
         currentTroop = troop;
         LastProductionTime = float.NegativeInfinity;
-        trainingInterval = troop.Cooldown;
+        trainingInterval = FairyGuiBattleBridge.FirstInterval(this, troop.Cooldown);
         readyTime = Time.time + trainingInterval;
         ApplyAvatar(troop);
         ApplyCooldownMask(1f);

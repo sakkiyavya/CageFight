@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(StickyDebuff))]
-public sealed class DarkDrainSpell : MonoBehaviour, IEngineerDirectSpellInstance, ISpellLandingPoint, ISpellWarningArea
+public sealed class DarkDrainSpell : MonoBehaviour, IEngineerDirectSpellInstance, ISpellLandingPoint, ISpellWarningArea, IActiveSpellWarning
 {
     private const float ContractionTime = 6f;
     private const float ScanPeriod = .12f;
@@ -161,4 +161,10 @@ public sealed class DarkDrainSpell : MonoBehaviour, IEngineerDirectSpellInstance
     }
 
     private void OnDestroy() => vortex?.Dispose();
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.area.radii = RadiiAt(Time.time - started);
+        return running;
+    }
 }

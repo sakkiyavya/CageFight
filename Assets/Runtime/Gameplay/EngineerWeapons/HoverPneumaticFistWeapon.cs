@@ -292,7 +292,9 @@ internal sealed class HoverPneumaticFistWeapon : MonoBehaviour
         if (!isActiveAndEnabled || !victim || victim.SpawnVersion != version || impact.missed || impact.finalDamage <= 0) return;
 
         Vector3 contactPoint = contact.distance > 0f ? (Vector3)contact.point : flight;
-        accents.strokes.Play(WeaponStroke.Pressure, contactPoint, heading, 1.46f, .31f, travel: .16f, aspect: 1.2f);
+        accents.strokes.Play(WeaponStroke.Pressure, contactPoint, heading, 1.24f, .29f, travel: .16f, aspect: 1.15f);
+        accents.strokes.Play(WeaponStroke.AirRing, contactPoint, heading, 1.85f, .32f,
+            travel: .26f, aspect: 1.09f, delay: .035f, opacity: .86f);
         accents.Burst(contactPoint, heading, ImpactColor, 9);
         impactAudio.position = impactPosition = contactPoint;
         Play(Tuning.impactSounds, impactAudio, Tuning.hitSound, .55f);

@@ -43,6 +43,7 @@ public sealed class FairyGuiChapterSelect : IDisposable
             cards[i].GetChild("Name").text=numbers[i]+" "+titles[i];
             cards[i].GetController("Locked").selectedIndex=i==0?0:1;
             counts[i]=cards[i].GetChild("Progress").asTextField;
+            UIClickFeedback.SetCue(cards[i], ClickCue.Stage);
             cards[i].onClick.Add(()=>Select(page * 3 + index));
         }
         heading=panel.GetChild("SelectedChapter").asTextField;status=panel.GetChild("ChapterStatus").asTextField;

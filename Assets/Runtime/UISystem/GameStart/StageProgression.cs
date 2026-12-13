@@ -30,8 +30,15 @@ public static class StageProgression
     static bool AllCleared(UserGlobalInfo info, int first, int last)
     {
         for (int stage = first; stage <= last; stage++)
+        {
+            // 已打过第三章的旧存档可能跳过这些原预留关。保留入口，不代领首通奖励。
+            if ((stage == FirstCatStage + 6 || stage == FirstCatStage + 13 ||
+                 stage == FirstCatStage + 20 || stage == FirstCatStage + 27) &&
+                info.IsStageCleared(FirstCityStage, false))
+                continue;
             if (IsPlayableStage(stage) && !info.IsStageCleared(stage, false))
                 return false;
+        }
         return true;
     }
 
@@ -40,19 +47,13 @@ public static class StageProgression
 
     public static bool IsLocalTestStage(int stageId) => stageId >= 880 && !IsCatStage(stageId) && !IsCityStage(stageId);
 
-    // Boss 装配时在这里移除对应的预留编号，恢复前后关的顺序。
-    static bool IsReservedBoss(int stageId) =>
-        stageId == FirstCatStage + 6 || stageId == FirstCatStage + 13 ||
-        stageId == FirstCatStage + 20 || stageId == FirstCatStage + 27;
-
-    public static bool IsPlayableStage(int stageId) => stageId > 0 && !IsReservedBoss(stageId);
+    public static bool IsPlayableStage(int stageId) => stageId > 0;
 
     public static int NextPlayableStageId(int stageId)
     {
         if (stageId == LastMouseStage) return FirstCatStage;
         if (stageId == LastCatStage) return FirstCityStage;
-        int next = stageId + 1;
-        return IsReservedBoss(next) ? next + 1 : next;
+        return stageId + 1;
     }
 
     public static bool IsNormalUnlocked(UserGlobalInfo info, int stageId)
@@ -65,7 +66,7 @@ public static class StageProgression
 
         if (IsCatStage(stageId))
             return IsCatCampaignOpen(info) && (stageId == FirstCatStage ||
-                info.IsStageCleared(IsReservedBoss(stageId - 1) ? stageId - 2 : stageId - 1, false) ||
+                info.IsStageCleared(stageId - 1, false) ||
                 info.IsStageCleared(stageId, false));
 
         if (IsCityStage(stageId))

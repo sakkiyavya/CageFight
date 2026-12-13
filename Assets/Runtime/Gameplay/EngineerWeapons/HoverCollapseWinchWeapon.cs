@@ -210,7 +210,7 @@ internal sealed class HoverCollapseWinchWeapon : MonoBehaviour
     void Land(float now)
     {
         StartPhase(Phase.Pull, now);
-        effects.Land(anchor);
+        effects.Land(anchor, Tuning.radius, Tuning.pullTime);
         StopAudio(effects.Crystal);
         fieldAudio.position = anchor;
         Play(Tuning.anchorSounds, fieldAudio, Tuning.collapseSound, .48f, .86f);

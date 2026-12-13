@@ -126,6 +126,8 @@ public sealed class EnemyEngineerAI : MonoBehaviour
             EngineerWeaponEquipment.PneumaticFistIndex => settings.pneumaticFist.range,
             EngineerWeaponEquipment.CollapseWinchIndex => settings.collapseWinch.range,
             EngineerWeaponEquipment.SteamRotaryCannonIndex => settings.steamRotaryCannon.range,
+            EngineerWeaponEquipment.MagicClockworkIndex => settings.magicClockwork.range,
+            EngineerWeaponEquipment.ThunderKettleIndex => settings.thunderKettle.range,
             _ => settings.WorkshopWeapon(index)?.range ?? 2f
         };
         fightsUpFront = range <= 4f || index == EngineerWeaponEquipment.PneumaticFistIndex;

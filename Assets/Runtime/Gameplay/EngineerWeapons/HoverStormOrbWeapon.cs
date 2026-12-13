@@ -265,6 +265,8 @@ internal sealed class HoverStormOrbWeapon : MonoBehaviour
         Strike(contact, point, damage);
         foreach (var collider in overlaps) Strike(collider, point, damage);
         accents.strokes.Play(WeaponStroke.Lightning, point + (Vector3)heading * .24f, heading, 1.47f, .22f, StrokeMotion.Sweep, .16f);
+        accents.strokes.Play(WeaponStroke.ArcRing, point, heading, 2f * Tuning.impactRadius,
+            .35f, turn: -23f, delay: .035f, order: 10);
         accents.Burst(point, Vector2.zero, Electric, 17);
         accents.Burst(point, Vector2.up, Violet, 11);
         Play(Tuning.strikeSounds, burstAudio, fallback: Tuning.hitSound, fallbackGain: .43f);

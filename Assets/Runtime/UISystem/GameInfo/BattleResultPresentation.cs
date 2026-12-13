@@ -35,9 +35,12 @@ internal sealed class BattleResultPresentation
     readonly BattleDefeatReason defeatReason;
     BuildingHealth collapsedBase;
     Action releaseBattle;
-    GComponent controls, rewardStrip, gold, diamond, doubleOffer;
+    GComponent controls, doubleOffer;
+    GImage offerPlate, claimedPlate;
+    GGraph playIcon, claimedTick;
     GTextField goldCount, diamondCount, doubleCaption;
     GameOverRewards rewards;
+    VictoryKeyDrop keyDrop;
     float titleHeight;
 
     public static bool IsOpen => active != null;
@@ -280,6 +283,7 @@ internal sealed class BattleResultPresentation
 
     private void OpenSettlement(GameOverRewards result)
     {
+        if (controls != null) return;
         rewards = result;
         var configuredFont = FairyGuiMenuServices.Ensure().Data?.fontAsset;
         if (configuredFont != null && !FontManager.sFontFactory.ContainsKey("CageFightMenuFont"))
@@ -295,20 +299,39 @@ internal sealed class BattleResultPresentation
         else
             AddDefeatReason();
 
+        var player = UserGlobalInfo.Instance;
+        var stage = SceneFSM.Instance?.CurrentStageConfig;
+        if (player && stage && stage.stageId >= 1 && stage.stageId <= 8 &&
+            !GlobalRuleManager.IsMasterMode && !player.Learned(Lesson.Skip))
+        {
+            bool defeat = defeatReason != BattleDefeatReason.None;
+            Lesson lesson = defeat ? Lesson.Defeat : Lesson.Rewards;
+            if (!player.Learned(lesson) && (defeat || (stage.stageId == 1 && result && !result.FirstClearAlreadyClaimed)))
+            {
+                string tip = defeat ? (defeatReason == BattleDefeatReason.AttackTimedOut ?
+                    "博士：时间不够？早点换上高阶兵，集中攻破敌营！" :
+                    "博士：实验失败也是实验的一部分。下次用哨塔掩护兵营，靠近受损建筑就能维修。") :
+                    "博士：金条能强化兵营，钻石能招募新兵。回主菜单看看吧！";
+                AddImage(controls, Resources.Load<Texture2D>(Art + "RewardPlate"), 408, 484, 1104, 64);
+                AddText(controls,tip,425,484,1070,64,26).name = "SettlementLesson";
+                player.Learn(lesson);
+            }
+        }
+
         AddButton(controls, "返回主菜单", 467, 676, 410, 88, null, () =>
         {
             var fsm = SceneFSM.Instance;
             if (fsm != null && !fsm.IsTransitioning) fsm.LoadState(GameState.Menu);
-        });
+        }, cue: ClickCue.Back);
         if (defeatReason == BattleDefeatReason.None)
         {
             AddButton(controls, "下一关", 905, 676, 548, 88, new Color(.48f, .92f, .87f),
-                GameOverActionButton.TryStartNextStage);
+                GameOverActionButton.TryStartNextStage, cue: ClickCue.Start);
         }
         else
         {
             AddButton(controls, "重试本关", 905, 676, 548, 88, new Color(1f, .45f, .43f),
-                () => SceneFSM.Instance?.RestartCurrentStage());
+                () => SceneFSM.Instance?.RestartCurrentStage(), cue: ClickCue.Start);
         }
         GTween.To(0f, 1f, .18f).SetIgnoreEngineTimeScale(true).SetTarget(controls)
             .OnUpdate(tween =>
@@ -329,72 +352,155 @@ internal sealed class BattleResultPresentation
 
     private void AddVictoryRewards(GameOverRewards result)
     {
-        rewardStrip = new GComponent { touchable = true };
-        rewardStrip.SetXY(488, 573);
-        rewardStrip.SetSize(944, 74);
-        controls.AddChild(rewardStrip);
-        AddImage(rewardStrip, Resources.Load<Texture2D>(Art + "RewardPlate"), 0, 0, 944, 74);
-        gold = AddReward("Gold", 65, out goldCount);
-        diamond = AddReward("Diamond", 375, out diamondCount);
-        doubleOffer = AddButton(rewardStrip, "", 606, 8, 310, 58,
-            new Color(1f, .88f, .59f), () => rewards?.TryDouble());
+        if (result == null) return;
+        var wood = Resources.Load<Texture2D>(Art + "ActionPlate");
+        bool hasGold = result.GoldReward > 0, hasDiamond = result.DiamondReward > 0;
+        bool brass = result.BrassKeyReward > 0, crystal = result.CrystalKeyReward > 0;
+        int keys = (brass ? 1 : 0) + (crystal ? 1 : 0);
+        bool currency = hasGold || hasDiamond;
+        if (!currency && keys == 0)
+        {
+            if (result.FirstClearAlreadyClaimed)
+            {
+                AddImage(controls, wood, 719, 569, 482, 78);
+                AddText(controls, "首通奖励已领取", 719, 569, 482, 78, 31).name = "FirstClearAlreadyClaimed";
+            }
+            return;
+        }
+
+        // Keep the ad offer separate from the key slots. Only currencies can double.
+        var strip = new GComponent { name = "VictoryRewards" };
+        float plateWidth = currency ? 624 : 206 + 72 * keys;
+        float stripWidth = currency ? 986 : plateWidth;
+        strip.SetXY((Width - stripWidth) / 2, 562);
+        strip.SetSize(stripWidth, 92);
+        controls.AddChild(strip);
+        AddImage(strip, wood, 0, 0, plateWidth, 92);
+        float start = keys == 0 ? 222 : 164;
+        AddText(strip, "本局奖励", 32, 0, start - 42, 92, keys == 0 ? 32 : 27).color = new Color32(252, 213, 145, 255);
+        AddDivider(strip, start);
+        float end = plateWidth - (currency ? 36 : 42) - 72 * keys;
+        if (currency)
+        {
+            float cell = (end - start) / (hasGold && hasDiamond ? 2 : 1);
+            if (hasGold && hasDiamond) AddDivider(strip, start + cell);
+            if (hasGold)
+                goldCount = AddReward(strip, "Gold", start, cell, new Color32(255, 223, 138, 255));
+            if (hasDiamond)
+                diamondCount = AddReward(strip, "Diamond", end - cell, cell, new Color32(190, 239, 255, 255));
+        }
+        if (keys > 0)
+        {
+            if (currency) AddDivider(strip, end - 5);
+            var brassIcon = brass ? AddKey(strip, "BrassKey", end + 38) : null;
+            var crystalIcon = crystal ? AddKey(strip, "CrystalKey", end + 38 + (brass ? 72 : 0)) : null;
+            if (brassIcon != null || crystalIcon != null)
+                keyDrop = new VictoryKeyDrop(viewport, layout, brassIcon, crystalIcon);
+        }
+        if (!currency) return;
+
+        doubleOffer = AddButton(strip, "", 646, 0, 340, 92, null, () => rewards?.TryDouble(), 38);
         doubleOffer.name = "DoubleVictoryReward";
         doubleCaption = doubleOffer.GetChild("Caption").asTextField;
+        doubleCaption.singleLine = true;
+        doubleCaption.SetSize(226, 92);
+        claimedPlate = doubleOffer.GetChild("Plate")?.asImage;
+        if (claimedPlate != null) claimedPlate.color = new Color(.82f, .85f, .74f);
+        // The recruit button artwork has transparent margins around its gold rim.
+        offerPlate = AddImage(doubleOffer, Resources.Load<Texture2D>(Art + "DoubleOffer"), -19, -15, 362, 125);
+        doubleOffer.SetChildIndex(doubleCaption, doubleOffer.numChildren - 1);
+        playIcon = new GGraph { touchable = false };
+        playIcon.DrawPolygon(24, 30, new[] { Vector2.zero, new Vector2(24, 15), new Vector2(0, 30) },
+            new Color32(82, 36, 8, 255));
+        playIcon.SetXY(52, 31);
+        doubleOffer.AddChild(playIcon);
+        claimedTick = new GGraph { touchable = false };
+        claimedTick.DrawPolygon(35, 28, new[] { new Vector2(0, 13), new Vector2(5, 8), new Vector2(14, 16),
+            new Vector2(30, 0), new Vector2(35, 5), new Vector2(14, 28) }, new Color32(255, 206, 103, 255));
+        claimedTick.SetXY(49, 32);
+        doubleOffer.AddChild(claimedTick);
         RefreshRewards(result);
-        if (result != null && !string.IsNullOrEmpty(result.ChestKeyRewardLabel))
-            AddText(controls, result.ChestKeyRewardLabel, 488, 646, 944, 28, 23).name = "ChestKeyVictoryReward";
     }
 
     public static void RefreshRewards(GameOverRewards source)
     {
-        if (active == null || active.rewardStrip == null || active.rewards != source)
+        if (active == null || active.doubleOffer == null || source == null || active.rewards != source)
             return;
 
-        long goldAmount = source != null ? source.GoldReward : 0;
-        long diamondAmount = source != null ? source.DiamondReward : 0;
-        bool showDoubleOffer = source != null && source.ShowDoubleOffer;
-        bool canRequest = showDoubleOffer && source.CanRequestDouble;
-        active.rewardStrip.visible = goldAmount > 0 || diamondAmount > 0;
-        active.gold.visible = goldAmount > 0;
-        active.diamond.visible = diamondAmount > 0;
-        active.doubleOffer.visible = showDoubleOffer;
-        active.doubleOffer.touchable = canRequest;
-        active.doubleOffer.alpha = canRequest ? 1f : .7f;
-        active.doubleCaption.text = showDoubleOffer ? source.DoubleCaption : string.Empty;
-        active.goldCount.text = "+" + goldAmount.ToString("N0");
-        active.diamondCount.text = "+" + diamondAmount.ToString("N0");
-        float center = showDoubleOffer ? 306f : 472f;
-        active.gold.x = center - (diamondAmount > 0 ? 250 : 125);
-        active.diamond.x = center + (goldAmount > 0 ? 0 : -125);
+        if (active.goldCount != null) active.goldCount.text = "+" + source.GoldReward.ToString("N0");
+        if (active.diamondCount != null) active.diamondCount.text = "+" + source.DiamondReward.ToString("N0");
+        bool ready = source.CanRequestDouble;
+        active.doubleOffer.touchable = ready;
+        active.doubleOffer.alpha = ready || source.Doubled ? 1f : .75f;
+        bool showGold = !source.Doubled && active.offerPlate != null;
+        if (active.claimedPlate != null) active.claimedPlate.visible = !showGold;
+        if (active.offerPlate != null) active.offerPlate.visible = showGold;
+        active.playIcon.visible = ready;
+        active.claimedTick.visible = source.Doubled;
+        active.doubleCaption.SetXY(ready || source.Doubled ? 80 : 57, 0);
+        active.doubleCaption.color = showGold ? new Color32(76, 32, 5, 255) : new Color32(255, 220, 143, 255);
+        active.doubleCaption.text = source.DoubleCaption;
     }
 
-    private GComponent AddReward(string currency, float x, out GTextField label)
+    private static void AddDivider(GComponent strip, float x)
     {
-        var group = new GComponent { touchable = false };
-        group.SetXY(x, 7);
-        group.SetSize(250, 60);
-        rewardStrip.AddChild(group);
-        AddImage(group, Resources.Load<Texture2D>(Art + currency), 12, 9, 44, 45);
-        label = AddText(group, "", 65, 0, 154, 60, 32);
-        return group;
+        var line = new GGraph { touchable = false };
+        line.DrawRect(2, 42, 0, Color.clear, new Color32(182, 134, 79, 145));
+        line.SetXY(x, 25);
+        strip.AddChild(line);
+        var stud = new GGraph { touchable = false };
+        stud.DrawRect(9, 9, 0, Color.clear, new Color32(211, 164, 102, 255));
+        stud.SetPivot(.5f, .5f, true);
+        stud.SetXY(x + 1, 46);
+        stud.rotation = 45;
+        strip.AddChild(stud);
+    }
+
+    private GImage AddKey(GComponent strip, string name, float x)
+    {
+        var rim = Ellipse(62, 62, new Color32(144, 94, 59, 255));
+        rim.SetXY(x - 31, 15);
+        strip.AddChild(rim);
+        var socket = Ellipse(58, 58, new Color32(33, 19, 18, 255));
+        socket.SetXY(x - 29, 17);
+        strip.AddChild(socket);
+        var key = AddImage(strip, Resources.Load<Texture2D>(Art + name), x - 18, 17, 36, 58);
+        if (key != null) key.name = name;
+        return key;
+    }
+
+    private GTextField AddReward(GComponent strip, string currency, float left, float cell, Color color)
+    {
+        bool gold = currency == "Gold";
+        bool compact = cell < 165;
+        float icon = gold ? 45 : compact ? 44 : 55;
+        float width = Mathf.Min(cell - 14, icon + 103);
+        float x = left + (cell - width) / 2;
+        float height = gold ? 55 : compact ? 41 : 49;
+        AddImage(strip, Resources.Load<Texture2D>(Art + currency), x, (92 - height) / 2, icon, height);
+        var label = AddText(strip, "", x + icon, 0, width - icon, 92, compact ? 32 : 38);
+        label.name = currency + "Count";
+        label.singleLine = true;
+        label.color = color;
+        return label;
     }
 
     private GComponent AddButton(GComponent parent, string caption, float x, float y, float w, float h,
-        Color? tint, Action pressed)
+        Color? tint, Action pressed, float? fontSize = null, ClickCue cue = ClickCue.Menu)
     {
         var button = new GComponent { opaque = true };
         button.SetXY(x, y);
         button.SetSize(w, h);
         parent.AddChild(button);
         var image = AddImage(button, Resources.Load<Texture2D>(Art + "ActionPlate"), 0, 0, w, h);
-        if (tint.HasValue && image != null)
-            image.color = tint.Value;
-        AddText(button, caption, 12, 1, w - 24, h - 2, h * .47f).name = "Caption";
-        button.onClick.Add(() =>
+        if (image != null)
         {
-            if (GameOverManager.Instance != null) MenuClickFeedback.PlayUiClickSound(GameOverManager.Instance);
-            pressed();
-        });
+            image.name = "Plate";
+            if (tint.HasValue) image.color = tint.Value;
+        }
+        AddText(button, caption, 12, 1, w - 24, h - 2, fontSize ?? h * .47f).name = "Caption";
+        UIClickFeedback.SetCue(button, cue);
+        button.onClick.Add(() => pressed());
         return button;
     }
 
@@ -442,6 +548,7 @@ internal sealed class BattleResultPresentation
         {
             lastSafe = safe;
             FairyGuiViewport.FitCentered(layout, safe);
+            keyDrop?.Fit(layout);
         }
         if (shade.size != viewport.size)
             shade.DrawRect(viewport.width, viewport.height, 0, Color.clear, new Color(.055f, .045f, .035f, .24f));
@@ -453,6 +560,7 @@ internal sealed class BattleResultPresentation
         active = null;
         if (view == null) return;
 
+        view.keyDrop?.Dispose();
         view.ResumeBattle();
         if (view.collapsedBase != null)
             view.collapsedBase.RestoreDeathPose();

@@ -133,7 +133,12 @@ internal sealed class SteamRotaryPresentation
     public void Fired(Vector2 direction, float floor, bool first, float now)
     {
         flashAt = now;
-        if (first) strokes.Play(WeaponStroke.Pressure, Muzzle, direction, .65f, .18f, travel: .30f, aspect: 1.3f);
+        if (first)
+        {
+            strokes.Play(WeaponStroke.Pressure, Muzzle, direction, .65f, .18f, travel: .30f, aspect: 1.3f, order: -1);
+            strokes.Play(WeaponStroke.SpinRing, Muzzle - (Vector3)direction * .25f, direction,
+                1.04f, .31f, turn: -165f, opacity: .9f, order: 16);
+        }
         flashIndex++;
         int slot = brassCursor++ % brass.Length;
         ref Particle shell = ref brass[slot];

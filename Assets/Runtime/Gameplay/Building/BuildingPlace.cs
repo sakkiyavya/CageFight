@@ -97,6 +97,8 @@ public class BuildingPlace : MonoBehaviour
 
     private BuildingBase currentBuilding;                                                        // 当前正在拖动预览的建筑。
     private bool isInPlaceMode = false;                                                          // 是否正在处理建筑放置输入。
+    internal int InvalidDrops { get; private set; }
+    internal int LockedDarkDrops { get; private set; }
     internal bool IsPlacing => isInPlaceMode && currentBuilding && currentBuilding.isActiveAndEnabled &&
         currentBuilding.IsPlacementPreview;
     internal System.Func<Vector2, bool> HudCancelZone { get; set; }
@@ -176,6 +178,7 @@ public class BuildingPlace : MonoBehaviour
                 !UpgradeLevelRules.CanBuildDarkBarracks(
                     currentBuilding.GetComponent<GameObjectProperty>()))
             {
+                LockedDarkDrops++;
                 if (DamageTextPool.Instance != null)
                     DamageTextPool.Instance.ShowText("大本营等级不足", currentBuilding.transform.position, Color.red);
                 CurrencyFeedbackAudio.PlayWrong();   // 内容不满足要求：Wrong UI AD。
@@ -186,7 +189,7 @@ public class BuildingPlace : MonoBehaviour
 
             // 建造费用 = 预制体 BuildUP 三个等级中 Element 0 的 Cost。
             // 金币不足：不建造，弹红色“金币不足”，并按取消放置回收预览建筑。
-            int cost = GetBuildCost(currentBuilding);
+            int cost = GetBuildCost(currentBuilding.gameObject);
             if (cost > 0 && Coins.Instance != null && Coins.Instance.CurrentCoins < cost)
             {
                 if (DamageTextPool.Instance != null)
@@ -210,6 +213,7 @@ public class BuildingPlace : MonoBehaviour
             return true;
         }
 
+        InvalidDrops++;
         // 位置不合法：经对象池归还预览建筑（池服务未就绪时仅停用，不直接 Destroy）。
         CancelPlacement();
         return false;
@@ -372,7 +376,7 @@ public class BuildingPlace : MonoBehaviour
     }
 
     /// <summary>建筑建造费用 = 预制体 BuildUP 三个等级中 Element 0（第一级）的 Cost。</summary>
-    private static int GetBuildCost(BuildingBase building)
+    internal static int GetBuildCost(GameObject building)
     {
         BuildUP buildUp = building != null ? building.GetComponent<BuildUP>() : null;
         if (buildUp != null && buildUp.levels != null && buildUp.levels.Length > 0)

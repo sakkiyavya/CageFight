@@ -23,6 +23,8 @@ public sealed partial class BattleTestArena
     private bool assignRight;
     private bool showViewOptions;
     private GUIStyle heading, caption, small, prominent, searchStyle, statusStyle, actionStyle;
+    private GUIStyle longName;
+    private readonly GUIContent unitNameContent = new GUIContent();
 
     private readonly float[] frameHistory = new float[52];
     private int historyHead, historyCount, sampleFrames;
@@ -88,6 +90,7 @@ public sealed partial class BattleTestArena
             actionStyle = new GUIStyle(prominent);
             actionStyle.normal.textColor = actionStyle.hover.textColor = actionStyle.active.textColor = Ink;
             caption = TextStyle(16, false, TextAnchor.MiddleCenter);
+            longName = TextStyle(14, false, TextAnchor.MiddleCenter);
             small = TextStyle(14, false, TextAnchor.MiddleLeft);
             statusStyle = new GUIStyle(small) { wordWrap = true };
             searchStyle = new GUIStyle(GUI.skin.textField) { fontSize = 16, alignment = TextAnchor.MiddleLeft };
@@ -373,8 +376,17 @@ public sealed partial class BattleTestArena
 
     private void UnitName(Rect rect, Unit unit)
     {
-        GUIStyle style = unit.Label.Length > 5 ? small : caption;
-        GUI.Label(rect, unit.Label, style);
+        // 编队槽只有 81 像素，按实际字宽缩小长名，保留“镇夜钟魁·三更”的末尾。
+        unitNameContent.text = unit.Label;
+        GUIStyle style = caption;
+        if (unit.Label.Length > 5)
+        {
+            style = longName;
+            style.fontSize = 14;
+            while (style.fontSize > 10 && style.CalcSize(unitNameContent).x > rect.width)
+                style.fontSize--;
+        }
+        GUI.Label(rect, unitNameContent, style);
     }
 
     private void DrawLibrary(Rect area)

@@ -63,11 +63,19 @@ public sealed class EggBombMotion : MonoBehaviour
         float landing = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, .25f, step))) * runWeight;
         float sway = Mathf.Sin(frame * (2f * Mathf.PI / runFrames.Length)) * runWeight;
         float fuseProgress = fuse.FuseProgress;
-        float tremble = fuse.IsArmed
-            ? Mathf.Sin(fuse.FuseElapsed * (26f + 13f * fuseProgress)) * (.015f + .078f * fuseProgress)
-            : 0f;
-        float stretch = .13f * rise - .12f * landing + .055f * fuseProgress;
-        shell.transform.localPosition = shellBase + new Vector3(sway * .02f + tremble, .159f * rise - .035f * landing, 0f);
+        float tremble = 0f;
+        float recoil = 0f;
+        if (fuse.IsArmed)
+        {
+            // 引信末段先压低再弹起，震颤随起爆动作收住，不改变腿部追击节奏。
+            float brace = Mathf.SmoothStep(0f, 1f, (fuseProgress - .86f) / .085f);
+            float release = Mathf.SmoothStep(0f, 1f, (fuseProgress - .945f) / .055f);
+            recoil = -.11f * brace + .19f * release;
+            float envelope = Mathf.SmoothStep(0f, 1f, fuseProgress * 12f) * (1f - .8f * release);
+            tremble = Mathf.Sin(fuse.FuseElapsed * (26f + 13f * fuseProgress)) * (.015f + .078f * fuseProgress) * envelope;
+        }
+        float stretch = .13f * rise - .12f * landing + .055f * fuseProgress + recoil;
+        shell.transform.localPosition = shellBase + new Vector3(sway * .02f + tremble, .159f * rise - .035f * landing + .48f * recoil, 0f);
         shell.transform.localRotation = Quaternion.Euler(0f, 0f, sway * -7f + tremble * 95f);
         shell.transform.localScale = new Vector3(1f - stretch * .68f, 1f + stretch, 1f);
         shell.color = Color.Lerp(Color.white, FuseRed, fuseProgress);

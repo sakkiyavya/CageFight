@@ -21,6 +21,18 @@ public class UnitFreezeLock : MonoBehaviour
     /// <summary>当前是否有任意控制来源持有锁定。</summary>
     public bool IsLocked => _lockCount > 0;
 
+    // A timed attack-speed effect may expire during a stun. Change the speed to restore,
+    // without unfreezing the animator before the last owner releases its lock.
+    internal float ThawedAnimatorSpeed
+    {
+        get => IsLocked ? _originalAnimatorSpeed : _animator.speed;
+        set
+        {
+            if (IsLocked) _originalAnimatorSpeed = value;
+            else _animator.speed = value;
+        }
+    }
+
     private void Awake()
     {
         _ai = GetComponent<CharacterAI>();

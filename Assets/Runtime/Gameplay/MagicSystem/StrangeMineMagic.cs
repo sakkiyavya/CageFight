@@ -4,8 +4,9 @@ using UnityEngine;
 // Direct-spawn mineral. The jaw emits four swept ground fissures per bite, on a scattered ellipse;
 // none of the intervening ground acts as a persistent damage field.
 [RequireComponent(typeof(Animator))]
-public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstance
+public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea, IActiveSpellWarning
 {
+    public Vector2 WarningRadii => new Vector2(radius, radius * depthRatio);
     [SerializeField] private TraumaDebuff traumaBuff;
     [SerializeField, Min(.1f)] private float radius = 4.5f; // Horizontal ellipse radius.
     [SerializeField, Range(.05f, 1f)] private float depthRatio = .31f;
@@ -218,5 +219,12 @@ public sealed class StrangeMineMagic : MonoBehaviour, IEngineerDirectSpellInstan
         splash.Clear();
         damaged.Clear();
         System.Array.Clear(travelling, 0, travelling.Length);
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.travelling = travelling;
+        f.fissures = waveOffsets;
+        return phase == Phase.Enter || phase == Phase.Active;
     }
 }

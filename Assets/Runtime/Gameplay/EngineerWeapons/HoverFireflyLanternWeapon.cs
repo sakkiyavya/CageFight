@@ -150,7 +150,10 @@ internal sealed class HoverFireflyLanternWeapon : MonoBehaviour
                 nextTrail = now;
                 BeginLeg(now, TargetPosition());
                 poseAt = now;
-                accents.Burst(insectPosition, TargetPosition() - insectPosition, Accent);
+                Vector3 heading = (TargetPosition() - insectPosition).normalized;
+                accents.strokes.Play(WeaponStroke.FireflyWake, insectPosition + heading * .25f, heading,
+                    1.16f, .34f, StrokeMotion.Sweep, .58f, -16f, .63f, order: -1);
+                accents.Burst(insectPosition, heading, Accent);
                 Play(Tuning.shotSound, .2f, 1.4f);
             }
         }

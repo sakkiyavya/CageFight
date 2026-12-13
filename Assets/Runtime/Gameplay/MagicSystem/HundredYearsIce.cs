@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class HundredYearsIce : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea
+public sealed class HundredYearsIce : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea, IActiveSpellWarning
 {
     public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(radius);
     internal Vector2 InnerRadii => SpellWarningFootprint.GroundRadii(Mathf.Min(radius, innerRadius));
@@ -101,5 +101,10 @@ public sealed class HundredYearsIce : MonoBehaviour, IEngineerDirectSpellInstanc
         active = false;
         hits.Clear();
         targets.Clear();
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        return active && !ending;
     }
 }

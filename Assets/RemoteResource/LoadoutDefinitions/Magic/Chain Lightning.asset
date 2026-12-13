@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 连锁闪电
   iconKey: Chain Lightning Icon
   cooldown: 12
-  description: 拖到一名敌兵身上松手，落雷命中后跳向附近最近的敌兵。最多命中四名敌兵，每跳伤害递减。
+  description: "闪电最多击中4名敌兵，伤害逐次递减。"
   goldCost: 120
   castPrefabKey: Chain Lightning Spell
   deliveryType: 0

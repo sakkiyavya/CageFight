@@ -645,12 +645,17 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
             effects.Strokes.Play(WeaponStroke.Wind, GuardPosition, Vector2.right * side, 1.45f, .34f, StrokeMotion.Sweep, .34f, -14f * side);
             soundTake = (soundTake + 1) % Mathf.Max(1, fan.openSounds?.Length ?? 0);
             effects.WindWall.position = transform.position + new Vector3(facing * FanWallDistance, FanWallCenterY);
+            Vector3 foot = effects.WindWall.position - Vector3.up * (FanWallCenterY - .26f);
+            effects.Strokes.Play(WeaponStroke.WindFoot, foot, Vector2.right, 2.06f, .46f,
+                aspect: .76f, delay: .065f, opacity: .92f, order: 13);
             PlayTake(fan.openSounds, effects.WeaponBody, tuning.shotSound, .45f);
             PlayTake(fan.wallSounds, effects.WindWall, seconds: FanGuardTime);
         }
         else
         {
             soundTake = (soundTake + 1) % Mathf.Max(1, mask.braceSounds?.Length ?? 0);
+            effects.Strokes.Play(WeaponStroke.HeatRing, GuardPosition, Vector2.right, 1.8f, .4f,
+                StrokeMotion.Contract, turn: 107f * side, opacity: .9f, order: 8);
             PlayTake(mask.braceSounds, edgeAudio, tuning.shotSound, .45f);
         }
     }

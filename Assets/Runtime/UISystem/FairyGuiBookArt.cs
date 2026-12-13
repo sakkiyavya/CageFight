@@ -7,7 +7,7 @@ internal static class FairyGuiBookArt
     const string Path = "FairyGUI/BookTheatre/";
     static readonly Dictionary<string, NTexture> textures = new Dictionary<string, NTexture>();
 
-    static NTexture Load(string name)
+    internal static NTexture Load(string name)
     {
         if (textures.TryGetValue(name, out var texture)) return texture;
         var source = Resources.Load<Texture2D>(Path + name);

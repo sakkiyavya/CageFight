@@ -7,6 +7,7 @@ internal struct GroundLaunch
 
 public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellWarningArea
 {
+    internal Vector2 CenterRadii => SpellWarningFootprint.GroundRadii(centerRadius);
     public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(radius);
 
     public Vector3 GetLandingPoint(EngineerController engineer, SpellDefinition spell, Vector3 aim)
@@ -144,7 +145,7 @@ public class GroundImpactSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISp
         }
     }
 
-    static bool CanLaunch(GameObjectProperty unit) =>
+    internal static bool CanLaunch(GameObjectProperty unit) =>
         unit.blockHits == 0 && !unit.MinecartCarrier && unit.antiRepel < 2f &&
         unit.troopTag != TroopTag.Tank && (unit.objectType & GameObjectType.Character) != 0 &&
         (unit.objectType & GameObjectType.Building) == 0 && unit.TryGetComponent<CharacterAI>(out _) &&

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Locks the selected footprint, then resolves one impact against both alliances.</summary>
-public sealed class MeteorSpell : MonoBehaviour, ISpellLandingPoint, ISpellWarningArea, ISpellWarningSequence
+public sealed class MeteorSpell : MonoBehaviour, ISpellLandingPoint, ISpellWarningArea, ISpellWarningSequence, IActiveSpellWarning
 {
     const float DescentSeconds = 1.10f;
 
@@ -184,4 +184,10 @@ public sealed class MeteorSpell : MonoBehaviour, ISpellLandingPoint, ISpellWarni
     }
 
     void OnDestroy() => visual?.Dispose();
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.progress = Mathf.Clamp01((Time.time - startTime) / warningSeconds);
+        return active && !impacted;
+    }
 }

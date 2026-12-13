@@ -143,13 +143,13 @@ public class AudioManager : MonoBehaviour
         _activeChannels.RemoveAt(index);
     }
 
-    internal void StopEffectsAt(Transform origin)
+    internal void StopEffectsAt(Transform origin, AudioClip onlyClip = null)
     {
         if (!origin) return;
         for (int i = _activeChannels.Count - 1; i >= 0; i--)
         {
             var channel = _activeChannels[i];
-            if (_channelData[channel].origin != origin) continue;
+            if (_channelData[channel].origin != origin || (onlyClip && channel.clip != onlyClip)) continue;
             channel.Stop();
             Recycle(channel, i);
         }

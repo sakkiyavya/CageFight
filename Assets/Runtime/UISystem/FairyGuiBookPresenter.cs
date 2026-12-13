@@ -20,6 +20,7 @@ public sealed class FairyGuiBookPresenter
     readonly TroopTheatreBook mouse, cat, spells, statuses, engineers, enemies, factions;
     readonly Transition liftReferenceCard;
     readonly FairyGuiBookCard.DescriptionViewport description;
+    readonly FairyGuiBookMotion motion;
     GTweener unitCardTween;
     BookEntry describedEntry;
     bool showTheatreDetails;
@@ -52,11 +53,12 @@ public sealed class FairyGuiBookPresenter
         Func<BookEntry, bool, Sprite> previewSprite = null)
     {
         source = catalog ?? data.bookCatalog.Entries;
-        this.unlocked = unlocked ?? BookProgress.IsUnlocked;
+        this.unlocked = unlocked ?? BookProgress.CanView;
         this.owned = owned ?? BookProgress.IsOwned;
         this.previewSprite = previewSprite;
         this.data = data;
         this.texture = texture;
+        motion = new FairyGuiBookMotion(book);
         category = book.GetController("Category");
         layout = book.GetController("Layout");
         unitDetail = book.GetChild("UnitDetail").asCom;
@@ -71,26 +73,27 @@ public sealed class FairyGuiBookPresenter
         reference.onClick.Add(CloseDetail);
         if (book.GetChild("MouseSpread") is GComponent roster)
             mouse = new TroopTheatreBook(roster, "Mouse", ClickBookmark, Select, ToggleTheatreDetails,
-                delta => page + delta >= 0 && page + delta < PageCount, Turn);
+                CanSwipe, Swipe);
         if (book.GetChild("CatSpread") is GComponent catRoster)
             cat = new TroopTheatreBook(catRoster, "Cat", ClickBookmark, Select, ToggleTheatreDetails,
-                delta => page + delta >= 0 && page + delta < PageCount, Turn);
+                CanSwipe, Swipe);
         if (book.GetChild("SpellSpread") is GComponent spellRoster)
             spells = new TroopTheatreBook(spellRoster, "Grimoire", ClickBookmark, Select, ToggleTheatreDetails,
-                delta => page + delta >= 0 && page + delta < PageCount, Turn);
+                CanSwipe, Swipe);
         if (book.GetChild("StatusSpread") is GComponent statusRoster)
             statuses = new TroopTheatreBook(statusRoster, "StatusTheatre", ClickBookmark, Select, ToggleTheatreDetails,
-                delta => page + delta >= 0 && page + delta < PageCount, Turn);
+                CanSwipe, Swipe);
         if (book.GetChild("EngineerSpread") is GComponent engineerRoster)
             engineers = new TroopTheatreBook(engineerRoster, "Workshop", ClickBookmark, Select, ToggleTheatreDetails,
-                delta => page + delta >= 0 && page + delta < PageCount, Turn);
+                CanSwipe, Swipe);
         enemies = new TroopTheatreBook(book.GetChild("EnemySpread").asCom, "Enemy", ClickBookmark, Select, ToggleTheatreDetails,
-            delta => page + delta >= 0 && page + delta < PageCount, Turn);
+            CanSwipe, Swipe);
         factions = new TroopTheatreBook(book.GetChild("FactionSpread").asCom, "Faction", ClickBookmark, Select, ToggleTheatreDetails,
-            delta => page + delta >= 0 && page + delta < PageCount, Turn);
+            CanSwipe, Swipe);
         category.onChanged.Add(ResetPage);
         book.onRemovedFromStage.Add(() =>
         {
+            motion.Stop();
             StopUnitCardLift();
             describedEntry = null;
             visibleTheatre?.ReleaseMotion();
@@ -101,7 +104,11 @@ public sealed class FairyGuiBookPresenter
             page = 0;
             showTheatreDetails = false;
         });
-        book.onAddedToStage.Add(Refresh);
+        book.onAddedToStage.Add(() =>
+        {
+            Refresh();
+            motion.Open(visibleTheatre);
+        });
         Refresh();
     }
 
@@ -109,6 +116,31 @@ public sealed class FairyGuiBookPresenter
     {
         clickedBookmark = id;
         OpenCategory(id);
+    }
+
+    internal bool FocusAcquisition(ShopProductDefinition product)
+    {
+        foreach (var item in source)
+        {
+            if (item == null) continue;
+            bool match = !string.IsNullOrEmpty(product.bookEntryId) ? item.id == product.bookEntryId :
+                item.heroTroopId == product.contentId || (item.Bookmark == "mouse" &&
+                !string.IsNullOrEmpty(product.recruitName) && item.displayName == product.recruitName);
+            if (!match) continue;
+            // Older mouse products don't carry bookEntryId. Only register a confirmed purchase/award.
+            if (UserGlobalInfo.Instance && UserGlobalInfo.Instance.IsTroopOwned(product.contentId))
+                BookProgress.MarkOwned(item.prefabKey);
+            if (!unlocked(item)) return false;
+            OpenCategory(item.Bookmark);
+            int index = entries.IndexOf(item);
+            if (index < 0) return false;
+            page = index / PageSize;
+            selected = item;
+            showTheatreDetails = true;
+            Refresh();
+            return true;
+        }
+        return false;
     }
 
     public void OpenCategory(string id)
@@ -122,6 +154,7 @@ public sealed class FairyGuiBookPresenter
 
     void ResetPage()
     {
+        motion.Stop();
         if (clickedBookmark != category.selectedPage) clickedBookmark = null;
         selected = null;
         showTheatreDetails = false;
@@ -131,6 +164,32 @@ public sealed class FairyGuiBookPresenter
 
     public void Turn(int delta)
     {
+        motion.Stop();
+        ChangePage(delta);
+    }
+
+    bool CanSwipe(int delta)
+    {
+        motion.Finish();
+        return page + delta >= 0 && page + delta < PageCount;
+    }
+
+    void Swipe(int delta)
+    {
+        if (showTheatreDetails)
+        {
+            showTheatreDetails = false;
+            Refresh();
+        }
+        // The moving leaf always carries the higher numbered page on its left face.
+        int printed = delta > 0 ? page + delta : page;
+        var focus = delta > 0 ? FirstAvailable(visibleTheatre, printed) : selected;
+        motion.Turn(visibleTheatre, delta < 0, printed + 1, PageCount,
+            slots => BindSlots(visibleTheatre, slots, printed, focus), () => ChangePage(delta));
+    }
+
+    void ChangePage(int delta)
+    {
         page = Mathf.Clamp(page + delta, 0, PageCount - 1);
         selected = null;
         showTheatreDetails = false;
@@ -139,6 +198,7 @@ public sealed class FairyGuiBookPresenter
 
     void ToggleTheatreDetails()
     {
+        motion.Finish();
         if (ActiveTheatre == null || selected == null) return;
         showTheatreDetails = !showTheatreDetails;
         Refresh();
@@ -203,6 +263,7 @@ public sealed class FairyGuiBookPresenter
 
     void Select(int slot)
     {
+        motion.Finish();
         int index = page * PageSize + slot;
         if (index >= entries.Count) return;
         var entry = entries[index];
@@ -258,6 +319,31 @@ public sealed class FairyGuiBookPresenter
             Resolve(entry.avatarSpriteKey, fallback));
     }
 
+    BookEntry FirstAvailable(TroopTheatreBook theatre, int index)
+    {
+        if (theatre.IsSpell && index == 0)
+        {
+            var mineral = entries.Find(e => e.id == TroopTheatreBook.MineralId && unlocked(e));
+            if (mineral != null) return mineral;
+        }
+        int end = Mathf.Min((index + 1) * PageSize, entries.Count);
+        for (int i = index * PageSize; i < end; i++)
+            if (unlocked(entries[i])) return entries[i];
+        return null;
+    }
+
+    void BindSlots(TroopTheatreBook theatre, GButton[] slots, int index, BookEntry focus)
+    {
+        for (int i = 0; i < PageSize; i++)
+        {
+            int item = index * PageSize + i;
+            BookEntry entry = item < entries.Count ? entries[item] : null;
+            bool available = entry != null && unlocked(entry);
+            NTexture avatar = available ? ResolveAvatar(theatre, entry) : null;
+            TroopTheatreBook.SetSlot(slots[i], entry, available, entry == focus, avatar, available && owned(entry));
+        }
+    }
+
     public void Refresh()
     {
         var tab = category.selectedPage;
@@ -290,15 +376,10 @@ public sealed class FairyGuiBookPresenter
         if (theatre == factions) theatre.SetFaction(tab);
         page = Mathf.Clamp(page, 0, PageCount - 1);
         if (selected != null && (!entries.Contains(selected) || !unlocked(selected))) selected = null;
-        int first = page * PageSize;
-        int end = Mathf.Min(first + PageSize, entries.Count);
         if (selected == null)
         {
             showTheatreDetails = false;
-            if (theatre.IsSpell && page == 0)
-                selected = entries.Find(e => e.id == TroopTheatreBook.MineralId && unlocked(e));
-            for (int i = first; selected == null && i < end; i++)
-                if (unlocked(entries[i])) { selected = entries[i]; break; }
+            selected = FirstAvailable(theatre, page);
         }
         if (!showTheatreDetails)
         {
@@ -307,13 +388,9 @@ public sealed class FairyGuiBookPresenter
             liftReferenceCard?.Stop(true, false);
         }
         layout.selectedPage = showTheatreDetails ? theatre.LayoutPage + "Stats" : theatre.LayoutPage;
-        for (int i = 0; i < PageSize; i++)
-        {
-            BookEntry entry = first + i < end ? entries[first + i] : null;
-            bool available = entry != null && unlocked(entry);
-            NTexture avatar = available ? ResolveAvatar(theatre, entry) : null;
-            theatre.SetSlot(i, entry, available, entry == selected, avatar, available && owned(entry));
-        }
+        BindSlots(theatre, theatre.Slots, page, selected);
+        // An avatar can finish loading while its page is still in the air.
+        motion.RefreshPrint();
         var roleArt = theatre.PublishedArt(selected, false);
         Sprite role = null;
         bool showCage = CageEnvoyBookExhibit.Matches(selected);

@@ -3,7 +3,7 @@ using UnityEngine;
 [DisallowMultipleComponent, RequireComponent(typeof(SpriteRenderer))]
 internal sealed class FloatingMagicBackpack : MonoBehaviour
 {
-    SpriteRenderer ownerBody, artwork;
+    SpriteRenderer ownerBody, artwork, glint;
     Vector3 followPosition, velocity, previousOwnerPosition;
     bool positioned;
 
@@ -11,6 +11,14 @@ internal sealed class FloatingMagicBackpack : MonoBehaviour
     {
         ownerBody = transform.parent.GetComponent<SpriteRenderer>();
         artwork = GetComponent<SpriteRenderer>();
+        glint = new GameObject("Backpack gem light").AddComponent<SpriteRenderer>();
+        glint.transform.SetParent(transform, false);
+        glint.gameObject.layer = gameObject.layer;
+        glint.sharedMaterial = artwork.sharedMaterial;
+        glint.sprite = WeaponStrokePlayer.Brush(WeaponStroke.GemShine);
+        // Anchor the glint to the upper left facet of the amethyst.
+        var bounds = artwork.sprite.bounds;
+        glint.transform.localPosition = bounds.center + Vector3.Scale(bounds.size, new Vector3(-.09f, .15f));
     }
 
     void OnEnable()
@@ -24,6 +32,7 @@ internal sealed class FloatingMagicBackpack : MonoBehaviour
         artwork.enabled = ownerBody.enabled && ownerBody.sprite;
         if (!artwork.enabled)
         {
+            glint.enabled = false;
             positioned = false;
             return;
         }
@@ -52,5 +61,15 @@ internal sealed class FloatingMagicBackpack : MonoBehaviour
         transform.SetPositionAndRotation(followPosition, Quaternion.Euler(0f, 0f, tilt));
         artwork.sortingLayerID = ownerBody.sortingLayerID;
         artwork.sortingOrder = ownerBody.sortingOrder + 1;
+
+        float t = Mathf.Repeat(GlobalRuleManager.WeaponTime, 1.95f) / .52f;
+        glint.enabled = t < 1f;
+        if (!glint.enabled) return;
+        float pulse = Mathf.Sin(t * Mathf.PI);
+        glint.sortingLayerID = artwork.sortingLayerID;
+        glint.sortingOrder = artwork.sortingOrder + 1;
+        glint.color = new Color(1f, 1f, 1f, pulse);
+        glint.transform.localScale = Vector3.one * ((.1f + pulse * .33f) * artwork.sprite.bounds.size.y);
+        glint.transform.localRotation = Quaternion.Euler(0, 0, 49f * t - 18f);
     }
 }

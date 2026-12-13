@@ -20,10 +20,12 @@ public static class EngineerWeaponEquipment
     public const int WindFanIndex = 15;
     public const int SteamRotaryCannonIndex = 16;
     public const int WrenchIndex = 17;
+    public const int MagicClockworkIndex = 18;
+    public const int ThunderKettleIndex = 19;
     public static readonly string[] Names =
     {
         "单发小炮", "铆钉发射器", "扫帚", "回声菇铃", "跳萤灯", "裂晶扇", "流光飞剑", "缚雷球",
-        "熔渣火铳", "气压铁拳", CollapseWinchName, "魔法背包", string.Empty, string.Empty, "吞焰鬼面", "风栅折扇", "蒸汽转管机炮", "扳手"
+        "熔渣火铳", "气压铁拳", CollapseWinchName, "魔法背包", string.Empty, string.Empty, "吞焰鬼面", "风栅折扇", "蒸汽转管机炮", "扳手", "神奇发条", "雷霆咪的水壶"
     };
 
     public static string Description(int index) => index switch
@@ -44,6 +46,8 @@ public static class EngineerWeaponEquipment
         FurnaceMaskIndex => "弹开近身敌人，吞下弹幕后喷出大片火浪。",
         WindFanIndex => "张开风墙，弹开近身敌人，吹偏来袭弹幕。",
         SteamRotaryCannonIndex => "炮管预转后连续扫射，停火时排出蒸汽。",
+        MagicClockworkIndex => "发条鼠上弦后钻入地下，从敌人脚下破土而出，造成范围伤害并击飞轻型敌人。",
+        ThunderKettleIndex => "放出乌云追着敌人降雨，落下蓝色闪电，对积水中的敌人造成魔法伤害并麻痹0.5秒。",
         _ => "暂无武器说明。"
     };
 
@@ -72,7 +76,7 @@ public static class EngineerWeaponEquipment
 
     public static readonly int[] SelectableIndices = { StarterCannonIndex, WrenchIndex, BroomIndex, RivetIndex, EchoBellIndex, FireflyIndex, ShardFanIndex,
         JadeSwordIndex, StormOrbIndex, SlagBlunderbussIndex, PneumaticFistIndex, CollapseWinchIndex,
-        MagicBackpackIndex, FurnaceMaskIndex, WindFanIndex, SteamRotaryCannonIndex };
+        MagicBackpackIndex, FurnaceMaskIndex, WindFanIndex, SteamRotaryCannonIndex, MagicClockworkIndex, ThunderKettleIndex };
 
     // One-time shop unlock; independent of workshop upgrade cost.
     internal static int UnlockDiamondPrice(int index) => index switch
@@ -80,8 +84,8 @@ public static class EngineerWeaponEquipment
         BroomIndex => 90,
         WrenchIndex => 105,
         RivetIndex or EchoBellIndex or FireflyIndex => 110,
-        ShardFanIndex or JadeSwordIndex or SlagBlunderbussIndex => 135,
-        StormOrbIndex or PneumaticFistIndex or WindFanIndex => 165,
+        ShardFanIndex or JadeSwordIndex or SlagBlunderbussIndex or MagicClockworkIndex => 135,
+        StormOrbIndex or PneumaticFistIndex or WindFanIndex or ThunderKettleIndex => 165,
         CollapseWinchIndex or FurnaceMaskIndex or SteamRotaryCannonIndex => 210,
         MagicBackpackIndex => 260,
         _ => 0
@@ -99,7 +103,8 @@ public static class EngineerWeaponEquipment
 
     public static int PlayerSpellCost(int cost) => SpellCost(cost, UserGlobalInfo.Instance?.EquippedEngineerWeaponIndex ?? 0);
 
-    public static bool IsUniversal(int index) => index == RivetIndex || (index >= EchoBellIndex && index <= SteamRotaryCannonIndex && !string.IsNullOrEmpty(Names[index]));
+    public static bool IsUniversal(int index) => index == RivetIndex || index == MagicClockworkIndex || index == ThunderKettleIndex ||
+        (index >= EchoBellIndex && index <= SteamRotaryCannonIndex && !string.IsNullOrEmpty(Names[index]));
 
     // A weapon can be enabled while the scene is still entering, or when a pooled
     // engineer returns. Start its first cooldown on the first playable frame.
@@ -187,6 +192,16 @@ public static class EngineerWeaponEquipment
         if (useRotary && !rotary) rotary = engineer.gameObject.AddComponent<HoverSteamRotaryCannon>();
         if (rotary) rotary.enabled = useRotary;
 
+        bool useClockwork = weaponIndex == MagicClockworkIndex && UniversalEngineerWeaponSettings.Current.magicClockwork.bodyTexture;
+        var clockwork = engineer.GetComponent<HoverMagicClockwork>();
+        if (useClockwork && !clockwork) clockwork = engineer.gameObject.AddComponent<HoverMagicClockwork>();
+        if (clockwork) clockwork.enabled = useClockwork;
+
+        bool useKettle = weaponIndex == ThunderKettleIndex && UniversalEngineerWeaponSettings.Current.thunderKettle.projectileTexture;
+        var kettle = engineer.GetComponent<HoverThunderKettle>();
+        if (useKettle && !kettle) kettle = engineer.gameObject.AddComponent<HoverThunderKettle>();
+        if (kettle) kettle.enabled = useKettle;
+
         bool useStarterCannon = playerStarter && weaponIndex == StarterCannonIndex && HoverStarterCannon.HasArt();
         var cannon = engineer.GetComponent<HoverStarterCannon>();
         if (useStarterCannon && !cannon) cannon = engineer.gameObject.AddComponent<HoverStarterCannon>();
@@ -216,7 +231,7 @@ public static class EngineerWeaponEquipment
 
         bool useStarter = !playerStarter && !useRivet && !useStarterCannon && !useBackpack && !useEchoBell && !useFirefly && !useShardFan &&
             !useJadeSword && !useStormOrb && !useSlagBlunderbuss && !usePneumaticFist && !useCollapseWinch &&
-            !useWorkshopWeapon && !useRotary;
+            !useWorkshopWeapon && !useRotary && !useClockwork && !useKettle;
 
         if (wrench) wrench.enabled = useWrench || useStarter;
         if (nativeRivet) nativeRivet.enabled = useRivet || useStarter;

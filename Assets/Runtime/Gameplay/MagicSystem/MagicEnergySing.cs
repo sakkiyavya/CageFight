@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>One pooled countdown and one damage event for the falling mineral field.</summary>
 [RequireComponent(typeof(CrystalPressVisual))]
-public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea, ISpellLandingPoint
+public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea, ISpellLandingPoint, IActiveSpellWarning
 {
     const int DropCount = 9;
     const float FirstLanding = .34f;
@@ -143,5 +143,12 @@ public sealed class MagicEnergySing : MonoBehaviour, IEngineerDirectSpellInstanc
         casterObject = null;
         hits.Clear();
         struck.Clear();
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.progress = (Time.time - started) / (RainTime + FinalWarningTime);
+        f.pulse = phase == Phase.Armed ? Mathf.Clamp01(1f - (deadline - Time.time) / FinalWarningTime) : 0f;
+        return phase == Phase.Rain || phase == Phase.Armed;
     }
 }

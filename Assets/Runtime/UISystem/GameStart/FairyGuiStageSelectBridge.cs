@@ -53,10 +53,13 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         _instance = host.AddComponent<FairyGuiStageSelectBridge>();
     }
 
+    readonly MenuLessons tutorial = new MenuLessons();
+
     private void LateUpdate()
     {
         SceneFSM fsm = SceneFSM.Instance;
         bool wanted = fsm != null && fsm.CurrentStateEnum == GameState.StageSelect;
+        if (!wanted || fsm.IsTransitioning) tutorial.Hide();
         if (!wanted)
         {
             // Keep the current background until the destination can attach in
@@ -95,6 +98,10 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         RefreshMode();
         UpdateModeFlip();
         _chapters?.Update(_loader);
+        if (_loader != null && _loader.CurrentChapter == 1 && _slots.Count > 0 && ConfigAt(0)?.stageId == 1 &&
+            !GlobalRuleManager.IsMasterMode && _chapters?.IsOpen != true)
+            tutorial.Route(_selected ? DetailPart("Start") : _slots[0], _selected != null);
+        else tutorial.Hide();
         if (Time.unscaledTime >= _nextProgressRefresh || _lastProgressMaster != GlobalRuleManager.IsMasterMode)
         {
             _nextProgressRefresh = Time.unscaledTime + 0.25f;
@@ -141,7 +148,9 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             _slots.Clear();
             for (int i = 0; i < 7; i++)
                 BindSlot(_track.GetChild("StageSlot" + i).asCom);
-            DetailPart("Start").onClick.Add(StartStage);
+            var start = DetailPart("Start");
+            UIClickFeedback.SetCue(start, ClickCue.Start);
+            start.onClick.Add(StartStage);
             _view.GetController("StageSelection").selectedIndex = 0;
             RefreshDetails();
             FairyGuiMotion.Install(_view);
@@ -187,7 +196,36 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         int index = _slots.Count;
         _slots.Add(button);
         button.visible = false;
+        UIClickFeedback.SetCue(button, ClickCue.Stage);
         button.onClick.Add(() => SelectSlot(index));
+    }
+
+    private void BindStageBadge(GComponent slot, StageConfig config)
+    {
+        var type = slot.GetController("StageType");
+        var locked = slot.GetChild("lockedIcon").asLoader;
+        var cleared = slot.GetChild("goldIcon").asLoader;
+        if (config.icon == null)
+        {
+            // StageSlot owns the three progress variants for each stage type.
+            locked.color = Color.white;
+            cleared.filter = null;
+            type?.SetSelectedPage(config.stageType.ToString());
+            return;
+        }
+
+        // Keep explicit sprite overrides on their own page. A loader texture
+        // assignment updates its icon gear, and slots are reused across chapters.
+        type?.SetSelectedPage("Custom");
+        var texture = Wrap(config.icon);
+        slot.GetChild("icon").asLoader.texture = texture;
+        locked.texture = texture;
+        locked.color = new Color(0.47f, 0.47f, 0.47f);
+        cleared.texture = texture;
+        var goldFilter = new ColorFilter();
+        goldFilter.Tint(new Color(1f, 0.71f, 0.2f), 0.65f);
+        goldFilter.AdjustBrightness(0.12f);
+        cleared.filter = goldFilter;
     }
 
     private void RefreshStages()
@@ -225,49 +263,17 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         {
             StageConfig config = ConfigAt(i);
             _slots[i].visible = config != null;
-            GLoader icon = StagePart("StageIcon", i).asLoader;
-            icon.visible = config != null;
-            if (config != null && config.icon != null)
-                icon.texture = Wrap(config.icon);
-            else
-                icon.url = "ui://cgstage1atk001";
-            GLoader lockedIcon = _slots[i].asCom.GetChild("lockedIcon")?.asLoader;
-            if (lockedIcon != null)
-            {
-                if (config != null && config.icon != null)
-                {
-                    lockedIcon.texture = Wrap(config.icon);
-                    lockedIcon.color = new Color(0.47f, 0.47f, 0.47f);
-                }
-                else lockedIcon.url = "ui://cgstage1darkatk";
-            }
-            GLoader goldIcon = _slots[i].asCom.GetChild("goldIcon")?.asLoader;
-            if (goldIcon != null)
-            {
-                if (config != null && config.icon != null)
-                {
-                    goldIcon.texture = Wrap(config.icon);
-                    var goldFilter = new ColorFilter();
-                    goldFilter.Tint(new Color(1f, 0.71f, 0.2f), 0.65f);
-                    goldFilter.AdjustBrightness(0.12f);
-                    goldIcon.filter = goldFilter;
-                }
-                else
-                {
-                    goldIcon.filter = null;
-                    goldIcon.url = "ui://cgstage1goldatk";
-                }
-            }
+            if (config == null) continue;
+            BindStageBadge(_slots[i], config);
             GLoader plate = StagePart("StagePlate", i).asLoader;
-            plate.visible = config != null;
             if (_numberPlate != null)
                 plate.texture = _numberPlate;
             else
                 plate.url = "ui://cgstage1badge1";
             GTextField label = StagePart("StageNumber", i).asTextField;
-            label.color = config != null && config == _selected
+            label.color = config == _selected
                 ? new Color(0.65f, 0.17f, 0.03f) : new Color(0.15f, 0.09f, 0.04f);
-            label.text = config != null ? _loader.CurrentChapter + "-" + (i + 1) : "";
+            label.text = _loader.CurrentChapter + "-" + (i + 1);
         }
         RefreshDetails();
         RefreshProgressVisuals();
@@ -324,12 +330,13 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             number.text = ConfigAt(i) == null ? "" : _loader.CurrentChapter + "-" + (i + 1);
         }
         RefreshDetails();
-        _guide?.PlayStage(config);
+        if (config.stageId != 1 || !MenuLessons.NewPlayer(UserGlobalInfo.Instance))
+            _guide?.PlayStage(config);
     }
 
     private GObject StagePart(string prefix, int slot)
     {
-        string childName = prefix == "StageIcon" ? "icon" : prefix == "StagePlate" ? "plate" : "title";
+        string childName = prefix == "StagePlate" ? "plate" : "title";
         return _slots[slot].GetChild(childName);
     }
 
@@ -581,6 +588,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private void Hide()
     {
+        tutorial.Dispose();
         FinishModeFlip();
         _clickEffect?.Clear();
         _masterEdges?.Detach();

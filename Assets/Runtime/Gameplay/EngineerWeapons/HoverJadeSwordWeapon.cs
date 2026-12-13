@@ -225,6 +225,11 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
         // Both arcs cross the marked target point halfway through the cut.
         Vector3 curve = (aim - (position + destination) * .5f) * 2f;
         Begin(next, destination, curve, Tuning.slashTime, now);
+        // A single brush stroke per pass, independent of the number of targets struck.
+        Vector3 tangent = (destination - position).normalized;
+        accents.strokes.Play(WeaponStroke.JadeSlash, aim - tangent * .32f, tangent, 2.18f,
+            .25f, StrokeMotion.Sweep, .71f, next == Phase.AscendSlash ? 19f : -19f,
+            aspect: .8f, delay: duration * .32f, order: 10);
     }
 
     void Move(float now)

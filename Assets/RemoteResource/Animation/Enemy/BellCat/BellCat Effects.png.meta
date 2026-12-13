@@ -1,0 +1,985 @@
+fileFormatVersion: 2
+guid: cda74c20fe97d0042a06eb6a7bb8fca7
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 27
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BellFX_00
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1828
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f226d8dfea597241a1c0224abde572a
+      internalID: 2051386264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_01
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 1828
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b56a984a4d9da54f8962b4acf54b9fe
+      internalID: -742503416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_02
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 1828
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eba2a435f6efde24da0ccbcd0fc882fa
+      internalID: 2086427336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_03
+      rect:
+        serializedVersion: 2
+        x: 1540
+        y: 1828
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28552ef1afd697f44be17a56fdec4c7a
+      internalID: -1671085669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_04
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1604
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc8a6fcfb673e5c4ba3b0a99155b470c
+      internalID: -751980202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_05
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 1604
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a425592766763874794e0703c2799a22
+      internalID: -1252842421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_06
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 1604
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 208b959fc837a4545a1d7fc845d87dda
+      internalID: -1733884629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_07
+      rect:
+        serializedVersion: 2
+        x: 1540
+        y: 1604
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d27ab70437bd38544993307c138161b0
+      internalID: -24057185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_08
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1380
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99a7073d80acb334187130a60bca47bb
+      internalID: -790129032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_09
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 1380
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4803054d36b29f4faae2f2fa430e3d4
+      internalID: 1126119403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_10
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 1380
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e1532b48111d404f947aa3d65af2a90
+      internalID: 1559735114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_11
+      rect:
+        serializedVersion: 2
+        x: 1540
+        y: 1380
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23421052}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c076574ea6c63b46b03dda90fa2c5f6
+      internalID: -237683420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_12
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 1156
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42ad22d68e9bcd646acff32996cc2112
+      internalID: 977111243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_13
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 1156
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f40acb21fc4b18c4bad2110cfa4f8e94
+      internalID: 734171684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_14
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 1156
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b3f8396277853f4084a6e5a0b939946
+      internalID: -1675748649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_15
+      rect:
+        serializedVersion: 2
+        x: 1540
+        y: 1156
+        width: 504
+        height: 216
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a712ed23b5c6fe49be39cad608cc320
+      internalID: -29012161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_16
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 708
+        width: 440
+        height: 440
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb6533dd8270aff4588e9ecf60515673
+      internalID: -261713519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_17
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 708
+        width: 440
+        height: 440
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10127c5981068814880e3f35976b7764
+      internalID: -2102120388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_18
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 708
+        width: 440
+        height: 440
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0938bea1875d60b4b90f87f199164eb2
+      internalID: 862143854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_19
+      rect:
+        serializedVersion: 2
+        x: 1348
+        y: 708
+        width: 440
+        height: 440
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 939cb626b6c07bc42898d099aa9fe7ef
+      internalID: -1248852466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_20
+      rect:
+        serializedVersion: 2
+        x: 1796
+        y: 900
+        width: 248
+        height: 248
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b05cbf2f6d05df4ba45194e929b1951
+      internalID: 1570879127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_21
+      rect:
+        serializedVersion: 2
+        x: 1796
+        y: 708
+        width: 184
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee61872da2c4f8d48a63fb1a27103fce
+      internalID: -504215258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_22
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 452
+        width: 248
+        height: 248
+      alignment: 9
+      pivot: {x: 0.5, y: 0.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b0db0cd76f98c741a83422e710142bb
+      internalID: 1172845891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_23
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 452
+        width: 248
+        height: 248
+      alignment: 9
+      pivot: {x: 0.5, y: 0.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f803d9ebb63b4fd4fb5b1358b1e8389f
+      internalID: -991877552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_24
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 452
+        width: 248
+        height: 248
+      alignment: 9
+      pivot: {x: 0.5, y: 0.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 642fd2e496a366a45920a29708c7105e
+      internalID: 2000744790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_25
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 452
+        width: 248
+        height: 248
+      alignment: 9
+      pivot: {x: 0.5, y: 0.28}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53b3b9f3b774b264ca005a76ed3fbd3d
+      internalID: -377779896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_26
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 452
+        width: 248
+        height: 248
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aca2608cc2197864f94b5a0d5891a622
+      internalID: 2050989168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_27
+      rect:
+        serializedVersion: 2
+        x: 1284
+        y: 452
+        width: 248
+        height: 248
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 294ff377a0c47e14a8673663e524db5d
+      internalID: 1807664700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_28
+      rect:
+        serializedVersion: 2
+        x: 1540
+        y: 452
+        width: 248
+        height: 248
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b96d7c340696fb418e4deb23c263762
+      internalID: -1289972510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_29
+      rect:
+        serializedVersion: 2
+        x: 1796
+        y: 452
+        width: 248
+        height: 248
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87e8863d0ee5cfa49be76ece171c3042
+      internalID: -1473709476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_30
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 132
+        width: 504
+        height: 312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.43}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c42362fc67539e641ab64ef554293dc0
+      internalID: -2115556126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_31
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 132
+        width: 504
+        height: 312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.43}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8845fd777048974f9b33f917f901fe3
+      internalID: -654766115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_32
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 132
+        width: 504
+        height: 312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.43}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0823e3043fdff0c4f883706e19a43f2a
+      internalID: -730267799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_33
+      rect:
+        serializedVersion: 2
+        x: 1540
+        y: 132
+        width: 504
+        height: 312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.43}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ec2c02c629983e4a9add861d4b24ac7
+      internalID: -383975990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_34
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 504
+        height: 120
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59fb03c2c5f7cba45a7dd7106bf09fd5
+      internalID: 1318072554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_35
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 4
+        width: 504
+        height: 120
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e5b07c4579c6434db2b17aa3d767837
+      internalID: 293197507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_36
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 4
+        width: 504
+        height: 120
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07ae8b1bdc097134e85dedceb6c747d5
+      internalID: -1605341312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_37
+      rect:
+        serializedVersion: 2
+        x: 1540
+        y: 4
+        width: 120
+        height: 120
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15ad52db860864040a70921190cec429
+      internalID: 1056149140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BellFX_38
+      rect:
+        serializedVersion: 2
+        x: 1668
+        y: 4
+        width: 376
+        height: 120
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be78bb12cb79167428d3ac37ebd27ac2
+      internalID: -1459136753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      BellFX_00: 2051386264
+      BellFX_01: -742503416
+      BellFX_02: 2086427336
+      BellFX_03: -1671085669
+      BellFX_04: -751980202
+      BellFX_05: -1252842421
+      BellFX_06: -1733884629
+      BellFX_07: -24057185
+      BellFX_08: -790129032
+      BellFX_09: 1126119403
+      BellFX_10: 1559735114
+      BellFX_11: -237683420
+      BellFX_12: 977111243
+      BellFX_13: 734171684
+      BellFX_14: -1675748649
+      BellFX_15: -29012161
+      BellFX_16: -261713519
+      BellFX_17: -2102120388
+      BellFX_18: 862143854
+      BellFX_19: -1248852466
+      BellFX_20: 1570879127
+      BellFX_21: -504215258
+      BellFX_22: 1172845891
+      BellFX_23: -991877552
+      BellFX_24: 2000744790
+      BellFX_25: -377779896
+      BellFX_26: 2050989168
+      BellFX_27: 1807664700
+      BellFX_28: -1289972510
+      BellFX_29: -1473709476
+      BellFX_30: -2115556126
+      BellFX_31: -654766115
+      BellFX_32: -730267799
+      BellFX_33: -383975990
+      BellFX_34: 1318072554
+      BellFX_35: 293197507
+      BellFX_36: -1605341312
+      BellFX_37: 1056149140
+      BellFX_38: -1459136753
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

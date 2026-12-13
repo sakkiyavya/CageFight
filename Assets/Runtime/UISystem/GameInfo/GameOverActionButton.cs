@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 /// <summary>
 /// 结算界面按钮：Next（胜利 → 进入下一关）与 Try again（失败 → 重开本关）。
 /// 点击经 EventSystem（IPointerDownHandler）；关卡流转统一经 SceneFSM。
-/// 按下时提供与返回按钮一致的点按反馈（缩放回弹 + "UI Click" 音效）。
+/// 按下时缩放回弹并播放开战音效。
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class GameOverActionButton : MonoBehaviour, IPointerDownHandler,
@@ -38,7 +38,7 @@ public sealed class GameOverActionButton : MonoBehaviour, IPointerDownHandler,
         pressing = true;
         scaled = true;
         transform.localScale = originalScale * pressedScale;
-        MenuClickFeedback.PlayUiClickSound(this);
+        MenuClickFeedback.PlayUiClickSound(this, ClickCue.Start);
 
         if (action == ActionKind.TryAgain)
         {

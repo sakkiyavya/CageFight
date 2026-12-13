@@ -104,7 +104,7 @@ public sealed class BookController : MonoBehaviour
             return;
 
         BookEntry entry = _currentEntries[entryIndex];
-        if (entry == null || (!debugShowAll && !BookProgress.IsUnlocked(entry)))
+        if (entry == null || (!debugShowAll && !BookProgress.CanView(entry)))
             return;
 
         if (_selectedEntry == entry)
@@ -185,7 +185,7 @@ public sealed class BookController : MonoBehaviour
             int entryIndex = pageStart + i;
             bool hasEntry = entryIndex < _currentEntries.Count;
             BookEntry entry = hasEntry ? _currentEntries[entryIndex] : null;
-            bool unlocked = hasEntry && entry != null && (debugShowAll || BookProgress.IsUnlocked(entry));
+            bool unlocked = hasEntry && entry != null && (debugShowAll || BookProgress.CanView(entry));
 
             if (_slotUnlockOverlays[i] != null)
                 _slotUnlockOverlays[i].SetActive(hasEntry && !unlocked);
@@ -196,7 +196,7 @@ public sealed class BookController : MonoBehaviour
                 if (unlocked)
                 {
                     // 新规则：已解锁但尚未拥有该兵种 → 头像显示为灰白色；获得后恢复原色。
-                    _slotImages[i].color = BookProgress.IsOwned(entry) ? Color.white : unownedColor;
+                    _slotImages[i].color = entry.IsPublicEnemy || BookProgress.IsOwned(entry) ? Color.white : unownedColor;
                     ApplySlotIcon(i, entry);
                 }
             }

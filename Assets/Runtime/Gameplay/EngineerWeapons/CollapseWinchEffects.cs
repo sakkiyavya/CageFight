@@ -109,7 +109,12 @@ internal sealed class CollapseWinchEffects
     }
 
     public void Launch(Vector3 origin, Vector2 direction) => accents.Burst(origin, direction, Violet, 9);
-    public void Land(Vector3 anchor) => accents.Burst(anchor, Vector2.up, Violet, 11);
+    public void Land(Vector3 anchor, float radius, float pullTime)
+    {
+        accents.Burst(anchor, Vector2.up, Violet, 11);
+        accents.strokes.Play(WeaponStroke.Vortex, anchor + Vector3.up * .18f, Vector2.right,
+            radius * 1.1f, pullTime, StrokeMotion.Contract, turn: -162f, opacity: .84f, order: 8);
+    }
     public void Explode(Vector3 anchor) => accents.Burst(anchor, Vector2.zero, Gold, 21);
 
     public void DrawFlight(Vector3 origin, Vector3 anchor, float elapsed)
@@ -171,7 +176,8 @@ internal sealed class CollapseWinchEffects
         float fade = 1f - t;
         Ring(0, anchor, rim * 1.045f, aspect, Fade(Violet, fade * .94f), 17);
         Ring(1, anchor, rim, aspect, Fade(Gold, fade), 18);
-        Ring(2, anchor, rim * .76f, aspect, Fade(Lavender, fade * .64f), 16);
+        float echo = Mathf.Clamp01((t - .14f) / .86f);
+        Ring(2, anchor, radius * echo * (2f - echo), aspect, Fade(Lavender, (1f - echo) * .64f), 16);
         float flare = Mathf.Clamp01(1f - t * 2.6f);
         Paint(flash, anchor + Vector3.up * .18f, 2.05f + t * 1.5f, 1.35f + t, 0f, Fade(Gold, flare), 21);
         for (int i = 0; i < streaks.Length; i++)

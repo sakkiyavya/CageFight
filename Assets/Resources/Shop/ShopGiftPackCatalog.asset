@@ -15,41 +15,18 @@ MonoBehaviour:
   showAdventure: 1
   tabTitle: "\u793C\u5305"
   adventureTitle: "\u5192\u9669\u793C\u5305"
+  showVideo: 1
+  videoTitle: "\u89C6\u9891\u8865\u7ED9"
   sections:
+  - id: d0228e4c34ef46789d2145f6d416a424
+    title: "\u7279\u522B\u8865\u7ED9"
   - id: mine_upgrade
-    title: 矿洞礼包
+    title: "\u77FF\u6D1E\u793C\u5305"
   offers:
-  - visible: 1
-    title: 鼠族英雄三选一礼包
-    description: 通关第 7 关后免费领取一次。用鼠族三级大本营召唤英雄或启用英雄效果。
-    artwork: 6
-    image: {fileID: 0}
-    rowId:
-    payment: 3
-    diamondPrice: 0
-    goldPrice: 0
-    videoAdUnitId:
-    productIds: []
-    weaponIndices:
-    heroChoices:
-    - {fileID: 11400000, guid: ac951d02b3b94bf3bd5ec762160a62f8, type: 2}
-    - {fileID: 11400000, guid: 845926a5f8364875b0ca243b55578035, type: 2}
-    - {fileID: 11400000, guid: 585f1fa9ddc74fa3b6dcc14590423b88, type: 2}
-    heroRaceId: mouse_race_1
-    oneTimeClaimId: stage7_hero_choice
-    hideUntilUnlocked: 1
-    goldBars: 0
-    diamonds: 0
-    unlockCondition: 3
-    requiredVideoCount: 1
-    requiredChapterId: 1
-    requiredStageId: 7
-    requiredStageNumber: 7
   - visible: 1
     title: "\u51FA\u5F81\u8865\u7ED9"
     description: 
     artwork: 0
-    oneTimeClaimId: adventure_starter
     image: {fileID: 0}
     rowId: 
     payment: 2
@@ -58,6 +35,10 @@ MonoBehaviour:
     videoAdUnitId: 
     productIds: []
     weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: adventure_starter
+    hideUntilUnlocked: 0
     goldBars: 400
     diamonds: 200
     unlockCondition: 2
@@ -69,7 +50,6 @@ MonoBehaviour:
     title: "\u8E0F\u4E0A\u65C5\u9014"
     description: 
     artwork: 3
-    oneTimeClaimId: adventure_expedition
     image: {fileID: 0}
     rowId: 
     payment: 2
@@ -80,6 +60,10 @@ MonoBehaviour:
     - troop/cat_son
     - troop/cat_knight
     weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: adventure_expedition
+    hideUntilUnlocked: 0
     goldBars: 200
     diamonds: 0
     unlockCondition: 2
@@ -91,7 +75,6 @@ MonoBehaviour:
     title: "\u9F20\u9F20\u6697\u9ED1\u5305"
     description: 
     artwork: 2
-    oneTimeClaimId: adventure_dark_bundle
     image: {fileID: 0}
     rowId: 
     payment: 2
@@ -101,6 +84,10 @@ MonoBehaviour:
     productIds:
     - troop/huge_monster
     weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: adventure_dark_bundle
+    hideUntilUnlocked: 0
     goldBars: 500
     diamonds: 100
     unlockCondition: 2
@@ -120,6 +107,10 @@ MonoBehaviour:
     videoAdUnitId: 
     productIds: []
     weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: 
+    hideUntilUnlocked: 0
     goldBars: 100
     diamonds: 0
     unlockCondition: 0
@@ -139,6 +130,10 @@ MonoBehaviour:
     videoAdUnitId: 
     productIds: []
     weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: 
+    hideUntilUnlocked: 0
     goldBars: 0
     diamonds: 25
     unlockCondition: 0
@@ -150,7 +145,6 @@ MonoBehaviour:
     title: "\u5C0F\u91D1\u5E93"
     description: 
     artwork: 1
-    oneTimeClaimId: adventure_gold_cache
     image: {fileID: 0}
     rowId: 
     payment: 2
@@ -159,6 +153,10 @@ MonoBehaviour:
     videoAdUnitId: 
     productIds: []
     weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: adventure_gold_cache
+    hideUntilUnlocked: 0
     goldBars: 1000
     diamonds: 200
     unlockCondition: 2
@@ -170,7 +168,6 @@ MonoBehaviour:
     title: "\u6B66\u5668\u793C\u5305"
     description: 
     artwork: 9
-    oneTimeClaimId: adventure_weapon_bundle
     image: {fileID: 0}
     rowId: video
     payment: 2
@@ -179,6 +176,10 @@ MonoBehaviour:
     videoAdUnitId: 
     productIds: []
     weaponIndices: 0b000000
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: adventure_weapon_bundle
+    hideUntilUnlocked: 0
     goldBars: 0
     diamonds: 0
     unlockCondition: 1
@@ -187,21 +188,169 @@ MonoBehaviour:
     requiredStageId: 0
     requiredStageNumber: 0
   - visible: 1
-    title: 金镐子礼包
-    description: 完整观看 1 次激励广告后领取。矿洞每小时永久多产 5 钻石，已积累的矿产不受影响。
+    title: "\u91D1\u9550\u5B50\u793C\u5305"
+    description: "\u5B8C\u6574\u89C2\u770B 1 \u6B21\u6FC0\u52B1\u5E7F\u544A\u540E\u9886\u53D6\u3002\u77FF\u6D1E\u6BCF\u5C0F\u65F6\u6C38\u4E45\u591A\u4EA7
+      5 \u94BB\u77F3\uFF0C\u5DF2\u79EF\u7D2F\u7684\u77FF\u4EA7\u4E0D\u53D7\u5F71\u54CD\u3002"
     artwork: 10
     image: {fileID: 0}
     rowId: mine_upgrade
     payment: 2
-    goldPrice: 0
     diamondPrice: 0
-    oneTimeClaimId: mine_golden_pickaxe
+    goldPrice: 0
+    videoAdUnitId: 
     productIds: []
-    weaponIndices:
+    weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: mine_golden_pickaxe
+    hideUntilUnlocked: 0
     goldBars: 0
     diamonds: 0
     unlockCondition: 0
     requiredVideoCount: 1
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
+  - visible: 1
+    title: "\u91D1\u6761\u591A\u591A"
+    description: 
+    artwork: 7
+    image: {fileID: 0}
+    rowId: adventure
+    payment: 2
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds: []
+    weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: 
+    hideUntilUnlocked: 0
+    goldBars: 1000
+    diamonds: 0
+    unlockCondition: 2
+    requiredVideoCount: 1
+    requiredChapterId: 1
+    requiredStageId: 30
+    requiredStageNumber: 30
+  - visible: 1
+    title: "\u8D85\u7EA7\u77FF\u8F66"
+    description: "\u5B8C\u6574\u89C2\u770B 1 \u6B21\u6FC0\u52B1\u89C6\u9891\uFF0C\u77FF\u6D1E\u91D1\u6761\u548C\u94BB\u77F3\u7684\u5B58\u50A8\u4E0A\u9650\u5404\u6C38\u4E45\u63D0\u5347
+      100\u3002\u6BCF\u5C0F\u65F6\u4EA7\u91CF\u4E0D\u53D8\u3002"
+    artwork: 10
+    image: {fileID: 21300000, guid: a6b3c24c34224720a1353106380fdbf4, type: 3}
+    rowId: mine_upgrade
+    payment: 2
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds: []
+    weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: mine_super_minecart
+    hideUntilUnlocked: 0
+    goldBars: 0
+    diamonds: 0
+    unlockCondition: 0
+    requiredVideoCount: 1
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
+  - visible: 1
+    title: "\u94BB\u77F3\u591A\u591A"
+    description: 
+    artwork: 8
+    image: {fileID: 0}
+    rowId: adventure
+    payment: 2
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds: []
+    weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: 
+    hideUntilUnlocked: 0
+    goldBars: 0
+    diamonds: 200
+    unlockCondition: 2
+    requiredVideoCount: 1
+    requiredChapterId: 1
+    requiredStageId: 35
+    requiredStageNumber: 35
+  - visible: 1
+    title: "\u4E00\u70B9\u5FC3\u610F"
+    description: 
+    artwork: 5
+    image: {fileID: 0}
+    rowId: d0228e4c34ef46789d2145f6d416a424
+    payment: 3
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds: []
+    weaponIndices: 12000000
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: special_goodwill
+    hideUntilUnlocked: 0
+    goldBars: 0
+    diamonds: 0
+    unlockCondition: 1
+    requiredVideoCount: 5
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
+  - visible: 1
+    title: "\u54EA\u6765\u7684\u5B9D\u85CF"
+    description: 
+    artwork: 11
+    image: {fileID: 0}
+    rowId: d0228e4c34ef46789d2145f6d416a424
+    payment: 3
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds: []
+    weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: special_hidden_treasure
+    hideUntilUnlocked: 0
+    goldBars: 500
+    diamonds: 150
+    unlockCondition: 1
+    requiredVideoCount: 15
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
+  - visible: 1
+    title: "\u7F8A\u53EB\u517D\uFF01"
+    description: 
+    artwork: 3
+    image: {fileID: 0}
+    rowId: d0228e4c34ef46789d2145f6d416a424
+    payment: 3
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    productIds:
+    - engineer/Goat Professor
+    weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: 
+    hideUntilUnlocked: 0
+    goldBars: 0
+    diamonds: 200
+    unlockCondition: 1
+    requiredVideoCount: 30
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
   artworkPresets:
   - artwork: 4
     sprite: {fileID: 21300000, guid: eb45395599744cc9b34d92990c348b81, type: 3}

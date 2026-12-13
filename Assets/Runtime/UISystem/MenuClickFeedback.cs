@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// 菜单阶段全局点击反馈（框架规范内实现）：
 /// 监听指针按下，命中任意可交互 Button 时：
 ///   1) 该按钮做一次轻回弹缩放（1 → pressedScale → 1，正弦缓动，不改变原始缩放）；
-///   2) 经 AudioManager 播放 "UI Click"（框架音频键，持久预载列表内，2D 非循环）。
+///   2) 经 AudioManager 播放暖木点击声或指定的自定义音效。
 /// 仅在 SceneFSM 处于 Menu 状态（进入关卡之前）时生效；射线检测与 UIStack
 /// 的空白点击检测使用同一套 EventSystem + GraphicRaycaster 机制，不需要逐按钮接线。
 /// 音效经 AudioManager.PlayEffectClip 直接发起请求（规范禁止业务运行时 AddComponent）。
@@ -22,7 +22,7 @@ public sealed class MenuClickFeedback : MonoBehaviour
     [SerializeField, Min(0.02f), Tooltip("回弹时长（秒）。")]
     private float bounceDuration = 0.12f;
 
-    [SerializeField, Tooltip("点击音效资源键（AudioRegistry 键，须在持久预载列表中）。")]
+    [SerializeField, Tooltip("UI Click 使用本地暖木菜单声，其他音频键须在 AudioRegistry 中预载。")]
     private string clickSoundKey = "UI Click";
 
     private EventSystem _eventSystem;
@@ -54,20 +54,18 @@ public sealed class MenuClickFeedback : MonoBehaviour
         PlayClickSound();
     }
 
-    /// <summary>
-    /// 经框架音频调度播放 "UI Click"（静态复用入口，供结算面板等非菜单按钮共用）。
-    /// 音频未就绪（键未预载 / AudioManager 为空）时静默跳过。
-    /// </summary>
+    private static bool InBattle => SceneFSM.Instance != null && SceneFSM.Instance.CurrentStateEnum == GameState.Gameplay;
+
+    internal static void PlayUiClickSound(MonoBehaviour context, ClickCue cue)
+    {
+        if (!InBattle) UIClickFeedback.PlaySound(context, cue);
+    }
+
     public static void PlayUiClickSound(MonoBehaviour context, string soundKey = "UI Click")
     {
-        if (context == null || AudioManager.Instance == null || ResourceManager.Instance == null)
-            return;
-
-        AudioClip clip = ResourceManager.Instance.GetAudio(soundKey);
-        if (clip == null)
-            return;
-
-        AudioManager.Instance.PlayEffectClip(clip, 32, context.transform);
+        // 局内只关闭界面点击声，出兵、建造等操作由各自的交互入口播放。
+        if (InBattle) return;
+        UIClickFeedback.PlaySound(context, soundKey);
     }
 
     /// <summary>对按钮做一次轻回弹缩放（正弦缓动：1 → 谷值 → 1），结束后恢复原始缩放。</summary>

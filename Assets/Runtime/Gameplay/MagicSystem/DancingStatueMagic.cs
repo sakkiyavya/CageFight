@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea
+public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea, IActiveSpellWarning
 {
     public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(radius);
 
@@ -104,5 +104,11 @@ public sealed class DancingStatueMagic : MonoBehaviour, IEngineerDirectSpellInst
         active = false;
         hits.Clear();
         targets.Clear();
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.pulse = Mathf.Repeat((float)(Time.timeAsDouble - start) / tickInterval, 1f);
+        return active && !ending;
     }
 }

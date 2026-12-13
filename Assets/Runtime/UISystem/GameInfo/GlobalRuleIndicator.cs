@@ -19,9 +19,11 @@ public class GlobalRuleIndicator : MonoBehaviour
     [Serializable]
     internal sealed class DisplayEntry
     {
+        public string id;
+        public GlobalRuleCategory category;
         public Sprite icon;
         public string description;
-        public bool isHero;
+        public bool isHero => category == GlobalRuleCategory.Hero;
     }
 
     [SerializeField, Tooltip("图标槽（顺序 = 从左到右的排列顺序）")]
@@ -74,7 +76,9 @@ public class GlobalRuleIndicator : MonoBehaviour
         _shownRulesSignature = -1;
     }
 
-    private void Update()
+    private void Update() => SyncEntries();
+
+    internal void SyncEntries()
     {
         SceneFSM fsm = SceneFSM.Instance;
         bool inGame = fsm != null && fsm.CurrentStateEnum == GameState.Gameplay;
@@ -172,6 +176,7 @@ public class GlobalRuleIndicator : MonoBehaviour
         {
             _entries.Add(new DisplayEntry
             {
+                id = "strengthen1", category = GlobalRuleCategory.Friendly,
                 icon = strengthen1Icon,
                 description = "【友好】金币强化\n" + GlobalRuleManager.Strengthen1Description
             });
@@ -181,6 +186,7 @@ public class GlobalRuleIndicator : MonoBehaviour
         {
             _entries.Add(new DisplayEntry
             {
+                id = "strengthen2", category = GlobalRuleCategory.Friendly,
                 icon = strengthen2Icon,
                 description = "【友好】建筑等级强化\n" + GlobalRuleManager.Strengthen2Description
             });
@@ -194,8 +200,8 @@ public class GlobalRuleIndicator : MonoBehaviour
             return;
 
         bool isHero = rule.Category == GlobalRuleCategory.Hero;
-        Sprite icon = isHero ? BookProgress.FindHeroEntry(ruleId: rule.RuleId)?.ResolveHeroAvatar() : null;
-        if (!icon) icon = rule.Icon;
+        Sprite icon = rule.Icon;
+        if (!icon && isHero) icon = BookProgress.FindHeroEntry(ruleId: rule.RuleId)?.ResolveHeroAvatar();
         if (!icon)
         {
             Debug.LogWarning($"[GlobalRuleIndicator] 全局规则 '{rule.DisplayName}' 未拖入渲染图，局内不显示图标。", this);
@@ -205,7 +211,7 @@ public class GlobalRuleIndicator : MonoBehaviour
         _entries.Add(new DisplayEntry
         {
             icon = icon,
-            isHero = isHero,
+            id = rule.RuleId, category = rule.Category,
             description = string.IsNullOrEmpty(rule.DisplayName)
                 ? rule.Description
                 : RuleTitle(rule) + "\n" + rule.Description

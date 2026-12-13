@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(WhaleFallVisual))]
-public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpellWarningAnchor
+public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpellWarningAnchor, IActiveSpellWarning
 {
     enum Phase { Idle, Held, Locked, Windup, Breach }
-    const float BreachReach = .4f, BreachWidth = 1.45f;
+    internal const float BreachReach = .4f, BreachWidth = 1.45f;
     internal const float RiseTime = .76f;
     internal const float TailDrop = 1.84f;
     internal const float TailImpact = 2.00f;
@@ -20,7 +20,6 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
     readonly HashSet<GameObjectProperty> hit = new HashSet<GameObjectProperty>();
     readonly ContactFilter2D filter = new ContactFilter2D { useTriggers = true };
     WhaleFallVisual visual;
-    SpellWarningRing routeWarning, tailWarning;
     EngineerController caster;
     SpellDefinition definition;
     Camera battleCamera;
@@ -103,7 +102,6 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
         AimAt(point);
         phase = Phase.Locked;
         visual.Hide();
-        ShowRouteWarning();
         return true;
     }
 
@@ -112,7 +110,6 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
         if (!IsCasterReady(engineer)) return false;
         Begin(engineer, spell, point, Phase.Locked, origin);
         visual.Hide();
-        ShowRouteWarning();
         return true;
     }
 
@@ -130,8 +127,6 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
         elapsed = 0f;
         sweptTo = origin;
         visual.Breach();
-        ShowRouteWarning();
-        if (!tailWarning) tailWarning = SpellWarningRing.CreateGround(transform);
         RenderAttack();
     }
 
@@ -176,12 +171,10 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
                 ApplyHits(true);
                 sweptTo = next;
             }
-            if (elapsed - frame < RiseTime && elapsed >= RiseTime) routeWarning.Hide();
             if (elapsed >= TailImpact)
             {
                 elapsed = TailImpact;
                 slammed = true;
-                if (tailWarning) tailWarning.Hide();
                 impactHold = .034f;
                 hit.Clear();
                 Physics2D.OverlapBox(landing, new Vector2(TailWidth, tailRadius * 1.35f), 0f, filter, contacts);
@@ -195,17 +188,8 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
 
     float TailWidth => Mathf.Max(tailRadius * 2.4f, viewWidth * .62f);
 
-    void ShowRouteWarning()
-    {
-        if (!routeWarning) routeWarning = SpellWarningRing.CreateGround(transform);
-        Vector3 reach = (Vector3)axis * BreachReach;
-        routeWarning.Draw(SpellRangeGeometry.Lane(origin - reach, landing + reach, BreachWidth), 0f);
-    }
-
     void RenderAttack()
     {
-        if (!slammed)
-            tailWarning.Draw(landing, WarningRadii, Mathf.InverseLerp(0f, TailImpact, elapsed));
         visual.Attack(origin, landing, axis, elapsed, TailWidth, viewWidth, viewHeight, viewTop);
     }
 
@@ -246,9 +230,7 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
                 if ((unit.objectType & GameObjectType.Character) != 0 &&
                     (unit.objectType & GameObjectType.Building) == 0 && unit.TryGetComponent<CharacterHealth>(out _))
                 {
-                    if (!unit.TryGetComponent<SquashedVisualState>(out var squash))
-                        squash = unit.gameObject.AddComponent<SquashedVisualState>();
-                    squash.AddLayer(TailSquashDuration, TailSquashScaleY);
+                    SquashedVisualState.Apply(unit, TailSquashDuration, TailSquashScaleY);
                 }
                 continue;
             }
@@ -275,8 +257,14 @@ public sealed class WhaleFallSpell : HeldEngineerSpell, ISpellWarningArea, ISpel
         definition = null;
         contacts.Clear();
         hit.Clear();
-        if (routeWarning) routeWarning.Hide();
-        if (tailWarning) tailWarning.Hide();
         if (visual) visual.Hide();
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.origin = sweptTo;
+        f.area.center = landing;
+        f.progress = elapsed / TailImpact;
+        return phase == Phase.Breach && !slammed;
     }
 }

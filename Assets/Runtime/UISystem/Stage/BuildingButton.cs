@@ -85,6 +85,24 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
     }
 
     #region 建造花费角标
+    internal Vector2Int Footprint
+    {
+        get
+        {
+            var prefab = ResolvePrefab(false);
+            return prefab && prefab.TryGetComponent(out GameObjectProperty prop) ? prop.occupySpace : Vector2Int.zero;
+        }
+    }
+
+    internal int CurrentConstructionCost
+    {
+        get
+        {
+            var prefab = ResolvePrefab(warnIfMissing: false);
+            return prefab ? BuildingPlace.GetBuildCost(prefab) : -1;
+        }
+    }
+
     /// <summary>角标刷新兜底节流时间点；种族建筑预载晚于 Start 完成时由周期刷新自动纠正角标。</summary>
     private float _nextBadgeRefreshAt;
 
@@ -122,11 +140,7 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
         if (costText == null || prefab == null)
             return;
 
-        BuildUP buildUp = prefab.GetComponent<BuildUP>();
-        int cost = buildUp != null && buildUp.levels != null && buildUp.levels.Length > 0
-            ? Mathf.Max(0, buildUp.levels[0].cost)
-            : 0;
-        costText.text = cost.ToString();
+        costText.text = BuildingPlace.GetBuildCost(prefab).ToString();
     }
     #endregion
 
@@ -137,7 +151,7 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
     /// <param name="eventData">包含按下位置、指针编号和事件摄像机的数据。</param>
     public void OnPointerDown(PointerEventData eventData)
     {
-        UIClickFeedback.Play(this, transform);              // 按下即轻回弹 + 点击音效（不依赖本次是否成功放置）。
+        UIClickFeedback.Play(this, transform, cue: ClickCue.Build); // 按下即反馈，不依赖本次是否成功放置。
 
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 transform as RectTransform, eventData.position, eventData.pressEventCamera, out _))

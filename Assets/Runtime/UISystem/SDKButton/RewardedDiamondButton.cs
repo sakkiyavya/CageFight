@@ -5,13 +5,11 @@ using UnityEngine.EventSystems;
 [DisallowMultipleComponent]
 public sealed class RewardedDiamondButton : MonoBehaviour, IPointerClickHandler
 {
-    private const int RewardAmount = 10;
-
     [SerializeField, Tooltip("抖音后台的激励视频广告位 ID")]
     private string adUnitId;
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        ShopSecondaryDialogs.ConfirmCurrencyVideo(this, adUnitId, true, RewardAmount);
+        ShopSecondaryDialogs.ConfirmCurrencyVideo(this, adUnitId, true, ShopGiftPackCatalog.VideoSupplyAmount(diamond: true));
     }
 }

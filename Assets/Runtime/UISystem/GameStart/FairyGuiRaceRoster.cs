@@ -102,7 +102,7 @@ internal sealed class FairyGuiRaceRoster
 
             var choose = card.GetChild("Choose").asTextField;
             choose.text = race.PreviewOnly ? $"{race.UnlockDiamondPrice} 钻石解锁\n（暂不能获取）"
-                : unlocked ? "选择" : $"看广告解锁 {info.RewardedVideoCompletedCount}/{UserGlobalInfo.CatRaceVideoGoal}";
+                : unlocked ? "选择" : $"累计观看广告\n{info.RewardedVideoCompletedCount}/{UserGlobalInfo.CatRaceVideoGoal} 次解锁";
             card.GetController("Equipped").selectedIndex = !race.PreviewOnly && info.SelectedRaceId == race.Id ? 1 : 0;
             if (descriptionRaceId == race.Id) description = race.Description ?? string.Empty;
         }

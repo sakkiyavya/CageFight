@@ -9,7 +9,7 @@ using UIImage = UnityEngine.UI.Image;
 /// <summary>
 /// 选关和入场引导共用的头像对白表现。
 /// 时序（每条）：导游头像弹入并换成条目头像 → 对话背景+文本弹出并播放条目音频
-/// → 文本渐上飘、淡出 → 隐藏背景 → 下一条。多句台词逐条重复；无对话的关卡不弹。
+/// → 巴巴博士逐字显示字幕 → 气泡上飘、淡出 → 下一条。无对话的关卡不弹。
 /// 订阅 StageButton.Selected（与 StageSelectSelection 共用同一事件源）；
 /// 离开关卡选择界面（FSM 状态变化）时自动停止并隐藏。
 /// </summary>
@@ -28,6 +28,8 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
     [SerializeField, Min(0f)] private float riseDistance = 60f;             // 文本上飘距离（画布单位）。
     [SerializeField, Range(0f, 1f)] private float fadeStart = 0.55f;        // 从总时长多少比例开始淡出。
     [SerializeField, Min(0f)] private float lineInterval = 0.25f;           // 两条对话之间的间隔。
+    private const float DoctorCharacterDelay = 0.055f;
+    private const float DoctorPunctuationDelay = 0.12f;
 
     private StageConfig _config;
     private Coroutine _sequence;
@@ -277,7 +279,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
 
         _battleOverlay.onClick.Add(() =>
         {
-            if (_advancePrompt.visible) _advanceRequested = true;
+            if (_fairyBubble.visible) _advanceRequested = true;
         });
         GRoot.inst.AddChild(_battleOverlay);
         LayoutBattleGuide();
@@ -368,16 +370,23 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
             if (avatarHoldDelay > 0f)
                 yield return new WaitForSecondsRealtime(avatarHoldDelay);
 
-            // 2) 对话背景 + 文本弹出（文本黑色），随后整个对话框上飘淡出。
+            // Guide 图集里巴巴博士的四个表情。其他角色和无头像的规则提示仍整句显示。
+            bool typeLine = entry.avatarSpriteKey is "Guide_8" or "Guide_9" or "Guide_18" or "Guide_19";
+            string initialText = typeLine ? string.Empty : entry.text;
             if (_fairyBubble != null && _fairyText != null)
             {
                 _fairyView.visible = true;
-                _fairyText.text = entry.text;
+                _fairyText.text = initialText;
                 _fairyText.color = Color.black;
                 _fairyBubble.alpha = 1f;
                 _fairyBubble.SetXY(_fairyBubbleBaseX, _fairyBubbleBaseY);
                 _fairyBubble.visible = true;
                 yield return PopIn(_fairyBubble, 0.22f);
+                if (typeLine)
+                {
+                    _advanceRequested = false;
+                    yield return TypeDoctorLine(entry.text);
+                }
                 if (IsBattleGuidePlaying)
                 {
                     _advanceRequested = false;
@@ -390,13 +399,16 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
             }
             else if (guideSayBackground != null && dialogueText != null)
             {
-                dialogueText.text = entry.text;
+                dialogueText.text = initialText;
+                dialogueText.maxVisibleCharacters = int.MaxValue;
                 dialogueText.color = Color.black;   // 对话文本为黑色。
                 if (_sayGroup != null)
                     _sayGroup.alpha = 1f;
                 guideSayBackground.rectTransform.anchoredPosition = _sayBasePos;
                 guideSayBackground.gameObject.SetActive(true);
                 yield return PopIn(guideSayBackground.rectTransform, _sayBaseScale, 0.22f);
+                if (typeLine)
+                    yield return TypeDoctorLine(entry.text);
 
                 // 3) 整个对话框（背景 + 文本）渐上飘、整体淡出，然后隐藏背景。
                 yield return RiseAndFade();
@@ -423,6 +435,48 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         _playing = false;
         _sequence = null;
         CloseBattleGuide();
+    }
+
+    // 先排好整句再逐字显示，换行时文字不会跳动。随对白主协程一同停止。
+    private IEnumerator TypeDoctorLine(string line)
+    {
+        TypingEffect typing = null;
+        if (_fairyText != null)
+        {
+            _fairyText.text = line;
+            typing = new TypingEffect(_fairyText);
+            typing.Start();
+        }
+        else
+        {
+            dialogueText.maxVisibleCharacters = 0;
+            dialogueText.text = line;
+        }
+
+        float remaining = 0f;
+        for (int i = 0; i < line.Length; i++)
+        {
+            if (char.IsWhiteSpace(line[i])) continue;
+            while (remaining > 0f && !(IsBattleGuidePlaying && _advanceRequested))
+            {
+                yield return null;
+                remaining -= Time.unscaledDeltaTime;
+            }
+            // 入场引导中首次点击补全本句，再次点击才切换到下一句。
+            if (IsBattleGuidePlaying && _advanceRequested) break;
+            if (typing != null)
+            {
+                if (!typing.Print()) break;
+            }
+            else
+                dialogueText.maxVisibleCharacters = i + 1;
+
+            remaining += DoctorCharacterDelay;
+            if ("，。！？；：、!?".IndexOf(line[i]) >= 0)
+                remaining += DoctorPunctuationDelay;
+        }
+        if (typing != null) typing.Cancel();
+        else dialogueText.maxVisibleCharacters = int.MaxValue;
     }
 
     /// <summary>退场动画：从基准缩放平滑缩小到 0（缩小到消失），结束后复位基准缩放。</summary>

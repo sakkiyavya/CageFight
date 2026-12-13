@@ -60,8 +60,8 @@ public class ResourceManager : MonoBehaviour
 
     [Header("局内公共资源（所有关卡自动预载）")]
     [SerializeField] private List<string> commonPrefabs = new List<string> { "Build Animation", "Cast spell", "Bullet-Arrow", "Bullet-Thunderstorm", "ConnectMasterCircle", "cheese", "UPanime", "UnitVisualFollower", "EngineerHealParticles", "LightningBeam", "attack punish", "move punish", "Bullet-Mass-produce mouse", "Bullet-BabaDoctor Believer" };
-    [SerializeField] private List<string> commonAudios = new List<string> { "Build", "UP", "UI Click", "Arrow-Shoot" };
-    [SerializeField] private List<string> persistentAudios = new List<string> { "UI Click", "Cage door", "Begin", "Huge buff", "Violent", "Zip buff", "False life", "Cold dbuff", "paralysed dbuff", "BOOM.LV.3", "BOOM.LV.1", "Mechanical reinforcement ore" };
+    [SerializeField] private List<string> commonAudios = new List<string> { "Build", "UP", "Arrow-Shoot" };
+    [SerializeField] private List<string> persistentAudios = new List<string> { "Cage door", "Begin", "Huge buff", "Violent", "Zip buff", "False life", "Cold dbuff", "paralysed dbuff", "BOOM.LV.3", "BOOM.LV.1", "Mechanical reinforcement ore" };
     [SerializeField] private List<string> commonAnimatorControllers = new List<string> { "Build Animation AC" };
     [SerializeField] private List<string> commonSprites = new List<string> { "Build Animation_6", "State1 AP_1", "State1 AP_32", "State1 AP_6", "Bullet3 AP_1", "Buff1 AP_0" };
 
@@ -183,10 +183,11 @@ public class ResourceManager : MonoBehaviour
         if (!commonPrefabs.Contains("Bullet-BabaDoctor Believer")) commonPrefabs.Add("Bullet-BabaDoctor Believer");
         if (!commonAudios.Contains("Build")) commonAudios.Add("Build");
         if (!commonAudios.Contains("UP")) commonAudios.Add("UP");
-        if (!commonAudios.Contains("UI Click")) commonAudios.Add("UI Click");
+        // 暖木点击声随包加载，旧场景仍序列化了远程 UI Click，跳过重复下载。
+        commonAudios.Remove("UI Click");
         if (!commonAudios.Contains("Arrow-Shoot")) commonAudios.Add("Arrow-Shoot");
         if (persistentAudios == null) persistentAudios = new List<string>();
-        if (!persistentAudios.Contains("UI Click")) persistentAudios.Add("UI Click");
+        persistentAudios.Remove("UI Click");
         if (!persistentAudios.Contains("Cage door")) persistentAudios.Add("Cage door");
         if (!persistentAudios.Contains("Begin")) persistentAudios.Add("Begin");
         if (!persistentAudios.Contains("Huge buff")) persistentAudios.Add("Huge buff");
@@ -653,6 +654,12 @@ public class ResourceManager : MonoBehaviour
         AddStageRequests<AnimationClip>(requests, MergeKeys(stage.animationClips, null));
         AddStageRequests<RuntimeAnimatorController>(requests, MergeKeys(stage.animatorControllers, commonAnimatorControllers));
         AddStageRequests<Sprite>(requests, MergeKeys(stage.sprites, commonSprites));
+        if (stage.stageId >= 1 && stage.stageId <= 8)
+        {
+            if (stage.stageId == 1) AddStageRequest<AudioClip>(requests, "DabaDoctor talk1");
+            AddStageRequest<Sprite>(requests, "Guide_8");
+            AddStageRequest<Sprite>(requests, "Guide_9");
+        }
         if (stage.battleGuideDialogues != null)
         {
             foreach (var line in stage.battleGuideDialogues)

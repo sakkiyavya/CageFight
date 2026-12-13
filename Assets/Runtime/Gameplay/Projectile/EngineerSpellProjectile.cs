@@ -2,7 +2,7 @@ using UnityEngine;
 
 [RequireComponent(typeof(DamageSource))]
 /// <summary>由对象池复用的工程师抛射法术实例，命中数据继承施法工程师阵营。</summary>
-public sealed class EngineerSpellProjectile : InterceptableFlight, IEngineerAimedSpellInstance, ISpellRangePreview
+public sealed class EngineerSpellProjectile : InterceptableFlight, IEngineerAimedSpellInstance, ISpellRangePreview, IActiveSpellWarning
 {
     protected override int? FlightSide => initialized && !finished ? source.damage.side : (int?)null;
 
@@ -93,8 +93,7 @@ public sealed class EngineerSpellProjectile : InterceptableFlight, IEngineerAime
 
         elapsed += Time.deltaTime;
         float t = Mathf.Clamp01(elapsed / flightTime);
-        transform.position = Vector3.Lerp(start, target, t) +
-            Vector3.up * (4f * arcHeight * t * (1f - t));
+        transform.position = EngineerSpellCaster.ArcPoint(start, target, arcHeight, t);
         transform.rotation = launchRotation * Quaternion.Euler(0f, 0f, spinSpeed * elapsed);
         if (feedbackMaterial && elapsed >= nextGlint && Time.deltaTime > 0)
         {
@@ -132,5 +131,13 @@ public sealed class EngineerSpellProjectile : InterceptableFlight, IEngineerAime
         initialized = false;
         Debug.LogError("[EngineerSpellProjectile] 必须由 GameObjectPool 生成。", this);
         gameObject.SetActive(false);
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.flight = f.progress = Mathf.Clamp01(elapsed / flightTime);
+        f.origin = start;
+        f.area.center = target;
+        return initialized && !finished;
     }
 }

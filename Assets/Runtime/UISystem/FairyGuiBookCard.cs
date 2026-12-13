@@ -6,6 +6,7 @@ using UnityEngine;
 public static class FairyGuiBookCard
 {
     static readonly string[] Fields={"Text__TMP_22","Text__TMP_8","Text__TMP_10","Text__TMP_12","Text__TMP_14","Text__TMP_16","Text__TMP_18","Text__TMP_6"};
+    static readonly string[] AttributeIcons = { "Repel7", "Quiantity9", "Scope11", "time13", "weight15", "coin17" };
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<NTexture, NTexture> chickenSeals = new();
     public static void Bind(GComponent card,BookEntry entry,FairyGuiMenuData data,Func<Sprite,NTexture> texture,Sprite role)
         => BindRuntime(card, entry, data, texture, role, null);
@@ -13,6 +14,13 @@ public static class FairyGuiBookCard
     internal static void BindRuntime(GComponent card, BookEntry entry, FairyGuiMenuData data,
         Func<Sprite, NTexture> texture, Sprite role, Func<string, Sprite, Sprite> resolve)
     {
+        // 名牌只有一行，长首领名缩放到可用宽度，避免后半截换行被裁掉。
+        if (card.GetChild(Fields[0]) is GTextField title)
+        {
+            title.singleLine = true;
+            title.autoSize = AutoSizeType.Shrink;
+        }
+        AlignAttributes(card);
         string[] values={entry.displayName,entry.repelText,entry.quantityText,entry.scopeText,entry.timeText,entry.weightText,entry.coinText,entry.UnitDescription};
         for(int i=0;i<Fields.Length;i++)if(card.GetChild(Fields[i]) is GTextField text)text.text=values[i]??"";
         card.GetChild("LiveRole").asLoader.texture = texture(role);
@@ -32,6 +40,27 @@ public static class FairyGuiBookCard
             raceIcon = chickenSeals.GetValue(raceIcon, source =>
                 new NTexture(source, new Rect(0, 0, source.width, Mathf.Floor(source.height * .845f)), false));
         card.GetChild("LiveRace").asLoader.texture = raceIcon;
+    }
+
+    // Keep older MenuPanels packages on the same two-column grid as DetailCard0.xml.
+    static void AlignAttributes(GComponent card)
+    {
+        for (int i = 0; i < AttributeIcons.Length; i++)
+        {
+            float column = (i % 2) * 78;
+            float centerY = 79 + (i / 2) * 34;
+            var icon = card.GetChild(AttributeIcons[i]);
+            if (icon != null)
+                icon.SetXY(269 + column - icon.width * .5f, centerY - icon.height * .5f);
+
+            if (card.GetChild(Fields[i + 1]) is not GTextField value) continue;
+            value.singleLine = true;
+            value.autoSize = AutoSizeType.Shrink;
+            value.align = AlignType.Center;
+            value.verticalAlign = VertAlignType.Middle;
+            value.SetSize(41, 30);
+            value.SetXY(287 + column, centerY - 15);
+        }
     }
 
     static Sprite ResolveRaceIcon(string key, Func<string, Sprite, Sprite> resolve)

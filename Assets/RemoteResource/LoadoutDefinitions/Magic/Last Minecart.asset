@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 失控的末班矿车
   iconKey: Last Minecart Icon
   cooldown: 13
-  description: 矿车沿铺好的轨道冲向落点，撞伤沿途敌人并铲起最多四名轻型敌人。急停后抛出紫水晶和乘员，对前方扇形区域造成魔法伤害。
+  description: "矿车撞伤沿途敌人，铲起轻型敌兵向前抛。"
   goldCost: 100
   castPrefabKey: Last Minecart Spell
   deliveryType: 0

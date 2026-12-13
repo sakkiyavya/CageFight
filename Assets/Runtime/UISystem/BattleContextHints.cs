@@ -2,265 +2,337 @@ using System;
 using FairyGUI;
 using UnityEngine;
 
-/// <summary>Read-only match guidance. Never changes time, input, buildings, or battle rules.</summary>
+// Persisted independently of lesson completion. Never reuse a bit for another suggestion.
+[Flags]
+internal enum BattleHint
+{
+    IdleCamp = 1 << 0, Repair = 1 << 1, Upkeep = 1 << 2, InvalidDrop = 1 << 3,
+    DarkLocked = 1 << 4, SpellReady = 1 << 5, EnemyBase = 1 << 6,
+    UpgradeCamp = 1 << 7, CampCoin = 1 << 8, UpgradeBase = 1 << 9, BaseCoin = 1 << 10,
+    UpgradeDark = 1 << 11, DarkCoin = 1 << 12, ExitUpgrade = 1 << 13,
+    OpenCamp = 1 << 14, TrainCamp = 1 << 15, OpenDark = 1 << 16, TrainDark = 1 << 17,
+    OpenDarkTwo = 1 << 18, TrainDarkTwo = 1 << 19, OpenDarkThree = 1 << 20, TrainDarkThree = 1 << 21,
+    OpenSwap = 1 << 22, Swap = 1 << 23, DarkUnlocked = 1 << 24, DragDark = 1 << 25,
+    Income = 1 << 26, Guard = 1 << 27, Graduation = 1 << 28
+}
+
+/// <summary>First battle is action-driven. Later tips never pause or change the match.</summary>
 internal sealed class BattleContextHints : IDisposable
 {
-    readonly GComponent host, banner;
-    readonly GGraph plate, focus;
-    readonly GTextField label;
-    int seen;
-    float started, nextCheck, tutorialUntil, heroUntil;
-    Vector2 engineerStart;
-    bool haveEngineerStart, moved;
-    string tutorial, hero, anchor, rendered;
-    bool renderedDanger;
-    Vector2 renderedSize, focusSize;
+    readonly FairyGuiBattleHudLayout hud;
+    readonly DoctorCue cue;
+    readonly FirstBattleLesson first;
+    readonly float started = Time.time;
+    float nextCheck, until, heroUntil, retryUntil, hurtAt;
+    int invalid, darkDrops;
+    string hero, text;
+    GObject anchor;
+    Component world;
+    TroopTrainingSlot slot;
+    BuildingHealth hurt;
+    bool repairShown, contextual;
+    BattleHint activeHint;
+    (int home, int normal, int dark, bool upgrading, bool fan, BuildingTraining panel, TroopDefinition troop) context;
 
-    internal BattleContextHints(GComponent host)
+    internal BattleContextHints(FairyGuiBattleHudLayout hud)
     {
-        this.host = host;
-        focus = new GGraph { name = "ContextHintFocus", touchable = false, visible = false };
-        banner = new GComponent { name = "BattleContextHint", touchable = false, visible = false };
-        plate = new GGraph { touchable = false };
-        label = new GTextField
-        {
-            touchable = false, singleLine = false, autoSize = AutoSizeType.Shrink,
-            verticalAlign = VertAlignType.Middle,
-            textFormat = new TextFormat { font = "Noto Sans SC Medium", align = AlignType.Center,
-                outline = .07f, outlineColor = Color.black }
-        };
-        banner.AddChild(plate);
-        banner.AddChild(label);
-        host.AddChild(focus);
-        host.AddChild(banner);
-        started = Time.time;
+        this.hud = hud;
+        cue = new DoctorCue(Skip);
+        first = new FirstBattleLesson(hud,cue);
+        EngineerController.PlayerRepaired += Repaired;
+    }
+
+    internal bool BlocksWorld(Vector2 point) => first.BlocksWorld(point);
+    internal float FirstInterval(BuildingTraining source,float seconds) => first.FirstInterval(source,seconds);
+    internal bool AllowsBuilding(int index) => first.AllowsBuilding(index);
+    internal bool AllowsSlot(TroopTrainingSlot target) => first.AllowsSlot(target);
+
+    void Skip()
+    {
+        Suspend();
+        UserGlobalInfo.Instance?.Learn(Lesson.Skip);
+    }
+
+    internal void Suspend()
+    {
+        first.Release();
+        until = 0;
+        retryUntil = 0;
+        cue.Hide();
     }
 
     internal void AnnounceEnemyHero(string name)
     {
-        hero = $"敌方英雄登场：{name}";
+        until = 0;
+        hero = $"敌方英雄登场！  {name}";
         heroUntil = Time.unscaledTime + 5.3f;
     }
 
     internal bool ShowSpell(SpellDefinition spell)
     {
-        int cost = EngineerWeaponEquipment.PlayerSpellCost(spell.GoldCost);
-        string money = cost > 0 ? $"消耗 {cost} 局内金币" : "不消耗金币";
-        return Show(1 << 12, $"「{spell.DisplayName}」{money}，用完要等冷却。");
-    }
-
-    bool Show(int flag, string text, string focusName = null)
-    {
-        if ((seen & flag) != 0 || Time.unscaledTime < heroUntil) return false;
-        seen |= flag;
-        tutorial = text;
-        tutorialUntil = Time.unscaledTime + 5.5f;
-        anchor = focusName;
+        if (Time.unscaledTime < heroUntil || first.Paused) return false;
+        int cost = GlobalRuleManager.BattleSpellCost(spell);
+        string aim = spell.DragAim ? "拖到目标处松手" : "点击释放";
+        Tell($"「{spell.DisplayName}」{aim}。\n{(cost > 0 ? $"消耗 {cost} 金币" : "免金币")}，用完要等冷却。");
         return true;
     }
 
-    bool Unseen(int flag) => (seen & flag) == 0;
+    void Tell(string line, GObject node = null, Component building = null, TroopTrainingSlot target = null)
+    {
+        activeHint = 0;
+        contextual = false;
+        text = line;
+        anchor = node;
+        world = building;
+        slot = target;
+        until = Time.unscaledTime + 5.5f;
+    }
 
-    internal void Tick(StageConfig stage, bool blocked, bool fanExpanded)
+    void Once(BattleHint hint, string line, GObject node = null, Component building = null,
+        TroopTrainingSlot target = null, bool dismissOnAction = true)
+    {
+        if (UserGlobalInfo.Instance.HasSeenHint(hint)) return;
+        Tell(line,node,building,target);
+        activeHint = hint;
+        contextual = dismissOnAction;
+    }
+
+    internal void Tick(StageConfig stage, bool blocked)
     {
         float now = Time.unscaledTime;
-        bool danger = now < heroUntil;
         var user = UserGlobalInfo.Instance;
-        if (!danger && !blocked && Time.timeScale > 0f && now >= nextCheck)
+        if (blocked || (!first.Paused && Time.timeScale <= 0))
         {
-            nextCheck = now + .35f;
-            if (stage && stage.stageId >= 1 && stage.stageId <= 7 &&
-                !GlobalRuleManager.IsMasterMode && user && !user.IsStageCleared(stage.stageId, false))
-                Guide(stage.stageId, fanExpanded);
+            Suspend();
+            return;
         }
-        Render(danger ? hero : (!blocked && now < tutorialUntil ? tutorial : null), danger);
+        if (now < heroUntil)
+        {
+            first.Release();
+            cue.Show(hero, skippable:false, urgent:true);
+            return;
+        }
+        if (!stage || !user || stage.stageId < 1 || stage.stageId > 8 || GlobalRuleManager.IsMasterMode ||
+            user.Learned(Lesson.Skip) || user.IsStageCleared(stage.stageId,false))
+        {
+            Suspend();
+            return;
+        }
+        var place = BuildingPlace.Instance;
+        bool dragging = place && place.IsPlacing;
+        if (dragging && user.HasSeenHint(BattleHint.InvalidDrop)) retryUntil = 0;
+        if (place && place.InvalidDrops >= invalid + 2)
+        {
+            if (!user.HasSeenHint(BattleHint.InvalidDrop)) retryUntil = now+6;
+            invalid = place.InvalidDrops;
+        }
+        if (stage.stageId == 1 && user.UnlockedStage <= 1 && (!user.Learned(Lesson.FirstSquad) || first.Celebrating))
+        {
+            BuildingTraining camp = null;
+            bool constructing = false;
+            foreach (var up in BuildingUpgradeButton.RegisteredBuildingsForHints)
+            {
+                if (!PlayerBuilding(up,out var built) || !up.TryGetComponent(out BuildingTraining train)) continue;
+                if (!built.IsCompleted) constructing = true;
+                else if (!camp || train.IsTraining || train == TroopTrainingPanel.ActiveBuilding) camp = train;
+            }
+            if (first.Tick(stage,Time.time-started,user,camp,constructing,dragging,now < retryUntil))
+            {
+                nextCheck = now + .25f;
+                return;
+            }
+        }
+        first.Release();
+        if (dragging) { until = 0; cue.Hide(); return; }
+        if (now >= nextCheck)
+        {
+            nextCheck = now + .22f;
+            if (place && darkDrops < place.LockedDarkDrops)
+            {
+                darkDrops = place.LockedDarkDrops;
+                Once(BattleHint.DarkLocked,"黑暗兵营还没解锁。先把大本营升到二级！",Button("BuildUpgrade_10"));
+            }
+            else if (now < retryUntil)
+            {
+                retryUntil = 0;
+                Once(BattleHint.InvalidDrop,"红色的地方盖不了。换块己方空地再松手！",dismissOnAction:false);
+            }
+            else if (hud.OpeningComplete)
+                Guide(stage.stageId,user,now);
+        }
+        if (now >= until) { cue.Hide(); return; }
+        Rect r = slot && slot.isActiveAndEnabled ? DoctorCue.Slot(slot) :
+            world is SpriteRenderer mark && mark ? DoctorCue.World(mark.bounds) :
+            world ? FirstBattleLesson.Building(world) : DoctorCue.Bounds(anchor);
+        cue.Show(text,r);
+        if (activeHint != 0) user.MarkHintSeen(activeHint);
     }
 
-    void Guide(int stage, bool fanExpanded)
+    GObject Button(string key) => hud.HintRoot.GetChild(key);
+
+    static bool PlayerBuilding(BuildUP up, out BuildingBase building)
+    {
+        building = null;
+        return up && up.IsPlayerTeam && up.TryGetComponent(out building) && !building.IsPlacementPreview;
+    }
+
+    void Repaired(BuildingHealth target)
+    {
+        if (!repairShown || target != hurt || !UserGlobalInfo.Instance || UserGlobalInfo.Instance.Learned(Lesson.Skip)) return;
+        UserGlobalInfo.Instance.Learn(Lesson.Repair);
+        repairShown = false;
+        Tell("血量涨回来了！\n这才是工程师的本职工作。",building:target);
+    }
+
+    void Guide(int stage, UserGlobalInfo user, float now)
     {
         var current = TroopTrainingPanel.ActiveBuilding;
-        if (stage == 6)
+        BuildingTraining normal = null, dark = null, idle = null;
+        BuildingHealth damaged = null;
+        bool checkDamage = !user.Learned(Lesson.Repair) && (!user.HasSeenHint(BattleHint.Repair) || repairShown);
+        foreach (var up in BuildingUpgradeButton.RegisteredBuildingsForHints)
         {
-            if (!Unseen(1) || !current || !current.TroopUpkeepBlocksAvailableUnit()) return;
-            Show(1, "维护费不够，暂时练不了这个兵。停一处训练，或换个维护费更低的。");
-            return;
-        }
-
-        if (stage == 7)
-        {
-            var b = StageGoalTracker.LastEnemyMainBase;
-            if (b && b.TryGetComponent(out BuildingBase enemyBase) && enemyBase.Level == 2 && Unseen(2))
-                Show(2, "对面大本营已到二级。再升一级，晶化巨兽就可能登场。");
-            else if (Time.time - started >= 5f && Unseen(3))
-                Show(1, "两座哨塔已就位。让兵营先开工，兵线吃紧就往塔下守。");
-            return;
-        }
-
-        if (stage == 1 && !moved)
-        {
-            var engineer = EngineerController.Active;
-            if (engineer && !haveEngineerStart)
-            {
-                engineerStart = engineer.SpawnPoint;
-                haveEngineerStart = true;
-            }
-            if (engineer && haveEngineerStart && ((Vector2)engineer.transform.position - engineerStart).sqrMagnitude >= .30f)
-                moved = true;
-        }
-        if (Time.time - started < 3.6f) return;
-
-        var coins = Coins.Instance;
-        var buildings = BuildingUpgradeButton.RegisteredBuildingsForHints;
-        BuildingTraining standard = null, dark = null;
-        BuildUP standardUpgrade = null, darkUpgrade = null;
-        bool training = false, anyBarracks = false, anyDark = false;
-        for (int i = 0; i < buildings.Count; i++)
-        {
-            var upgrade = buildings[i];
-            if (!upgrade || !upgrade.IsPlayerTeam || !upgrade.TryGetComponent(out BuildingTraining train) ||
-                !train.TryGetComponent(out BuildingBase built) || built.IsPlacementPreview) continue;
-            anyBarracks = true;
-            if (train.IsDarkBarracks) anyDark = true;
-            if (!built.IsCompleted) continue;
-            training |= train.IsTraining;
+            if (!PlayerBuilding(up,out var built) || !built.IsCompleted) continue;
+            if (checkDamage && up.TryGetComponent(out BuildingHealth hp) && hp.HP > 0 &&
+                up.TryGetComponent(out GameObjectProperty prop) && hp.HP < prop.maxHp && (!damaged || hp == hurt))
+                damaged = hp;
+            if (!up.TryGetComponent(out BuildingTraining train)) continue;
+            if (!train.IsTraining) idle = train;
             if (train.IsDarkBarracks)
             {
-                if (!dark || train.Level > dark.Level) { dark = train; darkUpgrade = upgrade; }
+                if (!dark || train.Level > dark.Level) dark = train;
             }
-            else if (!standard || train.Level > standard.Level) { standard = train; standardUpgrade = upgrade; }
+            else if (!normal || train.Level > normal.Level) normal = train;
         }
-
-        bool IsAffordable(BuildUP upgrade) => upgrade && upgrade.CanUpgrade && coins && coins.CurrentCoins >= upgrade.Cost;
-
-        switch (stage)
+        // Cancel a stale instruction as soon as the player acts. Preserve spell and repair feedback.
+        var home = StageObjectInstantiator.LastFriendlyMainBase;
+        var main = home ? home.GetComponent<BuildingBase>() : null;
+        var state = (main ? main.Level : 0, normal ? normal.Level : 0, dark ? dark.Level : 0,
+            BuildingUpgradeButton.Active,hud.Expanded,current,current ? current.CurrentTroop : null);
+        if (contextual && !context.Equals(state) && stage <= 5) until = 0;
+        if (activeHint == BattleHint.IdleCamp && (!(world is BuildingTraining camp) || !camp ||
+            camp.IsTraining || current || BuildingUpgradeButton.Active)) until = 0;
+        context = state;
+        if (damaged && !current && !user.HasSeenHint(BattleHint.Repair))
         {
-            case 1:
-                if (training) { seen |= 7; break; }
-                if (standard || dark)
-                {
-                    seen |= 3;
-                    Show(4, "兵营建好了，点它选你的炮灰！维护费由军需费负责。");
-                }
-                else if (!anyBarracks && moved)
-                {
-                    seen |= 1;
-                    Show(2, fanExpanded ? "从「建造」拖一个兵营到能放的位置。" : "点右下角「建造」，先造一座兵营。",
-                        fanExpanded ? "CampButton_4" : "BuildMain");
-                }
-                else if (!anyBarracks && !moved) Show(1, "用左下角摇杆，先让工程师动起来。");
+            hurt = damaged;
+            hurtAt = now;
+            repairShown = true;
+            Once(BattleHint.Repair,"建筑受伤了！拖动左下摇杆，\n让工程师靠近它就能自动维修。",building:damaged,dismissOnAction:false);
+            return;
+        }
+        if (repairShown && !hurt) repairShown = false;
+        if (activeHint == BattleHint.Repair && repairShown && damaged == hurt && now-hurtAt < 2.3f)
+        {
+            world = null;
+            anchor = hud.Stick;
+            return;
+        }
+        if (activeHint == BattleHint.Repair && repairShown && damaged == hurt && now-hurtAt < 5.5f) world = hurt;
+        if (stage == 7 && StageGoalTracker.LastEnemyMainBase is GameObject enemy && enemy &&
+            enemy.TryGetComponent(out BuildingBase b) && b.Level == 2 && !user.HasSeenHint(BattleHint.EnemyBase))
+        {
+            Once(BattleHint.EnemyBase,"敌营二级了！再升一级，晶化巨兽就可能登场。");
+            return;
+        }
+        if (current && !user.HasSeenHint(BattleHint.Upkeep) && current.TroopUpkeepBlocksAvailableUnit())
+        {
+            Once(BattleHint.Upkeep,"维护费占用每秒收入。\n停一处训练，或换个维护费更低的兵。",Button("CoinPerSecond_27"));
+            return;
+        }
+        if (now < until) return;
+        switch(stage)
+        {
+            case 2 when normal:
+                TeachUpgrade(normal,2);
                 break;
-
-            case 2:
-                if (!standard) break;
-                if (standard.Level >= 2)
-                {
-                    seen |= 1;
-                    var troop = standard.GetOwnedTroop(2, 0);
-                    if (standard.Level == 2 && troop && standard.CurrentTroop != troop)
-                        Show(2, $"二级兵营可以训练「{troop.DisplayName}」。点兵营，在训练面板里选它。");
-                }
-                else if (IsAffordable(standardUpgrade))
-                    Show(1, BuildingUpgradeButton.Active ? "点普通兵营上方的金币，升到二级。" :
-                        "钱够了。点「升级」，再点普通兵营上方的金币。", "BuildUpgrade_10");
+            case 3 when current && current.IsTraining:
+                var other = TroopTrainingPanel.Instance?.FirstAvailable();
+                if (other) Once(BattleHint.Swap,"不用重盖！点另一个头像就能换兵。",target:other);
                 break;
-
-            case 3:
-                if (current && current.IsTraining)
-                    Show(1, "兵营不用重盖。想换兵，直接在同一座兵营里选另一个。");
+            case 3 when normal && normal.IsTraining:
+                Once(BattleHint.OpenSwap,"想换阵容？再点一下正在出兵的兵营。",building:normal);
                 break;
-
+            case 4 when dark:
+                Recommend(dark,1);
+                break;
             case 4:
-                if (dark)
-                {
-                    seen |= 3;
-                    var troop = dark.GetOwnedTroop(1, 0);
-                    if (troop && !dark.IsTraining)
-                        Show(4, $"黑暗兵营建好了。点它就能试训「{troop.DisplayName}」。");
-                }
-                else if (!anyDark)
-                {
-                    var home = StageObjectInstantiator.LastFriendlyMainBase;
-                    if (home && home.TryGetComponent(out BuildingBase baseBuilding))
-                    {
-                        if (baseBuilding.Level >= 2)
-                        {
-                            seen |= 1;
-                            Show(2, "二级大本营已解锁黑暗兵营，在「建造」里就能选。",
-                                fanExpanded ? "DarkCampButton_1" : "BuildMain");
-                        }
-                        else if (home.TryGetComponent(out BuildUP baseUpgrade) && IsAffordable(baseUpgrade))
-                            Show(1, BuildingUpgradeButton.Active ? "点大本营上方的金币，升到二级。" :
-                                "钱够了。点「升级」，把大本营升到二级，就能造黑暗兵营。", "BuildUpgrade_10");
-                    }
-                }
+                if (!main) break;
+                if (main.Level >= 2)
+                    Once(hud.Expanded ? BattleHint.DragDark : BattleHint.DarkUnlocked,hud.Expanded ? "拖出黑暗兵营，试试新兵种！" : "二级大本营解锁了黑暗兵营。点开「建造」。",
+                        Button(hud.Expanded ? "DarkCampButton_1" : "BuildMain"));
+                else if (Affordable(main)) UpgradeHint(main,"大本营",BattleHint.UpgradeBase,BattleHint.BaseCoin);
                 break;
-
-            case 5:
-                if (!dark) break;
-                var second = dark.GetOwnedTroop(2, 0);
-                var third = dark.GetOwnedTroop(3, 0);
-                if (dark.Level >= 3)
+            case 5 when dark:
+                if (dark.Level >= 2) Recommend(dark,dark.Level);
+                if (dark.Level < 3 && now >= until) TeachUpgrade(dark,dark.Level+1);
+                break;
+            case 7:
+                Once(BattleHint.Guard,"两座哨塔已经就位。先出兵，吃紧就往塔下守！");
+                break;
+            case 8 when !user.Learned(Lesson.Graduate):
+                if (!user.HasSeenHint(BattleHint.Graduation)) Once(BattleHint.Graduation,"恭喜毕业，指挥官！\n你已经能守住这堆破烂了。");
+                else
                 {
-                    seen |= 3;
-                    if (third && dark.CurrentTroop != third)
-                        Show(4, $"「{third.DisplayName}」现在可以在黑暗兵营试训。维护费照常。");
+                    Tell("现在，去把别人的拆了！\n倒计时结束前，攻破敌方大本营。",Button("BattleTimer"));
+                    user.Learn(Lesson.Graduate);
                 }
-                else if (dark.Level == 2)
-                {
-                    seen |= 1;
-                    if (second && dark.CurrentTroop != second)
-                        Show(2, $"现在可试训「{second.DisplayName}」。" +
-                            (third ? $"三级还能试训「{third.DisplayName}」。" : ""));
-                }
-                else if (IsAffordable(darkUpgrade) && second)
-                    Show(1, $"黑暗兵营升二级能试训「{second.DisplayName}」。" +
-                        (third ? $"三级能试训「{third.DisplayName}」。" : ""), "BuildUpgrade_10");
                 break;
         }
+        if (now < until) return;
+        if (!user.FirstSpellGuideSeen && !user.HasSeenHint(BattleHint.SpellReady) && hud.FirstSpell() is GObject spell)
+            Once(BattleHint.SpellReady,"法术准备好了！按下图标，看看怎么用。",spell);
+        else if (stage <= 6 && idle && !current && !BuildingUpgradeButton.Active)
+            Once(BattleHint.IdleCamp,"兵营盖得挺快，兵呢？点它选个兵种！",building:idle);
     }
 
-    void Render(string text, bool danger)
+    static bool Affordable(Component building) => building.TryGetComponent(out BuildUP up) &&
+        up.CanUpgrade && Coins.Instance && Coins.Instance.CurrentCoins >= up.Cost;
+
+    void UpgradeHint(Component building, string name, BattleHint entry, BattleHint confirm)
     {
-        banner.visible = !string.IsNullOrEmpty(text);
-        focus.visible = false;
-        if (!banner.visible) return;
-        var safe = FairyGuiViewport.RootSafe;
-        float scale = Mathf.Clamp(Mathf.Min(safe.width / 1100f, safe.height / 700f), .45f, 1.35f);
-        float width = Mathf.Min(safe.width * .84f, 805f * scale), height = 64f * scale;
-        var size = new Vector2(width, height);
-        banner.SetXY(safe.center.x - width * .5f, safe.yMin + 115f * scale);
-        if (rendered != text || renderedDanger != danger || renderedSize != size)
+        if (BuildingUpgradeButton.Active)
         {
-            rendered = text;
-            renderedDanger = danger;
-            renderedSize = size;
-            banner.SetSize(width, height);
-            Color stroke = danger ? new Color(.95f, .37f, .28f, .96f) : new Color(.88f, .68f, .39f, .91f);
-            Color fill = danger ? new Color(.22f, .056f, .048f, .96f) : new Color(.16f, .106f, .070f, .94f);
-            plate.DrawRect(width, height, 2, stroke, fill);
-            label.SetXY(12f * scale, 0);
-            label.SetSize(width - 24f * scale, height);
-            var style = label.textFormat;
-            style.size = Mathf.RoundToInt((danger ? 30 : 24) * scale);
-            style.color = danger ? new Color(1f, .84f, .73f) : new Color(1f, .91f, .73f);
-            label.textFormat = style;
-            label.text = text;
+            var coin = building.GetComponent<BuildUP>()?.coinIcon;
+            Once(confirm,$"点{name}上方的金币，完成升级。",building:coin && coin.isVisible ? coin : building);
         }
-        if (!danger && !string.IsNullOrEmpty(anchor))
+        else Once(entry,$"钱够了！点「升级」，\n再点{name}上方的金币。",Button("BuildUpgrade_10"));
+    }
+
+    void TeachUpgrade(BuildingTraining camp, int row)
+    {
+        if (camp.Level >= row) Recommend(camp,row);
+        else if (camp.GetOwnedTroop(row,0) && Affordable(camp))
         {
-            var node = host.GetChild(anchor);
-            if (node == null || !node.visible || node.displayObject?.parent == null) return;
-            float padding = 3f * scale;
-            focus.SetXY(node.x - padding, node.y - padding);
-            var outlineSize = new Vector2(node.width + 2f * padding, node.height + 2f * padding);
-            if (focusSize != outlineSize)
-            {
-                focusSize = outlineSize;
-                focus.DrawRect(outlineSize.x, outlineSize.y, 2, new Color(1f, .77f, .39f, .84f), Color.clear);
-            }
-            focus.visible = true;
+            if (camp.IsDarkBarracks) UpgradeHint(camp,"黑暗兵营",BattleHint.UpgradeDark,BattleHint.DarkCoin);
+            else UpgradeHint(camp,"普通兵营",BattleHint.UpgradeCamp,BattleHint.CampCoin);
         }
     }
 
-    public void Dispose() { focus.Dispose(); banner.Dispose(); }
+    void Recommend(BuildingTraining camp, int row)
+    {
+        var troop = camp.GetOwnedTroop(row,0);
+        if (!troop || camp.CurrentTroop == troop || !camp.CanTrain(troop)) return;
+        var (open,select) = !camp.IsDarkBarracks ? (BattleHint.OpenCamp, BattleHint.TrainCamp) :
+            row == 1 ? (BattleHint.OpenDark, BattleHint.TrainDark) :
+            row == 2 ? (BattleHint.OpenDarkTwo, BattleHint.TrainDarkTwo) :
+            (BattleHint.OpenDarkThree, BattleHint.TrainDarkThree);
+        if (BuildingUpgradeButton.Active)
+            Once(BattleHint.ExitUpgrade,"升好了！再点「升级」退出升级模式。",Button("BuildUpgrade_10"));
+        else if (TroopTrainingPanel.ActiveBuilding == camp)
+        {
+            var target = TroopTrainingPanel.Instance.FirstAvailable(row);
+            if (target && !UserGlobalInfo.Instance.HasSeenHint(select))
+                Once(select,$"点头像，试试「{DoctorCue.TroopName(target.Troop)}」！",target:target);
+        }
+        else if (!UserGlobalInfo.Instance.HasSeenHint(open))
+            Once(open,$"点这座兵营，试试「{DoctorCue.TroopName(troop)}」！",building:camp);
+    }
+
+    public void Dispose()
+    {
+        EngineerController.PlayerRepaired -= Repaired;
+        first.Release();
+        cue.Dispose();
+    }
 }

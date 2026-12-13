@@ -54,6 +54,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
     public int DiamondCount => Data.diamondCount;
     public int BrassKeyCount => Data.brassKeyCount;
     public int CrystalKeyCount => Data.crystalKeyCount;
+    /// <summary>当前存档中所有入口完整观看激励广告的累计次数。猫族和礼包共用，解锁时不扣减。</summary>
     public int RewardedVideoCompletedCount => Data.rewardedVideoCompletedCount;
     public const int CatRaceVideoGoal = 10;
     internal IReadOnlyList<string> CatStarterTroopIds => Data.catStarterTroopIds;
@@ -152,6 +153,36 @@ public sealed class UserGlobalInfo : MonoBehaviour
     internal const string FirstClearSupportSpellId = "healing_circle";
     internal static bool IsFirstClearSpell(string id) =>
         id == FirstClearAttackSpellId || id == FirstClearSupportSpellId;
+    internal ShopProductDefinition TutorialTroop =>
+        !Learned(Lesson.Recruit) && !string.IsNullOrEmpty(Data.tutorialTroopId) &&
+        IsTroopOwned(Data.tutorialTroopId) && ShopProductCatalog.TryGetProduct("troop/" + Data.tutorialTroopId,out var product)
+            ? product : null;
+
+    void RememberRecruit(ShopProductKind kind, string id)
+    {
+        if (kind == ShopProductKind.Troop && !Learned(Lesson.Recruit | Lesson.Skip) && IsStageCleared(1,false))
+            Data.tutorialTroopId = id;
+    }
+
+    internal bool Learned(Lesson lesson) => (Data.tutorialFlags & (int)lesson) != 0;
+
+    internal bool HasSeenHint(BattleHint hint) => (Data.battleHintFlags & (int)hint) != 0;
+
+    internal void MarkHintSeen(BattleHint hint)
+    {
+        if (HasSeenHint(hint)) return;
+        Data.battleHintFlags |= (int)hint;
+        GetComponent<UserGlobalInfoPersistence>()?.SaveNow();
+    }
+
+    internal void Learn(Lesson lesson)
+    {
+        int flags = Data.tutorialFlags | (int)lesson;
+        if (Data.tutorialFlags == flags) return;
+        Data.tutorialFlags = flags;
+        GetComponent<UserGlobalInfoPersistence>()?.SaveNow();
+    }
+
     internal bool FirstSpellGuideSeen => Data.firstSpellGuideSeen;
 
     internal void MarkFirstSpellGuideSeen()
@@ -425,6 +456,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
             return false;
         Data.diamondCount -= product.recruitDiamondPrice;
         EnsureOwnedIds(ShopProductKind.Troop).Add(product.contentId);
+        RememberRecruit(product.kind,product.contentId);
         SaveRecruitment();
         return true;
     }
@@ -484,32 +516,11 @@ public sealed class UserGlobalInfo : MonoBehaviour
         return (brassAward, crystalAward);
     }
 
-    private const int CrystalChestAdDailyLimit = 2;
-    internal int CrystalChestAdsRemaining => CrystalChestAdsRemainingOn(DailyRecruitment.Today);
-
-    internal int CrystalChestAdsRemainingOn(int day) =>
-        LocalContentPreview.Active || day <= 0 || day < Data.crystalChestAdDay ? 0 :
-        day > Data.crystalChestAdDay ? CrystalChestAdDailyLimit :
-        Mathf.Clamp(CrystalChestAdDailyLimit - Data.crystalChestAdsUsed, 0, CrystalChestAdDailyLimit);
-
-    internal ShopChestRewards.Prize? OpenCrystalChestFromRewardedAd() =>
-        OpenCrystalChestFromRewardedAd(DailyRecruitment.Today);
-
-    internal ShopChestRewards.Prize? OpenCrystalChestFromRewardedAd(int day) =>
-        day > 0 ? OpenShopChest(true, day) : null;
-
-    internal ShopChestRewards.Prize? OpenShopChest(bool crystal) => OpenShopChest(crystal, 0);
-
-    private ShopChestRewards.Prize? OpenShopChest(bool crystal, int adDay)
+    internal ShopChestRewards.Prize? OpenShopChest(bool crystal)
     {
         var profile = Data;
-        bool fromAd = adDay > 0;
-        if (fromAd)
-        {
-            if (CrystalChestAdsRemainingOn(adDay) <= 0) return null;
-        }
-        else if ((crystal ? profile.crystalKeyCount : profile.brassKeyCount) <= 0) return null;
-        var odds = new ShopChestRewards(this, crystal, consumesKey: !fromAd);
+        if ((crystal ? profile.crystalKeyCount : profile.brassKeyCount) <= 0) return null;
+        var odds = new ShopChestRewards(this, crystal);
         if (!odds.HasGoldRoom) return null;
         var prize = odds.Pick(UnityEngine.Random.Range(0, 100), count => UnityEngine.Random.Range(0, count));
         if (prize.Product != null)
@@ -517,15 +528,10 @@ public sealed class UserGlobalInfo : MonoBehaviour
             var owned = EnsureOwnedIds(prize.Product.kind);
             if (owned == null || owned.Contains(prize.Product.contentId)) return null;
             owned.Add(prize.Product.contentId);
+            RememberRecruit(prize.Product.kind,prize.Product.contentId);
         }
-        if (fromAd)
-        {
-            if (profile.crystalChestAdDay != adDay) profile.crystalChestAdsUsed = 0;
-            profile.crystalChestAdDay = adDay;
-            profile.crystalChestAdsUsed++;
-        }
-        else if (crystal) profile.crystalKeyCount--;
-        else profile.brassKeyCount--;
+        if (crystal) profile.crystalKeyCount--;
+        else { profile.brassKeyCount--; profile.tutorialFlags |= (int)Lesson.Chest; }
         switch (prize.Type)
         {
             case ShopChestRewards.Kind.Gold: profile.goldBarCount += prize.Amount; break;
@@ -547,6 +553,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
         List<string> owned = EnsureOwnedIds(kind);
         if (owned == null || owned.Contains(contentId)) return false;
         owned.Add(contentId);
+        RememberRecruit(kind,contentId);
         Changed?.Invoke();
         return true;
     }
@@ -564,6 +571,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
             return false;
         data.diamondCount -= product.diamondPrice;
         owned.Add(product.contentId);
+        RememberRecruit(product.kind,product.contentId);
         Changed?.Invoke();
         return true;
     }
@@ -597,6 +605,13 @@ public sealed class UserGlobalInfo : MonoBehaviour
         if (choice.HasValue) return "此礼包无需选择";
         if ((long)GoldBarCount - goldCost + offer.goldBars > int.MaxValue ||
             (long)DiamondCount - gemCost + offer.diamonds > int.MaxValue) return "资源已达上限";
+        return KeyRewardIssue(offer.brassKeys, offer.crystalKeys);
+    }
+
+    private string KeyRewardIssue(int brass, int crystal)
+    {
+        if ((long)BrassKeyCount + brass > int.MaxValue) return "黄铜钥匙已达上限";
+        if ((long)CrystalKeyCount + crystal > int.MaxValue) return "水晶钥匙已达上限";
         return null;
     }
 
@@ -610,13 +625,13 @@ public sealed class UserGlobalInfo : MonoBehaviour
             (offer.payment == ShopGiftPackCatalog.Payment.Gold ? offer.Price : 0) > int.MaxValue) return "金条已达上限";
         if (reward.Diamonds > 0 && (long)DiamondCount + reward.Diamonds -
             (offer.payment == ShopGiftPackCatalog.Payment.Diamond ? offer.Price : 0) > int.MaxValue) return "钻石已达上限";
-        return null;
+        return KeyRewardIssue(reward.BrassKeys, reward.CrystalKeys);
     }
 
     internal bool OwnsAllGiftRewards(ShopGiftPackCatalog.Offer offer)
     {
-        if (offer.GrantsGoldenPickaxe) return HasGoldenPickaxe;
-        if (!offer.HasItems || offer.goldBars > 0 || offer.diamonds > 0) return false;
+        if (offer.IsMineUpgrade) return HasClaimedGiftPack(offer);
+        if (!offer.HasItems || offer.goldBars > 0 || offer.diamonds > 0 || offer.HasKeys) return false;
         if (offer.HasHeroChoices)
             foreach (var hero in offer.heroChoices)
                 if (!hero || !IsTroopOwned(hero.Id)) return false;
@@ -638,19 +653,19 @@ public sealed class UserGlobalInfo : MonoBehaviour
         var profile = Data;
         if (offer.payment == ShopGiftPackCatalog.Payment.Gold) profile.goldBarCount -= offer.Price;
         if (offer.payment == ShopGiftPackCatalog.Payment.Diamond) profile.diamondCount -= offer.Price;
+        if (offer.IsMineUpgrade)
+        {
+            // Settle once using both the old rate and old limits. Time spent full cannot backfill new space.
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var pending = GetMineStatus(now);
+            profile.mineGoldPending = pending.GoldPending;
+            profile.mineDiamondPending = pending.DiamondPending;
+            profile.mineLastCollectUtc = Math.Max(profile.mineLastCollectUtc, now);
+        }
         foreach (var reward in offer.Rewards())
         {
             if (choice.HasValue && !reward.Equals(choice.Value)) continue;
-            if (reward.GoldenPickaxe)
-            {
-                // Snapshot already-earned stock at the old rate before writing the claim.
-                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var pending = GetMineStatus(now);
-                profile.mineGoldPending = pending.GoldPending;
-                profile.mineDiamondPending = pending.DiamondPending;
-                profile.mineLastCollectUtc = Math.Max(profile.mineLastCollectUtc, now);
-            }
-            else if (reward.Hero)
+            if (reward.Hero)
             {
                 EnsureOwnedIds(ShopProductKind.Troop).Add(reward.Hero.Id);
             }
@@ -667,10 +682,12 @@ public sealed class UserGlobalInfo : MonoBehaviour
                 if (OwnsGiftWeapon(reward.WeaponIndex)) continue;
                 profile.ownedEngineerWeaponIndices.Add(reward.WeaponIndex);
             }
-            else
+            else if (!reward.IsMineBonus)
             {
                 profile.goldBarCount += reward.Gold;
                 profile.diamondCount += reward.Diamonds;
+                profile.brassKeyCount += reward.BrassKeys;
+                profile.crystalKeyCount += reward.CrystalKeys;
             }
             granted?.Add(reward);
         }
@@ -784,9 +801,10 @@ public sealed class UserGlobalInfo : MonoBehaviour
     /// <summary>矿洞每小时钻石产量。</summary>
     public const float MineDiamondPerHour = 12f;
     public bool HasGoldenPickaxe => Data.claimedGiftPackIds?.Contains(ShopGiftPackCatalog.GoldenPickaxeClaimId) == true;
+    public bool HasSuperMinecart => Data.claimedGiftPackIds?.Contains(ShopGiftPackCatalog.SuperMinecartClaimId) == true;
     public float CurrentMineDiamondPerHour => MineDiamondPerHour +
         (HasGoldenPickaxe ? ShopGiftPackCatalog.GoldenPickaxeDiamondBonus : 0);
-    /// <summary>矿洞存储封顶时长：满仓后停止积累。</summary>
+    /// <summary>基础矿仓可存储的产量小时数。矿车额外容量按资源数量计算。</summary>
     public const float MineCapHours = 8f;
 
     /// <summary>矿洞当前累积状态的只读快照。</summary>
@@ -819,9 +837,10 @@ public sealed class UserGlobalInfo : MonoBehaviour
     private MineStatus GetMineStatus(long now)
     {
         var snapshot = Data;
-        double goldCapacity = MineGoldPerHour * MineCapHours;
+        int extraCapacity = HasSuperMinecart ? ShopGiftPackCatalog.SuperMinecartCapacityBonus : 0;
+        double goldCapacity = MineGoldPerHour * MineCapHours + extraCapacity;
         double diamondRate = CurrentMineDiamondPerHour;
-        double diamondCapacity = diamondRate * MineCapHours;
+        double diamondCapacity = diamondRate * MineCapHours + extraCapacity;
         if (snapshot.mineLastCollectUtc <= 0)
         {
             snapshot.mineLastCollectUtc = now;
@@ -1008,6 +1027,25 @@ public sealed class UserGlobalInfo : MonoBehaviour
     /// </summary>
     public bool TryDeserializeFromJson(string json, out string error)
     {
+        if (!TryReadSave(json, out var candidate, out error) || !TryValidateSave(candidate, out error))
+            return false;
+
+        candidate.brassKeyCount = Mathf.Max(0, candidate.brassKeyCount);
+        candidate.crystalKeyCount = Mathf.Max(0, candidate.crystalKeyCount);
+        candidate.rewardedVideoCompletedCount = Mathf.Max(0, candidate.rewardedVideoCompletedCount);
+        data = candidate;
+        data.engineerWeaponIndex = EquippedEngineerWeaponIndex;
+        data.useEchoBell = false;
+        GrantCatStartersIfNeeded();
+        if (!CatRaceUnlocked) DailyRecruitment.UpdateCatAvailability(this, data.dailyRecruitment);
+        Changed?.Invoke();
+        return true;
+    }
+
+    /// <summary>读取并迁移一份快照，供存档工具检查或修复，不改变当前玩家。</summary>
+    public static bool TryReadSave(string json, out UserGlobalInfoData save, out string error)
+    {
+        save = null;
         error = null;
 
         if (string.IsNullOrWhiteSpace(json))
@@ -1050,20 +1088,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
             return false;
         }
 
-        if (!TryMigrate(candidate, out error) || !TryValidate(candidate, out error))
-        {
-            return false;
-        }
-
-        candidate.brassKeyCount = Mathf.Max(0, candidate.brassKeyCount);
-        candidate.crystalKeyCount = Mathf.Max(0, candidate.crystalKeyCount);
-        candidate.rewardedVideoCompletedCount = Mathf.Max(0, candidate.rewardedVideoCompletedCount);
-        data = candidate;
-        data.engineerWeaponIndex = EquippedEngineerWeaponIndex;
-        data.useEchoBell = false;
-        GrantCatStartersIfNeeded();
-        if (!CatRaceUnlocked) DailyRecruitment.UpdateCatAvailability(this, data.dailyRecruitment);
-        Changed?.Invoke();
+        if (!TryMigrate(candidate, out error)) return false;
+        save = candidate;
         return true;
     }
     #endregion
@@ -1216,8 +1242,14 @@ public sealed class UserGlobalInfo : MonoBehaviour
         profile.selectedRaceMainBasePrefabKey = "Mouse Base1";
     }
 
-    private static bool TryValidate(UserGlobalInfoData candidate, out string error)
+    /// <summary>按加载规则校验并规范化传入的存档快照。</summary>
+    public static bool TryValidateSave(UserGlobalInfoData candidate, out string error)
     {
+        if (candidate == null)
+        {
+            error = "存档为空。";
+            return false;
+        }
         candidate.selectedEngineerId = NormalizeLoadoutId(candidate.selectedEngineerId);
         candidate.selectedRaceId = NormalizeLoadoutId(candidate.selectedRaceId);
         RestoreAvailableRace(candidate);
@@ -1335,8 +1367,6 @@ public sealed class UserGlobalInfo : MonoBehaviour
         data.diamondCount = Mathf.Max(0, data.diamondCount);
         data.brassKeyCount = Mathf.Max(0, data.brassKeyCount);
         data.crystalKeyCount = Mathf.Max(0, data.crystalKeyCount);
-        data.crystalChestAdDay = Mathf.Max(0, data.crystalChestAdDay);
-        data.crystalChestAdsUsed = Mathf.Clamp(data.crystalChestAdsUsed, 0, CrystalChestAdDailyLimit);
         data.rewardedVideoCompletedCount = Mathf.Max(0, data.rewardedVideoCompletedCount);
         data.goldBarCount = Mathf.Max(0, data.goldBarCount);
         data.mineGoldPending = Math.Max(0, data.mineGoldPending);

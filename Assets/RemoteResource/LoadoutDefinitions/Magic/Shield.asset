@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 护盾术
   iconKey: Shield Icon
   cooldown: 24
-  description: 拖到一名友军或工程师身上，使其无敌10秒。持续期间可抵挡任意次数的攻击。
+  description: "使一名友军或己方工程师无敌10秒。"
   goldCost: 150
   castPrefabKey: Shield Spell
   deliveryType: 0

@@ -48,8 +48,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         public GImage frame;
         public GImage icon;
         public GImage cooldown;
-        public GTextField label, costLabel;
-        public int displayedCost = -1;
+        public GTextField label;
+        public GoldBadge badge;
         public GGraph mask;
         public GComponent clip;
         public GObject hit;
@@ -60,7 +60,67 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         public int charges = -1;
     }
 
+    private sealed class GoldBadge : GComponent
+    {
+        private readonly GTextField amount;
+        private bool insufficient;
+        internal int Cost { get; private set; } = -1;
+
+        internal GoldBadge(string badgeName, NTexture coin, string font, float w)
+        {
+            name = badgeName;
+            touchable = false;
+            visible = false;
+            SetSize(w, 33);
+            SetPivot(.5f, .5f, true);
+
+            // 切角金边、内圈和底部阴影。图形只在创建时生成，缩放跟随整个角标。
+            void Layer(float inset, float y, Color32 color)
+            {
+                float l = inset, r = w - inset, t = inset, b = height - inset;
+                float cut = 7 - inset * .48f;
+                var plate = new GGraph { touchable = false, y = y };
+                plate.DrawPolygon(w, height, new[] {
+                    new Vector2(l + cut, t), new Vector2(r - cut, t), new Vector2(r, t + cut),
+                    new Vector2(r, b - cut), new Vector2(r - cut, b), new Vector2(l + cut, b),
+                    new Vector2(l, b - cut), new Vector2(l, t + cut) }, color);
+                AddChild(plate);
+            }
+            Layer(0, 1, new Color32(22, 13, 8, 255));
+            Layer(.8f, 0, new Color32(65, 39, 13, 255));
+            Layer(1.7f, 0, new Color32(231, 172, 84, 255));
+            Layer(3.1f, 0, new Color32(99, 62, 29, 255));
+            Layer(4, 0, new Color32(34, 22, 14, 255));
+            var icon = new GImage { texture = coin, touchable = false };
+            icon.SetSize(24, 23);
+            icon.SetXY(7, 5);
+            AddChild(icon);
+            amount = new GTextField { name = "Amount", touchable = false, singleLine = true,
+                autoSize = AutoSizeType.Shrink, verticalAlign = VertAlignType.Middle };
+            amount.textFormat = new TextFormat { font = font, size = 46, align = AlignType.Center };
+            amount.SetSize((w - 36) * 2, 68);
+            amount.SetScale(.5f, .5f);
+            amount.SetXY(30, -1);
+            AddChild(amount);
+        }
+
+        internal void Refresh(int cost, int coins)
+        {
+            bool low = coins >= 0 && coins < cost;
+            if (cost != Cost || low != insufficient)
+            {
+                if (cost != Cost) amount.text = cost < 0 ? "" : cost.ToString(CultureInfo.InvariantCulture);
+                Cost = cost;
+                insufficient = low;
+                amount.color = low ? new Color32(255, 136, 112, 255) : new Color32(255, 228, 164, 255);
+            }
+            visible = cost >= 0;
+        }
+    }
+
     private const int NoTouch = int.MinValue;
+    private const float BackpackScale = .85f;
+    private const float BackpackPitch = 176f;
     private const float RuleIconSize = 96f;
     private const float RuleIconGap = 8f;
     private readonly FairyGuiBattleControls controls;
@@ -73,14 +133,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private readonly GImage joystickBase, joystickHandle;
     private readonly GImage upgrade, remove;
     private readonly GTextField timer, balance, income;
-    private readonly GTextField objectiveLabel, objectiveSuffix;
-    private readonly GGraph objectivePlate, objectiveAccent;
-    private const float ObjectiveHold = 1.65f, ObjectiveRise = .72f;
-    private const float EnemyLevelHold = 1.5f, EnemyLevelRise = .67f;
-    private readonly GComponent enemyLevelBadge;
-    private readonly GTextField enemyLevelTitle, enemyIdolTitle;
-    private float objectiveAge;
-    private bool objectiveInitialized, objectiveFinished, objectiveAttack, objectiveUsesClock;
+    private readonly BattleOpening opening;
     private readonly bool hasResourceDivider;
     private readonly GObject fanPlate, buildToggle, cancel;
     private readonly GComponent resourcePlate;
@@ -93,9 +146,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private readonly List<Hit> hits = new List<Hit>();
     private readonly Dictionary<int, NTexture> framedTextures = new Dictionary<int, NTexture>();
     private readonly GObject[] buildingArt = new GObject[3];
+    private readonly GoldBadge[] buildingBadges = new GoldBadge[3];
     private readonly GObject[] buildingHits = new GObject[3];
     private readonly SpellSlot[] spellSlots = new SpellSlot[4];
     private readonly GLoader[] ruleIcons = new GLoader[10];
+    private readonly BattleRulePresentation rulePresentation;
+    private readonly GImage[] ruleProps = new GImage[10];
+    internal bool OpeningRuleVisible => rulePresentation.Blocking;
     private readonly GGraph[] heroRuleFrames = new GGraph[10];
     private readonly Rect firstRuleBounds;
     private readonly GGraph ruleCatcher;
@@ -106,8 +163,10 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private BattleHeroSelection heroSelection;
     private FairyGuiBookPresenter bookPresenter;
     private float nextBookRefresh;
-    private readonly float started = Time.time;
+
     private float fanProgress, fanFrom, fanStart = -10;
+    private float nextBuildingCostRefresh;
+    private bool backpackLayout;
     private int heldBuilding = -1;
     private readonly float[] buildingReleased = { -10f, -10f, -10f };
     private float toggleReleased = -10f;
@@ -116,10 +175,20 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private int aimedSlot = -1;
     private bool draggingSpell;
     private Vector2 stickOffset;
-    private int displayedBalance = -1, displayedIncome = -1, displayedTimer = -1;
+    private int displayedBalance = -1, displayedIncome = -1;
     public bool Expanded { get; private set; }
     internal GComponent HintRoot => view;
-    internal bool HintFanExpanded => Expanded;
+    internal bool OpeningComplete => opening.Settled;
+    internal GObject Stick => joystickBase;
+    internal BuildingButton Camp => controls.Buildings[0];
+    internal bool HasActiveTouch => buildingTouch != NoTouch || spellTouch != NoTouch || joystickTouch != NoTouch;
+    internal GObject FirstSpell()
+    {
+        // Teach the newly equipped spell before the engineer's innate slot.
+        for (int i = 1; i < spellSlots.Length; i++)
+            if (spellSlots[i].hit.visible) return spellSlots[i].frame;
+        return spellSlots[0].hit.visible ? spellSlots[0].frame : null;
+    }
     internal bool ModalOpen => settings.IsOpen || bookModal != null || heroSelection?.IsOpen == true || FairyGuiBattleBridge.IsEntryGuideOpen;
 
     internal FairyGuiBattleHudLayout(FairyGuiBattleControls controls, FairyGuiSettingsPanel settings, Func<Sprite, NTexture> texture)
@@ -173,32 +242,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         income = view.GetChild("CoinPerSecond_27").asTextField;
         hasResourceDivider = view.GetChild("ResourceDivider") != null;
         timer = view.GetChild("BattleTimer").asTextField;
-        objectivePlate = new GGraph { name = "BattleObjectivePlate", touchable = false, visible = false };
-        objectivePlate.DrawRect(682, 128, 2, new Color32(174, 123, 60, 230), new Color32(35, 24, 19, 239));
-        objectiveAccent = new GGraph { name = "BattleObjectiveAccent", touchable = false, visible = false };
-        objectiveAccent.DrawRect(108, 3, 0, Color.clear, new Color32(222, 171, 92, 255));
-        objectiveLabel = CreateObjectiveLabel("BattleObjective");
-        objectiveSuffix = CreateObjectiveLabel("BattleObjectiveSuffix");
-        // Keep the authored, live timer above the brief objective plate.
-        view.AddChildAt(objectivePlate, view.GetChildIndex(timer));
-        view.AddChildAt(objectiveAccent, view.GetChildIndex(timer));
-        view.AddChild(objectiveLabel);
-        view.AddChild(objectiveSuffix);
-        enemyLevelBadge = new GComponent { name = "BattleEnemyLevels", visible = false, touchable = false };
-        enemyLevelBadge.SetSize(590, 110);
-        var enemyLevelPlate = new GGraph { touchable = false };
-        enemyLevelPlate.DrawRect(590, 110, 2, new Color32(144, 105, 64, 222), new Color32(35, 24, 19, 226));
-        enemyLevelBadge.AddChild(enemyLevelPlate);
-        enemyLevelTitle = CreateObjectiveLabel("EnemyTotalLevel");
-        enemyIdolTitle = CreateObjectiveLabel("EnemyIdolLevels");
-        enemyLevelTitle.visible = enemyIdolTitle.visible = true;
-        SetScaledFont(enemyLevelTitle, 40);
-        SetScaledFont(enemyIdolTitle, 32);
-        ApplyRect(enemyLevelTitle, new Rect(12, 6, 566, 49));
-        ApplyRect(enemyIdolTitle, new Rect(12, 54, 566, 45));
-        enemyLevelBadge.AddChild(enemyLevelTitle);
-        enemyLevelBadge.AddChild(enemyIdolTitle);
-        view.AddChild(enemyLevelBadge);
+        opening = new BattleOpening(view, timer, controls.Goal);
         resourcePlate = view.GetChild("BG_25")?.asCom;
         resourceArtwork = resourcePlate?.GetChild("Artwork");
         if (resourceArtwork != null)
@@ -234,6 +278,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         AddHit(view, "UpgradeInput", upgrade, controls.Upgrade.ToggleUpgrade);
         AddHit(view, "RemoveInput", remove, controls.Remove.ToggleRemove);
 
+        var coinArt = view.GetChild("ResourceCoin")?.asImage.texture
+            ?? UIPackage.GetByName("Battle").GetItem("hud_sprite002")?.texture;
         string[] buildingNames = { "CampButton_4", "DarkCampButton_1", "Tower_7" };
         var sectors = new[]
         {
@@ -249,6 +295,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         {
             int index = i;
             buildingArt[i] = view.GetChild(buildingNames[i]);
+            buildingBadges[i] = new GoldBadge("BuildingGold" + i, coinArt, balance.textFormat.font, 99);
+            view.AddChild(buildingBadges[i]);
             var sector = sectors[i];
             sector.position += authored[fanPlate].position;
             var hit = CreateHit(view, "BuildingInput" + i, sector, Anchor.BottomRight, polygons[i]);
@@ -259,14 +307,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             hit.visible = false;
         }
 
-        // Extend the spell column upward so the build fan can open to its left.
-        Vector2 backpackOffset = view.GetChild("SpellFrame1").xy - view.GetChild("SpellFrame3").xy;
+        // 第四槽复用原有贴图和遮罩，实际位置由背包布局统一设置。
         GImage AddBackpackImage(string sourceName, string name)
         {
             var source = view.GetChild(sourceName).asImage;
             var image = new GImage { name = name, texture = source.texture, color = source.color, touchable = false };
             image.SetSize(source.width, source.height);
-            image.xy = source.xy + backpackOffset;
+            image.xy = source.xy;
             view.AddChild(image);
             Remember(image, Anchor.BottomRight);
             return image;
@@ -279,7 +326,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             autoSize = AutoSizeType.None, textFormat = originalLabel.textFormat,
             align = originalLabel.align, verticalAlign = originalLabel.verticalAlign };
         backpackLabel.SetSize(originalLabel.width, originalLabel.height);
-        backpackLabel.xy = originalLabel.xy + backpackOffset;
+        backpackLabel.xy = originalLabel.xy;
         view.AddChild(backpackLabel);
         Remember(backpackLabel, Anchor.BottomRight);
 
@@ -303,16 +350,10 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             cooldown.fillClockwise = true;
             cooldown.sortingOrder = 1;
             label.sortingOrder = 2;
-            var costLabel = new GTextField { name = "SpellGold" + (i + 1), touchable = false,
-                autoSize = AutoSizeType.None, align = AlignType.Center, verticalAlign = VertAlignType.Middle,
-                sortingOrder = 2, visible = false };
-            costLabel.textFormat = new TextFormat { font = label.textFormat.font, size = 24,
-                color = new Color32(255, 224, 133, 255), outline = 2, outlineColor = Color.black };
-            var bounds = authored[frame];
-            costLabel.SetSize(bounds.width, 32);
-            costLabel.SetXY(bounds.x, bounds.yMax - 38);
-            view.AddChild(costLabel);
-            Remember(costLabel, Anchor.BottomRight);
+            label.singleLine = true;
+            label.autoSize = AutoSizeType.Shrink;
+            var badge = new GoldBadge("SpellGold" + (i + 1), coinArt, balance.textFormat.font, 96) { sortingOrder = 2 };
+            view.AddChild(badge);
             var hit = CreateHit(view, "SpellInput" + i, authored[frame], Anchor.BottomRight);
             hit.rootContainer.hitArea = new EllipseMesh();
             hit.sortingOrder = 3;
@@ -321,7 +362,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             hit.onTouchEnd.Add(EndSpell);
             spellSlots[i] = new SpellSlot
             {
-                frame = frame, icon = icon, cooldown = cooldown, label = label, costLabel = costLabel, hit = hit, clip = clip, mask = mask
+                frame = frame, icon = icon, cooldown = cooldown, label = label, badge = badge, hit = hit, clip = clip, mask = mask
             };
         }
 
@@ -330,6 +371,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         stick.onTouchMove.Add(MoveJoystick);
         stick.onTouchEnd.Add(EndJoystick);
 
+        rulePresentation = new BattleRulePresentation(controls.Rules, texture, coinArt);
         for (int i = 0; i < ruleIcons.Length; i++)
         {
             int index = i;
@@ -344,6 +386,10 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             icon.SetSize(RuleIconSize, RuleIconSize);
             icon.AddRelation(target, RelationType.Size);
             target.AddChild(icon);
+            var prop = new GImage { touchable = false, visible = false };
+            prop.SetPivot(.5f, .5f, true);
+            target.AddChild(prop);
+            ruleProps[i] = prop;
             var heroFrame = new GGraph { name = "ActiveHeroRuleFrame", touchable = false, visible = false };
             heroFrame.DrawRect(RuleIconSize, RuleIconSize, 3, new Color(.98f, .78f, .39f), Color.clear);
             heroFrame.AddRelation(target, RelationType.Size);
@@ -374,17 +420,6 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         GRoot.inst.AddChild(view);
         GRoot.inst.AddChild(joystick);
     }
-
-    private static GTextField CreateObjectiveLabel(string name) => new GTextField
-    {
-        name = name, touchable = false, visible = false, singleLine = true,
-        verticalAlign = VertAlignType.Middle, autoSize = AutoSizeType.Shrink,
-        textFormat = new TextFormat
-        {
-            font = "Noto Sans SC Medium", align = AlignType.Center, size = 34,
-            color = new Color32(255, 230, 178, 255), outline = .065f, outlineColor = Color.black
-        }
-    };
 
     private static Rect RectOf(GObject node) => new Rect(node.x, node.y, node.width, node.height);
 
@@ -437,9 +472,10 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private static Vector2 ScreenPoint(InputEvent input) => new Vector2(input.x, Screen.height - input.y);
     private void StartBuilding(int index, EventContext context)
     {
-        if (ModalOpen || !Expanded || buildingTouch != NoTouch || spellTouch != NoTouch) return;
+        if (ModalOpen || !FairyGuiBattleBridge.AllowsBuilding(index) || !Expanded || buildingTouch != NoTouch || spellTouch != NoTouch) return;
         var input = context.inputEvent;
         if (input.button > 0 || !controls.Buildings[index].BeginPlacement(Input.touchCount > 0 ? input.touchId : -1)) return;
+        UIClickFeedback.PlaySound(controls, ClickCue.Build);
         buildingTouch = input.touchId;
         heldBuilding = index;
         context.CaptureTouch();
@@ -482,6 +518,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         FairyGuiBattleBridge.ShowFirstSpellHint(definition);
         bool aiming = controls.Spells.BeginAim(index, ScreenPoint(input));
         if (definition.DragAim && !aiming) return;
+        UIClickFeedback.PlaySound(controls, ClickCue.Spell);
         draggingSpell = aiming;
         aimedSlot = index;
         spellTouch = input.touchId;
@@ -581,6 +618,11 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         return false;
     }
 
+    internal void FoldConstruction()
+    {
+        if (Expanded) SetExpanded(false);
+    }
+
     private void SetExpanded(bool expanded)
     {
         if (buildingTouch != NoTouch) return;
@@ -588,7 +630,11 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         fanStart = Time.unscaledTime;
         Expanded = expanded;
         foreach (var hit in buildingHits) hit.visible = expanded;
-        if (expanded) fan.selectedIndex = 1;
+        if (expanded)
+        {
+            nextBuildingCostRefresh = 0;
+            fan.selectedIndex = 1;
+        }
     }
 
     private const float DesignWidth = 1920f;
@@ -599,10 +645,12 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     private void LayoutViewport(Rect safe)
     {
-        if (safe == lastSafeArea || safe.width <= 0 || safe.height <= 0) return;
+        bool equipped = UserGlobalInfo.Instance?.HasMagicBackpack == true;
+        if ((safe == lastSafeArea && equipped == backpackLayout) || safe.width <= 0 || safe.height <= 0) return;
         if (viewportScale > 0 && (joystickTouch != NoTouch || buildingTouch != NoTouch ||
             spellTouch != NoTouch || toggleHeld)) CancelTouches();
         lastSafeArea = safe;
+        backpackLayout = equipped;
 
         float margin = 12f * Mathf.Min(safe.width / MinLayoutWidth, safe.height / DesignHeight);
         viewport = Rect.MinMaxRect(safe.xMin + margin, safe.yMin + margin, safe.xMax - margin, safe.yMax - margin);
@@ -610,6 +658,26 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         float scale = viewportScale;
         foreach (var pair in authored) ApplyRect(pair.Key, Fit(pair.Value, anchors[pair.Key]));
         foreach (var hit in hits) ApplyRect(hit.node, Fit(hit.design, hit.anchor));
+
+        // 普通三槽沿用发布包的位置和大小；背包四槽以原左列和底行作为定位基准。
+        Rect first = authored[spellSlots[0].frame], bottom = authored[spellSlots[2].frame];
+        for (int i = 0; i < spellSlots.Length; i++)
+        {
+            var slot = spellSlots[i];
+            if (backpackLayout)
+            {
+                var center = new Vector2(first.center.x + (i % 2) * BackpackPitch,
+                    bottom.center.y - 6 - (1 - i / 2) * BackpackPitch);
+                var size = first.size * BackpackScale;
+                Rect cell = Fit(new Rect(center - size * .5f, size), Anchor.BottomRight);
+                ApplyRect(slot.frame, cell);
+                ApplyRect(slot.label, cell);
+                ApplyRect(slot.hit, cell);
+            }
+            Rect frame = RectOf(slot.frame);
+            slot.badge.SetScale(scale * 1.04f, scale * 1.04f);
+            slot.badge.SetXY(frame.center.x, frame.center.y + frame.height * .365f);
+        }
 
         // 规则与计时各占自己的区域；窄屏规则图标换行，不挤到右边工具或法术。
         float rightReserve = 455f;
@@ -624,7 +692,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         foreach (var pair in fontSizes)
         {
             var format = pair.Key.textFormat;
-            int size = Mathf.Max(1, Mathf.RoundToInt(pair.Value * scale));
+            bool compact = backpackLayout && pair.Key.name.StartsWith("CooldownText", StringComparison.Ordinal);
+            int size = Mathf.Max(1, Mathf.RoundToInt(pair.Value * scale * (compact ? BackpackScale : 1f)));
             if (format.size != size)
             {
                 format.size = size;
@@ -682,11 +751,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     internal void Update()
     {
-        var root = GRoot.inst;
-        view.SetSize(root.width, root.height);
-        joystick.SetSize(root.width, root.height);
         UpdateEngineerHealthBars();
-        LayoutViewport(FairyGuiViewport.RootSafe);
         UpdateHeroSelection();
         joystickHandle.xy = Fit(authored[joystickHandle], Anchor.BottomLeft).position + stickOffset;
         var placement = BuildingPlace.Instance;
@@ -704,20 +769,44 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         Vector2 origin = Fit(authored[buildToggle], Anchor.BottomRight).center;
         AnimateFan(fanPlate, origin, fanProgress, 1f);
         AnimateFan(buildToggle, origin, 1f, PressScale(toggleHeld, toggleReleased));
+        UpdateCounters();
+        bool refreshCosts = Expanded && Time.unscaledTime >= nextBuildingCostRefresh;
+        if (refreshCosts) nextBuildingCostRefresh = Time.unscaledTime + .5f;
         for (int i = 0; i < buildingArt.Length; i++)
         {
             float stagger = Mathf.Clamp01((elapsed - i * .035f) / .25f);
             float amount = Expanded ? Mathf.Lerp(fanFrom, 1f, 1 - Mathf.Pow(1 - stagger, 3)) : fanProgress;
-            AnimateFan(buildingArt[i], origin, amount, PressScale(heldBuilding == i, buildingReleased[i]));
+            var art = buildingArt[i];
+            AnimateFan(art, origin, amount, PressScale(heldBuilding == i, buildingReleased[i]));
+            var badge = buildingBadges[i];
+            // 展开时先读取全部价格，避免错峰进入的后两个扇区等到下一轮刷新。
+            if (refreshCosts || amount > .001f)
+                badge.Refresh(refreshCosts ? controls.Buildings[i].CurrentConstructionCost : badge.Cost, displayedBalance);
+            if (amount <= .001f)
+            {
+                badge.visible = false;
+                continue;
+            }
+            // 扇区点击范围不变；中间的暗兵营上移，避开建造按钮尖角。
+            Rect sector = RectOf(art);
+            float scale = sector.width / authored[art].width;
+            float centerX = sector.center.x + (i == 1 ? -3 : i == 2 ? 3 : 0) * scale;
+            Vector2 size = sector.size * .73f;
+            float y = sector.y - sector.height * (i == 1 ? .153f : .035f);
+            ApplyRect(art, new Rect(centerX - size.x * .5f, y, size.x, size.y));
+            badge.alpha = amount;
+            badge.SetScale(scale * .97f, scale * .97f);
+            badge.SetXY(centerX, y + size.y + 12 * scale);
         }
 
         for (int i = 0; i < spellSlots.Length; i++) UpdateSpell(i);
-        UpdateOpeningObjective();
-        UpdateCounters();
+        opening.Update(viewport, viewportScale, Fit(authored[timer], Anchor.TopCenter).center,
+            ModalOpen || DialogueManager.IsInputBlocked || Time.timeScale <= 0f || rulePresentation.Playing,
+            cancel.visible, Time.unscaledDeltaTime);
         UpdateRules();
         if (bookModal != null)
         {
-            bookModal.SetSize(root.width, root.height);
+            bookModal.size = view.size;
             FitBook();
             if (Time.unscaledTime >= nextBookRefresh)
             {
@@ -729,7 +818,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     private void UpdateHeroSelection()
     {
-        if (heroSelection != null && !heroSelection.IsOpen && !heroSelection.ShowingArrival)
+        if (heroSelection != null && !heroSelection.IsOpen)
         {
             heroSelection.Dispose();
             heroSelection = null;
@@ -779,118 +868,6 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             string rate = displayedIncome.ToString(hasResourceDivider ? "N0" : "0", CultureInfo.InvariantCulture);
             income.text = hasResourceDivider ? $"+{rate}/秒" : rate;
         }
-        if (objectiveInitialized && !objectiveUsesClock && !string.IsNullOrEmpty(enemyLevelTitle.text)) return;
-        var goal = controls.Goal;
-        int seconds = Mathf.Max(0, Mathf.CeilToInt(goal && goal.HasCountdown ? goal.RemainingSeconds : Time.time - started));
-        if (seconds != displayedTimer)
-        {
-            displayedTimer = seconds;
-            timer.text = $"{seconds / 60:00}:{seconds % 60:00}";
-        }
-    }
-
-    private void UpdateOpeningObjective()
-    {
-        if (viewportScale <= 0f) return;
-        if (!objectiveInitialized)
-        {
-            objectiveInitialized = true;
-            var stage = SceneFSM.Instance?.CurrentStageConfig;
-            if (!stage) { objectiveFinished = true; return; }
-            var goal = controls.Goal;
-            objectiveUsesClock = goal && goal.HasCountdown && stage.stageType != UserGlobalInfo.StageType.Boss;
-            objectiveAttack = objectiveUsesClock && stage.stageType == UserGlobalInfo.StageType.Attack;
-            if (!objectiveUsesClock)
-                timer.text = stage.stageType == UserGlobalInfo.StageType.Boss
-                    ? (stage.spawnEnemyBaseInBossStage ? "拆营或击败 Boss" : "击败敌方 Boss") :
-                    stage.stageType == UserGlobalInfo.StageType.Attack ? "击破敌方大本营" : "守住我方大本营";
-            objectiveLabel.text = objectiveAttack ? "在" : "坚守至倒计时结束，或击破敌营";
-            objectiveSuffix.text = "内击破敌方大本营";
-
-            int bonus = GlobalRuleManager.EnemyLevelBonus;
-            enemyLevelTitle.text = $"敌方总等级  Lv.{LevelScale.WithBonus(stage.EnemyTotalLevel, bonus)}";
-            enemyIdolTitle.text = $"神像等级  攻 Lv.{Mathf.Max(1, stage.enemyAttackMagicLevel + bonus)}  ·  防 Lv.{Mathf.Max(1, stage.enemyDefenseMagicLevel + bonus)}";
-        }
-        if (string.IsNullOrEmpty(enemyLevelTitle.text)) return;
-
-        Rect timerHome = Fit(authored[timer], Anchor.TopCenter);
-        // Give the existing dialogue and settings priority without changing battle time.
-        bool obscured = ModalOpen || DialogueManager.IsInputBlocked || Time.timeScale <= 0f;
-        bool heroArriving = heroSelection?.ShowingArrival == true;
-        if (!obscured)
-            objectiveAge = Mathf.Min(ObjectiveHold + ObjectiveRise + EnemyLevelHold + EnemyLevelRise,
-                objectiveAge + Mathf.Min(Time.unscaledDeltaTime, .1f));
-        float firstEnd = ObjectiveHold + ObjectiveRise;
-        objectiveFinished = objectiveAge >= firstEnd;
-        bool showing = !obscured && !heroArriving && !objectiveFinished;
-        objectivePlate.visible = objectiveAccent.visible = showing;
-        objectiveLabel.visible = showing && objectiveUsesClock;
-        objectiveSuffix.visible = showing && objectiveAttack;
-
-        if (!showing)
-        {
-            ApplyRect(timer, timerHome);
-            SetScaledFont(timer, (objectiveUsesClock ? fontSizes[timer] : 29f) * viewportScale);
-        }
-        else
-        {
-            float rise = Mathf.Clamp01((objectiveAge - ObjectiveHold) / ObjectiveRise);
-            float slide = rise * rise * (3f - 2f * rise);
-            float fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.30f, .92f, rise));
-            float scale = viewportScale * Mathf.Lerp(1f, .66f, slide);
-            Vector2 center = Vector2.Lerp(new Vector2(viewport.center.x, viewport.yMin + viewport.height * .43f), timerHome.center, slide);
-            objectivePlate.SetScale(scale, scale);
-            objectivePlate.SetXY(center.x - 341f * scale, center.y - 64f * scale);
-            objectiveAccent.SetScale(scale, scale);
-            objectiveAccent.SetXY(center.x - 54f * scale, center.y + 62f * scale);
-            objectiveLabel.alpha = objectiveSuffix.alpha = objectivePlate.alpha = objectiveAccent.alpha = fade;
-
-            Vector2 offset = objectiveAttack ? new Vector2(-146f, 0f) :
-                objectiveUsesClock ? new Vector2(0f, 21f) : Vector2.zero;
-            Vector2 timeCenter = center + offset * viewportScale * (1f - slide);
-            Vector2 openingSize = objectiveUsesClock ? new Vector2(184f, 60f) : new Vector2(606f, 66f);
-            Vector2 timeSize = Vector2.Lerp(openingSize * viewportScale, timerHome.size, slide);
-            ApplyRect(timer, new Rect(timeCenter - timeSize * .5f, timeSize));
-            float timeFont = objectiveUsesClock ? Mathf.Lerp(49f, fontSizes[timer], slide) : Mathf.Lerp(47f, 29f, slide);
-            SetScaledFont(timer, timeFont * viewportScale);
-            if (objectiveAttack)
-            {
-                float textY = timeCenter.y - 28f * scale;
-                ApplyRect(objectiveLabel, new Rect(timeCenter.x - timeSize.x * .5f - 61f * scale, textY, 54f * scale, 56f * scale));
-                ApplyRect(objectiveSuffix, new Rect(timeCenter.x + timeSize.x * .5f + 12f * scale, textY, 324f * scale, 56f * scale));
-            }
-            else if (objectiveUsesClock)
-                ApplyRect(objectiveLabel, new Rect(center.x - 305f * scale, timeCenter.y - timeSize.y * .5f - 43f * scale, 610f * scale, 50f * scale));
-            SetScaledFont(objectiveLabel, 34f * scale);
-            if (objectiveAttack) SetScaledFont(objectiveSuffix, 34f * scale);
-        }
-        UpdateEnemyLevelBadge(timerHome, objectiveAge - firstEnd, obscured || heroArriving);
-    }
-
-    private void UpdateEnemyLevelBadge(Rect timerHome, float age, bool obscured)
-    {
-        bool pinned = age >= EnemyLevelHold + EnemyLevelRise - .001f;
-        enemyLevelBadge.visible = age >= 0f && (!obscured || pinned);
-        if (!enemyLevelBadge.visible) return;
-        float rise = Mathf.Clamp01((age - EnemyLevelHold) / EnemyLevelRise);
-        float slide = rise * rise * (3f - 2f * rise);
-        float scale = viewportScale * Mathf.Lerp(1f, .60f, slide);
-        Vector2 origin = new Vector2(viewport.center.x - 295f * viewportScale,
-            viewport.yMin + viewport.height * .43f - 55f * viewportScale);
-        Vector2 target = new Vector2(timerHome.xMax + 10f * viewportScale,
-            timerHome.center.y - 33f * viewportScale);
-        enemyLevelBadge.xy = Vector2.Lerp(origin, target, slide);
-        enemyLevelBadge.SetScale(scale, scale);
-        enemyLevelBadge.alpha = Mathf.Lerp(.65f, 1f, Mathf.Clamp01(age / .18f));
-    }
-
-    private static void SetScaledFont(GTextField label, float size)
-    {
-        int pixels = Mathf.Max(1, Mathf.RoundToInt(size));
-        var format = label.textFormat;
-        if (format.size == pixels) return;
-        format.size = pixels;
-        label.textFormat = format;
     }
 
     private void UpdateSpell(int index)
@@ -898,13 +875,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         SpellSlot slot = spellSlots[index];
         bool available = controls.Spells.TryGetSpell(index, out var definition);
         slot.hit.visible = available;
-        slot.costLabel.visible = available && (UserGlobalInfo.Instance?.HasMagicBackpack == true || GlobalRuleManager.BlackMarketActive);
-        if (slot.costLabel.visible)
-        {
-            int cost = GlobalRuleManager.BattleSpellCost(definition);
-            if (cost != slot.displayedCost) slot.costLabel.text = cost + " 金币";
-            slot.displayedCost = cost;
-        }
+        slot.badge.Refresh(available ? GlobalRuleManager.BattleSpellCost(definition) : -1, displayedBalance);
         string key = available ? definition.IconKey : null;
         if (slot.key != key)
         {
@@ -916,7 +887,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         if (sprite != slot.sprite || !available)
             slot.sprite = sprite;
         var art = slot.framedTexture ?? texture(slot.sprite);
-        slot.frame.visible = slot.framedTexture == null && (index < 3 || UserGlobalInfo.Instance?.HasMagicBackpack == true);
+        slot.frame.visible = slot.framedTexture == null && (index < 3 || backpackLayout);
         slot.icon.visible = slot.cooldown.visible = available && art != null;
         if (art != null)
         {
@@ -927,6 +898,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             if (slot.framedTexture == null && slot.sprite != null)
                 size = slot.sprite.rect.size.normalized * (diameter * .91f);
             Rect rect = new Rect(frame.center - size * .5f, size);
+            if (slot.framedTexture == null) rect.y -= diameter * .024f;
             ApplyRect(slot.icon, rect);
             ApplyRect(slot.cooldown, rect);
             slot.clip.SetSize(view.width, view.height);
@@ -965,16 +937,39 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         return result;
     }
 
+    // Run before the stage guide so the two overlays never contend for the pause.
+    internal bool TickRules(bool suspended)
+    {
+        var root = GRoot.inst;
+        view.SetSize(root.width, root.height);
+        joystick.SetSize(root.width, root.height);
+        controls.Rules.SyncEntries();
+        var safe = FairyGuiViewport.RootSafe;
+        LayoutViewport(safe);
+        bool wasBlocking = OpeningRuleVisible;
+        bool blocked = suspended || settings.IsOpen || bookModal != null || DialogueManager.IsInputBlocked;
+        rulePresentation.Tick(viewport, ruleIcons, blocked);
+        if (!wasBlocking && OpeningRuleVisible)
+        {
+            CloseRule();
+            CancelTouches();
+        }
+        return rulePresentation.Playing;
+    }
+
     private void UpdateRules()
     {
         var rules = controls.Rules.Entries;
         for (int i = 0; i < ruleIcons.Length; i++)
         {
             var icon = ruleIcons[i];
-            icon.parent.visible = i < rules.Count && rules[i].icon != null;
+            icon.parent.visible = i < rules.Count && rules[i].icon != null && rulePresentation.IsRevealed(rules[i]);
             heroRuleFrames[i].visible = icon.parent.visible && rules[i].isHero;
             if (icon.parent.visible)
+            {
                 icon.texture = texture(rules[i].icon);
+                rulePresentation.FitProp(ruleProps[i], rules[i].id, icon.parent.width);
+            }
         }
         if (!ruleCatcher.visible) return;
         if (ruleCatcher.width != view.width || ruleCatcher.height != view.height)
@@ -1036,6 +1031,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     public void Dispose()
     {
+        rulePresentation.Dispose();
         heroSelection?.Dispose();
         heroSelection = null;
         settings.Dismiss();
@@ -1046,6 +1042,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         BuildingUpgradeButton.CloseAll();
         BuildingRemoveButton.CloseAll();
         view.Dispose();
+        opening.Dispose();
         joystick.Dispose();
         foreach (var cached in framedTextures.Values) cached.Dispose();
     }

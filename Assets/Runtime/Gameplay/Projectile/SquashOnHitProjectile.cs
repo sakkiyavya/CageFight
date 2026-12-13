@@ -64,19 +64,7 @@ public class SquashOnHitProjectile : MonoBehaviour
         if (Random.value > triggerChance)
             return;
 
-        SquashedVisualState state =
-            target.GetComponent<SquashedVisualState>();
-
-        if (state == null)
-        {
-            state = target.gameObject
-                .AddComponent<SquashedVisualState>();
-        }
-
-        state.AddLayer(
-            duration,
-            1f - squashPercent
-        );
+        SquashedVisualState.Apply(target, duration, 1f - squashPercent);
     }
 }
 
@@ -120,11 +108,15 @@ class SquashedVisualState : MonoBehaviour
         }
     }
 
-    public void AddLayer(
-        float duration,
-        float multiplier)
+    internal static void Apply(GameObjectProperty target, float duration, float multiplier)
     {
-        layers.Add(new SquashLayer
+        // 巨石和鲸落共用此入口，首领不挂压扁组件，也不叠层。
+        if (target.IsBoss) return;
+
+        if (!target.TryGetComponent<SquashedVisualState>(out var state))
+            state = target.gameObject.AddComponent<SquashedVisualState>();
+
+        state.layers.Add(new SquashLayer
         {
             expireTime = Time.time + duration,
             multiplier = Mathf.Clamp(

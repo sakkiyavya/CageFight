@@ -22,6 +22,7 @@ internal sealed class HoverStarterCannon : MonoBehaviour
     Collider2D hurtbox;
     SpriteRenderer ownerSprite, body, barrel, flash;
     Transform visuals, drone, aim;
+    WeaponStrokePlayer strokes;
     Action<RivetProjectile> recycle;
     Action<Vector3, Vector2> impact;
     Vector3 follow, followVelocity, impactOrigin;
@@ -43,6 +44,7 @@ internal sealed class HoverStarterCannon : MonoBehaviour
         tuning = UniversalEngineerWeaponSettings.Current.starterCannon;
         visuals = new GameObject("Starter Cannon Visuals").transform;
         if (gameObject.scene.IsValid()) SceneManager.MoveGameObjectToScene(visuals.gameObject, gameObject.scene);
+        strokes = new WeaponStrokePlayer(visuals, ownerSprite);
         drone = Node(visuals, "Drone");
         body = MakeSprite(drone, "Cannon Body", tuning.bodyTexture);
         aim = Node(drone, "Cannon Aim");
@@ -73,6 +75,7 @@ internal sealed class HoverStarterCannon : MonoBehaviour
             rounds.RemoveAt(last);
             if (round) round.ReturnToPool();
         }
+        strokes?.Clear();
         if (visuals) visuals.gameObject.SetActive(false);
     }
 
@@ -108,6 +111,7 @@ internal sealed class HoverStarterCannon : MonoBehaviour
         if (aiming && now >= nextShot && Mathf.Abs(Mathf.DeltaAngle(aimAngle, desiredAngle)) < 2f)
             Fire(pivot, heading, targetPoint, now);
         Draw(now, pivot, heading, facingLeft);
+        strokes.Draw(now);
     }
 
     bool AcquireTarget(float now)
@@ -190,6 +194,8 @@ internal sealed class HoverStarterCannon : MonoBehaviour
         // Draw the sparks outward from the surface where the shell stopped.
         impactOrigin = point;
         impactHeading = -heading;
+        strokes.Play(WeaponStroke.ShellPop, point - (Vector3)heading * .12f, -heading, 1.18f, .24f,
+            travel: .17f, turn: -12f);
         hitAt = GlobalRuleManager.WeaponTime;
         sparks[1].transform.position = point;
         Play(tuning.hitSound, sparks[1].transform, .48f);
@@ -216,7 +222,7 @@ internal sealed class HoverStarterCannon : MonoBehaviour
         {
             Vector2 sparkHeading = Quaternion.Euler(0f, 0f, (i - 1) * 42f) * impactHeading;
             DrawFlash(sparks[i], impactOrigin + (Vector3)sparkHeading * (.16f * Mathf.Clamp01(impactProgress)),
-                sparkHeading, i == 1 ? .48f : .28f, impactProgress);
+                sparkHeading, i == 1 ? .39f : .24f, impactProgress);
         }
     }
 

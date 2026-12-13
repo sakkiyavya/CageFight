@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 范围缠绕术
   iconKey: Entangling Roots Icon
   cooldown: 24
-  description: 拖到地面，定住落点范围内的所有敌兵10秒，每秒造成12点基础魔法伤害。被缠绕的敌兵仍能攻击。
+  description: "缠住敌兵并持续造成伤害，敌兵仍可攻击。"
   goldCost: 150
   castPrefabKey: Entangling Roots Spell
   deliveryType: 0

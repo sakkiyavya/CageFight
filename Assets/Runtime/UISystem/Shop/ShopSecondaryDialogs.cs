@@ -12,7 +12,8 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     internal const string Diamond = "ui://cgshop01tb9fvop";
     private static ShopSecondaryDialogs instance;
     private readonly Queue<Action> rewards = new Queue<Action>();
-    private Action confirmation, chestReveal;
+    private Action confirmation;
+    private ShopChestOpeningAnimation chestOpening;
     private GComponent modal, dialog;
     private Rect dialogSafe;
     private object owner;
@@ -35,9 +36,9 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
 
     internal static void Confirm(object source, string title, string details, Action apply,
         string currency = null, int cost = 0, bool affordable = true, NTexture item = null, bool purchase = false, bool gift = false,
-        string videoAction = null)
+        string videoAction = null, Action<GComponent> giftPreview = null)
     {
-        QueueConfirmation(source, ui => ui.OpenConfirm(title, details, apply, currency, cost, affordable, item, purchase, gift, videoAction));
+        QueueConfirmation(source, ui => ui.OpenConfirm(title, details, apply, currency, cost, affordable, item, purchase, gift, videoAction, giftPreview));
     }
 
     private static void QueueConfirmation(object source, Action<ShopSecondaryDialogs> open)
@@ -130,127 +131,162 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         {
             if (reward.Gold > 0) items.Add(new RewardItem(reward.Gold.ToString("N0"), Gold, null));
             else if (reward.Diamonds > 0) items.Add(new RewardItem(reward.Diamonds.ToString("N0"), Diamond, null));
-            else items.Add(new RewardItem(reward.Label, null, null, icon => bindIcon(icon, reward)));
+            else items.Add(new RewardItem(reward.IconLabel, null, null, icon => bindIcon(icon, reward)));
         }
         for (int i = 0; i < items.Count; i += 3)
             Enqueue(items.GetRange(i, Math.Min(3, items.Count - i)).ToArray());
     }
 
-    internal static void ChooseCrystalChestOpen(object source, int keys, int adsRemaining,
-        bool adConfigured, Action openWithKey, Action openWithAd)
+    internal static void ConfirmChestOpen(object source, bool crystal, int keys, Action openWithKey)
     {
         QueueConfirmation(source, ui =>
         {
             var panel = Create("PurchaseConfirmPanel");
             if (panel == null) { ui.Close(); return; }
-            panel.name = "CrystalChestOpenPanel";
+            panel.name = crystal ? "CrystalChestOpenPanel" : "WoodChestOpenPanel";
             panel.GetTransition("UiEnter")?.SetAutoPlay(false, 1, 0);
-            for (int i = 0; i < panel.numChildren; i++)
-            {
-                var child = panel.GetChildAt(i);
-                child.visible = child.name == "Background";
-            }
+            foreach (string name in new[] { "ItemFrame", "Quantity", "PriceBackground", "CurrencyIcon", "Price" })
+                SetVisible(panel, name, false);
 
-            var ink = new Color32(43, 29, 21, 255);
-            var accent = new Color32(83, 36, 83, 255);
-            MilestoneLabel(panel, "ChestTitle", "开启水晶宝箱", 85, 32, 310, 42, 25, ink, AlignType.Center, true);
-            MilestoneLabel(panel, "ChestKeyCount", $"水晶钥匙：{keys} 把", 85, 89, 310, 27, 18, ink, AlignType.Center);
-            MilestoneLabel(panel, "ChestAdCount", $"今日广告免费开箱：剩余 {adsRemaining} 次", 85, 120, 310, 27,
-                17, accent, AlignType.Center, true);
-            MilestoneLabel(panel, "ChestRule", "完整观看才计次，不消耗钥匙，奖池相同。", 85, 154, 310, 24,
-                14, ink, AlignType.Center);
+            bool hasKey = keys > 0;
+            string chest = crystal ? "水晶宝箱" : "木箱";
+            string key = crystal ? "水晶钥匙" : "黄铜钥匙";
+            SetText(panel, "Title", hasKey ? $"确认开启{chest}" : "钥匙不足");
+            var icon = panel.GetChild("ItemIcon").asLoader;
+            icon.url = crystal ? "ui://cgshop01chmkey" : "ui://cgshop01chkey";
+            icon.SetXY(205, 92);
+            icon.SetSize(70, 62);
+            // The key components crop a shared chest sheet. Keep the teeth inside the viewport.
+            if (icon.component?.GetChild(crystal ? "MagicKey" : "Key") is GImage artwork)
+                artwork.SetXY(crystal ? -425 : -432, crystal ? -99 : 0);
 
+            var prompt = panel.GetChild("ItemName").asTextField;
+            prompt.SetXY(78, 154);
+            prompt.SetSize(324, 35);
+            prompt.singleLine = true;
+            prompt.autoSize = AutoSizeType.Shrink;
+            prompt.text = hasKey ? $"是否消耗 1 把{key}？" : $"开启{chest}需要 1 把{key}。";
+            DialogLabel(panel, "ChestKeyCount", $"当前拥有 {keys} 把", 75, 190, 330, 28, 17,
+                new Color32(106, 64, 35, 255), AlignType.Center);
+
+            var cancel = panel.GetChild("Cancel");
+            var confirm = panel.GetChild("Confirm");
+            cancel.visible = hasKey;
+            if (!hasKey) confirm.x = (panel.width - confirm.width) * .5f;
+            cancel.onClick.Add(ui.Close);
+            SetConfirmArtwork(confirm, false, null);
             bool submitted = false;
-            void Button(string id, string label, float x, Action action)
+            confirm.onClick.Add(() =>
             {
-                var button = MilestoneButton(panel, id, label, x, 207, 147, 56, () =>
-                {
-                    if (submitted || action == null) return;
-                    submitted = true;
-                    ui.Close();
-                    action();
-                }, out _, 16);
-                button.touchable = action != null;
-                button.alpha = action != null ? 1f : .53f;
-            }
-
-            Button("ChestUseKey", keys > 0 ? "用 1 把钥匙" : "钥匙不足", 86, keys > 0 ? openWithKey : null);
-            Button("ChestWatchAd", !adConfigured ? "广告暂未开放" : adsRemaining <= 0 ? "今日次数已用完" : "看广告免费开",
-                247, adConfigured && adsRemaining > 0 ? openWithAd : null);
-            MilestoneButton(panel, "ChestCancel", "返回", 184, 278, 112, 40, ui.Close, out _);
+                if (submitted || ui.dialog != panel) return;
+                submitted = true;
+                ui.Close();
+                if (hasKey) openWithKey();
+            });
             ui.Show(panel);
         });
     }
 
-    internal static void ChestOdds(object source, string title, ShopChestRewards odds)
+    internal static void RecruitOdds(object source)
     {
         QueueConfirmation(source, ui =>
         {
-            var panel = Create("PurchaseConfirmPanel");
-            if (panel == null) { ui.Close(); return; }
-            panel.name = "ChestOddsPanel";
-            panel.GetTransition("UiEnter")?.SetAutoPlay(false, 1, 0);
-            panel.GetTransition("UiExit")?.Stop();
-            for (int i = 0; i < panel.numChildren; i++)
+            var panel = new GComponent { name = "RecruitOddsPanel", opaque = true };
+            panel.SetSize(556, 364);
+            var cream = new Color32(255, 232, 186, 255);
+            var gold = new Color32(255, 208, 92, 255);
+
+            // Turn the existing recruitment card sideways so its brass corners frame the rules.
+            var frame = new GImage { texture = UIPackage.GetItemAssetByURL("ui://cgshop01rccard") as NTexture,
+                touchable = false, rotation = 90 };
+            frame.SetSize(424, 608);
+            frame.SetXY(574, -17);
+            panel.AddChild(frame);
+            var title = new GImage { texture = UIPackage.GetItemAssetByURL("ui://cgshop01cmnav") as NTexture,
+                touchable = false };
+            title.SetSize(252, 94);
+            title.SetXY(154, -18);
+            panel.AddChild(title);
+            DialogLabel(panel, "Title", "招募概率", 148, 4, 260, 52, 28, cream, AlignType.Center);
+            DialogLabel(panel, "Slots", $"每次最多上架 {DailyRecruitment.Slots} 个不同兵种",
+                35, 62, 486, 36, 20, cream, AlignType.Center);
+
+            string[] groups = { "今日未出现的兵种", "今日已出现、当前未上架的兵种", "当前已上架的兵种" };
+            for (int i = 0; i < groups.Length; i++)
             {
-                var child = panel.GetChildAt(i);
-                child.visible = child.name == "Background";
+                int y = 103 + i * 41;
+                AddOddsStrip(panel, y, 34, new Color32(140, 91, 42, 255));
+                var medal = new GGraph { touchable = false };
+                medal.DrawEllipse(28, 28, new Color32(176, 113, 38, 255));
+                medal.SetXY(65, y + 3);
+                panel.AddChild(medal);
+                var center = new GGraph { touchable = false };
+                center.DrawEllipse(24, 24, new Color32(78, 40, 12, 255));
+                center.SetXY(67, y + 5);
+                panel.AddChild(center);
+                DialogLabel(panel, "Order" + i, (i + 1).ToString(), 62, y, 34, 34, 18, gold, AlignType.Center);
+                DialogLabel(panel, "Group" + i, groups[i], 114, y, 388, 34, 18, cream, AlignType.Left);
             }
 
-            // The parchment's painted inner rails are at x≈80/400, not at the
-            // bounds of the 480-wide confirmation component.
-            var ink = new Color32(40, 28, 21, 255);
-            var accent = new Color32(77, 31, 22, 255);
-            OddsLabel(panel, "OddsTitle", title, 99, 33, 282, 34, 24, ink, AlignType.Center, true);
+            DialogLabel(panel, "Priority", "按顺序补足空位，同组内等概率抽取",
+                38, 222, 480, 34, 16, cream, AlignType.Center);
+            AddOddsStrip(panel, 259, 42, gold);
+            DialogLabel(panel, "Formula", "单个兵种上架概率 = 本组上架数 ÷ 本组候选数",
+                50, 259, 456, 42, 20, gold, AlignType.Center);
+            var example = DialogLabel(panel, "Example", "", 39, 305, 478, 34, 16, cream, AlignType.Center);
+            example.UBBEnabled = true;
+            example.text = "示例：从同组 20 个兵种中抽取 4 个，每个上架概率为 [color=#ffd05c]20%[/color]";
 
-            const float left = 85f, top = 90f, width = 310f, rowHeight = 27f, cellWidth = width / 2;
-            var grid = new GComponent { name = "OddsGrid", touchable = false };
-            grid.SetXY(left, top);
-            grid.SetSize(width, 4 * rowHeight);
-            panel.AddChild(grid);
-            for (int row = 0; row < 4; row++)
-            {
-                float y = row * rowHeight;
-                var stripe = new GGraph { touchable = false };
-                stripe.DrawRect(width, rowHeight, 0, Color.clear,
-                    row % 2 == 0 ? new Color32(105, 66, 36, 24) : new Color32(255, 251, 236, 86));
-                stripe.SetXY(0, y);
-                grid.AddChild(stripe);
-                for (int col = 0; col < 2; col++)
-                {
-                    int i = row * 2 + col;
-                    var kind = (ShopChestRewards.Kind)i;
-                    float x = col * cellWidth;
-                    OddsLabel(grid, "Category" + i, odds.CategoryLabel(kind), x + 4, y, 95, rowHeight, 16, ink, AlignType.Left);
-                    OddsLabel(grid, "Chance" + i, $"{odds.Weight(kind)}%", x + 99, y, 52, rowHeight, 17, accent, AlignType.Right, true);
-                }
-            }
-            var divider = new GGraph { touchable = false };
-            divider.DrawRect(1, 4 * rowHeight, 0, Color.clear, new Color32(112, 73, 42, 110));
-            divider.SetXY(cellWidth, 0);
-            grid.AddChild(divider);
-
-            OddsLabel(panel, "OddsRaceRule", "未解锁种族的兵种：掉率 0%",
-                88, 207, 304, 27, 16, accent, AlignType.Center, true);
-            OddsLabel(panel, "OddsNoteA", "同类合资格奖励等概率；永久奖励不重复。",
-                88, 235, 304, 22, 14, ink, AlignType.Center);
-            OddsLabel(panel, "OddsNoteB", "某类无可抽奖励，其概率转入金条。",
-                88, 256, 304, 22, 14, ink, AlignType.Center);
-
-            var button = new GComponent { name = "OddsClose", opaque = true };
-            button.SetSize(112, 32);
-            button.SetXY(184, 284);
-            var plate = new GGraph { touchable = false };
-            plate.DrawRect(112, 32, 1, new Color32(133, 92, 53, 255), new Color32(61, 38, 26, 255));
-            button.AddChild(plate);
-            OddsLabel(button, "Label", "关闭", 0, 0, 112, 32, 17, Color.white, AlignType.Center);
-            button.onClick.Add(ui.Close);
-            panel.AddChild(button);
+            var close = Create("CloseButton");
+            close.name = "Close";
+            close.SetScale(.55f, .55f);
+            close.SetXY(441, -9);
+            close.onClick.Add(ui.Close);
+            panel.AddChild(close);
             ui.Show(panel);
         });
     }
 
-    private static GTextField OddsLabel(GComponent parent, string name, string text, float x, float y, float w, float h,
+    private static void AddOddsStrip(GComponent panel, int y, int height, Color border)
+    {
+        const int width = 462;
+        var corners = new[] { new Vector2(6, 0), new Vector2(width - 6, 0), new Vector2(width, 6),
+            new Vector2(width, height - 6), new Vector2(width - 6, height), new Vector2(6, height),
+            new Vector2(0, height - 6), new Vector2(0, 6) };
+        var strip = new GGraph { touchable = false };
+        strip.DrawPolygon(width, height, corners, new Color32(18, 12, 7, 165), 1, border);
+        strip.SetXY(47, y);
+        panel.AddChild(strip);
+    }
+
+    internal static void ChestOdds(object source, ShopChestRewards odds)
+    {
+        QueueConfirmation(source, ui =>
+        {
+            var panel = Create("ChestOddsPanel");
+            var chest = panel?.GetController("Chest");
+            var grid = panel?.GetChild("Grid")?.asCom;
+            var close = panel?.GetChild("Close");
+            if (chest == null || grid == null || close == null || panel.GetController("View") == null)
+            {
+                panel?.Dispose();
+                ui.Close();
+                Debug.LogError("[Shop] Shop 包缺少宝箱预览组件，请重新发布。");
+                return;
+            }
+
+            chest.selectedIndex = odds.IsCrystal ? 1 : 0;
+            foreach (ShopChestRewards.Kind kind in Enum.GetValues(typeof(ShopChestRewards.Kind)))
+            {
+                SetText(grid, kind + "Label", odds.CategoryLabel(kind));
+                SetText(grid, kind + "Chance", $"{odds.Weight(kind)}%");
+            }
+            close.onClick.Add(ui.Close);
+            ui.Show(panel);
+        });
+    }
+
+    private static GTextField DialogLabel(GComponent parent, string name, string text, float x, float y, float w, float h,
         int size, Color color, AlignType align, bool bold = false)
     {
         var field = new GTextField { name = name, align = align, touchable = false,
@@ -267,88 +303,8 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         field.text = text;
         return field;
     }
-    internal static GTextField MilestoneLabel(GComponent parent, string name, string text, float x, float y,
-        float w, float h, int size, Color color, AlignType align, bool bold = false) =>
-        OddsLabel(parent, name, text, x, y, w, h, size, color, align, bold);
 
-    internal static GComponent MilestoneButton(GComponent parent, string name, string title, float x, float y,
-        float width, float height, Action click, out GTextField caption, int fontSize = 16)
-    {
-        var button = new GComponent { name = name, opaque = true };
-        button.SetXY(x, y);
-        button.SetSize(width, height);
-        var plate = new GGraph { touchable = false };
-        plate.DrawRect(width, height, 1, new Color32(169, 116, 54, 255), new Color32(63, 40, 26, 255));
-        button.AddChild(plate);
-        caption = MilestoneLabel(button, "Label", title, 0, 0, width, height,
-            fontSize, Color.white, AlignType.Center, true);
-        button.onClick.Add(() => click());
-        parent.AddChild(button);
-        return button;
-    }
-
-    internal static void VideoMilestones(object source, UserGlobalInfo info, ShopGiftPackCatalog.Offer veterans,
-        ShopGiftPackCatalog.Offer heroes, Action<ShopGiftPackCatalog.Offer> claim)
-    {
-        QueueConfirmation(source, ui =>
-        {
-            var panel = Create("PurchaseConfirmPanel");
-            if (panel == null || !info) { panel?.Dispose(); ui.Close(); return; }
-            panel.name = "VideoMilestonePanel";
-            panel.GetTransition("UiEnter")?.SetAutoPlay(false, 1, 0);
-            for (int i = 0; i < panel.numChildren; i++)
-            {
-                var child = panel.GetChildAt(i);
-                child.visible = child.name == "Background";
-            }
-            var ink = new Color32(43, 29, 21, 255);
-            var accent = new Color32(101, 42, 22, 255);
-            MilestoneLabel(panel, "MilestoneTitle", "累计观看奖励", 90, 28, 300, 37, 25, ink, AlignType.Center, true);
-            MilestoneLabel(panel, "MilestoneProgress", $"已完整观看 {info.RewardedVideoCompletedCount} 次", 95, 66, 290, 30,
-                16, ink, AlignType.Center);
-
-            void Row(string id, int goal, float y, string title, string detail, ShopGiftPackCatalog.Offer offer)
-            {
-                var row = new GComponent { name = id };
-                row.SetXY(86, y);
-                row.SetSize(308, 51);
-                panel.AddChild(row);
-                var plate = new GGraph { touchable = false };
-                plate.DrawRect(308, 51, 1, new Color32(135, 83, 46, 135),
-                    offer == null ? new Color32(163, 95, 34, 48) : new Color32(255, 246, 222, 111));
-                row.AddChild(plate);
-                MilestoneLabel(row, "Title", $"{goal} 次 · {title}", 8, 2, 210, 26, 17, accent, AlignType.Left, true);
-                MilestoneLabel(row, "Detail", detail, 8, 26, 211, 22, 13, ink, AlignType.Left);
-                if (offer == null)
-                {
-                    MilestoneLabel(row, "State", info.CatRaceUnlocked ? "已解锁" : "自动发放", 218, 8, 82, 33, 14, ink, AlignType.Center, true);
-                    return;
-                }
-                bool ready = info.RewardedVideoCompletedCount >= goal;
-                string state = info.HasClaimedGiftPack(offer) ? "已领取" :
-                    !ready ? "未达成" : offer.productIds.Count == 0 ? "无可选项" : null;
-                if (state != null)
-                {
-                    MilestoneLabel(row, "State", state, 218, 8, 82, 33, 14, ink, AlignType.Center);
-                    return;
-                }
-                MilestoneButton(row, "Claim", "去选择", 218, 8, 82, 33, () =>
-                {
-                    if (!info || info != UserGlobalInfo.Instance || info.GiftPurchaseIssue(offer) != null) return;
-                    ui.Close();
-                    claim(offer);
-                }, out _);
-            }
-
-            Row("Milestone10", UserGlobalInfo.CatRaceVideoGoal, 102, "解锁猫族", "随机获得 6 名兵种＋1 名英雄", null);
-            Row("Milestone20", veterans.requiredVideoCount, 158, "高星兵种自选", "选 1 名未拥有的 5～6 星兵种", veterans);
-            Row("Milestone50", heroes.requiredVideoCount, 214, "猫族英雄自选", "选 1 名未拥有的猫族英雄", heroes);
-            MilestoneButton(panel, "MilestoneClose", "关闭", 184, 281, 112, 34, ui.Close, out _);
-            ui.Show(panel);
-        });
-    }
-
-    internal static void PlayChestOpening(object source, bool crystal, Action reveal, bool preview = false)
+    internal static void PlayChestOpening(FairyGuiShopBridge source, bool crystal, ShopChestRewards.Prize? prize)
     {
         var ui = Get();
         ui.SyncFlow();
@@ -356,14 +312,13 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         // result if another modal happened to take focus between confirmation and reveal.
         if (ui.modal != null || ui.confirmation != null)
         {
-            reveal?.Invoke();
+            if (prize.HasValue) source.ShowChestPrize(prize.Value);
             return;
         }
         ui.owner = source;
-        ui.chestReveal = reveal;
-        var opening = new ShopChestOpeningAnimation(crystal, preview, ui.Close);
-        ui.Show(opening.Panel);
-        opening.Play();
+        ui.chestOpening = new ShopChestOpeningAnimation(source, crystal, prize, ui.transform, ui.Close);
+        ui.Show(ui.chestOpening.Panel);
+        ui.chestOpening.Play();
     }
 
 
@@ -407,19 +362,19 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     private void OnDisable()
     {
         SceneManager.activeSceneChanged -= SceneChanged;
-        Close(false);
+        Close();
         rewards.Clear();
         if (instance == this) instance = null;
     }
 
-    private void SceneChanged(Scene from, Scene to) { Close(false); rewards.Clear(); }
+    private void SceneChanged(Scene from, Scene to) { Close(); rewards.Clear(); }
 
     private void SyncFlow()
     {
         var current = SceneFSM.Instance;
         if (current != flow || (current != null && current.CurrentStateEnum != flowState))
         {
-            Close(false);
+            Close();
             rewards.Clear();
             flow = current;
             if (current != null) flowState = current.CurrentStateEnum;
@@ -432,7 +387,12 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         if (modal != null)
         {
             FitDialog();
-            if (Input.GetKeyDown(KeyCode.Escape)) Close();
+            chestOpening?.RefreshResult();
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (chestOpening != null) chestOpening.Advance();
+                else Close();
+            }
             return;
         }
         if (confirmation == null && rewards.Count == 0) return;
@@ -451,7 +411,7 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     }
 
     private void OpenConfirm(string title, string details, Action apply, string currency,
-        int cost, bool affordable, NTexture item, bool purchase, bool gift, string videoAction)
+        int cost, bool affordable, NTexture item, bool purchase, bool gift, string videoAction, Action<GComponent> giftPreview)
     {
         var panel = Create("PurchaseConfirmPanel");
         if (panel == null) { Close(); return; }
@@ -490,6 +450,20 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         SetText(panel, "Price", cost.ToString("N0"));
         if (currency != null && panel.GetChild("CurrencyIcon") is GImage money)
             money.texture = UIPackage.GetItemAssetByURL(currency) as NTexture;
+        SetConfirmArtwork(confirm, purchase, videoAction);
+        if (purchase || (currency != null && cost > 0))
+            UIClickFeedback.SetCue(confirm, ClickCue.Buy);
+        cancel.onClick.Add(Close);
+        confirm.touchable = affordable;
+        if (!affordable) confirm.alpha = .5f;
+        confirm.onClick.Add(() => { Close(); if (affordable) apply?.Invoke(); });
+        // Custom previews can position the video caption together with its button before fitting.
+        if (gift) giftPreview?.Invoke(panel);
+        Show(panel);
+    }
+
+    private static void SetConfirmArtwork(GObject confirm, bool purchase, string videoAction)
+    {
         if (videoAction != null && confirm.asCom != null)
         {
             var plate = confirm.asCom.GetChild("Artwork")?.asImage;
@@ -519,11 +493,6 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
             artwork.SetSize(182, 71);
             artwork.SetXY(-11, -14);
         }
-        cancel.onClick.Add(Close);
-        confirm.touchable = affordable;
-        if (!affordable) confirm.alpha = .5f;
-        confirm.onClick.Add(() => { Close(); if (affordable) apply?.Invoke(); });
-        Show(panel);
     }
 
     internal static void ChooseGift(object source, ShopGiftPackCatalog.Offer offer, UserGlobalInfo info,
@@ -639,6 +608,11 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
                 else icon.texture = item.Texture;
             }
             SetText(row, "Label", item.Label);
+            if (row.GetChild("Label") is GTextField label)
+            {
+                label.singleLine = true;
+                label.autoSize = AutoSizeType.Shrink;
+            }
             if (count == 2)
             {
                 // Keep the two slots centered, including during the authored entrance.
@@ -688,20 +662,17 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         if (safe == dialogSafe) return;
         dialogSafe = safe;
         float desired = 2f * Mathf.Min(safe.width / 1920f, safe.height / 824f);
-        FairyGuiViewport.FitCentered(dialog, safe, desired);
+        FairyGuiViewport.FitCentered(dialog, safe, chestOpening != null ? float.PositiveInfinity : desired);
     }
 
-    private void Close() => Close(true);
-
-    private void Close(bool presentChestReward)
+    private void Close()
     {
-        var reveal = chestReveal;
-        chestReveal = null;
+        chestOpening?.Dispose();
+        chestOpening = null;
         modal?.Dispose();
         modal = dialog = null;
         confirmation = null;
         owner = null;
-        if (presentChestReward) reveal?.Invoke();
     }
 
     private static void SetText(GComponent component, string name, string value)

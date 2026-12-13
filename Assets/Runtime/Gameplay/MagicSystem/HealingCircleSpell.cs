@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class HealingCircleSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellWarningArea
+public sealed class HealingCircleSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellWarningArea, IActiveSpellWarning
 {
     public Vector2 WarningRadii => new Vector2(radius, radius * Flatten);
 
@@ -91,4 +91,10 @@ public sealed class HealingCircleSpell : MonoBehaviour, IEngineerAimedSpellInsta
     }
 
     void OnDestroy() => visual?.Dispose();
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.pulse = Mathf.Repeat(elapsed, 1f);
+        return casting && elapsed < Duration;
+    }
 }

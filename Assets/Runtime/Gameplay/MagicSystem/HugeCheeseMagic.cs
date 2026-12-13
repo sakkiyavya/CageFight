@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(CheesePressVisual))]
-public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea
+public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstance, ISpellWarningArea, IActiveSpellWarning
 {
     public Vector2 WarningRadii => SpellWarningFootprint.GroundRadii(radius);
 
@@ -27,7 +27,6 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
     readonly HashSet<GameObjectProperty> recipients = new HashSet<GameObjectProperty>();
     readonly List<Delivery> flights = new List<Delivery>(8);
     CheesePressVisual press;
-    SpellWarningRing launchWarning;
     SpriteRenderer sprite;
     float start, nextDraw;
     int casterSide;
@@ -50,8 +49,6 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
         casterSide = caster.Side;
         start = nextDraw = Time.time;
         playing = true;
-        if (!launchWarning) launchWarning = SpellWarningRing.CreateGround(transform);
-        launchWarning.Draw(target, WarningRadii, 1f);
         press.Begin(sprite);
     }
 
@@ -63,7 +60,6 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
         if (!launched && age >= CheesePressVisual.EjectTime)
         {
             launched = true;
-            launchWarning.Hide();
             Launch();
             press.Eject();
             nextDraw = Time.time;
@@ -89,16 +85,25 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
         }
     }
 
-    void Launch()
+    internal void QueryRecipients(Vector3 point, List<Collider2D> results)
     {
         var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
         filter.SetLayerMask(targetLayers);
-        Physics2D.OverlapCircle(transform.position, radius, filter, hits);
+        Physics2D.OverlapCircle(point, radius, filter, results);
+    }
+
+    internal static bool Eligible(GameObjectProperty unit, int side) =>
+        unit && !unit.isDead && unit.isActiveAndEnabled && TeamRules.IsSameAlliance(unit.side, side) &&
+        !unit.TryGetComponent<BuildingBase>(out _);
+
+    void Launch()
+    {
+        QueryRecipients(transform.position, hits);
         foreach (var hit in hits)
         {
             var unit = hit.GetComponentInParent<GameObjectProperty>();
-            if (!unit || unit.isDead || !unit.isActiveAndEnabled || !TeamRules.IsSameAlliance(unit.side,casterSide) ||
-                !recipients.Add(unit) || unit.TryGetComponent<BuildingBase>(out _) || !unit.TryGetComponent<CharacterHealth>(out var health)) continue;
+            if (!Eligible(unit, casterSide) || !recipients.Add(unit) ||
+                !unit.TryGetComponent<CharacterHealth>(out var health)) continue;
             unit.TryGetComponent<BoxCollider2D>(out var body);
             var f = new Delivery { unit=unit, health=health, body=body ? (Collider2D)body : hit,
                 spawn=unit.SpawnVersion, side=casterSide };
@@ -112,7 +117,12 @@ public sealed class HugeCheeseMagic : MonoBehaviour, IEngineerDirectSpellInstanc
     void OnDisable()
     {
         playing = launched = false;
-        if (launchWarning) launchWarning.Hide();
         flights.Clear();
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.progress = (Time.time - start) / CheesePressVisual.EjectTime;
+        return playing && !launched;
     }
 }

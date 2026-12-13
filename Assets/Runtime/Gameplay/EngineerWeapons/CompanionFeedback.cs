@@ -121,6 +121,9 @@ public sealed class CompanionFeedback : MonoBehaviour
             strokes.Play(WeaponStroke.Magnet, muzzle.position, muzzle.right, .84f, .23f, StrokeMotion.Sweep, .34f);
         else if (style == Style.Broom)
             strokes.Play(WeaponStroke.Gale, muzzle.position, muzzle.right, .96f, .25f, StrokeMotion.Sweep, .42f, -18f);
+        else if (style == Style.Rivet)
+            strokes.Play(WeaponStroke.RivetSpark, muzzle.position + muzzle.right * .18f, muzzle.right,
+                lastInBurst ? .85f : .66f, .15f, StrokeMotion.Sweep, .19f, firstInBurst ? 8f : -8f);
         Emit(muzzle.position, muzzle.right, style == Style.Broom ? 8 : 5, .9f);
         if (style == Style.Magnet && wrenchSounds.release?.Length > 0) PlayWrench(wrenchSounds.release, transform);
         else if (style == Style.Broom && broomSounds.sweep?.Length > 0)
@@ -157,10 +160,15 @@ public sealed class CompanionFeedback : MonoBehaviour
         if (!isActiveAndEnabled || !muzzle || !muzzle.gameObject.activeInHierarchy) return;
         dockAt = GlobalRuleManager.WeaponTime;
         strokes.Play(WeaponStroke.Magnet, muzzle.position, muzzle.right, .93f, .24f, StrokeMotion.Contract, -.16f);
+        strokes.Play(WeaponStroke.MagneticTurn, muzzle.position, muzzle.right, 1.24f, .25f,
+            StrokeMotion.Contract, -.18f, 96f, opacity: .88f);
         Emit(muzzle.position, -muzzle.right, 7, 1f);
         if (wrenchSounds.catchSounds?.Length > 0) PlayWrench(wrenchSounds.catchSounds, muzzle);
         else Play(dockSound, volume * .7f);
     }
+    internal void WrenchTurn(Vector3 pivot, Vector2 heading) =>
+        strokes.Play(WeaponStroke.MagneticTurn, pivot, heading, 1.44f, .28f, travel: -.33f, turn: -125f);
+
     internal void BeginWrenchCharge()
     {
         wrenchTake = (wrenchTake + 1) % Mathf.Max(1, wrenchSounds.charge?.Length ?? 0);
@@ -194,7 +202,9 @@ public sealed class CompanionFeedback : MonoBehaviour
                 Emit(position, -direction, 9, 1.45f);
                 break;
             case Style.Broom:
-                strokes.Play(WeaponStroke.Gale, position, direction, 1.22f, .29f, StrokeMotion.Sweep, .30f, 37f);
+                strokes.Play(WeaponStroke.Gale, position, direction, .97f, .22f, StrokeMotion.Sweep, .22f, 20f);
+                strokes.Play(WeaponStroke.Breeze, position, direction, 1.58f, .31f, travel: .45f, turn: 53f,
+                    delay: .04f, opacity: .8f);
                 Emit(position, direction, 10, 1.55f);
                 Emit(position, Vector2.Perpendicular(direction), 4, 1.2f);
                 break;

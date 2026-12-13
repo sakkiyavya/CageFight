@@ -7,19 +7,21 @@ internal sealed class UniversalWeaponAccents
     {
         public SpriteRenderer renderer;
         public Vector3 origin, velocity;
-        public float started, duration, size;
+        public float started, duration, size, angle;
         public Color color;
-        public bool steam;
+        public bool steam, scatter;
     }
 
     static Sprite art, steamArt;
     readonly Spark[] sparks = new Spark[48];
+    readonly Transform parent;
     readonly SpriteRenderer reference;
     int cursor;
     public readonly WeaponStrokePlayer strokes;
 
     public UniversalWeaponAccents(Transform parent, SpriteRenderer reference)
     {
+        this.parent = parent;
         this.reference = reference;
         strokes = new WeaponStrokePlayer(parent, reference);
         if (!art)
@@ -36,16 +38,6 @@ internal sealed class UniversalWeaponAccents
             texture.Apply(false, true);
             art = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f, size);
         }
-        for (int i = 0; i < sparks.Length; i++)
-        {
-            var node = new GameObject("WeaponSpark");
-            node.transform.SetParent(parent, false);
-            var sprite = node.AddComponent<SpriteRenderer>();
-            sprite.sprite = art;
-            if (reference) sprite.sharedMaterial = reference.sharedMaterial;
-            sprite.enabled = false;
-            sparks[i].renderer = sprite;
-        }
     }
 
     public void Burst(Vector3 position, Vector2 direction, Color color, int count = 7)
@@ -56,7 +48,7 @@ internal sealed class UniversalWeaponAccents
             float angle = direction.sqrMagnitude < .01f ? i * (360f / count) :
                 Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + (i - (count - 1) * .5f) * 23f;
             Vector3 velocity = Quaternion.Euler(0, 0, angle) * Vector3.right * (1.4f + i % 3 * .55f);
-            Emit(position, velocity, color, .12f + i % 3 * .032f, .17f + i % 3 * .039f);
+            Emit(position, velocity, color, .115f + i % 3 * .024f, .19f + i % 3 * .042f, scatter: true);
         }
     }
 
@@ -100,10 +92,22 @@ internal sealed class UniversalWeaponAccents
         Emit(position, axis * 1.65f + side * .12f, cloud, .28f, .48f, true);
     }
 
-    void Emit(Vector3 position, Vector3 velocity, Color color, float size, float duration, bool steam = false)
+    void Emit(Vector3 position, Vector3 velocity, Color color, float size, float duration, bool steam = false, bool scatter = false)
     {
         ref Spark spark = ref sparks[cursor];
         cursor = (cursor + 1) % sparks.Length;
+        if (!spark.renderer)
+        {
+            var node = new GameObject("WeaponSpark");
+            node.transform.SetParent(parent, false);
+            node.layer = parent.gameObject.layer;
+            spark.renderer = node.AddComponent<SpriteRenderer>();
+            spark.renderer.sprite = art;
+            if (reference) spark.renderer.sharedMaterial = reference.sharedMaterial;
+            spark.renderer.enabled = false;
+        }
+        spark.scatter = scatter;
+        spark.angle = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
         spark.origin = position;
         spark.velocity = velocity;
         spark.color = color;
@@ -120,20 +124,52 @@ internal sealed class UniversalWeaponAccents
     public void Draw(float now)
     {
         strokes.Draw(now);
-        foreach (var spark in sparks)
+        for (int i = 0; i < sparks.Length; i++)
         {
+            ref Spark spark = ref sparks[i];
+            if (spark.duration <= 0f) continue;
             var sprite = spark.renderer;
-            float t = spark.duration > 0 ? (now - spark.started) / spark.duration : 1f;
-            sprite.enabled = t < 1f;
-            if (!sprite.enabled) continue;
+            float t = (now - spark.started) / spark.duration;
+            if (t < 0f || t >= 1f)
+            {
+                sprite.enabled = false;
+                spark.duration = 0f;
+                continue;
+            }
+            if (!sprite.enabled) sprite.enabled = true;
             sprite.sortingLayerID = reference ? reference.sortingLayerID : 0;
             sprite.sortingOrder = (reference ? reference.sortingOrder : 0) + 15;
-            sprite.color = new Color(spark.color.r, spark.color.g, spark.color.b, spark.color.a * (1f - t));
-            sprite.transform.SetPositionAndRotation(spark.origin + spark.velocity * (spark.duration * t),
-                Quaternion.Euler(0, 0, 45f + t * 65f));
-            sprite.transform.localScale = spark.steam
-                ? Vector3.one * (spark.size * Mathf.Lerp(.45f, 1.5f, t))
-                : new Vector3(1.2f, .76f, 1f) * (spark.size * (1f - .55f * t));
+            var color = spark.color;
+            float travel = t, angle = spark.angle;
+            Vector3 offset = Vector3.zero;
+            float width = spark.size * (1f - .64f * t);
+            float height = width;
+            if (spark.steam)
+            {
+                width = spark.size * Mathf.Lerp(.52f, 1.66f, t);
+                height = width * .9f;
+                offset.y = .12f * t * t;
+                color.a *= 1f - t;
+            }
+            else if (spark.scatter)
+            {
+                // The streak loses speed and falls away from the point of contact.
+                travel = t * (2f - t);
+                offset.y = -.14f * t * t;
+                height *= .63f;
+                width *= 2.1f - t;
+                angle -= 24f * t * Mathf.Sign(spark.velocity.x);
+                color.a *= 1f - t * t;
+            }
+            else
+            {
+                angle += t * 60f;
+                color.a *= 1f - t;
+            }
+            sprite.color = color;
+            sprite.transform.SetPositionAndRotation(spark.origin + spark.velocity * (spark.duration * travel) + offset,
+                Quaternion.Euler(0, 0, angle));
+            sprite.transform.localScale = new Vector3(width, height, 1f);
         }
     }
 
@@ -143,7 +179,7 @@ internal sealed class UniversalWeaponAccents
         for (int i = 0; i < sparks.Length; i++)
         {
             sparks[i].duration = 0f;
-            sparks[i].renderer.enabled = false;
+            if (sparks[i].renderer) sparks[i].renderer.enabled = false;
         }
     }
 }

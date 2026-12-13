@@ -38,9 +38,8 @@ internal sealed class GoatProfessorCharge : MonoBehaviour
     SpriteRenderer body;
     ParalysisDebuff paralysis;
     SpellVfxMesh effects;
-    SpellVfxMesh farOrbit, damageRange;
-    bool rangeVisible;
-    Vector3 rangeScale;
+    SpellVfxMesh farOrbit;
+    SpellTelegraph range;
     MaterialPropertyBlock outlineProperties;
     Texture outlineTexture;
     double nextDraw;
@@ -53,7 +52,6 @@ internal sealed class GoatProfessorCharge : MonoBehaviour
         paralysis = GetComponent<ParalysisDebuff>();
         effects = new SpellVfxMesh(transform, lightningMaterial, body, 8, initialCapacity: 1600);
         farOrbit = new SpellVfxMesh(transform, lightningMaterial, body, -2, initialCapacity: 1080);
-        damageRange = new SpellVfxMesh(transform, lightningMaterial, body, -4, initialCapacity: 624, indexBudget: 624);
         outlineProperties = new MaterialPropertyBlock();
     }
 
@@ -75,7 +73,6 @@ internal sealed class GoatProfessorCharge : MonoBehaviour
         layers[slot].StartedAt = now;
         layers[slot].EndsAt = now + Duration;
         layers[slot].NextStrike = now + StrikeInterval;
-        if (!rangeVisible) DrawRange();
         hasPendingEffect = true;
         nextDraw = now;
     }
@@ -91,8 +88,19 @@ internal sealed class GoatProfessorCharge : MonoBehaviour
 
         double now = Time.timeAsDouble;
         bool charging = AdvanceLayers(now, out bool hasFlash);
-        if (!charging && rangeVisible) HideRange();
-        else if (charging && rangeScale != transform.lossyScale) DrawRange();
+        if (charging)
+        {
+            if (!range) range = SpellTelegraph.Create(transform);
+            int count = 0;
+            for (int i = 0; i < layers.Length; i++)
+                if (layers[i].EndsAt > now) count++;
+            range.Show(new SpellWarningFrame
+            {
+                id = "Limitless Current", side = engineer.Side, active = true, progress = -1f, charges = count,
+                area = new SpellRangeGeometry { center = transform.position, radii = StrikeRadii }
+            });
+        }
+        else if (range) range.Hide();
         if (outline) outline.enabled = charging && body && body.sprite;
         if (!charging && !hasFlash)
         {
@@ -289,24 +297,6 @@ internal sealed class GoatProfessorCharge : MonoBehaviour
         effects.Lightning(start, end, jitter, .019f, seed, SpellVfxMesh.Alpha(ShockCore, power), 6);
     }
 
-    void DrawRange()
-    {
-        Vector3 feet = transform.position;
-        damageRange.Begin();
-        damageRange.Glow(feet, StrikeRadii.x, StrikeRadii.y, SpellVfxMesh.Alpha(ShockBlue, .23f));
-        const float rimWidth = .055f;
-        damageRange.Ring(feet, StrikeRadii.x - rimWidth, rimWidth, StrikeRadii.y / StrikeRadii.x, SpellVfxMesh.Alpha(ShockRim, .72f), steps: 48);
-        damageRange.Submit();
-        rangeVisible = true;
-        rangeScale = transform.lossyScale;
-    }
-
-    void HideRange()
-    {
-        damageRange?.Hide();
-        rangeVisible = false;
-    }
-
     void Clear()
     {
         System.Array.Clear(layers, 0, layers.Length);
@@ -315,7 +305,7 @@ internal sealed class GoatProfessorCharge : MonoBehaviour
         if (outline) outline.enabled = false;
         effects?.Hide();
         farOrbit?.Hide();
-        HideRange();
+        if (range) range.Hide();
     }
 
     void OnDisable() => Clear();
@@ -323,6 +313,5 @@ internal sealed class GoatProfessorCharge : MonoBehaviour
     {
         effects?.Dispose();
         farOrbit?.Dispose();
-        damageRange?.Dispose();
     }
 }

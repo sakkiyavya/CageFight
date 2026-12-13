@@ -190,6 +190,8 @@ public sealed class BookCatalogEditor : Editor
         Field(e, "displayName", "角色名");
 
         Popup(e, "categoryId", "所属 label 页面", categoryChoices);
+        if (e.FindPropertyRelative("categoryId").stringValue == "en")
+            Field(e, "previewBeforeEncounter", "遇见前可查阅");
         Popup(e, "raceId", "Race 种族图标（Card 的 back1 下 Race）", raceChoices);
 
         SerializedProperty avatar = e.FindPropertyRelative("avatarSprite");
@@ -240,6 +242,7 @@ public sealed class BookCatalogEditor : Editor
     {
         _entries.arraySize++;
         SerializedProperty e = _entries.GetArrayElementAtIndex(_entries.arraySize - 1);
+        e.FindPropertyRelative("previewBeforeEncounter").boolValue = false;
 
         SerializedProperty cat = e.FindPropertyRelative("categoryId");
         if (cat != null)

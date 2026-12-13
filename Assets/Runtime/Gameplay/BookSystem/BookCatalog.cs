@@ -16,6 +16,9 @@ public sealed class BookEntry
     public BookCardKind cardKind;
     [Tooltip("敌方立体书的演出，对应 FairyGUI 舞台控制器和同名时间轴。")]
     public string enemyPerformance;
+    [Tooltip("在敌方图鉴中直接展示头像和详情，不写入遇见或拥有记录。")]
+    public bool previewBeforeEncounter;
+    public bool IsPublicEnemy => previewBeforeEncounter && Bookmark == "en";
     public string theatreCaption;
     public string Bookmark
     {
@@ -78,20 +81,10 @@ public sealed class BookEntry
     public string normalDamageLabel;
     public int engineeringDamage;
     public bool buildingTrait;
-    [Tooltip("卡牌简介只展示机制，不追加伤害和承伤数值。")] public bool mechanicsOnly;
+    [HideInInspector] public bool mechanicsOnly; // 兼容旧图鉴数据。
 
-    public string UnitDescription
-    {
-        get
-        {
-            if (cardKind != BookCardKind.Unit || mechanicsOnly || normalDamage < 0) return explainText;
-            string type = buildingTrait ? "建筑承伤\n普通50% / 工程100%" : "兵种承伤\n普通100% / 工程0%";
-            bool hasCustomLabel = !string.IsNullOrWhiteSpace(normalDamageLabel);
-            string damageLine = $"{(hasCustomLabel ? normalDamageLabel : "普攻")} {normalDamage}";
-            if (!hasCustomLabel || engineeringDamage > 0) damageLine += $" / 工程伤害 {engineeringDamage}";
-            return $"{damageLine}\n{type}\n\n{explainText}";
-        }
-    }
+    // 所有单位的简介只展示策划填写的文案，不拼接战斗数值。
+    public string UnitDescription => explainText;
 
     [Header("Card 简介")]
     [TextArea(3, 8)]
@@ -269,6 +262,9 @@ public static class BookProgress
                 PersistUnlock(entry.id);
         }
     }
+
+    /// <summary>允许查阅公开敌人的资料，实际遇见和拥有仍按原有规则记录。</summary>
+    public static bool CanView(BookEntry entry) => entry != null && (entry.IsPublicEnemy || IsUnlocked(entry));
 
     /// <summary>条目是否已解锁（遇见 或 获得该兵种；评估到解锁时结果已持久化）。</summary>
     public static bool IsUnlocked(BookEntry entry)

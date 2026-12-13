@@ -97,6 +97,8 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
             EngineerWeaponEquipment.PneumaticFistIndex => pneumaticFist.bodyTexture,
             EngineerWeaponEquipment.CollapseWinchIndex => collapseWinch.bodyTexture,
             EngineerWeaponEquipment.SteamRotaryCannonIndex => steamRotaryCannon.bodyTexture,
+            EngineerWeaponEquipment.MagicClockworkIndex => magicClockwork.bodyTexture,
+            EngineerWeaponEquipment.ThunderKettleIndex => thunderKettle.bodyTexture,
             _ => WorkshopWeapon(index)?.bodyTexture
         };
     }
@@ -321,4 +323,29 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
     public Bell bell = new Bell { bobHeight = .065f };
     public Lantern lantern = new Lantern();
     public Fan fan = new Fan();
+
+    [Serializable]
+    public sealed class MagicClockwork : Common
+    {
+        public AudioClip chargeSound;
+        [Min(.1f)] public float range = 6.5f, radius = 1.55f;
+        [Min(.01f)] public float chargeTime = .64f, diveTime = .55f, burrowTime = .56f;
+        [Min(.01f)] public float returnTime = 1.71f, cooldown = 2.05f;
+        [Min(0f)] public float damageMultiplier = 1f, launchHeight = 2.4f;
+        [Min(.01f)] public float launchDuration = .52f;
+    }
+
+    public MagicClockwork magicClockwork = new MagicClockwork { baseDamage = 60f, knockback = 1.25f };
+
+    [Serializable]
+    public sealed class ThunderKettle : Common
+    {
+        public AudioClip rainSound, returnSound;
+        [Min(.1f)] public float range = 7.2f, radius = 1.95f;
+        [Min(.01f)] public float chargeTime = .55f, flightTime = .6f, rainTime = .9f;
+        [Min(.01f)] public float cooldown = 1.55f;
+        [Min(0f)] public float damageMultiplier = 1f;
+    }
+
+    public ThunderKettle thunderKettle = new ThunderKettle { baseDamage = 70f };
 }

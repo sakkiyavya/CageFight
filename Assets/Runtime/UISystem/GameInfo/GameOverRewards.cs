@@ -36,6 +36,8 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
     private int _baseDiamond;       // 本次已发放的基础钻石奖励。
     internal int BrassKeyReward { get; private set; }
     internal int CrystalKeyReward { get; private set; }
+    internal bool FirstClearAlreadyClaimed { get; private set; }
+    internal bool Doubled => _doubled;
     private int _settlementVersion;
     private bool _doubled;
     private bool _showRewardPopup;
@@ -56,14 +58,16 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         : (CrystalKeyReward > 0 ? "水晶钥匙 +1" : string.Empty);
     internal bool ShowDoubleOffer => !_doubled && (_baseGold > 0 || _baseDiamond > 0);
     internal bool CanRequestDouble => ShowDoubleOffer && !_adPending && !string.IsNullOrEmpty(_doubleAdPlacement);
-    internal string DoubleCaption => string.IsNullOrEmpty(_doubleAdPlacement) ? "翻倍奖励 · 暂未开放"
-        : _adPending ? "广告加载中…" : _adRetryCaption ?? "看广告翻倍领取";
+    internal string DoubleCaption => _doubled ? "奖励已翻倍"
+        : string.IsNullOrEmpty(_doubleAdPlacement) ? "翻倍暂未开放"
+        : _adPending ? "广告加载中…" : _adRetryCaption ?? "看广告翻倍";
 
     public void BeginSettlement(bool showRewardPopup = true)
     {
         _settlementVersion++;
         _showRewardPopup = showRewardPopup;
         _doubled = false;
+        FirstClearAlreadyClaimed = false;
         _baseGold = 0;
         _baseDiamond = 0;
         BrassKeyReward = CrystalKeyReward = 0;
@@ -153,6 +157,8 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         bool master = GlobalRuleManager.IsMasterMode;
         bool normalCleared = info.IsStageCleared(config.stageId, false);
         bool masterCleared = info.IsStageCleared(config.stageId, true);
+        // 必须在本局写入通关记录之前判断。大师首通仍可领取与普通模式的差额。
+        FirstClearAlreadyClaimed = masterCleared || (!master && normalCleared);
 
         if (master)
         {

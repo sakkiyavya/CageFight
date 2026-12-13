@@ -14,6 +14,10 @@ public enum ShopCurrency
     Diamond = 0,
 }
 
+// The shop can open before battle prefabs load. Mirror the training rosters here,
+// with chest-eligible heroes sharing the dark troop pool.
+public enum ChestTroopPool { None = 0, Standard = 1, Dark = 2 }
+
 /// <summary>商店商品的稳定数据；购买与所有权逻辑后续再接入。</summary>
 [Serializable]
 public sealed class ShopProductDefinition
@@ -30,7 +34,7 @@ public sealed class ShopProductDefinition
     public string bookEntryId;
     public bool chestEligible;
     public string chestRaceId;
-    public int chestStar;
+    public ChestTroopPool chestTroopPool;
     public ShopProductKind kind;
     public ShopCurrency currency;
     [Min(1)] public int diamondPrice = ShopProductCatalog.DefaultDiamondPrice;

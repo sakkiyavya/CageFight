@@ -21,6 +21,7 @@ internal sealed class FairyGuiEngineerRoster
     }
 
     readonly List<Card> _cards = new List<Card>();
+    readonly List<EngineerDefinition> _owned = new List<EngineerDefinition>();
     readonly BookCatalog _catalog;
     readonly GComponent _roster;
     readonly GButton _confirm;
@@ -29,8 +30,6 @@ internal sealed class FairyGuiEngineerRoster
     readonly Func<Sprite, NTexture> _texture;
     readonly Func<string, bool> _selectEngineer;
 
-    IReadOnlyList<EngineerDefinition> _definitions;
-    int _definitionCount;
     Card _preview;
     string _equippedId;
     bool _ready, _open;
@@ -52,16 +51,21 @@ internal sealed class FairyGuiEngineerRoster
         _confirm.onClick.Add(Confirm);
     }
 
-    public void Refresh(ResourceManager resources, string equippedId, bool ready)
+    public void Refresh(ResourceManager resources, UserGlobalInfo user, bool ready)
     {
-        var definitions = resources.EngineerDefinitions;
-        if (!ReferenceEquals(_definitions, definitions) || _definitionCount != definitions.Count)
+        _owned.Clear();
+        foreach (var definition in resources.EngineerDefinitions)
         {
-            _definitions = definitions;
-            _definitionCount = definitions.Count;
-            Rebuild();
+            if (!definition || !user.CanSelectEngineer(definition.Id)) continue;
+            if (definition.Id == StarterEngineerId) _owned.Insert(0, definition);
+            else _owned.Add(definition);
         }
+        bool changed = _owned.Count != _cards.Count || _roster.numChildren != _cards.Count;
+        for (int i = 0; !changed && i < _owned.Count; i++)
+            changed = _owned[i] != _cards[i].Definition;
+        if (changed) Rebuild();
 
+        string equippedId = user.SelectedEngineerId;
         bool equippedChanged = _equippedId != equippedId;
         _equippedId = equippedId;
         _ready = ready;
@@ -80,9 +84,8 @@ internal sealed class FairyGuiEngineerRoster
         string previewId = _preview?.Definition.Id;
         _roster.RemoveChildren(0, -1, true);
         _cards.Clear();
-        foreach (var definition in _definitions)
+        foreach (var definition in _owned)
         {
-            if (definition == null || string.IsNullOrEmpty(definition.Id)) continue;
             var (name, artIndex) = Presentation(definition);
             var card = new Card
             {
@@ -101,8 +104,7 @@ internal sealed class FairyGuiEngineerRoster
                 _preview = card;
                 Render(ResourceManager.Instance);
             });
-            if (definition.Id == StarterEngineerId) _cards.Insert(0, card);
-            else _cards.Add(card);
+            _cards.Add(card);
         }
         float x = 5;
         foreach (var card in _cards)
@@ -130,13 +132,6 @@ internal sealed class FairyGuiEngineerRoster
     {
         if (!_ready || _preview == null || _preview.Definition.Id == _equippedId) return;
         string id = _preview.Definition.Id;
-        var user = UserGlobalInfo.Instance;
-        if (user == null) return;
-        if (!user.CanSelectEngineer(id))
-        {
-            FairyGuiShopBridge.OpenEngineerOffer(id);
-            return;
-        }
         if (!_selectEngineer(id)) return;
         _equippedId = id;
         Render(ResourceManager.Instance);
@@ -154,7 +149,7 @@ internal sealed class FairyGuiEngineerRoster
         _confirm.visible = _preview != null;
         if (_preview == null)
         {
-            _previewArt.url = null;
+            _previewArt.texture = null;
             _previewName.text = string.Empty;
             _abilityLabel.text = _abilityName.text = _abilityDescription.text = string.Empty;
             return;
@@ -172,16 +167,9 @@ internal sealed class FairyGuiEngineerRoster
 
         bool equipped = definition.Id == _equippedId;
         _confirm.GetController("Equipped").selectedIndex = equipped ? 1 : 0;
-        var user = UserGlobalInfo.Instance;
-        bool owned = user != null && user.CanSelectEngineer(definition.Id);
-        bool listed = ShopProductCatalog.TryGetProduct("engineer/" + definition.Id, out var offer);
-        bool forSale = !owned && listed;
-        if (forSale)
-            _confirm.GetChild("Select").text = $"解锁 · {offer.diamondPrice}钻石";
-        else
-            _confirm.GetChild("Select").text = owned ? "选择出战" : "暂未上架";
-        _confirm.touchable = _ready && !equipped && (owned || forSale);
-        _confirm.grayed = !_ready || (!owned && !forSale);
+        _confirm.GetChild("Select").text = "选择出战";
+        _confirm.touchable = _ready && !equipped;
+        _confirm.grayed = !_ready;
     }
 
     void SetArt(GLoader loader, string packageUrl, ResourceManager resources, EngineerDefinition definition, bool portrait)

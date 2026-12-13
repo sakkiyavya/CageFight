@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>The same effective odds snapshot powers committed draws and the shop disclosure.</summary>
 internal sealed class ShopChestRewards
 {
-    internal enum Kind { Gold, Diamonds, BrassKey, CrystalKey, StandardTroop, RareTroop, Spell, Engineer }
+    internal enum Kind { Gold, Diamonds, BrassKey, CrystalKey, StandardTroop, DarkTroop, Spell, Engineer }
     internal readonly struct Prize
     {
         internal readonly Kind Type;
@@ -17,15 +17,17 @@ internal sealed class ShopChestRewards
 
     private static readonly int[] Wood = { 40, 25, 4, 1, 18, 4, 5, 3 };
     private static readonly int[] Crystal = { 14, 22, 4, 4, 23, 16, 10, 7 };
-    private static readonly string[] Labels = { "金条", "钻石", "黄铜钥匙", "水晶钥匙", "1–4 星兵种", "5–7 星兵种", "法术", "工程师" };
+    private static readonly string[] Labels = { "金条", "钻石", "黄铜钥匙", "水晶钥匙", "普通兵种", "暗黑兵种", "法术", "工程师" };
+    internal readonly bool IsCrystal;
     private readonly int[] _weights;
     private readonly List<ShopProductDefinition>[] _products;
     private readonly int _gold, _diamonds;
     internal readonly bool HasGoldRoom;
     internal const string RaceRule = "未解锁某个种族时，无法抽到该种族的兵种（掉率 0%）。";
 
-    internal ShopChestRewards(UserGlobalInfo user, bool crystal, bool consumesKey = true)
+    internal ShopChestRewards(UserGlobalInfo user, bool crystal)
     {
+        IsCrystal = crystal;
         _weights = (int[])(crystal ? Crystal : Wood).Clone();
         _gold = crystal ? 450 : 130;
         _diamonds = crystal ? 45 : 8;
@@ -41,10 +43,12 @@ internal sealed class ShopChestRewards
             switch (product.kind)
             {
                 case ShopProductKind.Troop:
-                    if (!RaceAvailable(user, product.chestRaceId) || product.chestStar < 1 || product.chestStar > 7 ||
+                    if (!RaceAvailable(user, product.chestRaceId) ||
                         (product.recruitAfterStage > 0 && !user.IsStageCleared(product.recruitAfterStage, false)
                             && !user.IsStageCleared(product.recruitAfterStage, true))) continue;
-                    bucket = product.chestStar < 5 ? (int)Kind.StandardTroop : (int)Kind.RareTroop;
+                    if (product.chestTroopPool == ChestTroopPool.Standard) bucket = (int)Kind.StandardTroop;
+                    else if (product.chestTroopPool == ChestTroopPool.Dark) bucket = (int)Kind.DarkTroop;
+                    else continue;
                     break;
                 case ShopProductKind.Spell:
                     bucket = (int)Kind.Spell;
@@ -62,8 +66,8 @@ internal sealed class ShopChestRewards
             if (_products[i] == null) TransferToGold(i);
         if (user.DiamondCount > int.MaxValue - _diamonds) TransferToGold((int)Kind.Diamonds);
         // The key used to open the box frees a slot for a reward of the same key.
-        if ((crystal || !consumesKey) && user.BrassKeyCount == int.MaxValue) TransferToGold((int)Kind.BrassKey);
-        if ((!crystal || !consumesKey) && user.CrystalKeyCount == int.MaxValue) TransferToGold((int)Kind.CrystalKey);
+        if (crystal && user.BrassKeyCount == int.MaxValue) TransferToGold((int)Kind.BrassKey);
+        if (!crystal && user.CrystalKeyCount == int.MaxValue) TransferToGold((int)Kind.CrystalKey);
     }
 
     private static bool RaceAvailable(UserGlobalInfo user, string race)
@@ -93,18 +97,13 @@ internal sealed class ShopChestRewards
     internal static string PrizeLabel(Prize reward)
     {
         if (reward.Product == null) return Labels[(int)reward.Type] + " ×" + reward.Amount;
-        string name = ShopGiftPackCatalog.Offer.ProductName(reward.Product);
-        if (reward.Type == Kind.Engineer && ResourceManager.Instance)
-            foreach (var engineer in ResourceManager.Instance.EngineerDefinitions)
-                if (engineer && engineer.Id == reward.Product.contentId) { name = engineer.DisplayName; break; }
-        return reward.Type == Kind.StandardTroop || reward.Type == Kind.RareTroop
-            ? $"{reward.Product.chestStar}星 · {name}" : name;
+        return ShopGiftPackCatalog.Offer.ProductName(reward.Product);
     }
 
     internal string CategoryLabel(Kind kind)
     {
         int index = (int)kind;
-        return index <= (int)Kind.CrystalKey ? $"{Labels[index]} ×{Amount(index)}" : Labels[index];
+        return index <= (int)Kind.CrystalKey ? $"×{Amount(index)}" : Labels[index];
     }
 }
 

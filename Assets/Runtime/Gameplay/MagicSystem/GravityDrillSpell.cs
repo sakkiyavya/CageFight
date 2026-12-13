@@ -5,7 +5,7 @@ using UnityEngine;
 [DisallowMultipleComponent]
 [RequireComponent(typeof(GravityDrillVisual), typeof(CharacterHealth), typeof(CharacterBase))]
 [RequireComponent(typeof(BoxCollider2D))]
-public sealed class GravityDrillSpell : MonoBehaviour, IEngineerDirectSpellInstance, ISpellLandingPoint, ISpellWarningArea
+public sealed class GravityDrillSpell : MonoBehaviour, IEngineerDirectSpellInstance, ISpellLandingPoint, ISpellWarningArea, IActiveSpellWarning
 {
     internal const float Lifetime = 16f;
     internal const float PulseInterval = 1.5f;
@@ -14,7 +14,7 @@ public sealed class GravityDrillSpell : MonoBehaviour, IEngineerDirectSpellInsta
     internal const int BlastDamage = 320;
     private const float PullTime = .28f;
     private static readonly Vector2 PullRadii = new Vector2(4.6f, 2f);
-    private static readonly Vector2 BlastRadii = new Vector2(1.55f, .74f);
+    internal static readonly Vector2 BlastRadii = new Vector2(1.55f, .74f);
 
     [SerializeField] private AudioClip _emergeSound;
     [SerializeField] private AudioClip _pulseSound;
@@ -214,5 +214,13 @@ public sealed class GravityDrillSpell : MonoBehaviour, IEngineerDirectSpellInsta
         _contacts.Clear();
         _seen.Clear();
         _visual.Hide();
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.bursting = _state == State.Bursting;
+        f.pulse = Mathf.Repeat((Time.time - _started) / PulseInterval, 1f);
+        if (f.bursting) f.progress = (Time.time - _burstStarted) / GravityDrillVisual.BlastContactTime;
+        return _state == State.Active || (f.bursting && !_blastApplied);
     }
 }

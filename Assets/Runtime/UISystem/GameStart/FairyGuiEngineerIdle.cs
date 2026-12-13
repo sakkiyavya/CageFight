@@ -94,9 +94,10 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                     SetWeaponPart(weaponPart, "RivetBarrel", 43, 23, 68, 33, 0);
                     break;
                 case EngineerWeaponEquipment.JadeSwordIndex:
-                    float width = 26.4f * SwordMenuScale;
+                    var blade = WeaponIcon(index);
                     float height = 92.4f * SwordMenuScale;
-                    SetWeaponPart(weaponBody, WeaponIcon(index), (112f - width) * .5f,
+                    float width = blade != null && blade.height > 0 ? height * blade.width / blade.height : 0f;
+                    SetWeaponPart(weaponBody, blade, (112f - width) * .5f,
                         38.5f + SwordHitPadding - height * .5f, width, height, -22f);
                     break;
                 case EngineerWeaponEquipment.StormOrbIndex:
@@ -113,6 +114,8 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                 case EngineerWeaponEquipment.FurnaceMaskIndex:
                 case EngineerWeaponEquipment.WindFanIndex:
                 case EngineerWeaponEquipment.SteamRotaryCannonIndex:
+                case EngineerWeaponEquipment.MagicClockworkIndex:
+                case EngineerWeaponEquipment.ThunderKettleIndex:
                     var artwork = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
                     const float weaponWidth = 98f;
                     float weaponHeight = artwork ? weaponWidth * artwork.height / artwork.width : 72f;
@@ -132,12 +135,12 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                     SetWeaponPart(weaponBody, WeaponIcon(index), 23, 0, 60, 78, 0);
                     break;
                 case EngineerWeaponEquipment.WrenchIndex:
-                    SetWeaponPart(weaponBody, "MagnetBody", 13, 3, 82, 64, 0);
-                    SetWeaponPart(weaponPart, "ReturningWrench", 68, 27, 35, 36, 90);
+                    SetWeaponPart(weaponBody, "MagnetBody", 13, 9, 82, 58, 0);
+                    SetWeaponPart(weaponPart, "ReturningWrench", 58, 30, 55, 16, 90);
                     break;
                 case EngineerWeaponEquipment.BroomIndex:
-                    SetWeaponPart(weaponBody, "BroomBody", 0, 6, 105, 52, 0);
-                    SetWeaponPart(weaponPart, "BroomChimes", 35, 40, 44, 30, 0);
+                    SetWeaponPart(weaponBody, "BroomBody", 0, 5, 105, 45, 0);
+                    SetWeaponPart(weaponPart, "BroomChimes", 34, 34, 48, 42, 0);
                     weaponPart.SetPivot(.5f, .1f);
                     break;
             }

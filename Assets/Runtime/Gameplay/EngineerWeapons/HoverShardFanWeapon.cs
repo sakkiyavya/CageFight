@@ -226,6 +226,8 @@ internal sealed class HoverShardFanWeapon : MonoBehaviour
                 .51f, Color.white, 11);
         }
         nextTrail = now;
+        accents.strokes.Play(WeaponStroke.Refraction, follow + (Vector3)heading * .37f, heading,
+            1.12f, .21f, StrokeMotion.Sweep, .36f, aspect: 1.08f, opacity: .88f, order: -1);
         accents.Burst(follow + (Vector3)heading * .35f, heading, Accent, 9);
         Play(Tuning.shotSound, .27f);
         stats.OnAtt?.Invoke();

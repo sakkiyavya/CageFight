@@ -6,6 +6,13 @@ public sealed class ThunderLanceField : MonoBehaviour
 {
     private ThunderLanceSpell _first, _second;
 
+    internal bool TryPair(out ThunderLanceSpell first, out ThunderLanceSpell second)
+    {
+        first = _first;
+        second = _second;
+        return first && second;
+    }
+
     internal void Plant(ThunderLanceSpell pin)
     {
         if (!_first)

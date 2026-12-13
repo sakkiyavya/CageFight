@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellInstance, ISpellUnitTarget, ISpellRangePreview
+public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellInstance, ISpellUnitTarget, ISpellRangePreview, IActiveSpellWarning
 {
     public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
     {
@@ -23,7 +23,6 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
     readonly ContactFilter2D filter = new ContactFilter2D { useTriggers = true };
     readonly Link[] links = new Link[MaxHits];
     ChainLightningVisual visual;
-    SpellWarningRing jumpWarning;
     EngineerController caster;
     int side, count;
     bool canJump;
@@ -205,15 +204,6 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
 
     void Draw()
     {
-        if (canJump)
-        {
-            if (!jumpWarning) jumpWarning = SpellWarningRing.CreateGround(transform);
-            Link last = links[count - 1];
-            jumpWarning.Draw(last.To.Feet, SpellWarningFootprint.GroundRadii(jumpRange),
-                Mathf.InverseLerp(0f, JumpDelay, Time.time - last.Started));
-        }
-        else if (jumpWarning) jumpWarning.Hide();
-
         visual.Begin();
         for (int i = 0; i < count; i++)
         {
@@ -231,9 +221,15 @@ public sealed class ChainLightningSpell : MonoBehaviour, IEngineerTargetedSpellI
         contacts.Clear();
         hit.Clear();
         System.Array.Clear(links, 0, links.Length);
-        if (jumpWarning) jumpWarning.Hide();
         visual?.Hide();
     }
 
     void OnDestroy() => visual?.Dispose();
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        if (!canJump || count == 0) return false;
+        f.area.center = links[count - 1].To.Feet;
+        return true;
+    }
 }

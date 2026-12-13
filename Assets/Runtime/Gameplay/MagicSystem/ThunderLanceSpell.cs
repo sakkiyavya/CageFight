@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>在指定位置降下一颗雷钉，第三颗落地时汇聚为中心雷暴。</summary>
 [DisallowMultipleComponent, RequireComponent(typeof(ThunderLanceVisual))]
-public sealed class ThunderLanceSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellWarningArea
+public sealed class ThunderLanceSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellWarningArea, IActiveSpellWarning
 {
     [SerializeField] private ParalysisDebuff _paralysis;
     [SerializeField] private AudioClip _plantSound;
@@ -27,7 +27,6 @@ public sealed class ThunderLanceSpell : MonoBehaviour, IEngineerAimedSpellInstan
     private readonly HashSet<GameObjectProperty> _struck = new HashSet<GameObjectProperty>();
     private readonly ContactFilter2D _query = new ContactFilter2D { useTriggers = true };
     private ThunderLanceVisual _visual;
-    private SpellWarningRing _pinWarning;
     private ThunderLanceField _field;
     private EngineerController _caster;
     private GameObjectProperty _casterStats;
@@ -59,8 +58,6 @@ public sealed class ThunderLanceSpell : MonoBehaviour, IEngineerAimedSpellInstan
         transform.position = _landing;
         _phase = Phase.Falling;
         _started = Time.time;
-        if (!_pinWarning) _pinWarning = SpellWarningRing.CreateGround(transform);
-        _pinWarning.Draw(_landing, WarningRadii, 1f);
         _visual.Fall(_landing, 0f);
     }
 
@@ -97,7 +94,6 @@ public sealed class ThunderLanceSpell : MonoBehaviour, IEngineerAimedSpellInstan
 
     private void Plant()
     {
-        if (_pinWarning) _pinWarning.Hide();
         _phase = Phase.Planted;
         _started = Time.time;
         _pinFlash = true;
@@ -116,22 +112,37 @@ public sealed class ThunderLanceSpell : MonoBehaviour, IEngineerAimedSpellInstan
         _first = first;
         _second = second;
         _first._stormLeader = _second._stormLeader = this;
-        _stormCenter = (first._landing + second._landing + _landing) / 3f;
-        // 在地面投影下测量间距，让生成的椭圆覆盖三个落点。
-        float depthScale = SpellWarningFootprint.GroundRadii(1f).y;
-        float reach = Mathf.Max(ProjectedDistanceSquared(first._landing, depthScale),
-            ProjectedDistanceSquared(second._landing, depthScale), ProjectedDistanceSquared(_landing, depthScale));
-        float radius = Mathf.Max(_minimumStormRadius, Mathf.Sqrt(reach));
-        _stormRadii = SpellWarningFootprint.GroundRadii(radius);
+        StormGeometry(first._landing, second._landing, _landing, out _stormCenter, out _stormRadii);
         _stormSpread = Mathf.InverseLerp(_minimumStormRadius,
-            Mathf.Max(_wideStormRadius, _minimumStormRadius + .01f), radius);
+            Mathf.Max(_wideStormRadius, _minimumStormRadius + .01f), _stormRadii.x);
         _phase = Phase.Gathering;
         _visual.Gather(first._landing, second._landing, _landing, _stormCenter, _stormRadii, _stormSpread, 0f);
     }
 
-    private float ProjectedDistanceSquared(Vector3 point, float depthScale)
+    internal void PreviewFormation(EngineerController caster, Vector3 point, ref SpellWarningFrame f)
     {
-        Vector2 delta = point - _stormCenter;
+        if (!caster || !caster.TryGetComponent<ThunderLanceField>(out var field) ||
+            !field.TryPair(out var first, out var second)) return;
+        f.storm = true;
+        f.pinA = first._landing;
+        f.pinB = second._landing;
+        f.pinC = point;
+        StormGeometry(f.pinA, f.pinB, point, out f.area.center, out f.area.radii);
+    }
+
+    void StormGeometry(Vector3 a, Vector3 b, Vector3 c, out Vector3 center, out Vector2 radii)
+    {
+        center = (a + b + c) / 3f;
+        // 在地面投影下测量间距，让生成的椭圆覆盖三个落点。
+        float depthScale = SpellWarningFootprint.GroundRadii(1f).y;
+        float reach = Mathf.Max(ProjectedDistanceSquared(a, center, depthScale),
+            Mathf.Max(ProjectedDistanceSquared(b, center, depthScale), ProjectedDistanceSquared(c, center, depthScale)));
+        radii = SpellWarningFootprint.GroundRadii(Mathf.Max(_minimumStormRadius, Mathf.Sqrt(reach)));
+    }
+
+    static float ProjectedDistanceSquared(Vector3 point, Vector3 center, float depthScale)
+    {
+        Vector2 delta = point - center;
         delta.y /= depthScale;
         return delta.sqrMagnitude;
     }
@@ -276,9 +287,34 @@ public sealed class ThunderLanceSpell : MonoBehaviour, IEngineerAimedSpellInstan
         _casterStats = null;
         _phase = Phase.Idle;
         _pinFlash = false;
-        if (_pinWarning) _pinWarning.Hide();
         _contacts.Clear();
         _struck.Clear();
         if (_visual) _visual.Hide();
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        float age = Time.time - _started;
+        if (_phase == Phase.Falling || _phase == Phase.Planted)
+        {
+            f.storm = false;
+            f.area.center = _landing;
+            f.area.radii = WarningRadii;
+            f.progress = -1f;
+            if (_phase == Phase.Planted) return !_stormLeader;
+            f.progress = age / FallTime;
+            PreviewFormation(_caster, _landing, ref f);
+            return true;
+        }
+        if ((_phase != Phase.Gathering && _phase != Phase.Approaching) || !_first || !_second) return false;
+        f.storm = true;
+        f.pinA = _first._landing;
+        f.pinB = _second._landing;
+        f.pinC = _landing;
+        f.area.center = _stormCenter;
+        f.area.radii = _stormRadii;
+        f.progress = _phase == Phase.Gathering ? .72f * age / GatherTime :
+            Mathf.Lerp(.72f, 1f, age / Mathf.Max(.05f, _stormSoundLead));
+        return true;
     }
 }

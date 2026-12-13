@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 赫铎恩 · 赤炉法阵
   iconKey: Hedorn Sigil Icon
   cooldown: 18
-  description: 全知者专属。法阵自内向外刻画并转动，2.5 秒显形，共持续 9 秒。范围内双方兵种化为黑红、眼泛炉火，并每秒获得一层持续 3 秒的愤怒。
+  description: "阵内双方兵种每秒获得一层愤怒。"
   goldCost: 100
   castPrefabKey: Hedorn Furnace Sigil Spell
   deliveryType: 1

@@ -138,13 +138,15 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
             {
                 landed = true;
                 nextTick = now;
-                accents.strokes.Play(WeaponStroke.Leaf, landing + Vector3.up * .13f, Vector2.right, 1.65f, .45f, aspect: .70f);
+                accents.strokes.Play(WeaponStroke.Leaf, landing, Vector2.right, 1.26f, .32f, aspect: .52f, opacity: .72f);
                 accents.Burst(landing, Vector2.zero, Accent, 10);
                 Play(Tuning.orbitSounds, castTake, landingAudio, Tuning.danceSound, .22f, Tuning.Duration);
             }
             if (now >= nextTick)
             {
                 nextTick = now + Tuning.Tick;
+                accents.strokes.Play(WeaponStroke.EchoRing, landing - Vector3.up * .26f, Vector2.right,
+                    2f * Tuning.Radius, Mathf.Min(.43f, Tuning.Tick), aspect: .46f, opacity: .85f, order: 4);
                 if (DamageAt(landing))
                 {
                     Play(Tuning.pulseSounds, pulseTake, landingAudio, Tuning.hitSound, .25f);

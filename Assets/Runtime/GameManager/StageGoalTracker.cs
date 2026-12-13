@@ -31,6 +31,8 @@ public sealed class StageGoalTracker : MonoBehaviour
     private float _levelStart;
     private float _timeLimit;
     public bool HasCountdown => _config != null && _timeLimit > 0f;
+    internal StageConfig ActiveStage => _config;
+    internal bool HasEnemyBase => _enemyHealth != null;
     public float RemainingSeconds => Mathf.Max(0f,_timeLimit-(Time.time-_levelStart));
     public TMP_Text CountdownLabel => countdownText;
     private bool _finished;
@@ -81,7 +83,7 @@ public sealed class StageGoalTracker : MonoBehaviour
                 break;
             case UserGlobalInfo.StageType.Defense:
                 _timeLimit = Mathf.Max(0f, config.DefenseTime);
-                // 防守关敌方同样有基地（视觉/目标一致）；本模式胜负不取决于它。
+                // 防守关也可以通过提前击破敌方基地获胜。
                 SpawnEnemyBase(config);
                 break;
             case UserGlobalInfo.StageType.Boss:

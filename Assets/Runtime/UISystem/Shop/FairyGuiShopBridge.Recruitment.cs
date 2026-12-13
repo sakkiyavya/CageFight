@@ -18,7 +18,6 @@ public sealed partial class FairyGuiShopBridge
     private GTextField recruitStatus, recruitRefreshText;
     private GObject recruitRefresh;
     private bool recruitAdInProgress;
-    private bool crystalChestAdInProgress;
     private string recruitNotice;
     private DailyRecruitmentState displayedRecruitBatch;
     private UserGlobalInfo displayedRecruitUser;
@@ -58,6 +57,22 @@ public sealed partial class FairyGuiShopBridge
             recruitButtons[i] = button;
             recruitActions[i] = RecruitLabel(button, 0, 0, 191, 75, 26, true);
             button.onClick.Add(() => ConfirmRecruitment(index));
+        }
+
+        if (page.GetChild("RecruitInfoSign") is GObject sign)
+        {
+            // Follow the authored sign through its entrance and the counter's safe-area adjustment.
+            var button = new GComponent { name = "RecruitOddsButton", opaque = true };
+            button.SetSize(216, 116);
+            button.SetXY(sign.x + 20, sign.y + 26);
+            page.AddChild(button);
+            button.AddRelation(sign, RelationType.Left_Left);
+            button.AddRelation(sign, RelationType.Top_Top);
+            var caption = RecruitLabel(button, 45, 32, 148, 52, 32, true);
+            caption.text = "概率公示";
+            caption.SetPivot(.5f, .5f);
+            caption.rotation = -5;
+            button.onClick.Add(() => ShopSecondaryDialogs.RecruitOdds(this));
         }
 
         recruitRefresh = page.GetChild("RefreshButton");
@@ -208,7 +223,7 @@ public sealed partial class FairyGuiShopBridge
         preview.onClick.Add(() =>
         {
             ShopChestOpeningAnimation.Preload(crystal);
-            ShopSecondaryDialogs.PlayChestOpening(this, crystal, null, preview: true);
+            ShopSecondaryDialogs.PlayChestOpening(this, crystal, null);
         });
         offer.AddChild(preview);
     }
@@ -217,100 +232,44 @@ public sealed partial class FairyGuiShopBridge
     {
         var user = UserGlobalInfo.Instance;
         if (!DailyRecruitment.Ready(user)) return;
-        string title = crystal ? "水晶箱" : "木箱";
 
-        if (crystal && !preview && crystalChestAdInProgress) return;
-        var odds = new ShopChestRewards(user, crystal);
         if (preview)
         {
-            ShopSecondaryDialogs.ChestOdds(this, title + " · 奖励概率", odds);
+            ShopSecondaryDialogs.ChestOdds(this, new ShopChestRewards(user, crystal));
             return;
         }
-        if (!odds.HasGoldRoom)
+
+        int keys = crystal ? user.CrystalKeyCount : user.BrassKeyCount;
+        if (keys > 0 && !new ShopChestRewards(user, crystal).HasGoldRoom)
         {
             ShopSecondaryDialogs.Confirm(this, "金条已达上限", "请先腾出足够空间，再开启宝箱。", null);
             return;
         }
 
-        if (crystal)
-        {
-            ShopChestOpeningAnimation.Preload(true);
-            string placement = RewardedAdSettings.CrystalChestPlacement;
-            ShopSecondaryDialogs.ChooseCrystalChestOpen(this, user.CrystalKeyCount, user.CrystalChestAdsRemaining,
-                !string.IsNullOrEmpty(placement), () => OpenChestWithKey(user, true),
-                () => OpenChestWithAd(user, placement));
-            return;
-        }
-
-        int keys = user.BrassKeyCount;
-        string details = $"随机获得 1 份奖励，消耗 1 把黄铜钥匙（现有 {keys} 把）。\n" +
-            "新档赠 1 把；每关首胜抽一次：普通 1/4，大师 1/3。\n" +
-            ShopChestRewards.RaceRule + "\n明细请查看「奖励预览」。";
-        if (keys <= 0)
-        {
-            ShopSecondaryDialogs.Confirm(this, "黄铜钥匙不足", details, null, gift: true);
-            return;
-        }
-
-        ShopChestOpeningAnimation.Preload(false);
-        bool submitted = false;
-        ShopSecondaryDialogs.Confirm(this, "开启" + title, details, () =>
-        {
-            if (submitted) return;
-            submitted = true;
-            OpenChestWithKey(user, false);
-        }, gift: true);
+        if (keys > 0) ShopChestOpeningAnimation.Preload(crystal);
+        ShopSecondaryDialogs.ConfirmChestOpen(this, crystal, keys, () => OpenChestWithKey(user, crystal));
     }
 
     private void OpenChestWithKey(UserGlobalInfo user, bool crystal)
     {
-        if (!_shopVisible || user != UserGlobalInfo.Instance || !DailyRecruitment.Ready(user)
-            || (crystal && crystalChestAdInProgress)) return;
+        if (!_shopVisible || user != UserGlobalInfo.Instance || !DailyRecruitment.Ready(user)) return;
         var reward = user.OpenShopChest(crystal);
         RefreshCurrencyText();
         if (!reward.HasValue)
         {
+            if ((crystal ? user.CrystalKeyCount : user.BrassKeyCount) <= 0)
+            {
+                ShowCatChest(crystal, false);
+                return;
+            }
             ShopSecondaryDialogs.Confirm(this, "宝箱未开启", "钥匙或资源已变化，没有扣除钥匙。", null);
             return;
         }
         var prize = reward.Value;
-        ShopSecondaryDialogs.PlayChestOpening(this, crystal, () => ShowChestPrize(prize));
+        ShopSecondaryDialogs.PlayChestOpening(this, crystal, prize);
     }
 
-    private void OpenChestWithAd(UserGlobalInfo user, string placement)
-    {
-        if (crystalChestAdInProgress || !_shopVisible || user != UserGlobalInfo.Instance
-            || !DailyRecruitment.Ready(user) || string.IsNullOrEmpty(placement)) return;
-        if (user.CrystalChestAdsRemaining <= 0 || !new ShopChestRewards(user, true).HasGoldRoom)
-        {
-            ShowCatChest(true, false);
-            return;
-        }
-
-        crystalChestAdInProgress = true;
-        DouyinRewardedVideoAd.ShowWithResult(placement, completed =>
-        {
-            crystalChestAdInProgress = false;
-            if (user != UserGlobalInfo.Instance || !DailyRecruitment.Ready(user)) return;
-            // The SDK owns the cumulative-ad increase; chest usage and prize are
-            // committed together by the normal save/reward path, not by the UI.
-            var reward = completed ? user.OpenCrystalChestFromRewardedAd() : null;
-            if (!this || !_shopVisible) return;
-            RefreshCurrencyText();
-            if (!reward.HasValue)
-            {
-                ShopSecondaryDialogs.Confirm(this, "宝箱未开启", completed
-                    ? "免费次数或可领奖状态已变化，请重新打开宝箱查看。"
-                    : "需要完整观看广告，未扣免费次数或钥匙。", null);
-                return;
-            }
-            var prize = reward.Value;
-            ShopSecondaryDialogs.PlayChestOpening(this, true, () => ShowChestPrize(prize));
-        });
-    }
-
-
-    private void ShowChestPrize(ShopChestRewards.Prize prize)
+    internal void ShowChestPrize(ShopChestRewards.Prize prize)
     {
         switch (prize.Type)
         {
@@ -327,13 +286,14 @@ public sealed partial class FairyGuiShopBridge
                 return;
         }
         string label = ShopChestRewards.PrizeLabel(prize);
-        if (prize.Product.kind == ShopProductKind.Troop && string.IsNullOrEmpty(prize.Product.recruitIcon))
-            ShopSecondaryDialogs.ItemReward(label, this ? TroopRewardTexture(prize.Product) : null);
-        else
-            ShopSecondaryDialogs.ItemReward(label, null, icon =>
-            {
-                if (this) BindGiftRewardIcon(icon, ShopGiftPackCatalog.Reward.Item(prize.Product));
-            });
+        ShopSecondaryDialogs.ItemReward(label, null, icon => BindChestProduct(icon, prize.Product));
+    }
+
+    internal void BindChestProduct(GLoader icon, ShopProductDefinition product)
+    {
+        if (!this || product == null) return;
+        // Shares the shop's async portraits, including the two seven-star cats without recruitIcon.
+        BindGiftRewardIcon(icon, ShopGiftPackCatalog.Reward.Item(product));
     }
 
 

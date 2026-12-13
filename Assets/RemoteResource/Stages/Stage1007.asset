@@ -17,39 +17,96 @@ MonoBehaviour:
   stageType: 2
   DefenseTime: 0
   icon: {fileID: 0}
-  displayIcons: []
+  displayIcons:
+  - {fileID: 21300000, guid: 22df92d858754198944e90ac20f5cc33, type: 3}
+  - {fileID: -1175045800, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: -1894981418, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   objects: []
-  hasFriendlyMainBaseGridPosition: 0
-  friendlyMainBaseGridPosition: {x: 0, y: 0}
-  prefabs: []
+  hasFriendlyMainBaseGridPosition: 1
+  friendlyMainBaseGridPosition: {x: 0, y: 3}
+  prefabs:
+  - Cat Base1
+  - Cat Barracks1
+  - Cat Dark barracks1
+  - Cat Sentry tower1
+  - Mouse Base1
+  - Mouse Barracks1
+  - Mouse Dark barracks1
+  - Mouse Sentry tower1
   audios: []
   textures: []
   animationClips: []
   animatorControllers: []
   sprites: []
-  useIncomeCurve: 0
-  guideDialogues: []
-  baseGoldPerSecond: 0
-  incomeGrowth: []
-  hasPlayerStartGold: 0
-  playerStartGold: 0
-  enemyBarracksLevel: 1
-  enemyDarkBarracksLevel: 1
-  enemySentryTowerLevel: 1
-  enemyDefenseMagicLevel: 1
-  enemyAttackMagicLevel: 1
+  useIncomeCurve: 1
+  guideDialogues:
+  - avatarSpriteKey: Guide_6
+    text: "三更来了！他半血时会连震三次，等第三震落下，趁他力竭反击！"
+    audioKey:
+  baseGoldPerSecond: 100
+  incomeGrowth:
+  - startTime: 0
+    endTime: 250
+    stepInterval: 10
+    stepAmount: 10
+  hasPlayerStartGold: 1
+  playerStartGold: 4000
+  enemyBarracksLevel: 8
+  enemyDarkBarracksLevel: 8
+  enemySentryTowerLevel: 8
+  enemyDefenseMagicLevel: 3
+  enemyAttackMagicLevel: 3
   enemyBaseDistance: 60
-  enemyTeams: []
+  enemyTeams:
+  - teamId: 2
+    raceId: Cat
+    startGold: 4000
+    baseGoldPerSecond: 100
+    incomeGrowth:
+    - startTime: 0
+      endTime: 240
+      stepInterval: 15
+      stepAmount: 7
+    reserve: 0
+    defenseSpendRatio: 0.4
+    surplusSeconds: 10
+    strategy: 2
+    darkTechAdvanceSeconds: 0
+    threatThreshold: 500
+    defendRadius: 12
+    homeGridPosition: {x: 60, y: 3}
+    buildSlots:
+    - buildingType: 1
+      gridPosition: {x: 58, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 55, y: 3}
+    randomizeBuildOrder: 0
+    buildGapRange: {x: 1.5, y: 5}
+    positionJitter: 0
+    maxBarracks: 2
+    maxDarkBarracks: 0
+    maxSentries: 0
+    troopUnlocks:
+    - troop: {fileID: 11400000, guid: b04f301f7bbf438cb2ae8ead33256617, type: 2}
+      unlockTime: 0
+      preferred: 0
+    - troop: {fileID: 11400000, guid: 5ff25f57930146fcb64ccb145840b7d4, type: 2}
+      unlockTime: 30
+      preferred: 1
   globalRules: []
-  victoryGoldBars: 0
-  victoryDiamonds: 0
-  customNormalReward: 0
-  normalVictoryGoldBars: 0
-  normalVictoryDiamonds: 0
+  victoryGoldBars: 132
+  victoryDiamonds: 40
+  customNormalReward: 1
+  normalVictoryGoldBars: 60
+  normalVictoryDiamonds: 20
   attackTimeLimit: 0
   bossTimeLimit: 0
-  bossPrefabKey:
-  bossGridPosition: {x: 0, y: 0}
+  bossSpawnDelay: 0
+  bossPrefabKey: BellCat
+  bossGridPosition: {x: 47, y: 3}
+  spawnEnemyBaseInBossStage: 1
+  bossHealthOverride: 0
+  bossDamageMultiplier: 1
   references:
     version: 2
     RefIds: []

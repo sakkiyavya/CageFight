@@ -24,15 +24,8 @@ public sealed class GameplaySpellBar : MonoBehaviour
     [SerializeField] private LineRenderer aimPreview;
     [SerializeField] private SpriteRenderer aimStripPreview;
     [SerializeField] private Sprite aimPreviewSprite;
-    [SerializeField] private Texture2D aimPreviewTexture;
-    [SerializeField] private Material aimPreviewMaterial;
     [SerializeField] private SpriteRenderer aimTargetPreview;
-    [SerializeField, Min(0f)] private float aimFlowSpeed = 1.5f;
-    [SerializeField, Min(.01f)] private float aimTextureTiling = 1f;
-    [SerializeField, Min(.1f)] private float aimVisualScale = 4f;
-    [SerializeField] private int aimSortingOrder = 32760;
     [SerializeField] private Camera worldCamera;
-    [SerializeField, Range(8, 48)] private int arcPointCount = 24;
     [SerializeField, Tooltip("拖拽瞄准取消区（右上角 Set UI-3）；拖入该矩形区域后抬起即取消施法。仅拖拽瞄准期间显示，其余时间隐藏")]
     private RectTransform cancelZone;
 
@@ -56,7 +49,6 @@ public sealed class GameplaySpellBar : MonoBehaviour
     private GameObject aimPrefab;
     private SpellDefinition aimedDefinition;
     private EngineerController aimEngineer;
-    private SpellWarningRing dragRing;
     private bool meteorAim;
     private Vector2 pointerPosition;
     private int aimingSlot = -1;
@@ -71,39 +63,12 @@ public sealed class GameplaySpellBar : MonoBehaviour
         System.Array.Clear(spellCharges, 0, spellCharges.Length);
     }
     private bool cancelRequested;                                           // 当前指针是否位于取消区内。
-    private Material aimPreviewInstance;
-    private Vector2 aimTextureOffset;
-    private RenderTexture aimTextureCrop;
-    private float aimBaseWidth;
-    private float aimStripHeight;
+    private SpellTelegraph aimWarning;
 
     private void Awake()
     {
-        if (aimPreview)
-        {
-            aimBaseWidth = aimPreview.widthMultiplier;
-            aimPreview.positionCount = arcPointCount;
-            // 准星已在当前渲染管线中验证可见；未指定专用材质时直接复用它。
-            Material material = aimPreviewMaterial ? aimPreviewMaterial :
-                aimTargetPreview ? aimTargetPreview.sharedMaterial : aimPreview.sharedMaterial;
-            if (material) aimPreview.sharedMaterial = material;
-            aimPreview.startColor = Color.white;
-            aimPreview.endColor = Color.white;
-            aimPreview.textureMode = LineTextureMode.Tile;
-            aimPreview.widthMultiplier = aimBaseWidth * aimVisualScale;
-            aimPreviewInstance = aimPreview.material;
-            ConfigureAimTexture();
-            aimPreview.enabled = false;
-        }
-        if (aimTargetPreview) aimTargetPreview.enabled = false;
-        if (aimStripPreview)
-        {
-            aimStripPreview.sprite = aimPreviewSprite;
-            aimStripPreview.drawMode = SpriteDrawMode.Tiled;
-            aimStripPreview.enabled = false;
-            aimStripHeight = aimPreviewSprite ?
-                aimPreviewSprite.rect.height / aimPreviewSprite.pixelsPerUnit * aimVisualScale : .2f;
-        }
+        if (aimPreviewSprite) SpellCrystalArc.Source = aimPreviewSprite;
+        HideAimPreview();
     }
 
     private void OnEnable()
@@ -127,19 +92,11 @@ public sealed class GameplaySpellBar : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (dragRing) Destroy(dragRing.gameObject);
-        if (aimPreviewInstance) Destroy(aimPreviewInstance);
-        if (!aimTextureCrop) return;
-        aimTextureCrop.Release();
-        Destroy(aimTextureCrop);
+        if (aimWarning) Destroy(aimWarning.gameObject);
     }
 
     private void Update()
     {
-        if (aimPreview && aimPreview.enabled && aimPreviewInstance)
-            aimPreviewInstance.mainTextureOffset = aimTextureOffset +
-                new Vector2(Time.unscaledTime * aimFlowSpeed, 0f);
-
         for (int i = 0; i < spellCharges.Length; i++)
         {
             if (i >= cooldownMasks.Length || !cooldownMasks[i]) continue;
@@ -202,16 +159,8 @@ public sealed class GameplaySpellBar : MonoBehaviour
         aimEngineer = engineer;
         aimedDefinition = spell;
         meteorAim = aimPrefab.TryGetComponent<MeteorSpell>(out _);
-        if (!dragRing) dragRing = SpellWarningRing.CreateGround();
         cancelRequested = false;
         SetCancelZoneVisible(true);
-
-        if (aimPreview)
-        {
-            ApplyAimSorting(engineer);
-            aimPreview.enabled = true;
-        }
-        if (aimStripPreview) aimStripPreview.enabled = true;
 
         UpdateAim(slot, screenPoint);
         return true;
@@ -240,10 +189,6 @@ public sealed class GameplaySpellBar : MonoBehaviour
             return;
         }
 
-        // 从取消区拖出时恢复瞄准表现。
-        if (aimPreview) aimPreview.enabled = true;
-        if (aimStripPreview) aimStripPreview.enabled = true;
-
         EngineerController engineer = aimEngineer;
         Vector3 start = heldSpell ? heldSpell.AimOrigin(engineer) : spell.AimOrigin(engineer);
         float distance = Mathf.Abs(start.z - worldCamera.transform.position.z);
@@ -252,18 +197,14 @@ public sealed class GameplaySpellBar : MonoBehaviour
         raw.z = start.z;
         var executor = heldSpell ? heldSpell.gameObject : aimPrefab;
         aimPoint = raw;
-        Vector3 landing = SpellWarningFootprint.ResolveAim(executor, engineer, spell, raw);
-        if (heldSpell) heldSpell.AimAt(landing);
-        if (meteorAim || (heldSpell && heldSpell.DrawsOwnAim))
-        {
-            if (aimPreview) aimPreview.enabled = false;
-            if (aimStripPreview) aimStripPreview.enabled = false;
-        }
-        else DrawArc(start, landing,
-            spell.DeliveryType == SpellDeliveryType.Projectile ? spell.ArcHeight : 0f);
-        SpellWarningFootprint.Resolve(executor, engineer, spell, raw, out var center, out var radii);
+        if (heldSpell) heldSpell.AimAt(SpellWarningFootprint.ResolveAim(executor, engineer, spell, raw));
+        var landing = SpellWarningFootprint.Resolve(executor, engineer, spell, raw,
+            out var center, out var radii, out var unit);
         var area = SpellRangeGeometry.ForAim(executor, engineer, landing, center, radii);
-        dragRing.Draw(area, meteorAim ? 1f : 0f);
+        var frame = SpellWarningFrame.Create(spell, engineer, executor, landing, area);
+        frame.invalid = !unit && executor.TryGetComponent<ISpellUnitTarget>(out _);
+        if (!aimWarning) aimWarning = SpellTelegraph.Create(null);
+        aimWarning.Show(frame);
         if (meteorAim) MeteorScreenFeature.ShowAim(worldCamera, this, area);
     }
 
@@ -469,94 +410,12 @@ public sealed class GameplaySpellBar : MonoBehaviour
         Coins.Instance.ConsumeCoins(cost);
     }
 
-    private void DrawArc(Vector3 start, Vector3 end, float height)
-    {
-        if (aimPreview)
-        {
-            int pointCount = Mathf.Max(2, arcPointCount);
-            if (aimPreview.positionCount != pointCount) aimPreview.positionCount = pointCount;
-
-            for (int i = 0; i < pointCount; i++)
-            {
-                float t = i / (pointCount - 1f);
-                Vector3 point = EngineerSpellCaster.ArcPoint(start, end, height, t);
-                point.z = -2f;
-                aimPreview.SetPosition(i, point);
-            }
-        }
-
-        if (!aimStripPreview) return;
-        Vector2 delta = end - start;
-        float length = delta.magnitude;
-        if (length < .01f) return;
-        Vector2 normal = new Vector2(-delta.y, delta.x).normalized;
-        aimStripPreview.transform.SetPositionAndRotation(
-            start + (Vector3)(normal * (aimStripHeight * .5f)) + Vector3.forward * -2f,
-            Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg));
-        aimStripPreview.size = new Vector2(length, aimStripHeight);
-    }
-
     private void HideAimPreview()
     {
+        if (aimWarning) aimWarning.Hide();
         if (meteorAim) MeteorScreenFeature.ClearAim(this);
-        if (dragRing) dragRing.Hide();
         if (aimPreview) aimPreview.enabled = false;
         if (aimStripPreview) aimStripPreview.enabled = false;
         if (aimTargetPreview) aimTargetPreview.enabled = false;
-    }
-
-    private void ConfigureAimTexture()
-    {
-        Texture2D texture = aimPreviewSprite ? aimPreviewSprite.texture : aimPreviewTexture;
-        if (!texture) return;
-
-        aimPreviewInstance.mainTexture = texture;
-        if (aimPreviewSprite)
-        {
-            // 多 Sprite 图中只取“虚线”所在的 UV 区域，保证流动时不会滑进旁边的准星图。
-            Rect rect = aimPreviewSprite.rect;
-            int width = Mathf.CeilToInt(rect.width);
-            int height = Mathf.CeilToInt(rect.height);
-            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.OpenGLES2)
-            {
-                // WebGL 1 only supports repeat sampling on power-of-two textures.
-                width = Mathf.NextPowerOfTwo(width);
-                height = Mathf.NextPowerOfTwo(height);
-                var unlit = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
-                if (unlit) aimPreviewInstance.shader = unlit;
-            }
-            aimTextureCrop = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32)
-            {
-                wrapMode = TextureWrapMode.Repeat,
-                filterMode = texture.filterMode
-            };
-            aimTextureCrop.Create();
-            Graphics.Blit(texture, aimTextureCrop,
-                new Vector2(rect.width / texture.width, rect.height / texture.height),
-                new Vector2(rect.x / texture.width, rect.y / texture.height));
-            aimPreviewInstance.mainTexture = aimTextureCrop;
-            aimTextureOffset = Vector2.zero;
-            aimPreviewInstance.mainTextureScale = new Vector2(aimTextureTiling / aimVisualScale, 1f);
-        }
-        else
-            aimPreviewInstance.mainTextureScale = new Vector2(aimTextureTiling / aimVisualScale, 1f);
-    }
-
-    private void ApplyAimSorting(EngineerController engineer)
-    {
-        SpriteRenderer renderer = engineer.GetComponentInChildren<SpriteRenderer>();
-        if (renderer)
-        {
-            if (aimPreview) aimPreview.sortingLayerID = renderer.sortingLayerID;
-            if (aimStripPreview) aimStripPreview.sortingLayerID = renderer.sortingLayerID;
-            if (aimTargetPreview) aimTargetPreview.sortingLayerID = renderer.sortingLayerID;
-        }
-
-        if (aimPreview) aimPreview.sortingOrder = aimSortingOrder;
-        if (aimStripPreview)
-        {
-            aimStripPreview.sortingOrder = aimSortingOrder + 1;
-        }
-        if (aimTargetPreview) aimTargetPreview.sortingOrder = aimSortingOrder + 1;
     }
 }

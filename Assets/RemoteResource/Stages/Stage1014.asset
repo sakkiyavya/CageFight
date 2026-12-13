@@ -11,42 +11,137 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a4ef6c8b64f543249a7d45a2148ddbf4, type: 3}
   m_Name: Stage1014
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
   stageId: 1014
   chapterId: 2
-  stageType: 2
+  stageType: 1
   DefenseTime: 0
   icon: {fileID: 0}
-  displayIcons: []
+  displayIcons:
+  - {fileID: -1175045800, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: -1894981418, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: 1468408435, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: -430047314, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   objects: []
-  hasFriendlyMainBaseGridPosition: 0
-  friendlyMainBaseGridPosition: {x: 0, y: 0}
-  prefabs: []
+  hasFriendlyMainBaseGridPosition: 1
+  friendlyMainBaseGridPosition: {x: 0, y: 3}
+  prefabs:
+  - Cat Base1
+  - Cat Barracks1
+  - Cat Dark barracks1
+  - Cat Sentry tower1
+  - Mouse Base1
+  - Mouse Barracks1
+  - Mouse Dark barracks1
+  - Mouse Sentry tower1
   audios: []
   textures: []
   animationClips: []
   animatorControllers: []
-  sprites: []
-  useIncomeCurve: 0
+  sprites:
+  - Cat son AP_2
+  - Cat Bonze_16
+  - Flame cat-attack_2
+  useIncomeCurve: 1
   guideDialogues: []
-  baseGoldPerSecond: 0
-  incomeGrowth: []
-  hasPlayerStartGold: 0
-  playerStartGold: 0
-  enemyBarracksLevel: 1
-  enemyDarkBarracksLevel: 1
-  enemySentryTowerLevel: 1
-  enemyDefenseMagicLevel: 1
-  enemyAttackMagicLevel: 1
+  baseGoldPerSecond: 100
+  incomeGrowth:
+  - startTime: 0
+    endTime: 250
+    stepInterval: 10
+    stepAmount: 10
+  hasPlayerStartGold: 1
+  playerStartGold: 4000
+  enemyBarracksLevel: 11
+  enemyDarkBarracksLevel: 11
+  enemySentryTowerLevel: 11
+  enemyDefenseMagicLevel: 4
+  enemyAttackMagicLevel: 4
   enemyBaseDistance: 60
-  enemyTeams: []
+  enemyTeams:
+  - teamId: 2
+    raceId: Cat
+    engineer:
+      character: {fileID: 11400000, guid: c745029733633a44e87fab2ab0c8d4c9, type: 2}
+      spawnDelay: 18
+      engineerLevel: 15
+      weaponIndex: 9
+      weaponLevel: 12
+      useInnateSpell: 0
+      spell1: {fileID: 0}
+      spell2: {fileID: 0}
+    startGold: 6400
+    baseGoldPerSecond: 172
+    incomeGrowth:
+    - startTime: 0
+      endTime: 250
+      stepInterval: 10
+      stepAmount: 13
+    reserve: 0
+    defenseSpendRatio: 0.4
+    surplusSeconds: 10
+    strategy: 2
+    darkTechAdvanceSeconds: 0
+    threatThreshold: 500
+    defendRadius: 12
+    homeGridPosition: {x: 60, y: 3}
+    buildSlots:
+    - buildingType: 1
+      gridPosition: {x: 58, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 57, y: 3}
+    - buildingType: 1
+      gridPosition: {x: 55, y: 6}
+    - buildingType: 1
+      gridPosition: {x: 54, y: 3}
+    - buildingType: 1
+      gridPosition: {x: 52, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 51, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 49, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 48, y: 3}
+    - buildingType: 2
+      gridPosition: {x: 46, y: 6}
+    - buildingType: 2
+      gridPosition: {x: 45, y: 3}
+    - buildingType: 3
+      gridPosition: {x: 43, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 43, y: 2}
+    - buildingType: 3
+      gridPosition: {x: 43, y: 6}
+    - buildingType: 3
+      gridPosition: {x: 41, y: 4}
+    - buildingType: 3
+      gridPosition: {x: 41, y: 2}
+    randomizeBuildOrder: 0
+    buildGapRange: {x: 1.5, y: 5}
+    positionJitter: 1
+    maxBarracks: 5
+    maxDarkBarracks: 5
+    maxSentries: 5
+    troopUnlocks:
+    - troop: {fileID: 11400000, guid: b04f301f7bbf438cb2ae8ead33256617, type: 2}
+      unlockTime: 0
+      preferred: 0
+    - troop: {fileID: 11400000, guid: 5ff25f57930146fcb64ccb145840b7d4, type: 2}
+      unlockTime: 40
+      preferred: 1
+    - troop: {fileID: 11400000, guid: 94ba370c5b7b4421b87283224991f216, type: 2}
+      unlockTime: 80
+      preferred: 1
+    - troop: {fileID: 11400000, guid: b5232645f0644383b670118cf97264c6, type: 2}
+      unlockTime: 150
+      preferred: 1
   globalRules: []
-  victoryGoldBars: 0
-  victoryDiamonds: 0
-  customNormalReward: 0
-  normalVictoryGoldBars: 0
-  normalVictoryDiamonds: 0
-  attackTimeLimit: 0
+  victoryGoldBars: 150
+  victoryDiamonds: 60
+  customNormalReward: 1
+  normalVictoryGoldBars: 68
+  normalVictoryDiamonds: 20
+  attackTimeLimit: 800
   bossTimeLimit: 0
   bossPrefabKey:
   bossGridPosition: {x: 0, y: 0}

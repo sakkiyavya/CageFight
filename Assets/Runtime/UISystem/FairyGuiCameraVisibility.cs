@@ -7,6 +7,9 @@ public sealed class FairyGuiCameraVisibility : MonoBehaviour
 {
     private Camera _camera;
 
+    // All FairyGUI screens share one root, including popups created after the camera.
+    private void Awake() => GRoot.inst.onClick.AddCapture(UIClickFeedback.OnFairyGuiClick);
+
     public static void Refresh()
     {
         Camera camera = StageCamera.main;

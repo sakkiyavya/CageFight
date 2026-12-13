@@ -34,7 +34,7 @@ public sealed class ReturnToMenuButton : MonoBehaviour, IPointerDownHandler, IPo
         clickReady = false;
         scaled = true;
         transform.localScale = originalScale * pressedScale;
-        MenuClickFeedback.PlayUiClickSound(this);
+        MenuClickFeedback.PlayUiClickSound(this, ClickCue.Back);
     }
 
     public void OnPointerExit(PointerEventData eventData)

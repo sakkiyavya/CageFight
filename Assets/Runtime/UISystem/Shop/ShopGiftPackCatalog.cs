@@ -10,18 +10,74 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
     public string tabTitle = "礼包";
     public string adventureTitle = "冒险礼包";
     public const string VideoRowId = "video";
+    public const string DefaultVideoTitle = "视频补给";
+    public bool showVideo = true;
+    public string videoTitle = DefaultVideoTitle;
+    public string VideoTitle => ResolveVideoTitle(videoTitle);
+
+    public static string ResolveVideoTitle(string title) =>
+        string.IsNullOrWhiteSpace(title) ? DefaultVideoTitle : title.Trim();
+
     public const int GoldVideoSupplyAmount = 100;
     public const int DiamondVideoSupplyAmount = 5;
     public const string AdventureRowId = "adventure";
     public const string GoldenPickaxeClaimId = "mine_golden_pickaxe";
     public const int GoldenPickaxeDiamondBonus = 5;
+    public const string SuperMinecartClaimId = "mine_super_minecart";
+    public const int SuperMinecartCapacityBonus = 100;
     public List<Section> sections = new List<Section>();
+    [HideInInspector] public List<string> sectionOrder = new List<string>();
     private static ShopGiftPackCatalog loadedCatalog;
+
+    // 未排序的旧配置沿用冒险、自定义、视频的顺序。只按稳定 ID 排序，保留隐藏和空栏目。
+    public List<(string Id, string Title, bool Shown, int CustomIndex)> OrderedSections()
+    {
+        var rows = new List<(string Id, string Title, bool Shown, int CustomIndex)>
+        {
+            (AdventureRowId, adventureTitle, showAdventure, -1)
+        };
+        for (int i = 0; i < (sections?.Count ?? 0); i++)
+        {
+            var section = sections[i];
+            if (section != null && !string.IsNullOrEmpty(section.id))
+                rows.Add((section.id, section.title, true, i));
+        }
+        rows.Add((VideoRowId, VideoTitle, showVideo, -1));
+        if (sectionOrder == null) return rows;
+        int next = 0;
+        foreach (string id in sectionOrder)
+        {
+            int index = rows.FindIndex(next, row => row.Id == id);
+            if (index < 0) continue; // 已删除或重复的 ID 不占位置。
+            var row = rows[index];
+            rows.RemoveAt(index);
+            rows.Insert(next++, row);
+        }
+        return rows;
+    }
 
     internal static ShopGiftPackCatalog Load()
     {
         if (!loadedCatalog) loadedCatalog = Resources.Load<ShopGiftPackCatalog>(ResourcePath);
         return loadedCatalog;
+    }
+
+    // 顶栏只跟随可重复领取的单币种补给，避免把同一行的限领礼包当成常规奖励。
+    internal static int VideoSupplyAmount(bool diamond)
+    {
+        var catalog = Load();
+        if (catalog && catalog.offers != null)
+        {
+            foreach (var offer in catalog.offers)
+            {
+                if (offer == null || !offer.visible || offer.RowId != VideoRowId ||
+                    offer.payment != Payment.Video || offer.unlockCondition != UnlockCondition.None ||
+                    offer.HasOneTimeClaim || offer.HasItems || !offer.IsValid) continue;
+                if (diamond && offer.goldBars == 0) return offer.diamonds;
+                if (!diamond && offer.diamonds == 0) return offer.goldBars;
+            }
+        }
+        return diamond ? DiamondVideoSupplyAmount : GoldVideoSupplyAmount;
     }
 
     internal static IEnumerable<TroopDefinition> RecruitedHeroes(UserGlobalInfo info, string raceId)
@@ -103,26 +159,48 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         return null;
     }
 
+    public enum MineBonus { None, DiamondRate, GoldCapacity, DiamondCapacity }
+
     public readonly struct Reward
     {
-        public readonly int Gold, Diamonds;
+        public readonly int Gold, Diamonds, BrassKeys, CrystalKeys;
         public readonly ShopProductDefinition Product;
         public readonly int WeaponIndex;
         public readonly TroopDefinition Hero;
-        public readonly bool GoldenPickaxe;
+        public readonly MineBonus Bonus;
+        public bool IsMineBonus => Bonus != MineBonus.None;
+        public bool UsesGoldIcon => Gold > 0 || Bonus == MineBonus.GoldCapacity;
+        public int Amount => Gold + Diamonds + BrassKeys + CrystalKeys;
+        public bool UsesCurrencyIcon => Amount > 0 || IsMineBonus;
 
-        private Reward(int gold, int diamonds, ShopProductDefinition product, int weaponIndex, TroopDefinition hero = null, bool goldenPickaxe = false)
-        { Gold = gold; Diamonds = diamonds; Product = product; WeaponIndex = weaponIndex; Hero = hero; GoldenPickaxe = goldenPickaxe; }
+        private Reward(int gold, int diamonds, ShopProductDefinition product, int weaponIndex, TroopDefinition hero = null,
+            MineBonus bonus = MineBonus.None, int brassKeys = 0, int crystalKeys = 0)
+        {
+            Gold = gold; Diamonds = diamonds; BrassKeys = brassKeys; CrystalKeys = crystalKeys;
+            Product = product; WeaponIndex = weaponIndex; Hero = hero; Bonus = bonus;
+        }
 
         internal static Reward GoldBars(int amount) => new Reward(amount, 0, null, -1);
         internal static Reward Gems(int amount) => new Reward(0, amount, null, -1);
+        internal static Reward Brass(int amount) => new Reward(0, 0, null, -1, brassKeys: amount);
+        internal static Reward Crystal(int amount) => new Reward(0, 0, null, -1, crystalKeys: amount);
         internal static Reward Item(ShopProductDefinition product) => new Reward(0, 0, product, -1);
         internal static Reward Weapon(int index) => new Reward(0, 0, null, index);
         internal static Reward HeroChoice(TroopDefinition hero) => new Reward(0, 0, null, -1, hero);
 
-        internal static Reward MineUpgrade() => new Reward(0, 0, null, -1, goldenPickaxe: true);
+        internal static Reward MineUpgrade(MineBonus bonus) => new Reward(0, 0, null, -1, bonus: bonus);
 
-        public string Label => GoldenPickaxe ? $"矿洞钻石 +{GoldenPickaxeDiamondBonus}/小时" : Gold > 0 ? $"金条 ×{Gold:N0}" : Diamonds > 0 ? $"钻石 ×{Diamonds:N0}" :
+        public string IconLabel => IsMineBonus ? MineBonusText : Label;
+        private string MineBonusText => Bonus switch
+        {
+            MineBonus.DiamondRate => $"+{GoldenPickaxeDiamondBonus}/小时",
+            MineBonus.GoldCapacity or MineBonus.DiamondCapacity => $"上限+{SuperMinecartCapacityBonus}",
+            _ => string.Empty
+        };
+
+        public string Label => IsMineBonus ? (UsesGoldIcon ? "矿洞金条" : "矿洞钻石") + MineBonusText :
+            Gold > 0 ? $"金条 ×{Gold:N0}" : Diamonds > 0 ? $"钻石 ×{Diamonds:N0}" :
+            BrassKeys > 0 ? $"黄铜钥匙 ×{BrassKeys:N0}" : CrystalKeys > 0 ? $"水晶钥匙 ×{CrystalKeys:N0}" :
             Hero ? Hero.DisplayName : Product != null ? Offer.ProductName(Product) : EngineerWeaponEquipment.Names[WeaponIndex];
     }
 
@@ -148,6 +226,8 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public bool hideUntilUnlocked;
         [Min(0)] public int goldBars = 100;
         [Min(0)] public int diamonds;
+        [Min(0)] public int brassKeys;
+        [Min(0)] public int crystalKeys;
         public UnlockCondition unlockCondition;
         [Min(1)] public int requiredVideoCount = 1;
         public int requiredChapterId;
@@ -166,19 +246,23 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public bool HasHeroChoices => heroChoices?.Count > 0;
         public bool ChooseOne => HasHeroChoices || artwork == Artwork.DarkChoice || artwork == Artwork.WeaponChoice || artwork == Artwork.StandardChoice;
         public bool GrantsGoldenPickaxe => oneTimeClaimId == GoldenPickaxeClaimId;
-        public bool HasItems => GrantsGoldenPickaxe || HasHeroChoices || (productIds?.Count ?? 0) + (weaponIndices?.Count ?? 0) > 0;
+        public bool GrantsSuperMinecart => oneTimeClaimId == SuperMinecartClaimId;
+        public bool IsMineUpgrade => GrantsGoldenPickaxe || GrantsSuperMinecart;
+        public bool HasKeys => brassKeys > 0 || crystalKeys > 0;
+        public bool HasItems => HasKeys || IsMineUpgrade || HasHeroChoices || (productIds?.Count ?? 0) + (weaponIndices?.Count ?? 0) > 0;
         public bool HasOneTimeClaim => !string.IsNullOrWhiteSpace(oneTimeClaimId);
         public int Price => payment == Payment.Gold ? goldPrice : payment == Payment.Diamond ? diamondPrice : 0;
         // The mine upgrade can reuse the existing home reward placement if no dedicated one is assigned.
         public string VideoPlacement => RewardedAdSettings.Resolve(videoAdUnitId,
-            GrantsGoldenPickaxe ? RewardedAdSettings.Current?.homeGoldAdUnitId : null);
+            IsMineUpgrade ? RewardedAdSettings.Current?.homeGoldAdUnitId : null);
         public string PriceText => payment == Payment.Free ? "免费领取" :
-            payment == Payment.Video ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : GrantsGoldenPickaxe ? "看 1 次广告" : "看视频领取") : Price == 0 ? "仅展示" :
+            payment == Payment.Video ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : IsMineUpgrade ? "看 1 次广告" : "看视频领取") : Price == 0 ? "仅展示" :
             $"{Price:N0} {(payment == Payment.Gold ? "金条" : "钻石")}";
 
         public bool HasValidItems()
         {
-            if (GrantsGoldenPickaxe && (ChooseOne || goldBars != 0 || diamonds != 0 ||
+            if (brassKeys < 0 || crystalKeys < 0 || (HasKeys && (IsMineUpgrade || HasHeroChoices))) return false;
+            if (IsMineUpgrade && (payment != Payment.Video || ChooseOne || goldBars != 0 || diamonds != 0 ||
                 (weaponIndices?.Count ?? 0) != 0 || (productIds?.Count ?? 0) != 0)) return false;
             if (HasHeroChoices)
             {
@@ -193,7 +277,8 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
             if (productIds != null)
                 for (int i = 0; i < productIds.Count; i++)
                     if (!ShopProductCatalog.TryGetProduct(productIds[i], out var product) ||
-                        (product.kind != ShopProductKind.Spell && product.kind != ShopProductKind.Troop) ||
+                        (product.kind != ShopProductKind.Spell && product.kind != ShopProductKind.Troop &&
+                            product.kind != ShopProductKind.Engineer) ||
                         productIds.IndexOf(productIds[i]) != i) return false;
             if (weaponIndices != null)
                 for (int i = 0; i < weaponIndices.Count; i++)
@@ -211,8 +296,13 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
             _ => Price > 0
         });
 
+        public static string EngineerName(EngineerDefinition engineer) => FairyGuiEngineerRoster.Presentation(engineer).Name;
+
         public static string ProductName(ShopProductDefinition product)
         {
+            if (product.kind == ShopProductKind.Engineer && ResourceManager.Instance != null &&
+                ResourceManager.Instance.TryGetEngineer(product.contentId, out var engineer))
+                return EngineerName(engineer);
             if (product.kind == ShopProductKind.Troop && !string.IsNullOrWhiteSpace(product.recruitName)) return product.recruitName;
             if (product.kind == ShopProductKind.Spell && ResourceManager.Instance != null &&
                 ResourceManager.Instance.TryGetSpell(product.contentId, out var spell) && !string.IsNullOrEmpty(spell.DisplayName))
@@ -226,10 +316,7 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
             if (unlockCondition == UnlockCondition.StageReached) return $"达到第{requiredChapterId}章第{requiredStageNumber}关解锁";
             if (unlockCondition == UnlockCondition.StageCleared) return $"通关第{requiredChapterId}章第{requiredStageNumber}关解锁";
             if (unlockCondition == UnlockCondition.RewardedVideos)
-            {
-                int watched = Mathf.Min(info != null ? info.RewardedVideoCompletedCount : 0, requiredVideoCount);
-                return $"观看视频 {watched}/{requiredVideoCount} 次解锁";
-            }
+                return $"累计观看{requiredVideoCount}次广告解锁";
             return "无需解锁";
         }
 
@@ -254,9 +341,16 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
 
         public IEnumerable<Reward> Rewards()
         {
-            if (GrantsGoldenPickaxe) yield return Reward.MineUpgrade();
+            if (GrantsGoldenPickaxe) yield return Reward.MineUpgrade(MineBonus.DiamondRate);
+            if (GrantsSuperMinecart)
+            {
+                yield return Reward.MineUpgrade(MineBonus.GoldCapacity);
+                yield return Reward.MineUpgrade(MineBonus.DiamondCapacity);
+            }
             if (goldBars > 0) yield return Reward.GoldBars(goldBars);
             if (diamonds > 0) yield return Reward.Gems(diamonds);
+            if (brassKeys > 0) yield return Reward.Brass(brassKeys);
+            if (crystalKeys > 0) yield return Reward.Crystal(crystalKeys);
             if (productIds != null)
                 foreach (var id in productIds)
                     if (ShopProductCatalog.TryGetProduct(id, out var product)) yield return Reward.Item(product);
@@ -268,14 +362,16 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
                     if (hero) yield return Reward.HeroChoice(hero);
         }
 
-        public string RewardText
+        public string RewardText => GetRewardText(null);
+
+        public string GetRewardText(IReadOnlyDictionary<string, string> productNames)
         {
-            get
-            {
-                var parts = new List<string>();
-                foreach (var reward in Rewards()) parts.Add(reward.Label);
-                return (ChooseOne ? "任选一项\n" : "") + string.Join(" · ", parts);
-            }
+            var parts = new List<string>();
+            foreach (var reward in Rewards())
+                parts.Add(reward.Product != null && productNames != null &&
+                    productNames.TryGetValue(reward.Product.productId, out var name) && !string.IsNullOrWhiteSpace(name)
+                        ? name : reward.Label);
+            return (ChooseOne ? "任选一项\n" : "") + string.Join(" · ", parts);
         }
     }
 }

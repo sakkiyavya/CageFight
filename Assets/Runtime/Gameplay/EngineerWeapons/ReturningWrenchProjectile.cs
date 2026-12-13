@@ -99,6 +99,7 @@ public sealed class ReturningWrenchProjectile : InterceptableFlight
                 if (fx)
                 {
                     if (AudioManager.Instance) AudioManager.Instance.StopEffectsAt(transform);
+                    fx.WrenchTurn(transform.position, heading);
                     fx.PlayWrench(fx.wrenchSounds.turn, transform);
                     float returnSpeed = Mathf.Max(speed * 1.35f, owner.moveSpeed + 3);
                     fx.PlayWrench(fx.wrenchSounds.inbound, transform, dockDistance / returnSpeed);

@@ -289,7 +289,7 @@ internal sealed class WorkshopWeaponEffects
         float alpha = 1f - Mathf.SmoothStep(0, 1, (t - .77f) / .23f);
         float height = fullHeight * (.19f + .81f * unfurl);
         wind.flipX = side < 0;
-        Paint(wind, center, width, height, 0, alpha * .76f, 12, t);
+        Paint(wind, center, width, height, 0, alpha * Mathf.Lerp(.36f, .68f, unfurl), 12, t);
     }
 
     void Paint(SpriteRenderer renderer, Vector3 position, float width, float height, float angle, float opacity, int order, float progress = 0)

@@ -4,7 +4,11 @@ using UnityEngine;
 internal enum WeaponStroke
 {
     Magnet, Brass, Gale, Leaf, Firefly, Crystal, Lightning = 7,
-    Slag, Pressure, Earth = 13, Ember, Wind
+    Slag, Pressure, Earth = 13, Ember, Wind,
+    // Highlights atlas, six columns per row.
+    ShellPop = 16, RivetSpark, MagneticTurn, FurnaceJet, AirRing, SpinRing,
+    Breeze, EchoRing, FireflyWake, GemShine, CrystalDirt, Splash,
+    Refraction, JadeSlash, ArcRing, Vortex, HeatRing, WindFoot
 }
 
 internal enum StrokeMotion { Expand, Sweep, Contract }
@@ -15,13 +19,14 @@ internal sealed class WeaponStrokePlayer
     {
         public SpriteRenderer renderer;
         public Vector3 origin, travel;
-        public float start, duration, angle, turn, width, aspect;
+        public float start, duration, angle, turn, width, aspect, opacity;
+        public int order;
         public StrokeMotion motion;
     }
 
-    static readonly Sprite[] brushes = new Sprite[16];
+    static readonly Sprite[] brushes = new Sprite[(int)WeaponStroke.WindFoot + 1];
     static readonly int InkId = Shader.PropertyToID("_Ink");
-    static Material ink;
+    static Material ink, highlights;
     readonly Stroke[] strokes = new Stroke[6];
     readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
     readonly Transform parent;
@@ -34,26 +39,39 @@ internal sealed class WeaponStrokePlayer
         this.reference = reference;
     }
 
-    static void LoadBrushes()
+    static Material LoadSheet(string name, int first, int columns, int rows)
     {
-        if (ink) return;
-        var sheet = Resources.Load<Texture2D>("EngineerWeaponStrokes");
-        ink = new Material(Resources.Load<Shader>("WeaponInk")) { name = "Painted weapon strokes" };
-        ink.SetTexture("_BrushAtlas", sheet);
+        var sheet = Resources.Load<Texture2D>(name);
+        var material = new Material(Resources.Load<Shader>("WeaponInk")) { name = name };
+        material.SetTexture("_BrushAtlas", sheet);
+        material.SetVector("_Grid", new Vector4(columns, rows, 0f, 0f));
+        int size = sheet.width / columns;
         foreach (WeaponStroke brush in System.Enum.GetValues(typeof(WeaponStroke)))
         {
-            int i = (int)brush;
-            int size = sheet.width / 4;
-            var cell = new Rect(i % 4 * size, (3 - i / 4) * size, size, size);
-            brushes[i] = Sprite.Create(sheet, cell, Vector2.one * .5f, size, 0, SpriteMeshType.FullRect);
-            brushes[i].name = brush.ToString();
+            int i = (int)brush - first;
+            if (i < 0 || i >= columns * rows) continue;
+            var cell = new Rect(i % columns * size, (rows - 1 - i / columns) * size, size, size);
+            var sprite = Sprite.Create(sheet, cell, Vector2.one * .5f, size, 0, SpriteMeshType.FullRect);
+            sprite.name = brush.ToString();
+            brushes[(int)brush] = sprite;
         }
+        return material;
+    }
+
+    internal static Sprite Brush(WeaponStroke brush)
+    {
+        if ((int)brush >= (int)WeaponStroke.ShellPop)
+        {
+            if (!highlights) highlights = LoadSheet("EngineerWeaponHighlights", (int)WeaponStroke.ShellPop, 6, 3);
+        }
+        else if (!ink) ink = LoadSheet("EngineerWeaponStrokes", 0, 4, 4);
+        return brushes[(int)brush];
     }
 
     public void Play(WeaponStroke brush, Vector3 point, Vector2 direction, float width, float duration,
-        StrokeMotion motion = StrokeMotion.Expand, float travel = 0f, float turn = 0f, float aspect = 1f, float delay = 0f)
+        StrokeMotion motion = StrokeMotion.Expand, float travel = 0f, float turn = 0f, float aspect = 1f, float delay = 0f,
+        float opacity = 1f, int order = 15)
     {
-        LoadBrushes();
         ref Stroke stroke = ref strokes[cursor];
         cursor = (cursor + 1) % strokes.Length;
         if (!stroke.renderer)
@@ -62,10 +80,12 @@ internal sealed class WeaponStrokePlayer
             node.transform.SetParent(parent, false);
             node.layer = parent.gameObject.layer;
             stroke.renderer = node.AddComponent<SpriteRenderer>();
-            stroke.renderer.sharedMaterial = ink;
         }
         direction.Normalize();
-        stroke.renderer.sprite = brushes[(int)brush];
+        stroke.renderer.sprite = Brush(brush);
+        stroke.renderer.sharedMaterial = (int)brush >= (int)WeaponStroke.ShellPop ? highlights : ink;
+        stroke.opacity = opacity;
+        stroke.order = order;
         stroke.renderer.enabled = true;
         stroke.origin = point;
         stroke.travel = (Vector3)direction * travel;
@@ -95,15 +115,16 @@ internal sealed class WeaponStrokePlayer
     void Pose(ref Stroke s, float t)
     {
         float ease = 1f - (1f - t) * (1f - t);
+        float spread = 1f - (1f - ease) * (1f - t);
         float width = s.width * (s.motion == StrokeMotion.Contract ? 1f - .85f * t * t :
-            s.motion == StrokeMotion.Sweep ? .76f + .30f * ease : .39f + .72f * ease);
+            s.motion == StrokeMotion.Sweep ? .73f + .30f * ease : .40f + .65f * spread);
         var r = s.renderer;
-        r.color = Color.white;
+        r.color = new Color(1f, 1f, 1f, s.opacity);
         r.transform.SetPositionAndRotation(s.origin + s.travel * ease,
             Quaternion.Euler(0f, 0f, s.angle + s.turn * ease));
         r.transform.localScale = new Vector3(width, width * s.aspect, 1f);
         r.sortingLayerID = reference ? reference.sortingLayerID : 0;
-        r.sortingOrder = (reference ? reference.sortingOrder : 0) + 15;
+        r.sortingOrder = (reference ? reference.sortingOrder : 0) + s.order;
         block.SetVector(InkId, new Vector4(t, (int)s.motion, 0, 0));
         r.SetPropertyBlock(block);
     }

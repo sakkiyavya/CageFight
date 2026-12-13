@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>在地面刻画仪式法阵，并施加对应的区域效果。</summary>
 [RequireComponent(typeof(SpriteRenderer), typeof(DemonFieldBuff))]
-public sealed class DemonSigilSpell : MonoBehaviour, IEngineerDirectSpellInstance, ISpellLandingPoint, ISpellWarningArea
+public sealed class DemonSigilSpell : MonoBehaviour, IEngineerDirectSpellInstance, ISpellLandingPoint, ISpellWarningArea, IActiveSpellWarning
 {
     private const float Duration = 9f;
     private const float DrawDuration = 2.5f;
@@ -190,5 +190,11 @@ public sealed class DemonSigilSpell : MonoBehaviour, IEngineerDirectSpellInstanc
         _occupiers.Clear();
         _inside.Clear();
         _departing.Clear();
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.pulse = Mathf.Repeat(Time.time - _started, 1f);
+        return _running;
     }
 }

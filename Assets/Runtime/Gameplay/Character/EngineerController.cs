@@ -7,6 +7,7 @@ using UnityEngine;
 [RequireComponent(typeof(SpriteRenderer), typeof(Collider2D), typeof(GameObjectProperty))]
 public class EngineerController : MonoBehaviour, ICollide
 {
+    internal static event System.Action<BuildingHealth> PlayerRepaired;
     public static EngineerController Active { get; private set; }
     static readonly List<EngineerController> activeEngineers = new List<EngineerController>(4);
     internal static IReadOnlyList<EngineerController> ActiveEngineers => activeEngineers;
@@ -383,8 +384,10 @@ public class EngineerController : MonoBehaviour, ICollide
             SyncBuildingGlow();
             return;
         }
-        int count = Physics2D.OverlapCircleNonAlloc(
-            transform.position, buildingHealRadius, healHits, buildingLayer);
+        // Player barracks also receive training clicks on the upgrade layer.
+        int mask = buildingLayer.value;
+        if (this == Active && mask != 0) mask |= 1 << BuildingUpgradeCoinClick.UpgradeCoinLayer;
+        int count = Physics2D.OverlapCircleNonAlloc(transform.position, buildingHealRadius, healHits, mask);
         healedThisTick.Clear();
 
         for (int i = 0; i < count; i++)
@@ -398,6 +401,7 @@ public class EngineerController : MonoBehaviour, ICollide
                 building.maxHp * buildingHealPercentPerSecond * buildingHealTick));
             float percent = (float)Mathf.Min(building.maxHp, health.HP + amount) / building.maxHp;
             health.SetPercentHp(percent);
+            if (this == Active) PlayerRepaired?.Invoke(health);
 
             SpriteRenderer renderer = health.GetComponentInChildren<SpriteRenderer>();
             if (renderer)

@@ -22,17 +22,21 @@ AnimationClip:
     curve:
     - time: 0
       value: {fileID: 2117998456, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
-    - time: 0.11666667
-      value: {fileID: -408009521, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
     - time: 0.21666667
+      value: {fileID: -408009521, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
+    - time: 0.45
       value: {fileID: 55349347, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
-    - time: 0.33333334
+    - time: 0.76666665
       value: {fileID: -2029097991, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
     - time: 1.2333333
       value: {fileID: -174569721, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
-    - time: 1.3833333
+    - time: 1.3333334
       value: {fileID: 85895030, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
+    - time: 1.4333333
+      value: {fileID: -2029097991, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
     - time: 1.5166667
+      value: {fileID: -408009521, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
+    - time: 1.6
       value: {fileID: 906479719, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
     - time: 1.6666666
       value: {fileID: -1123657841, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
@@ -64,6 +68,8 @@ AnimationClip:
     - {fileID: -2029097991, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
     - {fileID: -174569721, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
     - {fileID: 85895030, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
+    - {fileID: -2029097991, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
+    - {fileID: -408009521, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
     - {fileID: 906479719, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
     - {fileID: -1123657841, guid: fd9cd68e8e0ac644bac985b17e524105, type: 3}
   m_AnimationClipSettings:

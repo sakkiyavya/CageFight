@@ -285,6 +285,8 @@ internal sealed class HoverSlagBlunderbussWeapon : MonoBehaviour
         }
 
         firedAt = now;
+        accents.strokes.Play(WeaponStroke.FurnaceJet, muzzle + (Vector3)direction * .19f, direction,
+            1.02f, .19f, StrokeMotion.Sweep, .26f, aspect: .97f, opacity: .87f, order: -1);
         aimAngularVelocity = 0f;
         nextShot = now + Mathf.Max(Tuning.cooldown, VentDelay + VentDuration);
         ClearTarget();
@@ -313,6 +315,10 @@ internal sealed class HoverSlagBlunderbussWeapon : MonoBehaviour
         struck.Clear();
         nearby.Clear();
         if (!isActiveAndEnabled || stats.isDead) return;
+        // Only the first splash gets a hot core, even in a tightly packed crowd.
+        if (!float.IsPositiveInfinity(contactTimes[0]))
+            accents.strokes.Play(WeaponStroke.FurnaceJet, contactPoints[0], -direction, .88f, .23f,
+                StrokeMotion.Sweep, .24f, -12f, delay: contactTimes[0] - now, opacity: .92f);
         if (!barrage && Tuning.barragePrefab) barrage = Instantiate(Tuning.barragePrefab);
         if (barrage) barrage.Play(muzzle, direction, range, Tuning.halfAngle, ownerArt);
         sprayPending = barrage && barrage.enabled;

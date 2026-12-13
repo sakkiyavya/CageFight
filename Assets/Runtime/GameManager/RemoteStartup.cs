@@ -17,8 +17,17 @@ public sealed class RemoteStartup : MonoBehaviour
     public const string StartupCoverPath = "Assets/Plugins/ByteGame/com.bytedance.starksdk/DefaultTemplate/backgroundlandscape.png";
     public const string StartupCoverShaderPath = "Assets/Runtime/GameManager/StartupCover.shader";
     public const string StageAnimationPath = "Assets/Resource/LocalResource/Animation/Load Anime AP.png";
+    private const string Art = "Assets/Resource/LocalResource/Startup/";
+    public const string LogoPath = Art + "CageFightLogo.png";
+    public const string FontPath = Art + "CageFightStartup.otf";
+    public const string ProgressRimPath = Art + "ProgressRim.png";
+    public const string ProgressAmberPath = Art + "ProgressAmber.png";
     [SerializeField] private Texture2D startupCover;
     [SerializeField] private Shader startupCoverShader;
+    [SerializeField] private Texture2D startupLogo;
+    [SerializeField] private Font startupFont;
+    [SerializeField] private Sprite progressRim;
+    [SerializeField] private Sprite progressAmber;
     [SerializeField] private Sprite[] frames;
     [SerializeField, Min(1)] private float framesPerSecond = 12;
 
@@ -31,10 +40,13 @@ public sealed class RemoteStartup : MonoBehaviour
     private static readonly int MotionWeight = Shader.PropertyToID("_MotionWeight");
     private GameObject overlay;
     private float elapsed;
-    private string message;
     private bool failed;
     private bool complete;
     private Text statusText;
+    private Text startupStatus;
+    private UnityEngine.UI.Image progressTrack;
+    private RectTransform progressFill;
+    private int lastPercent = -1;
     private Button retryButton;
     private GameObject retryEvents;
     private AsyncOperationHandle<IList<Object>> assets;
@@ -100,9 +112,7 @@ public sealed class RemoteStartup : MonoBehaviour
         }
         if (complete)
         {
-            message = "Loading resources...";
-            statusText.text = message;
-            retryButton.gameObject.SetActive(false);
+            statusText.text = "Loading resources...";
             if (immediate) overlay.SetActive(true);
         }
     }
@@ -179,6 +189,7 @@ public sealed class RemoteStartup : MonoBehaviour
         animationImage.rectTransform.sizeDelta = new Vector2(300, 300);
         animationImage.preserveAspect = true;
         statusText = CreateText("Status", loadingContent, new Vector2(0, -210), new Vector2(1100, 60));
+        if (!complete) CreateStartupBranding();
         retryButton = new GameObject("Retry", typeof(RectTransform), typeof(Image), typeof(Button)).GetComponent<Button>();
         retryButton.transform.SetParent(loadingContent, false);
         var retryRect = (RectTransform)retryButton.transform;
@@ -186,7 +197,8 @@ public sealed class RemoteStartup : MonoBehaviour
         retryRect.anchoredPosition = new Vector2(0, -285);
         retryButton.targetGraphic = retryButton.GetComponent<Image>();
         var retryText = CreateText("Retry label", retryButton.transform, Vector2.zero, new Vector2(180, 55));
-        retryText.text = "Retry";
+        if (startupFont) retryText.font = startupFont;
+        retryText.text = startupFont ? "重试" : "Retry";
         retryText.color = Color.black;
         retryButton.onClick.AddListener(() => { if (failed) StartCoroutine(LoadMenu()); });
         retryButton.gameObject.SetActive(false);
@@ -195,11 +207,75 @@ public sealed class RemoteStartup : MonoBehaviour
         ApplyLoadingVisuals();
     }
 
+    private void CreateStartupBranding()
+    {
+        // Keep the title in the gap between the boulder and fireball as the cover crops.
+        if (startupLogo && startupCover)
+        {
+            var title = new GameObject("笼斗", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            title.transform.SetParent(coverImage.transform, false);
+            title.texture = startupLogo;
+            title.raycastTarget = false;
+            const float width = .279f;
+            float height = width * startupLogo.height / startupLogo.width * startupCover.width / startupCover.height;
+            var center = new Vector2(.565f, .574f);
+            var half = new Vector2(width, height) * .5f;
+            title.rectTransform.anchorMin = center - half;
+            title.rectTransform.anchorMax = center + half;
+            title.rectTransform.sizeDelta = Vector2.zero;
+            title.rectTransform.anchoredPosition = Vector2.zero;
+        }
+
+        startupStatus = CreateText("Startup status", loadingContent, new Vector2(0, -278), new Vector2(1100, 54));
+        if (startupFont) startupStatus.font = startupFont;
+        startupStatus.fontSize = 28;
+        startupStatus.color = new Color32(255, 239, 199, 255);
+        var outline = startupStatus.gameObject.AddComponent<UnityEngine.UI.Outline>();
+        outline.effectColor = new Color32(22, 11, 6, 255);
+        outline.effectDistance = new Vector2(2, -2);
+        startupStatus.text = "正在初始化…";
+
+        progressTrack = ProgressImage("Progress track", loadingContent, progressRim);
+        progressTrack.rectTransform.sizeDelta = new Vector2(510, 30);
+        progressTrack.rectTransform.anchoredPosition = new Vector2(0, -318);
+        progressFill = ProgressImage("Progress fill", progressTrack.transform, progressAmber).rectTransform;
+        progressFill.pivot = new Vector2(0, .5f);
+        progressFill.anchorMin = progressFill.anchorMax = new Vector2(0, .5f);
+        progressFill.anchoredPosition = new Vector2(8, 0);
+        progressFill.sizeDelta = new Vector2(0, 14);
+    }
+
+    private static UnityEngine.UI.Image ProgressImage(string name, Transform parent, Sprite sprite)
+    {
+        var image = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
+        image.transform.SetParent(parent, false);
+        image.sprite = sprite;
+        image.type = UnityEngine.UI.Image.Type.Sliced;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private void SetStartupProgress(float progress)
+    {
+        int percent = Mathf.FloorToInt(Mathf.Clamp01(progress) * 100);
+        if (lastPercent == percent) return;
+        lastPercent = percent;
+        float width = progressTrack.rectTransform.rect.width - 2 * progressFill.anchoredPosition.x;
+        progressFill.sizeDelta = new Vector2(width * percent / 100f, progressFill.sizeDelta.y);
+        startupStatus.text = $"正在加载资源… {percent}%";
+    }
+
     private void ApplyLoadingVisuals()
     {
         coverImage.gameObject.SetActive(!complete);
         animationImage.gameObject.SetActive(complete && frames != null && frames.Length > 0);
-        statusText.gameObject.SetActive(true);
+        statusText.gameObject.SetActive(complete);
+        if (startupStatus)
+        {
+            startupStatus.gameObject.SetActive(!complete);
+            startupStatus.rectTransform.anchoredPosition = new Vector2(0, failed ? -210 : -278);
+        }
+        if (progressTrack) progressTrack.gameObject.SetActive(!complete && !failed);
     }
 
     private void Update()
@@ -209,7 +285,6 @@ public sealed class RemoteStartup : MonoBehaviour
             overlay.SetActive(true);
         if (overlay && overlay.activeInHierarchy)
             FairyGuiViewport.FitCanvasPanel(loadingContent, loadingCanvas, false);
-        if (statusText) statusText.text = message ?? "Loading...";
         if (!complete && coverMaterial)
         {
             coverTime += Time.unscaledDeltaTime;
@@ -227,7 +302,8 @@ public sealed class RemoteStartup : MonoBehaviour
         ApplyLoadingVisuals();
         retryButton.gameObject.SetActive(false);
         if (retryEvents) Destroy(retryEvents);
-        message = "Initializing...";
+        SetStartupProgress(0);
+        startupStatus.text = "正在初始化…";
         var initialize = Addressables.InitializeAsync(false);
         yield return initialize;
         bool initialized = initialize.Status == AsyncOperationStatus.Succeeded;
@@ -245,15 +321,14 @@ public sealed class RemoteStartup : MonoBehaviour
             Fail(error);
             yield break;
         }
-        message = "Downloading resources...";
+        lastPercent = -1;
+        SetStartupProgress(0);
         // Keep one load handle so platforms without a disk cache fetch each bundle only once.
         assets = Addressables.LoadAssetsAsync<Object>(locations.Result, null, true);
         while (!assets.IsDone)
         {
             var status = assets.GetDownloadStatus();
-            message = status.TotalBytes > status.DownloadedBytes
-                ? $"Downloading resources... {status.Percent:P0}"
-                : "Loading resources...";
+            SetStartupProgress(status.TotalBytes > 0 ? status.Percent : assets.PercentComplete);
             yield return null;
         }
         Addressables.Release(locations);
@@ -266,7 +341,8 @@ public sealed class RemoteStartup : MonoBehaviour
             yield break;
         }
 
-        message = "Opening menu...";
+        SetStartupProgress(1);
+        startupStatus.text = "正在进入主菜单…";
         // No menu GameObject exists before the preloading operation above succeeds.
         menu = Addressables.LoadSceneAsync(MenuAddress, LoadSceneMode.Single, true);
         yield return menu;
@@ -285,6 +361,11 @@ public sealed class RemoteStartup : MonoBehaviour
         while (loadingOwners.Count > 0)
             yield return null;
 
+        FinishStartup();
+    }
+
+    private void FinishStartup()
+    {
         complete = true;
         elapsed = 0;
         ApplyLoadingVisuals();
@@ -293,7 +374,13 @@ public sealed class RemoteStartup : MonoBehaviour
         startupCover = null;
         if (coverMaterial) Destroy(coverMaterial);
         coverMaterial = null;
-        message = "Loading resources...";
+        Destroy(coverImage.gameObject);
+        Destroy(startupStatus.gameObject);
+        Destroy(progressTrack.gameObject);
+        Destroy(retryButton.gameObject);
+        startupLogo = null;
+        startupFont = null;
+        progressRim = progressAmber = null;
         overlay.SetActive(false);
     }
 
@@ -307,7 +394,7 @@ public sealed class RemoteStartup : MonoBehaviour
             retryEvents = new GameObject("Startup retry input", typeof(EventSystem), typeof(StandaloneInputModule));
             retryEvents.transform.SetParent(transform, false);
         }
-        message = "Loading failed. Check your connection and retry.";
+        startupStatus.text = "加载失败，请检查网络后重试。";
         Debug.LogError("[RemoteStartup] " + error);
     }
 

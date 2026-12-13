@@ -11,10 +11,17 @@ public class GameplayState : SceneStateBase
 {
     [SerializeField] private PlayerLoadoutSpawner playerLoadoutSpawner;
     [Header("局内背景音乐")]
-    [SerializeField, ResourceKey(typeof(AudioClip)), Tooltip("进入局内时切换的背景音乐资源键")]
+    [SerializeField, ResourceKey(typeof(AudioClip)), Tooltip("默认战斗背景音乐资源键")]
     private string bgmKey = "Crystal Mine Cave";
+    [SerializeField, ResourceKey(typeof(AudioClip)), Tooltip("第二章猫族战斗背景音乐资源键")]
+    private string catBgmKey = "Twinkling Starlight";
     [SerializeField, Range(0f, 1f)] private float bgmVolume = 1f;
-    public string BackgroundMusicKey => bgmKey;
+
+    // 按整曲响度匹配主菜单的约 -19 LUFS，bgmVolume 仍控制战斗音乐总音量。
+    public (string key, float volume) GetBackgroundMusic(StageConfig stage) =>
+        stage?.chapterId == StageProgression.CatChapter
+            ? (catBgmKey, bgmVolume * 0.615f)
+            : (bgmKey, bgmVolume * 0.93f);
 
     [Header("进入局内时关闭的菜单面板")]
     [SerializeField, Tooltip("菜单侧按需打开的面板（图鉴/商店/设置等）：进入局内时统一关闭，避免战斗界面残留 UI")]
@@ -74,7 +81,10 @@ public class GameplayState : SceneStateBase
 
         // 进入局内：切换关卡背景音乐（经音频框架统一入口，淡入淡出循环）。
         if (AudioManager.Instance != null)
-            AudioManager.Instance.PlayMusic(bgmKey, bgmVolume);
+        {
+            var music = GetBackgroundMusic(CurrentStageConfig);
+            AudioManager.Instance.PlayMusic(music.key, music.volume);
+        }
 
         // TODO: 启动局内计时器
         // TODO: 通知 StageSystem 实例化地图网格与单位

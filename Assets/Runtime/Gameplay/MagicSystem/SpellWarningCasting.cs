@@ -7,7 +7,6 @@ public sealed class SpellWarningCasting : MonoBehaviour
 {
     sealed class Cast
     {
-        public SpellWarningRing ring;
         public SpellDefinition spell;
         public GameObject prefab, animation;
         public GroundImpactSpell falling;
@@ -17,6 +16,8 @@ public sealed class SpellWarningCasting : MonoBehaviour
         public bool followsUnit;
         public Vector3 target, spawn;
         public SpellRangeGeometry area;
+        public SpellTelegraph warning;
+        public SpellWarningFrame frame;
         public Quaternion rotation;
         public float started, duration;
         public bool waitingForEcho;
@@ -67,6 +68,7 @@ public sealed class SpellWarningCasting : MonoBehaviour
         cast.followsUnit = unit;
         cast.target = target;
         cast.area = SpellRangeGeometry.ForAim(held ? held.gameObject : prefab, engineer, target, center, radii);
+        cast.frame = SpellWarningFrame.Create(spell, engineer, held ? held.gameObject : prefab, target, cast.area);
         bool fromEngineer = spell.ReleaseMode == SpellReleaseMode.FromEngineer;
         if (prefab.TryGetComponent<ILockedAreaSpell>(out _)) target = cast.area.center;
         cast.spawn = direct ? target : fromEngineer ? engineer.ShootPoint + spell.SpawnOffset : Vector3.zero;
@@ -97,6 +99,7 @@ public sealed class SpellWarningCasting : MonoBehaviour
         echo.target = original.target;
         echo.spawn = original.spawn;
         echo.area = original.area;
+        echo.frame = original.frame;
         echo.rotation = original.rotation;
         echo.duration = original.duration;
         echo.ownsWarning = original.ownsWarning;
@@ -134,28 +137,59 @@ public sealed class SpellWarningCasting : MonoBehaviour
             if (!instance) { Clear(cast); return false; }
             cast.falling = instance.GetComponent<GroundImpactSpell>();
             cast.falling.BeginWarningFlight();
+            if (cast.frame.height > 0f) cast.frame.origin = cast.spell.AimOrigin(caster);
             cast.duration = Mathf.Max(.01f, cast.spell.FlightTime);
         }
-        cast.ring.Draw(cast.area, 0f);
+        if (!cast.warning) cast.warning = SpellTelegraph.Create(transform);
+        DrawWarning(cast, 0f);
         return true;
+    }
+
+    void DrawWarning(Cast cast, float progress)
+    {
+        if (cast.followsUnit)
+        {
+            if (!cast.unit || !cast.unit.isActiveAndEnabled || cast.unit.isDead ||
+                cast.unit.SpawnVersion != cast.spawnVersion)
+            {
+                cast.warning.Hide();
+                return;
+            }
+            cast.frame.area.center = cast.area.center = cast.unit.transform.position;
+        }
+        if (cast.frame.id == "Limitless Current") cast.frame.area.center = caster.transform.position;
+        if (cast.prefab.TryGetComponent<LastMinecartSpell>(out var cart))
+        {
+            cast.frame.origin = SpellWarningFootprint.MapPoint(caster.transform.position);
+            cart.SetWarningGeometry(caster, cast.target, ref cast.frame.area);
+        }
+        else if (cast.prefab.TryGetComponent<ThunderLanceSpell>(out var pin))
+        {
+            cast.frame.area = cast.area;
+            cast.frame.storm = false;
+            pin.PreviewFormation(caster, cast.target, ref cast.frame);
+        }
+        cast.frame.progress = progress;
+        if (cast.falling) cast.frame.flight = progress;
+        cast.warning.Show(cast.frame);
     }
 
     Cast Acquire()
     {
         foreach (var cast in casts)
-        {
-            if (cast.spell) continue;
-            // The pooled engineer can survive a scene change while its world-space rings are unloaded.
-            if (!cast.ring) cast.ring = SpellWarningRing.CreateGround();
-            return cast;
-        }
-        var next = new Cast { ring = SpellWarningRing.CreateGround() };
+            if (!cast.spell) return cast;
+        var next = new Cast();
         casts.Add(next);
         return next;
     }
 
-    GameObject Spawn(Cast cast) => EngineerSpellCaster.SpawnLocked(cast.prefab, caster,
-        cast.spell, cast.target, cast.spawn, cast.rotation, cast.unit, cast.spawnVersion, cast.area);
+    GameObject Spawn(Cast cast)
+    {
+        var instance = EngineerSpellCaster.SpawnLocked(cast.prefab, caster, cast.spell, cast.target,
+            cast.spawn, cast.rotation, cast.unit, cast.spawnVersion, cast.area);
+        SpellTelegraph.Follow(instance, cast.frame);
+        return instance;
+    }
 
     void Update()
     {
@@ -182,21 +216,12 @@ public sealed class SpellWarningCasting : MonoBehaviour
                 }
             }
             float progress = Mathf.Clamp01((Time.time - cast.started) / cast.duration);
-            if (!cast.followsUnit)
-                cast.ring.Draw(cast.area, progress);
-            else if (cast.unit && cast.unit.isActiveAndEnabled && !cast.unit.isDead &&
-                cast.unit.SpawnVersion == cast.spawnVersion)
-            {
-                cast.area.center = cast.unit.transform.position;
-                cast.ring.Draw(cast.area, progress);
-            }
-            else cast.ring.Hide();
+            DrawWarning(cast, progress);
             if (cast.falling && cast.falling.WarningDriven)
                 cast.falling.DrawWarningFlight(progress);
             if (progress < 1f) continue;
 
             if (cast.animation && GameObjectPool.Instance) GameObjectPool.Instance.Release(cast.animation);
-            cast.ring.Hide();
             if (cast.falling)
             {
                 if (cast.falling.WarningDriven) cast.falling.FinishWarningFlight();
@@ -204,6 +229,7 @@ public sealed class SpellWarningCasting : MonoBehaviour
             else if (cast.held)
             {
                 if (!cast.held.Discharge(caster, cast.spell, cast.target)) cast.held.CancelHold();
+                else SpellTelegraph.Follow(cast.held.gameObject, cast.frame);
             }
             else Spawn(cast);
             Clear(cast);
@@ -212,6 +238,8 @@ public sealed class SpellWarningCasting : MonoBehaviour
 
     static void Clear(Cast cast)
     {
+        if (cast.warning) cast.warning.Hide();
+        cast.frame = default;
         cast.spell = null;
         cast.prefab = null;
         cast.animation = null;
@@ -232,18 +260,11 @@ public sealed class SpellWarningCasting : MonoBehaviour
             if (cast.held && pool) cast.held.CancelHold();
             if (cast.animation && pool && cast.animation.activeSelf) pool.Release(cast.animation);
             if (cast.falling && pool && cast.falling.WarningDriven) pool.Release(cast.falling.gameObject);
-            if (cast.ring) cast.ring.Hide();
             Clear(cast);
         }
     }
 
     void OnDisable() => CancelAll();
-
-    void OnDestroy()
-    {
-        foreach (var cast in casts)
-            if (cast.ring) Destroy(cast.ring.gameObject);
-    }
 }
 
 // The executor draws the whole released warning sequence and owns its impact time.

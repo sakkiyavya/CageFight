@@ -13,6 +13,9 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
     private string raceId;
     [SerializeField] private TroopDefinition[] heroes = Array.Empty<TroopDefinition>();
 
+    [SerializeField, Tooltip("仅在存档已拥有时可召唤的英雄")]
+    private TroopDefinition[] ownedHeroes = Array.Empty<TroopDefinition>();
+
     private static bool usedThisBattle;
     private static float previousTimeScale;
     private GameObjectProperty property;
@@ -57,6 +60,9 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
         if (heroes != null)
             foreach (var hero in heroes)
                 if (hero && (stage.heroTrialEnabled || (info && info.HasCatRaceHero(hero.Id)))) yield return hero;
+        if (info && ownedHeroes != null)
+            foreach (var hero in ownedHeroes)
+                if (hero && info.IsTroopOwned(hero.Id)) yield return hero;
         foreach (var hero in ShopGiftPackCatalog.RecruitedHeroes(info, raceId))
             yield return hero;
     }

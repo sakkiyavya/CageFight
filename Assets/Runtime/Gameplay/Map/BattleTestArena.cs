@@ -411,7 +411,9 @@ public sealed partial class BattleTestArena : MonoBehaviour
 
     private static string Classify(string path, BookEntry entry, GameObject prefab)
     {
-        if (prefab.GetComponentInChildren<BossAttackBehaviour>(true)) return "首领";
+        // 三更等自定义首领有独立的攻击行为，共用 BossBlackboard 标记。
+        if (prefab.TryGetComponent<BossBlackboard>(out _) ||
+            prefab.GetComponentInChildren<BossAttackBehaviour>(true)) return "首领";
         string folder = System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path));
         string race = (entry?.raceId ?? "").ToLowerInvariant();
         switch (folder.ToLowerInvariant())

@@ -416,6 +416,48 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Miner rat-attack_14
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 0
+        width: 283.33334
+        height: 300
+      alignment: 9
+      pivot: {x: 0.45, y: 0.09}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c36971782bdaa248a0327a09daf3fa9
+      internalID: -574067369
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Miner rat-attack_15
+      rect:
+        serializedVersion: 2
+        x: 849
+        y: 0
+        width: 283.33334
+        height: 300
+      alignment: 9
+      pivot: {x: 0.45, y: 0.09}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c5f9b4bc48ae744e9c6fd95e223d643
+      internalID: 828161716
+      vertices: []
+      indices:
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -433,6 +475,8 @@ TextureImporter:
       Miner rat-attack_11: -989666397
       Miner rat-attack_12: 1975104406
       Miner rat-attack_13: 1337169541
+      Miner rat-attack_14: -574067369
+      Miner rat-attack_15: 828161716
       Miner rat-attack_2: 1292565807
       Miner rat-attack_3: -1292182180
       Miner rat-attack_4: 1639618051

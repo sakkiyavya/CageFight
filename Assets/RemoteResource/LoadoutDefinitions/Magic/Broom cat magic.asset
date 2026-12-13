@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 顺风疾行阵
   iconKey: Broom Relic
   cooldown: 15
-  description: 从扫帚猫脚下向左或向右展开顺风疾行阵，脚下位于起始边的中点。横向拖得越远，法阵越长、越窄，面积始终为 15 平方格。友方单位在阵内获得一层狂暴，离阵即失去该层。法阵持续 9 秒。
+  description: "铺开顺风阵，友军在阵内获得狂暴。"
   goldCost: 100
   castPrefabKey: Gale Broom Spell
   deliveryType: 1

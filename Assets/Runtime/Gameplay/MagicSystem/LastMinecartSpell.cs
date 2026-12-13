@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>A pooled ground spell with a swept plow hit and a separate crystal dump.</summary>
 [RequireComponent(typeof(LastMinecartVisual))]
-public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellRangePreview
+public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstance, ISpellLandingPoint, ISpellRangePreview, IActiveSpellWarning
 {
     public void SetWarningGeometry(EngineerController caster, Vector3 landing, ref SpellRangeGeometry area)
     {
@@ -26,9 +26,9 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
     internal const float DumpTime = .18f;
     internal const float ExitTime = .85f;
     const float DumpRadius = 2.5f;
-    const float HalfDumpAngleCosine = .5f;
+    internal const float HalfDumpAngleCosine = .5f;
     const float PlowReach = .8f;
-    const float PlowWidth = 1.35f;
+    internal const float PlowWidth = 1.35f;
     const float PlowOffset = .35f;
 
     [SerializeField, Min(1)] int impactDamage = 16;
@@ -40,8 +40,6 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
     readonly HashSet<GameObjectProperty> hit = new HashSet<GameObjectProperty>();
     readonly List<GameObjectProperty> passengers = new List<GameObjectProperty>(Capacity);
     LastMinecartVisual visual;
-    SpellWarningRing trackWarning;
-    SpellRangeGeometry trackArea;
     GameObject caster;
     Vector3 start, destination, position;
     Vector2 direction;
@@ -71,11 +69,6 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
         elapsed = 0f;
         dumped = false;
         running = true;
-        Vector3 plowAxis = direction;
-        trackArea = SpellRangeGeometry.Lane(start + plowAxis * (PlowOffset - PlowReach),
-            destination + plowAxis * (PlowOffset + PlowReach), PlowWidth);
-        if (!trackWarning) trackWarning = SpellWarningRing.CreateGround(transform);
-        trackWarning.Draw(trackArea, 0f);
         visual.Begin(start, destination, direction, facing, DumpRadius);
     }
 
@@ -89,8 +82,6 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
         }
 
         elapsed += Time.deltaTime;
-        if (elapsed < WarningTime) trackWarning.Draw(trackArea, elapsed / WarningTime);
-        else if (elapsed - Time.deltaTime < WarningTime) trackWarning.Hide();
         float drive = Mathf.Clamp01((elapsed - WarningTime) / travelTime);
         float brake = Mathf.Max(0f, elapsed - WarningTime - travelTime);
         if (elapsed >= WarningTime && !dumped)
@@ -230,7 +221,15 @@ public sealed class LastMinecartSpell : MonoBehaviour, IEngineerAimedSpellInstan
         hit.Clear();
         colliders.Clear();
         caster = null;
-        if (trackWarning) trackWarning.Hide();
         if (visual) visual.Hide();
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.origin = position;
+        f.area.center = destination;
+        f.area.angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        f.progress = elapsed / (WarningTime + travelTime + DumpTime);
+        return running && !dumped;
     }
 }

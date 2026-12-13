@@ -27,6 +27,15 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
 
     public static TroopTrainingPanel Instance => instance;
     /// <summary>当前面板服务的训练建筑；面板关闭时为 null。</summary>
+    internal TroopTrainingSlot FirstAvailable(int row = 0)
+    {
+        if (!activeBuilding || !isActiveAndEnabled) return null;
+        foreach (var slot in slots)
+            if (slot && slot.isActiveAndEnabled && (row == 0 || slot.Row == row) &&
+                slot.Troop != activeBuilding.CurrentTroop && activeBuilding.CanTrain(slot.Troop)) return slot;
+        return null;
+    }
+
     public static BuildingTraining ActiveBuilding => activeBuilding;
     /// <summary>面板刚关闭的短时间窗口内禁止该建筑重开（防止关闭点击被误判为建筑点击）。</summary>
     private static bool RecentlyClosed => Time.unscaledTime < nextOpenAt;

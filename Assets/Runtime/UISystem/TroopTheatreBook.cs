@@ -7,6 +7,7 @@ using UnityEngine;
 internal sealed class TroopTheatreBook
 {
     internal const int Capacity = 6;
+    internal const float SlotScale = .914f;
     // The featured spread follows the illustrated reference; subsequent units keep catalog order.
     static readonly string[] MouseFeatured = { "Mouse eyes", "Scavenger", "Miner rat", "Miaosuan", "Dice hand", "Board friend" };
     static readonly (string Id, string Title)[] Categories =
@@ -44,11 +45,12 @@ internal sealed class TroopTheatreBook
         }
         if (LayoutPage == "Enemy")
         {
-            int i = Array.IndexOf(EnemyIds, entry.prefabKey);
+            int i = EnemyIndex(entry.prefabKey);
             if (i < 0) return null;
-            string publishedKey = portrait ? EnemyAvatars[i] : EnemyRoles[i];
+            var enemy = Enemies[i];
+            string publishedKey = portrait ? enemy.Avatar : enemy.Role;
             if (string.IsNullOrEmpty(publishedKey) || publishedKey != (portrait ? entry.avatarSpriteKey : entry.roleSpriteKey)) return null;
-            return UIPackage.GetItemAssetByURL("ui://cgpanl01fo" + (portrait ? "Face" : "") + EnemyArt[i]) as NTexture;
+            return UIPackage.GetItemAssetByURL("ui://cgpanl01fo" + (portrait ? "Face" : "") + enemy.Art) as NTexture;
         }
         if (!IsEngineer) return null;
         int index = Array.IndexOf(EngineerFeatured, entry.id);
@@ -57,14 +59,25 @@ internal sealed class TroopTheatreBook
     }
     internal bool IsStatus => LayoutPage == "StatusTheatre";
     internal bool IsSpell => LayoutPage == "Grimoire";
-    internal static readonly string[] EnemyIds = { "BabaDoctor Y-7", "Y-3", "Great Dark Mage", "Dark Magic Beast",
-        "Family follow", "Mass-produce mouse", "BabaDoctor Believer", "Eternal follow" };
-    static readonly string[] EnemyArt = { "Escort", "Deployment", "Clock", "Barrier", "Grapple", "March", "Volley", "Spectre" };
-    // The barrier beast uses its standalone close-up. The published portrait shows the old full-body crop.
-    static readonly string[] EnemyAvatars = { "Enemy Troop UI_1", "Enemy Troop UI_0", "Book Avatar Great Dark Mage", null,
-        "Enemy Troop UI_5", "Enemy Troop UI_7", "Enemy Troop UI_8", "Enemy Troop UI_6" };
-    static readonly string[] EnemyRoles = { "BabaDoctor Y-7 AP_7", "Y-3 AP_0", "1111_0", "Dark Magic Beast AP_6",
-        "Family follow_15", "Mass-produce mouse_7", "BabaDoctor Believer_0", "Eternal follow AP_0" };
+    // 按图鉴顺序排列。未随 MenuPanels 发布的图片由图鉴自己的精灵键加载。
+    static readonly (string Id, string Art, string Avatar, string Role)[] Enemies =
+    {
+        ("BabaDoctor Y-7", "Escort", "Enemy Troop UI_1", "BabaDoctor Y-7 AP_7"),
+        ("Y-3", "Deployment", "Enemy Troop UI_0", "Y-3 AP_0"),
+        (BellCatBookExhibit.Key, null, null, null),
+        ("Great Dark Mage", "Clock", "Book Avatar Great Dark Mage", "1111_0"),
+        ("Dark Magic Beast", "Barrier", null, "Dark Magic Beast AP_6"),
+        ("Family follow", "Grapple", "Enemy Troop UI_5", "Family follow_15"),
+        ("Mass-produce mouse", "March", "Enemy Troop UI_7", "Mass-produce mouse_7"),
+        ("BabaDoctor Believer", "Volley", "Enemy Troop UI_8", "BabaDoctor Believer_0"),
+        ("Eternal follow", "Spectre", "Enemy Troop UI_6", "Eternal follow AP_0")
+    };
+    static int EnemyIndex(string id)
+    {
+        for (int i = 0; i < Enemies.Length; i++)
+            if (Enemies[i].Id == id) return i;
+        return -1;
+    }
     readonly GTextField heading;
     internal void SetFaction(string category)
     {
@@ -88,7 +101,9 @@ internal sealed class TroopTheatreBook
             case "magic": ids = SpellFeatured; break;
             case "buff": ids = StatusFeatured; break;
             case "engineer": ids = EngineerFeatured; break;
-            case "en": ids = EnemyIds; break;
+            case "en":
+                int rank = EnemyIndex(id);
+                return rank < 0 ? int.MaxValue : rank;
             default: return int.MaxValue;
         }
         int index = Array.IndexOf(ids, id);
@@ -100,8 +115,12 @@ internal sealed class TroopTheatreBook
     GLoader heroFigure;
     HeroPaperMotion heroMotion;
     CageEnvoyBookExhibit cageExhibit;
+    BellCatBookExhibit bellExhibit;
     Transition action, greeting;
     internal string LayoutPage { get; }
+    internal GComponent Spread { get; }
+    internal GButton[] Slots => slots;
+    internal GButton Bookmark(int index) => Spread.GetChild("Tab" + Categories[index].Id).asButton;
     internal bool HasRosterDetailLayout => LayoutPage == "Mouse" || LayoutPage == "Cat";
     readonly GButton[] slots = new GButton[Capacity];
     readonly GComponent stage;
@@ -129,6 +148,7 @@ internal sealed class TroopTheatreBook
         Func<int, bool> canTurn, Action<int> turn)
     {
         LayoutPage = layoutPage;
+        Spread = spread;
         heading = spread.GetChild("Heading").asTextField;
         stage = spread.GetChild("Stage").asCom;
         actor = stage.GetChild("Actor").asLoader;
@@ -146,8 +166,6 @@ internal sealed class TroopTheatreBook
         hit = spread.GetChild("DetailsHit");
         plate = spread.GetChild("Plate");
         FairyGuiBookArt.Apply(plate, "Nameplate");
-        title.y += 5f;
-        quote.y -= 4f;
         hit.onClick.Add(() => details());
         viewInfo = spread.GetChild("ViewInfoButton")?.asButton;
         if (viewInfo != null) viewInfo.onClick.Add(() => details());
@@ -156,7 +174,7 @@ internal sealed class TroopTheatreBook
         {
             int index = i;
             slots[i] = spread.GetChild("Slot" + i).asButton;
-            ClearSyntheticBold(slots[i].GetTextField());
+            FitSlot(slots[i]);
             slots[i].onClick.Add(() => select(index));
         }
         for (int i = 0; i < Categories.Length; i++)
@@ -171,9 +189,10 @@ internal sealed class TroopTheatreBook
             button.onClick.Add(() => open(category.Id));
         }
         unfoldRoster = spread.GetTransition("UnfoldRoster");
+        FitSpread(spread);
         var paper = spread.GetChild("Paper").asLoader;
         FairyGuiBookArt.Apply(paper, "Tome");
-        FairyGuiBookSwipe.Bind(spread, paper, paper.texture, canTurn, turn);
+        FairyGuiBookSwipe.BindGesture(spread, paper, canTurn, turn);
         spread.onRemovedFromStage.Add(() =>
         {
             stage.GetTransition("RaiseStage").Stop(true, false);
@@ -184,6 +203,52 @@ internal sealed class TroopTheatreBook
             raised = false;
             shown = null;
         });
+    }
+
+    internal static void FitSlot(GButton slot)
+    {
+        slot.SetPivot(.5f, 0);
+        slot.SetScale(SlotScale, SlotScale);
+        var label = slot.GetTextField();
+        ClearSyntheticBold(label);
+        var format = label.textFormat;
+        format.size = 22;
+        label.textFormat = format;
+        label.y = 113;
+    }
+
+    void FitSpread(GComponent spread)
+    {
+        var anchor = new GGraph { touchable = false };
+        spread.AddChild(anchor);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            var slot = slots[i];
+            // A relation moves both the button and its authored UnfoldRoster keyframes.
+            slot.AddRelation(anchor, RelationType.Top_Top);
+            anchor.y += 132 + i / 2 * 135 - slot.y;
+            slot.RemoveRelation(anchor, RelationType.Top_Top);
+        }
+        spread.RemoveChild(anchor, true);
+        heading.y = 69;
+        bool legacy = pager.y >= 599f;
+        pager.y = 539;
+        if (!legacy) return;
+        plate.y = hit.y = 495;
+        plate.height = hit.height = 122;
+        FitPlateLine(title, 526, 35, 25);
+        FitPlateLine(quote, 561, 28, 19);
+    }
+
+    static void FitPlateLine(GTextField line, int y, int height, int size)
+    {
+        line.SetXY(897, y);
+        line.SetSize(276, height);
+        line.singleLine = true;
+        line.autoSize = AutoSizeType.Shrink;
+        var format = line.textFormat;
+        format.size = size;
+        line.textFormat = format;
     }
 
     internal void HighlightBookmark(string id)
@@ -273,15 +338,14 @@ internal sealed class TroopTheatreBook
         if (target.texture != fallback) target.texture = fallback;
     }
 
-    internal void SetSlot(int i, BookEntry entry, bool unlocked, bool selected, NTexture avatar, bool owned)
+    internal static void SetSlot(GButton slot, BookEntry entry, bool unlocked, bool selected, NTexture avatar, bool owned)
     {
-        var slot = slots[i];
         slot.visible = entry != null;
         if (entry == null) return;
         slot.GetController("SlotState").selectedPage = !unlocked ? "Locked" : selected ? "Selected" : "Normal";
         var icon = slot.GetChild("icon").asLoader;
         if (icon.texture != avatar) icon.texture = avatar;
-        icon.grayed = unlocked && !owned;
+        icon.grayed = unlocked && !owned && !entry.IsPublicEnemy;
         slot.title = unlocked ? entry.displayName : "";
     }
 
@@ -331,7 +395,13 @@ internal sealed class TroopTheatreBook
         bool changed = shown != entry;
         if (changed || stats) ReleaseMotion();
         bool showCage = LayoutPage == "Enemy" && CageEnvoyBookExhibit.Matches(entry);
-        if (showCage)
+        bool showBell = LayoutPage == "Enemy" && entry?.prefabKey == BellCatBookExhibit.Key;
+        if (showBell && !stats)
+        {
+            bellExhibit ??= new BellCatBookExhibit(stage, actor);
+            bellExhibit.Show(role);
+        }
+        else if (showCage)
         {
             actor.texture = null;
             if (cageExhibit == null) cageExhibit = new CageEnvoyBookExhibit(stage);
@@ -411,7 +481,7 @@ internal sealed class TroopTheatreBook
             {
                 if (showCage) cageExhibit.Play();
                 else if (entry != null && entry.heroRule) heroMotion.Play(entry.heroTroopId);
-                else if (entry != null && attackProfile == null && !eggFitted && pose != "Eyes")
+                else if (!showBell && entry != null && attackProfile == null && !eggFitted && pose != "Eyes")
                     body.ShowIdle(FigureLoader(), entry.prefabKey);
             }
             else if (!IsSpell) Replay();
@@ -440,6 +510,7 @@ internal sealed class TroopTheatreBook
         Stop();
         if (heroStage != null) heroStage.visible = false;
         cageExhibit?.Hide();
+        bellExhibit?.Clear();
         spriteAttack?.Clear();
         if (eggFitted && !actor.isDisposed)
         {
@@ -499,6 +570,11 @@ internal sealed class TroopTheatreBook
             factionAccent?.Play();
         }
         if (shown == null) return;
+        if (LayoutPage == "Enemy" && shown.prefabKey == BellCatBookExhibit.Key)
+        {
+            bellExhibit?.Play();
+            return;
+        }
         if (LayoutPage == "Enemy" && CageEnvoyBookExhibit.Matches(shown))
         {
             cageExhibit?.Play();

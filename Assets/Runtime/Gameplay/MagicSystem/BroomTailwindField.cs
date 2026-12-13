@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(RageBuff))]
-public sealed class BroomTailwindField : MonoBehaviour, ILockedAreaSpell, ISpellRangePreview, ISpellLandingPoint
+public sealed class BroomTailwindField : MonoBehaviour, ILockedAreaSpell, ISpellRangePreview, ISpellLandingPoint, IActiveSpellWarning
 {
     const float Duration = 9f;
     const float Area = 15f;
@@ -158,5 +158,10 @@ public sealed class BroomTailwindField : MonoBehaviour, ILockedAreaSpell, ISpell
         departures.Clear();
         owner = null;
         if (floor) floor.enabled = false;
+    }
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        return active && Time.time < expires;
     }
 }

@@ -12,7 +12,7 @@ using UnityEngine;
 /// 实现 IEngineerAimedSpellInstance，由 EngineerSpellCaster 以对象池方式生成并初始化。
 /// </summary>
 [RequireComponent(typeof(Animator))]
-public sealed class UnstableOreMagicProjectile : InterceptableFlight, IEngineerAimedSpellInstance, ISpellWarningArea
+public sealed class UnstableOreMagicProjectile : InterceptableFlight, IEngineerAimedSpellInstance, ISpellWarningArea, IActiveSpellWarning
 {
     protected override int? FlightSide => initialized && !finished && !exploding ? casterSide : (int?)null;
 
@@ -139,8 +139,7 @@ public sealed class UnstableOreMagicProjectile : InterceptableFlight, IEngineerA
         float t = Mathf.Clamp01(elapsed / flightTime);
 
         // 抛射：直线插值 + 抛物线高度，并沿发射方向自旋（与 Crowbar Magic 一致）。
-        transform.position = Vector3.Lerp(start, target, t) +
-            Vector3.up * (4f * arcHeight * t * (1f - t));
+        transform.position = EngineerSpellCaster.ArcPoint(start, target, arcHeight, t);
         transform.rotation = launchRotation * Quaternion.Euler(0f, 0f, spinSpeed * elapsed);
 
         if (t < 1f)
@@ -307,4 +306,14 @@ public sealed class UnstableOreMagicProjectile : InterceptableFlight, IEngineerA
         gameObject.SetActive(false);
     }
     #endregion
+
+    bool IActiveSpellWarning.ReadWarning(ref SpellWarningFrame f)
+    {
+        f.flight = f.progress = Mathf.Clamp01(elapsed / flightTime);
+        f.origin = start;
+        f.area.center = target;
+        // Touchdown starts a fuse. The animation event, not touchdown, resolves the hit.
+        if (exploding) f.height = 0f;
+        return initialized && !finished && !damageDealt;
+    }
 }

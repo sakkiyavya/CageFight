@@ -579,3 +579,57 @@ MonoBehaviour:
     AngleStep: 9
     TurnSpeed: 720
     DamageMultiplier: 1
+  magicClockwork:
+    baseDamage: 60
+    bodyTexture: {fileID: 2800000, guid: 319968b761194e518119fdb12a28a0e0, type: 3}
+    projectileTexture: {fileID: 0}
+    shotSound: {fileID: 8300000, guid: 2e31130c175f419a80429b1f40f7ecea, type: 3}
+    hitSound: {fileID: 8300000, guid: 212ee4b048e442f7a54704fc35eb6c1a, type: 3}
+    followOffset: {x: -0.95, y: 2.5}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 1.25
+    volume: 0.85
+    motion: 1
+    chargeSound: {fileID: 8300000, guid: 4fcf9c8798cb4e288229e3194736029e, type: 3}
+    range: 6.5
+    radius: 1.55
+    chargeTime: 0.64
+    diveTime: 0.55
+    burrowTime: 0.56
+    returnTime: 1.71
+    cooldown: 2.05
+    damageMultiplier: 1
+    launchHeight: 2.4
+    launchDuration: 0.52
+  thunderKettle:
+    baseDamage: 70
+    bodyTexture: {fileID: 2800000, guid: 929fec7ab28340f6a76822c42586d0a2, type: 3}
+    projectileTexture: {fileID: 2800000, guid: 4f8171113c9747f6b7ca0ae7982bef6e, type: 3}
+    shotSound: {fileID: 8300000, guid: 865f7451813c400b90d9dd09d93c4b83, type: 3}
+    hitSound: {fileID: 8300000, guid: 2456ddd3196e4fcf90136bffe1729f11, type: 3}
+    followOffset: {x: -0.95, y: 2.5}
+    followSmoothTime: 0.09
+    bobHeight: 0.07
+    bobFrequency: 0.7957747
+    targetLayers:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    scanInterval: 0.16
+    knockback: 0
+    volume: 0.85
+    motion: 1
+    rainSound: {fileID: 8300000, guid: 28157118079b476fa8b838be81a496b9, type: 3}
+    returnSound: {fileID: 8300000, guid: b7a2d57ba6cd4de496a87691ff9721ac, type: 3}
+    range: 7.2
+    radius: 1.95
+    chargeTime: 0.55
+    flightTime: 0.6
+    rainTime: 0.9
+    cooldown: 1.55
+    damageMultiplier: 1

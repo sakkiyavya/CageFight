@@ -43,6 +43,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
     /// <summary>True while the FairyGUI shop is attached to GRoot.</summary>
     public static bool IsOpen => _instance != null && _instance._shopVisible;
+    internal static GComponent TutorialShell => IsOpen ? _instance._shopShell : null;
     internal static bool CoversMenu => _instance != null && _instance._shopView?.onStage == true;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -83,6 +84,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
         UnsubscribeFromUserInfo();
+        CloseRecruitDialog();
         if (_giftPage != null) ShopSecondaryDialogs.CloseOwnedBy(_giftPage);
 
         if (_shopView != null)
@@ -92,7 +94,9 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         }
 
         DisposeRecruitmentIcons();
-        foreach (var icon in _extraWeaponIcons.Values) icon.Dispose();
+        // Only our standalone wrappers belong to this view. Atlas regions belong to the package.
+        foreach (var icon in _extraWeaponIcons.Values)
+            if (icon.root == icon) icon.Dispose();
         _extraWeaponIcons.Clear();
         foreach (var texture in _giftTextures.Values) texture.Dispose();
         _giftTextures.Clear();
@@ -693,13 +697,20 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             if (EngineerWeaponEquipment.UnlockDiamondPrice(index) <= 0) continue;
             string name = EngineerWeaponEquipment.Names[index];
             if (_weaponCatalogSelection.HasPage(name)) continue;
+            // The shop atlas has complete docked poses. The wrench uses the original magnet slot.
+            int slotId = index == EngineerWeaponEquipment.WrenchIndex ? 0 : index;
+            var icon = UIPackage.GetItemAssetByURL("ui://cgshop01engweapon" + slotId) as NTexture;
             var settings = UniversalEngineerWeaponSettings.Current;
-            var art = settings.PreviewTexture(index);
-            var barrel = index == EngineerWeaponEquipment.WrenchIndex && settings.wrenchPrefab
-                ? settings.wrenchPrefab.barrel : index == EngineerWeaponEquipment.BroomIndex && settings.broomPrefab
-                    ? settings.broomPrefab.barrel : null;
-            var sprite = barrel ? barrel.GetComponent<SpriteRenderer>()?.sprite : null;
-            if (!art && !sprite) continue;
+            var art = icon == null ? settings.PreviewTexture(index) : null;
+            Sprite sprite = null;
+            if (icon == null && !art)
+            {
+                var barrel = index == EngineerWeaponEquipment.WrenchIndex && settings.wrenchPrefab
+                    ? settings.wrenchPrefab.barrel : index == EngineerWeaponEquipment.BroomIndex && settings.broomPrefab
+                        ? settings.broomPrefab.barrel : null;
+                sprite = barrel ? barrel.GetComponent<SpriteRenderer>()?.sprite : null;
+                if (!sprite) continue;
+            }
             var button = UIPackage.CreateObject(PackageName, "EngineerWeaponShopChoice")?.asButton;
             if (button == null) break;
 
@@ -711,8 +722,11 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             button.relatedController = _weaponCatalogSelection;
             button.relatedPageId = _weaponCatalogSelection.GetPageIdByName(name);
             catalog.AddChild(button);
-            var icon = sprite ? new NTexture(sprite) : new NTexture(art);
-            icon.destroyMethod = DestroyMethod.None;
+            if (icon == null)
+            {
+                icon = sprite ? new NTexture(sprite) : new NTexture(art);
+                icon.destroyMethod = DestroyMethod.None;
+            }
             _extraWeaponIcons.Add(index, icon);
             AddShopArt(catalog, button.x + 25f, button.y + 7f, 118f, 66f).texture = icon;
             var label = AddShopLabel(catalog, catalog.GetChild("Label9")?.asTextField, name);
@@ -821,6 +835,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private const int SpellCategoryIndex = 3;
 
     private GComponent _spellPage;
+    private string _spellBuyTitle;
     private readonly List<SpellDefinition> _spellList = new List<SpellDefinition>();
     private readonly Dictionary<Sprite, NTexture> _spellTextures = new Dictionary<Sprite, NTexture>();
     private int _spellPageIndex;
@@ -862,7 +877,10 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         }
 
         if (_spellPage.GetChild("Buy") is GButton buy)
+        {
+            _spellBuyTitle = buy.title;
             buy.onClick.Add(ConfirmSpellPurchase);
+        }
         if (_spellPage.GetChild("SpellPageIndex") is GTextField pageIndex)
             pageIndex.SetXY(970, 520);
         ConfigureSpellSizing();
@@ -995,7 +1013,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private void BindBookSwipe()
     {
         if (_spellPage.GetChild("SpellBook") is GImage book)
-            FairyGuiBookSwipe.Bind(_spellPage, book, book.texture,
+            FairyGuiBookSwipe.BindSpellBook(_spellPage, book,
                 delta => _spellPageIndex + delta >= 0 && _spellPageIndex + delta < SpellPageCount(),
                 delta => { _spellPageIndex += delta; RefreshSpellSlots(); });
     }
@@ -1016,14 +1034,13 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         if (_spellPage.GetChild("Price") is GTextField price)
         {
             price.visible = forSale;
-            price.text = forSale ? product.diamondPrice.ToString("N0") + " 钻石" : string.Empty;
+            price.text = forSale ? product.diamondPrice.ToString("N0") : string.Empty;
         }
-        if (_spellPage.GetChild("PriceBackground") is GObject background) background.visible = forSale;
-        if (_spellPage.GetChild("PriceDiamond") is GObject diamond) diamond.visible = false;
+        if (_spellPage.GetChild("PriceDiamond") is GObject diamond) diamond.visible = forSale;
         if (_spellPage.GetChild("Buy") is GButton buy)
         {
             buy.visible = spell;
-            buy.title = owned ? "已解锁" : forSale ? "解锁法术" :
+            buy.title = owned ? "已解锁" : forSale ? _spellBuyTitle :
                 spell && UserGlobalInfo.IsFirstClearSpell(spell.Id) ? "第 1 关首胜赠送" : "暂未开放";
             var persistence = user ? user.GetComponent<UserGlobalInfoPersistence>() : null;
             buy.touchable = forSale && user && (!persistence || persistence.IsLoaded);
