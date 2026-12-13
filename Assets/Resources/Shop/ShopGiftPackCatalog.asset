@@ -22,6 +22,11 @@ MonoBehaviour:
     title: "\u7279\u522B\u8865\u7ED9"
   - id: mine_upgrade
     title: "\u77FF\u6D1E\u793C\u5305"
+  sectionOrder:
+  - video
+  - adventure
+  - d0228e4c34ef46789d2145f6d416a424
+  - mine_upgrade
   offers:
   - visible: 1
     title: "\u51FA\u5F81\u8865\u7ED9"
@@ -33,6 +38,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds: []
     weaponIndices: 
     heroChoices: []
@@ -41,6 +49,8 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 400
     diamonds: 200
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 2
     requiredVideoCount: 1
     requiredChapterId: 1
@@ -56,9 +66,10 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
-    productIds:
-    - troop/cat_son
-    - troop/cat_knight
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
+    productIds: []
     weaponIndices: 
     heroChoices: []
     heroRaceId: 
@@ -66,6 +77,8 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 200
     diamonds: 0
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 2
     requiredVideoCount: 1
     requiredChapterId: 1
@@ -81,6 +94,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds:
     - troop/huge_monster
     weaponIndices: 
@@ -90,6 +106,8 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 500
     diamonds: 100
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 2
     requiredVideoCount: 1
     requiredChapterId: 1
@@ -105,6 +123,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds: []
     weaponIndices: 
     heroChoices: []
@@ -113,6 +134,8 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 100
     diamonds: 0
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 0
     requiredVideoCount: 1
     requiredChapterId: 0
@@ -128,6 +151,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds: []
     weaponIndices: 
     heroChoices: []
@@ -136,6 +162,8 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 0
     diamonds: 25
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 0
     requiredVideoCount: 1
     requiredChapterId: 0
@@ -151,6 +179,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds: []
     weaponIndices: 
     heroChoices: []
@@ -159,34 +190,13 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 1000
     diamonds: 200
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 2
     requiredVideoCount: 1
     requiredChapterId: 1
     requiredStageId: 20
     requiredStageNumber: 20
-  - visible: 1
-    title: "\u6B66\u5668\u793C\u5305"
-    description: 
-    artwork: 9
-    image: {fileID: 0}
-    rowId: video
-    payment: 2
-    diamondPrice: 0
-    goldPrice: 0
-    videoAdUnitId: 
-    productIds: []
-    weaponIndices: 0b000000
-    heroChoices: []
-    heroRaceId: 
-    oneTimeClaimId: adventure_weapon_bundle
-    hideUntilUnlocked: 0
-    goldBars: 0
-    diamonds: 0
-    unlockCondition: 1
-    requiredVideoCount: 3
-    requiredChapterId: 0
-    requiredStageId: 0
-    requiredStageNumber: 0
   - visible: 1
     title: "\u91D1\u9550\u5B50\u793C\u5305"
     description: "\u5B8C\u6574\u89C2\u770B 1 \u6B21\u6FC0\u52B1\u5E7F\u544A\u540E\u9886\u53D6\u3002\u77FF\u6D1E\u6BCF\u5C0F\u65F6\u6C38\u4E45\u591A\u4EA7
@@ -198,6 +208,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds: []
     weaponIndices: 
     heroChoices: []
@@ -206,6 +219,8 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 0
     diamonds: 0
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 0
     requiredVideoCount: 1
     requiredChapterId: 0
@@ -221,6 +236,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds: []
     weaponIndices: 
     heroChoices: []
@@ -229,6 +247,8 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 1000
     diamonds: 0
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 2
     requiredVideoCount: 1
     requiredChapterId: 1
@@ -245,6 +265,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds: []
     weaponIndices: 
     heroChoices: []
@@ -253,6 +276,8 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 0
     diamonds: 0
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 0
     requiredVideoCount: 1
     requiredChapterId: 0
@@ -268,6 +293,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds: []
     weaponIndices: 
     heroChoices: []
@@ -276,6 +304,8 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 0
     diamonds: 200
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 2
     requiredVideoCount: 1
     requiredChapterId: 1
@@ -291,6 +321,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds: []
     weaponIndices: 12000000
     heroChoices: []
@@ -299,6 +332,8 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 0
     diamonds: 0
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 1
     requiredVideoCount: 5
     requiredChapterId: 0
@@ -314,6 +349,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds: []
     weaponIndices: 
     heroChoices: []
@@ -322,6 +360,8 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 500
     diamonds: 150
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 1
     requiredVideoCount: 15
     requiredChapterId: 0
@@ -337,6 +377,9 @@ MonoBehaviour:
     diamondPrice: 0
     goldPrice: 0
     videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
     productIds:
     - engineer/Goat Professor
     weaponIndices: 
@@ -346,8 +389,94 @@ MonoBehaviour:
     hideUntilUnlocked: 0
     goldBars: 0
     diamonds: 200
+    brassKeys: 0
+    crystalKeys: 0
     unlockCondition: 1
     requiredVideoCount: 30
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
+  - visible: 1
+    title: "\u8D85\u7EA7\u793C\u5305"
+    description: 
+    artwork: 0
+    image: {fileID: 0}
+    rowId: d0228e4c34ef46789d2145f6d416a424
+    payment: 2
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 5747e79d88084b05aac07efde3580f19
+    productIds: []
+    weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: 
+    hideUntilUnlocked: 0
+    goldBars: 1000
+    diamonds: 400
+    brassKeys: 0
+    crystalKeys: 0
+    unlockCondition: 1
+    requiredVideoCount: 40
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
+  - visible: 1
+    title: "\u9EC4\u94DC\u94A5\u5319\u8865\u7ED9"
+    description: 
+    artwork: 12
+    image: {fileID: 0}
+    rowId: video
+    payment: 4
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: b7976a40e4c145e498e07ddeaf53fc5b
+    productIds: []
+    weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: 
+    hideUntilUnlocked: 0
+    goldBars: 0
+    diamonds: 0
+    brassKeys: 1
+    crystalKeys: 0
+    unlockCondition: 0
+    requiredVideoCount: 1
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
+  - visible: 1
+    title: "\u6C34\u6676\u94A5\u5319\u8865\u7ED9"
+    description: 
+    artwork: 13
+    image: {fileID: 0}
+    rowId: video
+    payment: 4
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 6b119e913f5044c19085cb8fe9a761cf
+    productIds: []
+    weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: 
+    hideUntilUnlocked: 0
+    goldBars: 0
+    diamonds: 0
+    brassKeys: 0
+    crystalKeys: 1
+    unlockCondition: 0
+    requiredVideoCount: 1
     requiredChapterId: 0
     requiredStageId: 0
     requiredStageNumber: 0

@@ -110,6 +110,7 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
             payment = Payment.Video, goldBars = 0, diamonds = DiamondVideoSupplyAmount }
     };
     [SerializeField] private ArtworkPreset[] artworkPresets = Array.Empty<ArtworkPreset>();
+    [NonSerialized] private Sprite brassKeyArtwork, crystalKeyArtwork;
 
     public enum Artwork
     {
@@ -124,7 +125,9 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         [InspectorName("钻石多多")] Diamonds = 8,
         [InspectorName("鼠匠工具箱")] MouseToolbox = 9,
         [InspectorName("矿灯补给")] MinerLantern = 10,
-        [InspectorName("猫卫军需")] CatGuardCache = 11
+        [InspectorName("猫卫军需")] CatGuardCache = 11,
+        [InspectorName("黄铜钥匙")] BrassKey = 12,
+        [InspectorName("水晶钥匙")] CrystalKey = 13
     }
 
     public enum Payment
@@ -132,7 +135,8 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         [InspectorName("钻石购买")] Diamond,
         [InspectorName("金币购买")] Gold,
         [InspectorName("观看视频")] Video,
-        [InspectorName("免费领取")] Free
+        [InspectorName("免费领取")] Free,
+        [InspectorName("连续观看视频")] ConsecutiveVideo
     }
 
     public enum UnlockCondition
@@ -156,6 +160,17 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         foreach (var preset in artworkPresets)
             if (preset.artwork == artwork)
                 return preset.sprite;
+        // 直接复用胜利界面的两张独立钥匙图，旧礼包配置也能使用。
+        if (artwork == Artwork.BrassKey)
+        {
+            if (!brassKeyArtwork) brassKeyArtwork = Resources.Load<Sprite>("FairyGUI/Victory/BrassKey");
+            return brassKeyArtwork;
+        }
+        if (artwork == Artwork.CrystalKey)
+        {
+            if (!crystalKeyArtwork) crystalKeyArtwork = Resources.Load<Sprite>("FairyGUI/Victory/CrystalKey");
+            return crystalKeyArtwork;
+        }
         return null;
     }
 
@@ -218,6 +233,9 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         [Min(0)] public int diamondPrice;
         [Min(0)] public int goldPrice;
         public string videoAdUnitId;
+        [Min(1)] public int videosPerClaim = 3;
+        [Min(1)] public int dailyClaimLimit = 3;
+        [HideInInspector] public string dailyClaimId;
         public List<string> productIds = new List<string>();
         public List<int> weaponIndices = new List<int>();
         public List<TroopDefinition> heroChoices = new List<TroopDefinition>();
@@ -250,12 +268,16 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public bool IsMineUpgrade => GrantsGoldenPickaxe || GrantsSuperMinecart;
         public bool HasKeys => brassKeys > 0 || crystalKeys > 0;
         public bool HasItems => HasKeys || IsMineUpgrade || HasHeroChoices || (productIds?.Count ?? 0) + (weaponIndices?.Count ?? 0) > 0;
-        public bool HasOneTimeClaim => !string.IsNullOrWhiteSpace(oneTimeClaimId);
+        public bool HasRewards => goldBars > 0 || diamonds > 0 || HasItems;
+        public bool IsVideoSeries => payment == Payment.ConsecutiveVideo;
+        public int VideosNeeded => IsVideoSeries ? videosPerClaim : payment == Payment.Video ? 1 : 0;
+        public bool HasOneTimeClaim => !IsVideoSeries && !string.IsNullOrWhiteSpace(oneTimeClaimId);
         public int Price => payment == Payment.Gold ? goldPrice : payment == Payment.Diamond ? diamondPrice : 0;
         // The mine upgrade can reuse the existing home reward placement if no dedicated one is assigned.
         public string VideoPlacement => RewardedAdSettings.Resolve(videoAdUnitId,
             IsMineUpgrade ? RewardedAdSettings.Current?.homeGoldAdUnitId : null);
         public string PriceText => payment == Payment.Free ? "免费领取" :
+            IsVideoSeries ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : $"连看{videosPerClaim}次领取") :
             payment == Payment.Video ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : IsMineUpgrade ? "看 1 次广告" : "看视频领取") : Price == 0 ? "仅展示" :
             $"{Price:N0} {(payment == Payment.Gold ? "金条" : "钻石")}";
 
@@ -287,11 +309,12 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         }
 
         public bool IsValid => !string.IsNullOrWhiteSpace(title) && Enum.IsDefined(typeof(Payment), payment) &&
-            Price >= 0 &&
-            goldBars >= 0 && diamonds >= 0 && (goldBars > 0 || diamonds > 0 || HasItems) && HasValidItems() && HasValidUnlockCondition;
+            Price >= 0 && (!IsVideoSeries || (videosPerClaim > 0 && dailyClaimLimit > 0)) &&
+            goldBars >= 0 && diamonds >= 0 && HasRewards && HasValidItems() && HasValidUnlockCondition;
         public bool CanPurchase => IsValid && (payment switch
         {
             Payment.Free => HasOneTimeClaim,
+            Payment.ConsecutiveVideo => !string.IsNullOrWhiteSpace(dailyClaimId) && !string.IsNullOrWhiteSpace(VideoPlacement),
             Payment.Video => !string.IsNullOrWhiteSpace(VideoPlacement),
             _ => Price > 0
         });

@@ -581,12 +581,41 @@ public sealed class UserGlobalInfo : MonoBehaviour
     internal bool HasClaimedGiftPack(ShopGiftPackCatalog.Offer offer) =>
         offer.HasOneTimeClaim && Data.claimedGiftPackIds?.Contains(offer.oneTimeClaimId) == true;
 
+    internal int DailyGiftCount(ShopGiftPackCatalog.Offer offer, int today)
+    {
+        var profile = Data;
+        if (profile.dailyGiftDay < today) return 0;
+        if (profile.dailyGiftDay > today) return offer.dailyClaimLimit;
+        var claim = profile.dailyGiftClaims?.Find(entry => entry != null && entry.id == offer.dailyClaimId);
+        return Mathf.Max(0, claim?.count ?? 0);
+    }
+
+    private void RecordDailyGift(ShopGiftPackCatalog.Offer offer, int day)
+    {
+        var profile = Data;
+        var claims = profile.dailyGiftClaims ??= new List<UserGlobalInfoData.DailyGiftClaim>();
+        if (profile.dailyGiftDay != day)
+        {
+            claims.Clear();
+            profile.dailyGiftDay = day;
+        }
+        var claim = claims.Find(entry => entry != null && entry.id == offer.dailyClaimId);
+        if (claim == null)
+        {
+            claim = new UserGlobalInfoData.DailyGiftClaim { id = offer.dailyClaimId };
+            claims.Add(claim);
+        }
+        claim.count = Mathf.Max(0, claim.count) + 1;
+    }
+
     internal string GiftPurchaseIssue(ShopGiftPackCatalog.Offer offer, ShopGiftPackCatalog.Reward? choice = null)
     {
         if (offer == null || !offer.visible || !offer.CanPurchase) return "礼包不可购买";
         var hint = offer.GetUnlockHint(this);
         if (hint != null) return hint;
         if (HasClaimedGiftPack(offer)) return "礼包已领取";
+        if (offer.IsVideoSeries && DailyGiftCount(offer, DailyRecruitment.Today) >= offer.dailyClaimLimit)
+            return "今日已领完";
         if (OwnsAllGiftRewards(offer)) return "奖励已全部拥有";
         int goldCost = offer.payment == ShopGiftPackCatalog.Payment.Gold ? offer.Price : 0;
         int gemCost = offer.payment == ShopGiftPackCatalog.Payment.Diamond ? offer.Price : 0;
@@ -644,11 +673,11 @@ public sealed class UserGlobalInfo : MonoBehaviour
         return true;
     }
 
-    internal bool TryPurchaseGiftPack(ShopGiftPackCatalog.Offer offer, bool videoCompleted,
-        List<ShopGiftPackCatalog.Reward> granted, ShopGiftPackCatalog.Reward? choice = null)
+    internal bool TryPurchaseGiftPack(ShopGiftPackCatalog.Offer offer, int videosCompleted,
+        List<ShopGiftPackCatalog.Reward> granted, ShopGiftPackCatalog.Reward? choice = null, int videoDay = 0)
     {
         if (offer == null || offer.ChooseOne != choice.HasValue || GiftPurchaseIssue(offer, choice) != null ||
-            (offer.payment == ShopGiftPackCatalog.Payment.Video) != videoCompleted)
+            offer.VideosNeeded != videosCompleted || (offer.IsVideoSeries && videoDay != DailyRecruitment.Today))
             return false;
         var profile = Data;
         if (offer.payment == ShopGiftPackCatalog.Payment.Gold) profile.goldBarCount -= offer.Price;
@@ -691,12 +720,13 @@ public sealed class UserGlobalInfo : MonoBehaviour
             }
             granted?.Add(reward);
         }
+        if (offer.IsVideoSeries) RecordDailyGift(offer, videoDay);
         if (offer.HasOneTimeClaim)
         {
             if (profile.claimedGiftPackIds == null) profile.claimedGiftPackIds = new List<string>();
             profile.claimedGiftPackIds.Add(offer.oneTimeClaimId);
-            GetComponent<UserGlobalInfoPersistence>()?.SaveNow();
         }
+        if (offer.HasOneTimeClaim || offer.IsVideoSeries) GetComponent<UserGlobalInfoPersistence>()?.SaveNow();
         Changed?.Invoke();
         return true;
     }

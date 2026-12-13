@@ -122,6 +122,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             {
                 SyncEngineerShopList();
                 RefreshRecruitment();
+                if (_giftDay != DailyRecruitment.Today) RefreshGiftPacks();
             }
         }
     }

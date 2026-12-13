@@ -77,6 +77,14 @@ public sealed class UserGlobalInfoData
     public int battleHintFlags;
     public string tutorialTroopId = string.Empty;
     public List<string> claimedGiftPackIds = new List<string>();
+    [Serializable]
+    public sealed class DailyGiftClaim
+    {
+        public string id;
+        public int count;
+    }
+    public int dailyGiftDay;
+    public List<DailyGiftClaim> dailyGiftClaims = new List<DailyGiftClaim>();
 
     [Header("通关奖励进度")]
     [Tooltip("已通关（已领取奖励）的普通模式关卡 ID 列表")]

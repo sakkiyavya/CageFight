@@ -358,7 +358,7 @@ public class StageConfig : ScriptableObject
 
     [Header("胜负（阶段 4）")]
     [Tooltip("进攻关时限（秒，0 = 不限时）：到点未摧毁敌方大本营即失败")]
-    [Min(0)] public float attackTimeLimit = 180f;
+    [Min(0)] public float attackTimeLimit = 1200f;
 
     [HideInInspector] public float bossTimeLimit; // 旧关卡数据兼容；Boss 关不显示时限。
 
