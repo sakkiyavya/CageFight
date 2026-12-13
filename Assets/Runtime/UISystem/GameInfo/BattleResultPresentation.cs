@@ -325,8 +325,10 @@ internal sealed class BattleResultPresentation
         }, cue: ClickCue.Back);
         if (defeatReason == BattleDefeatReason.None)
         {
-            AddButton(controls, "下一关", 905, 676, 548, 88, new Color(.48f, .92f, .87f),
-                GameOverActionButton.TryStartNextStage, cue: ClickCue.Start);
+            bool releaseFinal = stage != null && StageProgression.IsReleaseFinalStage(stage.stageId);
+            AddButton(controls, releaseFinal ? "章节已通关 · 返回选关" : "下一关", 905, 676, 548, 88,
+                new Color(.48f, .92f, .87f), GameOverActionButton.TryStartNextStage,
+                cue: releaseFinal ? ClickCue.Back : ClickCue.Start);
         }
         else
         {

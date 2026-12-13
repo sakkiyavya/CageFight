@@ -123,7 +123,13 @@ public sealed class GameOverActionButton : MonoBehaviour, IPointerDownHandler,
             return;
         }
 
-        string nextKey = "Stage" + StageProgression.NextPlayableStageId(current.stageId);
+        int nextStage = StageProgression.NextPlayableStageId(current.stageId);
+        if (nextStage == 0)
+        {
+            fsm.LoadState(GameState.StageSelect);
+            return;
+        }
+        string nextKey = "Stage" + nextStage;
         ResourceManager.Instance.LoadExtraResourceAsync<StageConfig>(nextKey, nextConfig =>
         {
             if (SceneFSM.Instance != fsm || fsm.CurrentStateEnum != GameState.GameOver ||

@@ -19,13 +19,19 @@ public static class StageProgression
         return info != null && (info.IsStageCleared(CatUnlockStage, false) || info.UnlockedStage > CatUnlockStage);
     }
 
-    public static bool IsChapterOpen(UserGlobalInfo info, int chapter) => chapter switch
+    public static bool IsChapterIncluded(int chapter) =>
+        chapter <= StageChapterSettings.Load().chapterCount ||
+        (chapter == CityChapter && LocalContentPreview.Active);
+
+    public static bool IsReleaseFinalStage(int stageId) => stageId == LastCatStage && !IsChapterIncluded(CityChapter);
+
+    public static bool IsChapterOpen(UserGlobalInfo info, int chapter) => IsChapterIncluded(chapter) && (chapter switch
     {
         CatChapter => IsCatCampaignOpen(info),
         CityChapter => info != null && AllCleared(info, 1, LastMouseStage) &&
             AllCleared(info, FirstCatStage, LastCatStage),
         _ => true
-    };
+    });
 
     static bool AllCleared(UserGlobalInfo info, int first, int last)
     {
@@ -47,12 +53,13 @@ public static class StageProgression
 
     public static bool IsLocalTestStage(int stageId) => stageId >= 880 && !IsCatStage(stageId) && !IsCityStage(stageId);
 
-    public static bool IsPlayableStage(int stageId) => stageId > 0;
+    public static bool IsPlayableStage(int stageId) => stageId > 0 &&
+        (!IsCityStage(stageId) || IsChapterIncluded(CityChapter));
 
     public static int NextPlayableStageId(int stageId)
     {
         if (stageId == LastMouseStage) return FirstCatStage;
-        if (stageId == LastCatStage) return FirstCityStage;
+        if (stageId == LastCatStage) return IsReleaseFinalStage(stageId) ? 0 : FirstCityStage;
         return stageId + 1;
     }
 
@@ -97,7 +104,7 @@ public static class StageProgression
     /// </summary>
     public static bool RecordVictory(UserGlobalInfo info, int stageId, bool masterMode)
     {
-        if (info == null || stageId < 1)
+        if (info == null || !IsPlayableStage(stageId))
             return false;
 
         if (masterMode)

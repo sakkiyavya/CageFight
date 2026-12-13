@@ -249,7 +249,8 @@ public class StageConfigLoader : MonoBehaviour
                 ReleasePending(); complete = false; continue;
             }
             var config = assetHandle.Result;
-            if (config.stageId < 1 || _allConfigs.Exists(c => c.stageId == config.stageId))
+            if (config.stageId < 1 || !StageProgression.IsChapterIncluded(Mathf.Max(1, config.chapterId))
+                || _allConfigs.Exists(c => c.stageId == config.stageId))
             {
                 ReleasePending(); continue;
             }
@@ -257,6 +258,21 @@ public class StageConfigLoader : MonoBehaviour
             _allConfigs.Add(config);
             GuideDialoguePlayer.Preload(config);
         }
+#if UNITY_EDITOR
+        // Chapter three remains editable and available in the explicit no-save preview.
+        // Its unfinished scenes are not registered in the launch Addressables catalog.
+        if (LocalContentPreview.Active && StageChapterSettings.Load().chapterCount < StageProgression.CityChapter)
+        {
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:StageConfig", new[] { "Assets/RemoteResource/Stages" }))
+            {
+                var preview = UnityEditor.AssetDatabase.LoadAssetAtPath<StageConfig>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                if (!preview || !StageProgression.IsCityStage(preview.stageId) ||
+                    _allConfigs.Exists(c => c.stageId == preview.stageId)) continue;
+                _allConfigs.Add(preview);
+                GuideDialoguePlayer.Preload(preview);
+            }
+        }
+#endif
         _allConfigs.Sort((a,b) => a.stageId.CompareTo(b.stageId));
         AllConfigs = _allConfigs.ToArray();
         FilterChapter();
