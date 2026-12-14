@@ -21,10 +21,11 @@ public sealed class BellCatEncounter : BehaviourBase
     private CharacterBase _body;
     private GameObjectProperty _unit;
     private CharacterHealth _health;
-    private float _nextSwipe, _nextSlam, _nextEcho, _nextScan;
+    private float _nextAttack, _nextSlam, _nextEcho, _nextScan;
     private bool _pounce, _ultimateUsed, _spawnLeft, _aimLeft;
     private Vector2 _castOrigin;
     private const float TurnThreshold = .5f;
+    private const float AttackRecovery = 1.2f;
 
     private void Awake()
     {
@@ -38,7 +39,7 @@ public sealed class BellCatEncounter : BehaviourBase
     {
         Current = Action.Idle;
         Elapsed = 0f;
-        _nextSwipe = 0f;
+        _nextAttack = 0f;
         _nextSlam = _nextEcho = float.PositiveInfinity;
         _pounce = _ultimateUsed = false;
         // 从池中取出前先恢复预制体朝向。对撞场在取出后按本轮所属队伍覆盖它。
@@ -155,9 +156,16 @@ public sealed class BellCatEncounter : BehaviourBase
             _nextSlam = now + 3.6f;
             _nextEcho = now + 6f;
         }
+        // 普攻、震地和钟鸣共用收招间隔。可以追击，贴身后停下等待，半血大招仍优先触发。
+        if (now < _nextAttack)
+        {
+            if (!melee) return prop.isRepel;
+            StopTravel();
+            return true;
+        }
         if (now >= _nextSlam)
         {
-            _nextSlam = now + 9f;
+            _nextSlam = now + 13f;
             return Begin(Action.Slam);
         }
         if (now >= _nextEcho && target.BattleTroop)
@@ -166,12 +174,6 @@ public sealed class BellCatEncounter : BehaviourBase
             return Begin(Action.Echo);
         }
         if (!melee) return prop.isRepel;
-        if (now < _nextSwipe)
-        {
-            StopTravel();
-            return true;
-        }
-        _nextSwipe = now + 2f;
         _pounce = !_pounce;
         return Begin(_pounce ? Action.Swipe : Action.Pounce);
     }
@@ -222,6 +224,7 @@ public sealed class BellCatEncounter : BehaviourBase
     {
         Current = Action.Idle;
         Elapsed = 0f;
+        _nextAttack = Time.time + AttackRecovery;
         _unit.isAttack = false;
         _hit.Clear();
     }
