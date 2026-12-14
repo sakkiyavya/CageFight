@@ -28,6 +28,7 @@ internal sealed class BattleOpening : IDisposable
     int lastSeconds = -1;
     float age;
     Rect lastArea;
+    float lastHeaderRight;
     bool lastCancel, settled;
 
     internal BattleOpening(GComponent view, GTextField timer, StageGoalTracker goal)
@@ -200,7 +201,7 @@ internal sealed class BattleOpening : IDisposable
 
     internal bool Settled => settled || font == null;
 
-    internal void Update(Rect area, float scale, Vector2 home, bool blocked, bool cancelVisible, float delta)
+    internal void Update(Rect area, float scale, Vector2 home, float headerRight, bool blocked, bool cancelVisible, float delta)
     {
         if (scale <= 0) return;
         if (font == null || timed)
@@ -212,8 +213,9 @@ internal sealed class BattleOpening : IDisposable
                 timer.text = $"{seconds / 60:00}:{seconds % 60:00}";
             }
         }
-        if (font == null || (settled && area == lastArea && cancelVisible == lastCancel)) return;
+        if (font == null || (settled && area == lastArea && headerRight == lastHeaderRight && cancelVisible == lastCancel)) return;
         lastArea = area;
+        lastHeaderRight = headerRight;
         lastCancel = cancelVisible;
         if (!blocked && age < End)
         {
@@ -240,12 +242,12 @@ internal sealed class BattleOpening : IDisposable
 
         // Reserve space for the coin plate on the left and the aiming cancel target on the right.
         home.y = Max(home.y, area.yMin + 70 * scale);
-        float room = (area.xMax - home.x) / scale;
+        float room = (headerRight - home.x) / scale;
         const float clockEdge = 186f, badgeWidth = 990f;
         float enemyScale = Min(.61f, (room - clockEdge - 14) / badgeWidth);
         float badgeRight = clockEdge + badgeWidth * enemyScale;
         Vector2 slot = home + Vector2.right * ((clockEdge + badgeRight) * .5f * scale);
-        if (cancelVisible && room - badgeRight < 326) enemy.visible = false;
+        if (enemyScale <= 0 || (cancelVisible && (area.xMax - home.x) / scale - badgeRight < 326)) enemy.visible = false;
         if (clock.visible)
         {
             // LayoutViewport reapplies authored sizes after a safe-area change.

@@ -2,7 +2,7 @@ using UnityEngine;
 
 [RequireComponent(typeof(DamageSource))]
 /// <summary>由对象池复用的工程师抛射法术实例，命中数据继承施法工程师阵营。</summary>
-public sealed class EngineerSpellProjectile : InterceptableFlight, IEngineerAimedSpellInstance, ISpellRangePreview, IActiveSpellWarning
+public sealed class EngineerSpellProjectile : InterceptableFlight, ISpellWarningSequence, ISpellRangePreview, IActiveSpellWarning
 {
     protected override int? FlightSide => initialized && !finished ? source.damage.side : (int?)null;
 

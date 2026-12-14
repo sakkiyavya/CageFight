@@ -74,7 +74,6 @@ public sealed class MeteorScreenFeature : ScriptableRendererFeature
         static readonly int Shock = Shader.PropertyToID("_Shock");
         readonly Material material;
         readonly bool impact;
-        readonly MaterialPropertyBlock aimProperties = new MaterialPropertyBlock();
 
         internal ScreenPass(Material material, bool impact)
         {
@@ -108,10 +107,11 @@ public sealed class MeteorScreenFeature : ScriptableRendererFeature
             {
                 Vector3 point = camera.WorldToViewportPoint(aimArea.center);
                 Vector3 rim = camera.WorldToViewportPoint(aimArea.center + (Vector3)aimArea.radii);
-                aimProperties.SetVector(Focus, new Vector4(point.x, point.y,
+                material.SetVector(Focus, new Vector4(point.x, point.y,
                     Mathf.Abs(rim.x - point.x), Mathf.Abs(rim.y - point.y)));
                 CoreUtils.SetRenderTarget(cmd, data.renderer.cameraColorTargetHandle);
-                CoreUtils.DrawFullScreen(cmd, material, aimProperties, 0);
+                // Blitter supplies a triangle mesh on GLES2, where vertex IDs are unavailable.
+                Blitter.BlitTexture(cmd, new Vector4(1, 1, 0, 0), material, 0);
             }
 
             context.ExecuteCommandBuffer(cmd);

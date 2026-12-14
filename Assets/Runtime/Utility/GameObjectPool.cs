@@ -36,7 +36,7 @@ public class GameObjectPool : MonoBehaviour
             Instance = this;
             _poolRoot = new GameObject("GameObjectPool_Root").transform;
             DontDestroyOnLoad(_poolRoot.gameObject);
-            DontDestroyOnLoad(gameObject);
+            if (!transform.parent) DontDestroyOnLoad(gameObject);
         }
         else
         {

@@ -209,7 +209,8 @@ internal abstract class BookPaperMotion
         clock = null;
         hover?.Kill(false);
         hover = null;
-        if (actor.isDisposed) return;
+        if (!FairyGuiMotion.IsAlive(actor) || !FairyGuiMotion.IsAlive(floor)
+            || !FairyGuiMotion.IsAlive(left) || !FairyGuiMotion.IsAlive(right) || !FairyGuiMotion.IsAlive(shadow)) return;
         left.visible = right.visible = shadow.visible = false;
         actor.SetPivot(.5f,1f,false);
         actor.SetSize(actorSize.x,actorSize.y);

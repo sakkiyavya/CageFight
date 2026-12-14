@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-/// <summary>首页侧边栏入口。保留原脚本名以兼容序列化引用，不发放奖励。</summary>
+/// <summary>旧版侧边栏入口，和主菜单共用复访校验及每日领取记录。</summary>
 [DisallowMultipleComponent]
 public sealed class SidebarRevisitRewardButton : MonoBehaviour, IPointerClickHandler
 {
@@ -36,6 +36,16 @@ public sealed class SidebarRevisitRewardButton : MonoBehaviour, IPointerClickHan
     {
         if (eventData.button != PointerEventData.InputButton.Left) return;
         MenuClickFeedback.PlayUiClickSound(this);
+        var user = UserGlobalInfo.Instance;
+        if (!DailyRecruitment.Ready(user) || user.HasClaimedToday(UserGlobalInfo.DailyReward.Sidebar)) return;
+        if (_sidebar != null && _sidebar.IsReturnedFromSidebar)
+        {
+            var config = Resources.Load<FairyGuiMenuData>("FairyGUI/MenuData");
+            if (config && user.TryClaimDailyReward(UserGlobalInfo.DailyReward.Sidebar,
+                    config.sidebarGoldReward, config.sidebarDiamondReward))
+                ShopSecondaryDialogs.CurrencyReward(config.sidebarGoldReward, config.sidebarDiamondReward);
+            return;
+        }
 #if UNITY_EDITOR
         Debug.Log("[Sidebar] 编辑器仅预览入口；请在抖音开发者工具或真机测试侧边栏跳转。", this);
 #else

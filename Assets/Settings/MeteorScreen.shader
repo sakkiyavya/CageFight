@@ -19,10 +19,18 @@ Shader "Hidden/CageFight/MeteorScreen"
             float4 _Focus;
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
 
+            #if SHADER_API_GLES
+            Varyings Vert(float4 positionOS : POSITION)
+            #else
             Varyings Vert(uint vertexID : SV_VertexID)
+            #endif
             {
                 Varyings output;
+                #if SHADER_API_GLES
+                output.positionCS = positionOS;
+                #else
                 output.positionCS = GetFullScreenTriangleVertexPosition(vertexID);
+                #endif
                 output.uv = output.positionCS.xy * .5 + .5;
                 return output;
             }

@@ -48,8 +48,6 @@ public static class MenuPublishedValidation
     static MenuPublishedValidation() { EditorApplication.update += Tick; }
     public static void RunBatch()
     {
-        foreach (string file in Directory.GetFiles("Assets/Resources/FairyGUI", "*_atlas*.png"))
-            AssetDatabase.ImportAsset(file.Replace('\\','/'),ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/ToolTest 1.unity");
         if(SessionState.GetBool("CageFight.MenuPublishedValidation.Detached",false))
         {
@@ -83,9 +81,12 @@ public static class MenuPublishedValidation
     }
     static void Back(GComponent menu)
     {
-        string[] names={"", "CloseSettings", "", "CloseBook", "CloseMine", "CloseUpgrade", "CloseDailyLogin", "CloseSidebar", "", "CloseRace", "CloseSpell", "ReturnEngineerAction9", "ReturnHelpAction0", "ReturnMagicUpgradeAction4"};
-        int page=menu.GetController("MenuPage").selectedIndex;
-        Click(page == 3 ? menu.GetChild("BookPage").asCom.GetChild("CloseButton") : menu.GetChild(names[page]));
+        string page=menu.GetController("MenuPage").selectedPage;
+        var panel=menu.GetChild(page+"Page").asCom;
+        var close=page=="Help" ? menu.GetChild("ReturnHelpAction0") : panel.GetChild("WorkshopFrame")?.asCom.GetChild("CloseButton")
+            ?? menu.GetChild("Close"+page) ?? panel.GetChild("CloseButton");
+        if (close==null) throw new InvalidOperationException("Missing close button on "+page);
+        Click(close);
     }
     static void Finish(int code)
     {
@@ -213,7 +214,14 @@ public static class MenuPublishedValidation
             {
                 if(SessionState.GetBool("CageFight.MenuPublishedValidation.Landscape",false))
                     Check(Screen.width==1620&&Screen.height==748,"Validation renders at the user's landscape viewport ratio");
-                Check(menu.parent==GRoot.inst,"Published MainMenu attaches to GRoot");Check(pages.pageCount==14,"All 14 menu navigation states exist");Check(menu.GetChild("GoldBarCount") is GTextField,"Currency text exists");
+                Check(menu.parent==GRoot.inst,"Published MainMenu attaches to GRoot");
+                var names = new[] { "Home", "Settings", "Shop", "Book", "Mine", "Upgrade", "DailyLogin",
+                    "Sidebar", "StageSelect", "Race", "Spell", "Engineer", "Help", "MagicUpgrade", "Weapon" };
+                Check(pages.pageCount==names.Length,"Menu navigation state count matches the published controller");
+                for(int i=0;i<names.Length;i++) Check(pages.GetPageName(i)==names[i],"Menu page "+i+" is "+names[i]);
+                var topBar = menu.GetChild("TopBar")?.asCom;
+                Check(topBar?.GetChild("GoldBarCount") is GTextField && topBar.GetChild("DiamondCount") is GTextField,
+                    "Top bar contains the gold and diamond balances");
                 Check(FairyGuiMotion.ButtonCount(menu)>50,"Unified interaction motion binds all instantiated menu buttons");
                 var background=menu.GetChild("Backdrop_0");
                 Check(background.position==Vector3.zero&&Mathf.Abs(background.width-1920)<.01f&&Mathf.Abs(background.height-824)<.01f,"Authored gate background shares design coordinates with menu controls");
@@ -222,7 +230,7 @@ public static class MenuPublishedValidation
                 if(SessionState.GetBool("CageFight.MenuPublishedValidation.Detached",false))
                     Check(MenuDependenciesMigration.LegacyRoots().Count==0,"All ten legacy menu Canvas hierarchies removed in test scene");
                 string folder=Path.Combine(Application.dataPath,"../output/MenuValidation");Directory.CreateDirectory(folder);
-                ScreenCapture.CaptureScreenshot(Path.Combine(folder,"MainMenu-runtime.png"));
+                StageSelectValidation.CapturePanel(folder,"MainMenu-runtime.png");
             }
             if(step>=1&&step<=18)
             {
@@ -268,7 +276,7 @@ public static class MenuPublishedValidation
                         else
                         {
                             Check(rat.texture!=mineFirstFrame,"Mining rat advances animation frames while mine is open");minePhase=2;
-                            ScreenCapture.CaptureScreenshot(Path.Combine(Application.dataPath,"../output/MenuValidation/Mine-runtime.png"));
+                            StageSelectValidation.CapturePanel(Path.Combine(Application.dataPath,"../output/MenuValidation"),"Mine-runtime.png");
                         }
                         next=EditorApplication.timeSinceStartup+.2;return;
                     }
@@ -282,7 +290,12 @@ public static class MenuPublishedValidation
                 }
             }
             if(step==19){Click(menu.GetChild("SetButton"));Click(menu.GetChild("OpenHelpButton"));Check(pages.selectedIndex==12,"Help entry opens Help page");}
-            if(step==20){Check(menu.GetChild("HelpPage").asCom.numChildren>0,"Help content loads");Back(menu);Back(menu);Click(menu.GetChild("Grow_upButton"));Click(menu.GetChild("OpenMagicTabButton"));Check(pages.selectedIndex==13,"Magic upgrade opens");}
+            if(step==20){
+                Check(menu.GetChild("HelpPage").asCom.numChildren>0,"Help content loads");
+                Back(menu);Back(menu);Click(menu.GetChild("Grow_upButton"));
+                Click(menu.GetChild("UpgradePage").asCom.GetChild("WorkshopFrame").asCom.GetChild("MagicTabButton"));
+                Check(pages.selectedIndex==13,"Magic upgrade opens");
+            }
             if(step==21)
             {
                 Back(menu);Click(menu.GetChild("Hand_bookButton"));
@@ -329,7 +342,9 @@ public static class MenuPublishedValidation
                 Check(SceneFSM.Instance.CurrentStateEnum==GameState.Menu,"StageSelect returns to Menu");Check(Menu().parent==GRoot.inst,"MainMenu reattaches after return");
                 if(SessionState.GetBool("CageFight.MenuPublishedValidation.Detached",false))CheckDataCommands(menu);
                 if(SessionState.GetBool("CageFight.MenuPublishedValidation.Detached",false))CheckBookToolChanges(menu);
-                foreach(string file in Directory.GetFiles("Assets/Resources/FairyGUI","*_atlas*.png"))
+                var atlases=Directory.GetFiles("Assets/FairyGUI","*_atlas*.png");
+                Check(atlases.Length>0,"Published Addressables atlases exist");
+                foreach(string file in atlases)
                 {
                     var importer=(TextureImporter)AssetImporter.GetAtPath(file.Replace('\\','/'));
                     Check(importer.maxTextureSize>=4096 && importer.alphaIsTransparency && !importer.mipmapEnabled,"Atlas import preserves UI resolution/alpha: "+Path.GetFileName(file));

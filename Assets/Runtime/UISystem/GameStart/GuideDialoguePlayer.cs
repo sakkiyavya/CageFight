@@ -99,10 +99,10 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
     public void SetFairyGuiPresentation(GComponent presentation)
     {
         StopSequence();
-        if (IsFairyObjectAlive(_fairyView))
+        if (FairyGuiMotion.IsAlive(_fairyView))
             _fairyView.visible = false;
 
-        if (!IsFairyObjectAlive(presentation)) presentation = null;
+        if (!FairyGuiMotion.IsAlive(presentation)) presentation = null;
         _fairyView = presentation;
         // Editor-only portrait follows Avatar layout; runtime uses the dialogue entry sprite.
         GObject preview = presentation?.GetChild("AvatarPreview");
@@ -129,7 +129,7 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         if (!enabled && _fairyView != null)
         {
             StopSequence();
-            if (IsFairyObjectAlive(_fairyView)) _fairyView.visible = false;
+            if (FairyGuiMotion.IsAlive(_fairyView)) _fairyView.visible = false;
             _fairyView = null;
             _fairyAvatar = null;
             _fairyBubble = null;
@@ -769,27 +769,22 @@ public sealed class GuideDialoguePlayer : MonoBehaviour
         if (Time.timeScale == 0f) Time.timeScale = _previousTimeScale;
     }
 
-    private static bool IsFairyObjectAlive(GObject obj)
-    {
-        return obj != null && !obj.isDisposed && obj.displayObject != null && obj.displayObject.cachedTransform != null;
-    }
-
     private void HideAll()
     {
-        if (IsFairyObjectAlive(_fairyAvatar))
+        if (FairyGuiMotion.IsAlive(_fairyAvatar))
         {
             _fairyAvatar.visible = false;
             _fairyAvatar.SetScale(1f, 1f);
             _fairyAvatar.rotation = 0f;
         }
-        if (IsFairyObjectAlive(_fairyBubble))
+        if (FairyGuiMotion.IsAlive(_fairyBubble))
         {
             _fairyBubble.visible = false;
             _fairyBubble.alpha = 1f;
             _fairyBubble.SetScale(1f, 1f);
             _fairyBubble.SetXY(_fairyBubbleBaseX, _fairyBubbleBaseY);
         }
-        if (IsFairyObjectAlive(_fairyView))
+        if (FairyGuiMotion.IsAlive(_fairyView))
             _fairyView.visible = false;
         if (guideAvatar != null)
             guideAvatar.gameObject.SetActive(false);

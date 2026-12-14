@@ -15,7 +15,7 @@ public sealed class WhaleFallVisual : MonoBehaviour
     static readonly Color Deep = new Color(.025f,.085f,.17f), Foam = new Color(.88f,.99f,1f);
     MaterialPropertyBlock properties;
     SpellVfxMesh hull, tail, sea, rearWater, nearWater, drops;
-    SpriteRenderer floorShadow, print;
+    SpriteRenderer floorShadow, flukeMark;
     Camera cameraView;
     float lastAge;
 
@@ -23,7 +23,7 @@ public sealed class WhaleFallVisual : MonoBehaviour
     {
         properties=new MaterialPropertyBlock();
         floorShadow=GroundArt("Fluke shadow",flukeShadow,-2);
-        print=GroundArt("Fluke mark",flukeImprint,-1);
+        flukeMark=GroundArt("Fluke mark",flukeImprint,-1);
         sea=Batch(effectMaterial,-17,48);
         rearWater=Batch(surfaceMaterial,-12,380);
         hull=Batch(surfaceMaterial,11,300);
@@ -130,8 +130,8 @@ public sealed class WhaleFallVisual : MonoBehaviour
         else { hull.Hide();tail.Hide(); }
         GroundPose(floorShadow,end,hitWidth*(.71f+.29f*Ease(1.48f,TailImpact,age)),hitWidth*.15f,
             .85f*Ease(1.18f,1.76f,age)*(1-Ease(0,.10f,after)));
-        GroundPose(print,end,hitWidth,hitWidth*.16f,Ease(0,.13f,after)*(1-Ease(.35f,.62f,after)));
-        if(print.enabled)print.color=Alpha(new Color(.23f,.52f,.64f),print.color.a);
+        GroundPose(flukeMark,end,hitWidth,hitWidth*.16f,Ease(0,.13f,after)*(1-Ease(.35f,.62f,after)));
+        if(flukeMark.enabled)flukeMark.color=Alpha(new Color(.23f,.52f,.64f),flukeMark.color.a);
         Ocean(start,end,sign,width,height,age);
     }
 
@@ -310,7 +310,7 @@ public sealed class WhaleFallVisual : MonoBehaviour
     public void Hide()
     {
         if(!floorShadow)return;
-        floorShadow.enabled=print.enabled=false;
+        floorShadow.enabled=flukeMark.enabled=false;
         sea.Hide();hull.Hide();tail.Hide();rearWater.Hide();nearWater.Hide();drops.Hide();
     }
     void OnDestroy()

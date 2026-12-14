@@ -7,12 +7,18 @@ using UnityEngine;
 /// <summary>Shared menu motion. Owns only its own tweens and never moves hit targets.</summary>
 public static class FairyGuiMotion
 {
+    // During scene teardown Unity can destroy the native transform before FairyGUI disposes its wrapper.
+    internal static bool IsAlive(GObject target) =>
+        target != null && !target.isDisposed && target.displayObject != null && target.displayObject.cachedTransform;
+
     static readonly ConditionalWeakTable<GComponent,Scope> Scopes=new ConditionalWeakTable<GComponent,Scope>();
     static readonly string[] MenuPages={"","SettingsPage","ShopPage","BookPage","MinePage","UpgradePage","DailyLoginPage","SidebarPage","StageSelectPage","RacePage","SpellPage","EngineerPage","HelpPage","MagicUpgradePage","WeaponPage"};
     public static void Install(GComponent root,bool menu=false)
+        => Install(root,menu,null);
+    internal static void Install(GComponent root,bool menu,FairyGuiCampMotion camp)
     {
         if(root==null||Scopes.TryGetValue(root,out _))return;
-        var scope=new Scope(root,menu);Scopes.Add(root,scope);scope.Scan(root);
+        var scope=new Scope(root,menu,camp);Scopes.Add(root,scope);scope.Scan(root);
         root.onAddedToStage.Add(()=>scope.Enter(root));
         root.onRemovedFromStage.Add(scope.Reset);
         if(menu)
@@ -65,13 +71,15 @@ public static class FairyGuiMotion
     {
         readonly GComponent root;
         readonly bool mainMenu;
+        readonly FairyGuiCampMotion camp;
         readonly Dictionary<GComponent,GTweener> enters=new Dictionary<GComponent,GTweener>();
         readonly List<Action> buttonResets=new List<Action>();
         GTweener exit;
         GComponent exiting;
         bool exitTouchable;
         public int Buttons{get;private set;}
-        public Scope(GComponent root,bool mainMenu=false){this.root=root;this.mainMenu=mainMenu;}
+        public Scope(GComponent root,bool mainMenu=false,FairyGuiCampMotion camp=null)
+        {this.root=root;this.mainMenu=mainMenu;this.camp=camp;}
         public void RestoreHomeEntries()
         {
             if(!mainMenu||root.isDisposed)return;
@@ -143,12 +151,14 @@ public static class FairyGuiMotion
             StopEntrance(page);
             page.alpha=1;
             if(mainMenu&&ReferenceEquals(page,root)){RestoreHomeEntries();return;}
+            bool sharedFrame = false;
             if (mainMenu && page.parent == root && page.GetChild("WorkshopFrame") != null)
             {
                 int previous = root.GetController("MenuPage").previousIndex;
-                if (previous > 0 && previous < MenuPages.Length &&
-                    SharesWorkshopFrame(root.GetChild(MenuPages[previous])?.asCom, page)) return;
+                sharedFrame = previous > 0 && previous < MenuPages.Length &&
+                    SharesWorkshopFrame(root.GetChild(MenuPages[previous])?.asCom, page);
             }
+            if ((camp != null && camp.Enter(page, sharedFrame)) || sharedFrame) return;
             // Native component transitions keep editor preview and player identical.
             if(page.GetTransition("UiEnter")!=null||page.GetTransition("UiHomeEnter")!=null)return;
             page.alpha=0;
@@ -163,12 +173,18 @@ public static class FairyGuiMotion
             StopEntrance(page);
             exiting=page;exitTouchable=page.touchable;page.touchable=false;
             page.GetTransition("UiEnter")?.Stop(false,false);
-            page.GetTransition("UiExit")?.Play();
-            exit=page.TweenFade(0,.12f).SetUserData(this).SetEase(EaseType.QuadIn).SetIgnoreEngineTimeScale(true).OnComplete(()=>
+            bool board = camp != null && camp.BeginExit(page);
+            if (!board) page.GetTransition("UiExit")?.Play();
+            exit=page.TweenFade(0,board ? .21f : .12f).SetUserData(this).SetEase(EaseType.QuadIn).SetIgnoreEngineTimeScale(true).OnComplete(()=>
             {
                 RestoreExit();
                 completed?.Invoke();
             });
+            if (board)
+            {
+                float startAlpha = Mathf.Max(page.alpha, .001f);
+                exit.OnUpdate(() => camp.ExitPose(1f - page.alpha / startAlpha));
+            }
         }
         void RestoreExit()
         {
@@ -186,6 +202,7 @@ public static class FairyGuiMotion
         {
             if (exit != null && exit.userData == this && exit.target == exiting) exit.Kill(false);
             RestoreExit();
+            camp?.Reset();
             foreach (var item in enters)
             {
                 if (item.Value.userData == this && item.Value.target == item.Key) item.Value.Kill(false);

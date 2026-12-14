@@ -41,7 +41,9 @@ SaveLoadSystem.ConfigureStorage(storage);
 ```
 
 当前 TT.Login 回调只返回临时 code、anonymousCode、isLogin，没有稳定 openid。
-目前项目尚未提供稳定账号标识获取流程，因此本实现未自动启用，仍使用原有本地存档。
+目前项目尚未提供稳定账号标识获取流程，云存档未自动启用。编辑器和独立客户端使用本地 JSON。抖音小游戏 WebGL 通过 `SaveLoadSystem` 选择 `DouyinLocalSaveStorage`，在 TTStorage 中保存并回读校验，通过后另存至小游戏用户目录。主键缺失或为空时先读文件备份，两处都没有记录才尝试旧版 JSON。业务层校验或读取失败时，本次会话禁写，避免以新档覆盖原进度。
+
+上述两处存储都在本机。清理应用数据、重新安装或切换设备后不能保证恢复。接入账号系统时，需要先定义账号隔离与存档归属策略，再切换后端。
 不能使用临时 code、昵称、设备 ID 或随机本地 ID 冒充跨设备账号 ID。
 玩家标识只是寻址信息；云端创建者 ACL 负责鉴权。
 

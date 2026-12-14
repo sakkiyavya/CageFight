@@ -62,6 +62,31 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         return loadedCatalog;
     }
 
+    // 商品定义仍供礼包、图鉴和兵营读取。固定赠品从上架起就保留给原礼包，与玩家是否已达门槛无关。
+    internal static Offer GiftSource(ShopProductKind kind, string contentId)
+    {
+        if (kind != ShopProductKind.Troop && kind != ShopProductKind.Engineer) return null;
+        return FindGift((kind == ShopProductKind.Troop ? "troop/" : "engineer/") + contentId, -1);
+    }
+
+    internal static Offer WeaponGiftSource(int index) => index < 0 ? null : FindGift(null, index);
+
+    private static Offer FindGift(string productId, int weaponIndex)
+    {
+        var catalog = Load();
+        if (!catalog || catalog.offers == null) return null;
+        foreach (var offer in catalog.offers)
+        {
+            if (offer == null || !offer.visible || !offer.HasOneTimeClaim) continue;
+            // 单项自选（如神奇发条）也是固定赠品。多选一时不能封掉其他未选商品。
+            if (offer.ChooseOne && ((offer.productIds?.Count ?? 0) + (offer.weaponIndices?.Count ?? 0) > 1 ||
+                offer.goldBars > 0 || offer.diamonds > 0 || offer.HasKeys || offer.HasHeroChoices)) continue;
+            if (productId != null ? offer.productIds?.Contains(productId) == true
+                : offer.weaponIndices?.Contains(weaponIndex) == true) return offer;
+        }
+        return null;
+    }
+
     // 顶栏只跟随可重复领取的单币种补给，避免把同一行的限领礼包当成常规奖励。
     internal static int VideoSupplyAmount(bool diamond)
     {
@@ -88,7 +113,8 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         foreach (var offer in catalog.offers)
         {
             if (offer == null || !offer.HasHeroChoices || offer.GetUnlockHint(info) != null) continue;
-            if (!string.IsNullOrEmpty(offer.heroRaceId) &&
+            // 未指定额外种族的礼包只写入拥有记录，由各族大本营自己的英雄名单决定能否出战。
+            if (string.IsNullOrEmpty(offer.heroRaceId) ||
                 !string.Equals(offer.heroRaceId, raceId, StringComparison.OrdinalIgnoreCase)) continue;
             foreach (var hero in offer.heroChoices)
                 if (hero && info.IsTroopOwned(hero.Id)) yield return hero;
@@ -262,7 +288,47 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         };
 
         public bool HasHeroChoices => heroChoices?.Count > 0;
+        public const int HeroChoiceCount = 3;
+        public static bool IsRewardHero(TroopDefinition hero) =>
+            hero && hero.HeroOnly && !hero.StageEnemyOnly && !string.IsNullOrWhiteSpace(hero.Id) &&
+            (hero.HeroRule || !string.IsNullOrWhiteSpace(hero.PrefabKey));
         public bool ChooseOne => HasHeroChoices || artwork == Artwork.DarkChoice || artwork == Artwork.WeaponChoice || artwork == Artwork.StandardChoice;
+        // 旧存档可能在限领改动前买到或抽到大卫-戴。只替换这一个兵种，原礼包的货币照发。
+        internal Offer ChoicesFor(UserGlobalInfo user)
+        {
+            if (ChooseOne) return this;
+            if (oneTimeClaimId != "adventure_dark_bundle" || !user || !user.IsTroopOwned("huge_monster") ||
+                productIds?.Contains("troop/huge_monster") != true ||
+                !ShopProductCatalog.TryGetProduct("troop/huge_monster", out var original)) return null;
+
+            var choices = new Offer { goldBars = 0, artwork = Artwork.DarkChoice, payment = payment };
+            foreach (var id in new[] { "troop/jierui", "troop/invincible", "troop/skunk" })
+                if (ShopProductCatalog.TryGetProduct(id, out var product) &&
+                    product.recruitDiamondPrice == original.recruitDiamondPrice && DailyRecruitment.Eligible(user, product))
+                    choices.productIds.Add(id);
+            if (choices.productIds.Count == 0) choices.brassKeys = 1;
+            return choices;
+        }
+
+        internal IEnumerable<Reward> ClaimRewards(Reward? choice)
+        {
+            if (ChooseOne && choice.HasValue)
+            {
+                yield return choice.Value;
+                yield break;
+            }
+            foreach (var reward in Rewards())
+                yield return choice.HasValue && reward.Product?.productId == "troop/huge_monster"
+                    ? choice.Value : reward;
+        }
+
+        internal bool IsOtherGift(Reward reward)
+        {
+            var source = reward.Product != null ? GiftSource(reward.Product.kind, reward.Product.contentId)
+                : reward.Hero ? GiftSource(ShopProductKind.Troop, reward.Hero.Id)
+                : WeaponGiftSource(reward.WeaponIndex);
+            return source != null && source != this;
+        }
         public bool GrantsGoldenPickaxe => oneTimeClaimId == GoldenPickaxeClaimId;
         public bool GrantsSuperMinecart => oneTimeClaimId == SuperMinecartClaimId;
         public bool IsMineUpgrade => GrantsGoldenPickaxe || GrantsSuperMinecart;
@@ -271,7 +337,10 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public bool HasRewards => goldBars > 0 || diamonds > 0 || HasItems;
         public bool IsVideoSeries => payment == Payment.ConsecutiveVideo;
         public int VideosNeeded => IsVideoSeries ? videosPerClaim : payment == Payment.Video ? 1 : 0;
-        public bool HasOneTimeClaim => !IsVideoSeries && !string.IsNullOrWhiteSpace(oneTimeClaimId);
+        // 冒险和累计广告礼包按存档限领，支付方式不能覆盖此规则。
+        public bool RequiresOneTimeClaim => HasHeroChoices || RowId == AdventureRowId ||
+            unlockCondition == UnlockCondition.RewardedVideos || payment == Payment.Free;
+        public bool HasOneTimeClaim => (!IsVideoSeries || RequiresOneTimeClaim) && !string.IsNullOrWhiteSpace(oneTimeClaimId);
         public int Price => payment == Payment.Gold ? goldPrice : payment == Payment.Diamond ? diamondPrice : 0;
         // The mine upgrade can reuse the existing home reward placement if no dedicated one is assigned.
         public string VideoPlacement => RewardedAdSettings.Resolve(videoAdUnitId,
@@ -288,13 +357,12 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
                 (weaponIndices?.Count ?? 0) != 0 || (productIds?.Count ?? 0) != 0)) return false;
             if (HasHeroChoices)
             {
-                if (heroChoices.Count != 3 || unlockCondition != UnlockCondition.StageCleared || !HasOneTimeClaim ||
+                if (heroChoices.Count != HeroChoiceCount ||
                     goldBars != 0 || diamonds != 0 || (productIds?.Count ?? 0) != 0 || (weaponIndices?.Count ?? 0) != 0)
                     return false;
                 var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var hero in heroChoices)
-                    if (!hero || !hero.HeroOnly || hero.StageEnemyOnly || string.IsNullOrWhiteSpace(hero.Id) ||
-                        (!hero.HeroRule && string.IsNullOrWhiteSpace(hero.PrefabKey)) || !ids.Add(hero.Id)) return false;
+                    if (!IsRewardHero(hero) || !ids.Add(hero.Id)) return false;
             }
             if (productIds != null)
                 for (int i = 0; i < productIds.Count; i++)
@@ -311,9 +379,9 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public bool IsValid => !string.IsNullOrWhiteSpace(title) && Enum.IsDefined(typeof(Payment), payment) &&
             Price >= 0 && (!IsVideoSeries || (videosPerClaim > 0 && dailyClaimLimit > 0)) &&
             goldBars >= 0 && diamonds >= 0 && HasRewards && HasValidItems() && HasValidUnlockCondition;
-        public bool CanPurchase => IsValid && (payment switch
+        public bool CanPurchase => IsValid && (!RequiresOneTimeClaim || HasOneTimeClaim) && (payment switch
         {
-            Payment.Free => HasOneTimeClaim,
+            Payment.Free => true,
             Payment.ConsecutiveVideo => !string.IsNullOrWhiteSpace(dailyClaimId) && !string.IsNullOrWhiteSpace(VideoPlacement),
             Payment.Video => !string.IsNullOrWhiteSpace(VideoPlacement),
             _ => Price > 0

@@ -38,6 +38,7 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
     internal int CrystalKeyReward { get; private set; }
     internal bool FirstClearAlreadyClaimed { get; private set; }
     internal bool Doubled => _doubled;
+    internal bool DoublePending => _adPending;
     private int _settlementVersion;
     private bool _doubled;
     private bool _showRewardPopup;

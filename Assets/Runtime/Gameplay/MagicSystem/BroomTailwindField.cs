@@ -117,7 +117,7 @@ public sealed class BroomTailwindField : MonoBehaviour, ILockedAreaSpell, ISpell
                 unit.currentBuff.Contains(rage)) continue;
             bool applied = health ? health.ApplyBuff(rage) : rage.ApplyBuff(unit);
             if (!applied) continue;
-            if (!health && !unit.currentBuff.Contains(rage)) unit.currentBuff.Add(rage);
+            if (!health) unit.RecordStatus(rage);
             recipients[unit] = unit.SpawnVersion;
         }
 
@@ -141,11 +141,6 @@ public sealed class BroomTailwindField : MonoBehaviour, ILockedAreaSpell, ISpell
     {
         if (!unit || unit.SpawnVersion != version) return;
         rage.CancelBuff(unit);
-        if (!unit.TryGetComponent<CharacterHealth>(out _))
-        {
-            unit.currentBuff.Remove(rage);
-            if (unit.TryGetComponent<StatusEngravings>(out var marks)) marks.Removed(rage);
-        }
     }
 
     void OnDisable()

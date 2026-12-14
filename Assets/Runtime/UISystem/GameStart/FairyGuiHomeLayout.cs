@@ -38,6 +38,9 @@ internal sealed class FairyGuiHomeLayout
     readonly Vector2 showcaseOrigin;
     float railRight, showcaseScale, showcaseRestX;
     Rect lastSafe, lastCapsule;
+    internal readonly FairyGuiCampMotion Camp;
+    float introStart = float.NegativeInfinity;
+    bool entering;
 
     public FairyGuiHomeLayout(GComponent view)
     {
@@ -59,6 +62,9 @@ internal sealed class FairyGuiHomeLayout
         actor = showcase?.GetChild("Actor")?.asCom;
         showcaseOrigin = showcase?.xy ?? Vector2.zero;
 
+        Camp = new FairyGuiCampMotion(view);
+        view.onAddedToStage.Add(() => { introStart = Time.unscaledTime; entering = true; });
+        view.GetController("MenuPage").onChanged.Add(() => introStart = float.NegativeInfinity);
         void Panel(params string[] names) => panels.Add(new PanelLayout(view, names));
         Panel("SettingsPage", "CloseSettings", "ReturnSettings", "OpenHelpButton");
         Panel("BookPage");
@@ -77,10 +83,16 @@ internal sealed class FairyGuiHomeLayout
         if (firstPanel != null)
         {
             var blocker = new GComponent { name = "MenuModalInput", opaque = true };
+            blocker.AddChild(Camp.Shade);
             blocker.SetSize(DesignWidth, DesignHeight);
             view.AddChildAt(blocker, view.GetChildIndex(firstPanel));
             var pages = view.GetController("MenuPage");
-            void SyncInput() => blocker.visible = pages.selectedIndex != 0;
+            void SyncInput()
+            {
+                // Hide() can reset MenuPage after Unity has already torn down the stage.
+                if (FairyGuiMotion.IsAlive(blocker))
+                    blocker.visible = pages.selectedIndex != 0;
+            }
             pages.onChanged.Add(SyncInput);
             SyncInput();
         }
@@ -166,12 +178,16 @@ internal sealed class FairyGuiHomeLayout
     {
         Rect safe = FairyGuiViewport.Safe(viewport, out var capsule);
         if (safe.width > 0 && safe.height > 0) Apply(safe, capsule);
+        Camp.Tick();
     }
 
     // Both bounds are in the authored menu's local space, with a top-left origin.
     internal void Apply(Rect safe, Rect capsule)
     {
-        if (safe == lastSafe && capsule == lastCapsule) return;
+        bool resized = safe != lastSafe || capsule != lastCapsule;
+        if (!resized && !entering) return;
+        float t = Time.unscaledTime - introStart;
+        entering = t < .52f;
         lastSafe = safe;
         lastCapsule = capsule;
         float scale = Mathf.Min(safe.width / DesignWidth, safe.height / DesignHeight);
@@ -190,12 +206,16 @@ internal sealed class FairyGuiHomeLayout
                 headerTop = Mathf.Min(safe.yMax - 142f * scale, capsule.yMax + 8f * scale);
         }
         float headerScale = Mathf.Min(scale, (right - safe.xMin) / currencyRight);
-        foreach (var item in header) item.Place(safe.x, headerTop, headerScale);
-        currency.Place(right - currencyRight * headerScale, headerTop, headerScale);
-        foreach (var item in rail) item.Place(safe.x, safe.y + extraY * .5f, scale);
+        float Slide(float delay) => 1 - FairyGuiCampMotion.Spring((t - delay) / .34f);
+        for (int i = 0; i < header.Count; i++)
+            header[i].Place(safe.x, headerTop - 155 * headerScale * Slide(i * .022f), headerScale);
+        currency.Place(right - currencyRight * headerScale, headerTop - 110 * headerScale * Slide(.12f), headerScale);
+        for (int i = 0; i < rail.Count; i++)
+            rail[i].Place(safe.x - 350 * scale * Slide(i * .035f), safe.y + extraY * .5f, scale);
         railRight = safe.x + railDesignRight * scale;
-        foreach (var item in utilities) item.Place(safe.x, safe.y + extraY, scale);
-        start.Place(safe.x + extraX, safe.y + extraY, scale);
+        foreach (var item in utilities) item.Place(safe.x, safe.y + extraY + 130 * scale * Slide(.11f), scale);
+        start.Place(safe.x + extraX, safe.y + extraY + 190 * scale * Slide(.18f), scale);
+        if (!resized) return;
         if (showcase != null)
         {
             // 背景可铺满裁切；工程师立绘和旁边的武器入口作为一组完整缩入安全区。
@@ -211,5 +231,6 @@ internal sealed class FairyGuiHomeLayout
         }
         Rect panelSafe = FairyGuiViewport.AvoidCapsule(safe, capsule);
         foreach (var panel in panels) panel.Fit(panelSafe);
+        Camp.LayoutChanged();
     }
 }

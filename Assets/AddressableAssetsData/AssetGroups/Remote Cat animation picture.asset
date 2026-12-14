@@ -25,7 +25,8 @@ MonoBehaviour:
   - m_GUID: 147ae3b2e0075d841afc689f3977ad99
     m_Address: Messenger of order AP
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_hero_portraits
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 161da151378304c4fa9ca30d5971b347
     m_Address: Cat Mom
@@ -160,12 +161,14 @@ MonoBehaviour:
   - m_GUID: b93079c2f5ea2ec4fb331f6de1282856
     m_Address: Srsti Avatar
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_hero_portraits
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f62b9c67a3134c54384ed3d183d2f775
     m_Address: Srsti Portrait
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_hero_portraits
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2d37dd0c648ff324eac5b83deb5a8fcb
     m_Address: Rune Summoner Frames
@@ -175,12 +178,14 @@ MonoBehaviour:
   - m_GUID: bb1517d4ea113cd4d989479f414d07e0
     m_Address: Rune Summoner Avatar
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_hero_portraits
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ab4edf0339d550f4990b740350ba70e3
     m_Address: Rune Summoner Portrait
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_hero_portraits
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 82402d9ec50236a4f8753d332e58d689
     m_Address: Udaya Frames
@@ -190,12 +195,14 @@ MonoBehaviour:
   - m_GUID: 3bf9e1bd9f68b2546930136e039c943e
     m_Address: Udaya Avatar
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_hero_portraits
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4e56d5f427440d94dace6153381c92a6
     m_Address: Udaya Portrait
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_hero_portraits
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 39bf32e5621006a468d30e492feced34
     m_Address: Udaya Orb

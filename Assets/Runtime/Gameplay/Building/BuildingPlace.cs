@@ -132,9 +132,7 @@ public class BuildingPlace : MonoBehaviour
         building.SetPlacementPreview(true);
         // 预览即注入玩家队伍与等级上下文：拖拽期间建筑朝向/队伍即正确
         // （否则预览对象沿用预制体默认或上一轮池化的阵营，偶数队会被翻转成敌方外观）。
-        // 测试工具指定过阵营时跳过注入（保留 DesiredSide）。
-        if (FightTest.DesiredSide < 0)
-            ApplyPlayerLevels(building);
+        ApplyPlayerLevels(building);
 
         currentBuilding = building;
         lastBasePos = new Vector2Int(-999, -999);

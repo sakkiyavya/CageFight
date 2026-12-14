@@ -12,7 +12,7 @@ public sealed class MeteorFallVisual : MonoBehaviour, IGroundImpactVisual
     static readonly Color Amber = new Color(1f, .32f, .045f);
     static readonly Color Hot = new Color(1f, .87f, .44f);
     const int WakeSteps = 28;
-    SpellVfxMesh paint, light;
+    SpellVfxMesh paint, glowMesh;
     Vector3 forward, across;
     float entryDistance;
     const float HullWidth = 1.04f;
@@ -21,7 +21,7 @@ public sealed class MeteorFallVisual : MonoBehaviour, IGroundImpactVisual
     void Awake()
     {
         paint = new SpellVfxMesh(transform, effectMaterial, null, 6, initialCapacity: 720);
-        light = new SpellVfxMesh(transform, effectMaterial, null, 7, initialCapacity: 400);
+        glowMesh = new SpellVfxMesh(transform, effectMaterial, null, 7, initialCapacity: 400);
         var properties = new MaterialPropertyBlock();
         properties.SetTexture("_MainTex", flightAtlas);
         paint.SetProperties(properties);
@@ -56,7 +56,7 @@ public sealed class MeteorFallVisual : MonoBehaviour, IGroundImpactVisual
     {
         if (entryDistance <= 0f) BeginApproach(radius);
         paint.Begin();
-        light.Begin();
+        glowMesh.Begin();
         // Nonzero entry velocity, continuous acceleration all the way to the target.
         float travel = progress * (.78f + .22f * progress);
         Vector3 tip = transform.position - forward * (entryDistance * (1f - travel));
@@ -64,7 +64,7 @@ public sealed class MeteorFallVisual : MonoBehaviour, IGroundImpactVisual
         DrawCore(tip, radius, float.NegativeInfinity, Color.white);
         DrawBow(tip, radius, progress, 1f);
         paint.Submit();
-        light.Submit();
+        glowMesh.Submit();
     }
 
     void DrawBow(Vector3 tip, float radius, float flight, float opacity)
@@ -72,8 +72,8 @@ public sealed class MeteorFallVisual : MonoBehaviour, IGroundImpactVisual
         // The pressure flare crosses the frame before the leading face of the rock.
         float lead = Mathf.Lerp(.49f,.075f,Ease(.45f,.96f,flight));
         Vector3 glint = tip + forward * (radius * lead);
-        light.FeatheredStrip(tip, glint, radius*.048f, radius*.005f, Alpha(Amber,.92f*opacity));
-        light.Strip(tip, glint, radius*.012f, 0f, Alpha(Hot,opacity), Alpha(Hot,.21f*opacity));
+        glowMesh.FeatheredStrip(tip, glint, radius*.048f, radius*.005f, Alpha(Amber,.92f*opacity));
+        glowMesh.Strip(tip, glint, radius*.012f, 0f, Alpha(Hot,opacity), Alpha(Hot,.21f*opacity));
     }
 
     public void PlayImpact()
@@ -88,7 +88,7 @@ public sealed class MeteorFallVisual : MonoBehaviour, IGroundImpactVisual
     public void Land(float age, int direction, float radius)
     {
         paint.Begin();
-        light.Begin();
+        glowMesh.Begin();
         Vector3 ground = transform.position;
         // Carry the last flight velocity into a short braking stroke. The core
         // does not park on the contact point while the tail catches up.
@@ -105,13 +105,13 @@ public sealed class MeteorFallVisual : MonoBehaviour, IGroundImpactVisual
         if (age < .13f)
         {
             float flash = 1f - Ease(0f,.13f,age);
-            light.Glow(ground + Vector3.up * .07f * radius, radius*.38f*flash, radius*.26f*flash, Alpha(Hot, flash*.90f));
+            glowMesh.Glow(ground + Vector3.up * .07f * radius, radius*.38f*flash, radius*.26f*flash, Alpha(Hot, flash*.90f));
         }
         FireFront(ground, radius, age, 1f);
         FireFront(ground, radius, age, -1f);
         Ejecta(ground, radius, age);
         paint.Submit();
-        light.Submit();
+        glowMesh.Submit();
     }
 
     void DrawCore(Vector3 tip, float radius, float soil, Color tint)
@@ -191,7 +191,7 @@ public sealed class MeteorFallVisual : MonoBehaviour, IGroundImpactVisual
             float side = (i&1)==0 ? 1f : -1f;
             Vector3 p = nozzle + radius*(-forward*(.12f+2.56f*t) + across*(side*(.12f+.20f*t)+.045f*Mathf.Sin(8f*t+i)));
             float alpha = sparkFade * Ease(0f,.12f,t)*(1f-Ease(.62f,1f,t));
-            light.Strip(p-forward*(radius*(.05f+.22f*t)),p,0f,radius*(.006f+.005f*(i%3)),
+            glowMesh.Strip(p-forward*(radius*(.05f+.22f*t)),p,0f,radius*(.006f+.005f*(i%3)),
                 Alpha(Amber,0f),Alpha(Hot,alpha));
         }
     }
@@ -249,7 +249,7 @@ public sealed class MeteorFallVisual : MonoBehaviour, IGroundImpactVisual
             if(i%3==1 && t<.72f)
             {
                 Vector3 motion=new Vector3(travel,4f*(1f-2f*t)*(.12f+.46f*Mathf.Repeat(i*.381f+.3f,1f)));
-                light.Strip(p-motion*radius*.047f,p,0f,size*.14f,Alpha(Amber,0),Alpha(Hot,.83f*(1f-t)));
+                glowMesh.Strip(p-motion*radius*.047f,p,0f,size*.14f,Alpha(Amber,0),Alpha(Hot,.83f*(1f-t)));
             }
         }
     }
@@ -258,7 +258,7 @@ public sealed class MeteorFallVisual : MonoBehaviour, IGroundImpactVisual
     {
         entryDistance = 0f;
         paint.Hide();
-        light.Hide();
+        glowMesh.Hide();
     }
-    void OnDestroy() { paint?.Dispose(); light?.Dispose(); }
+    void OnDestroy() { paint?.Dispose(); glowMesh?.Dispose(); }
 }

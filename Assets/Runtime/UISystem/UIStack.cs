@@ -15,8 +15,7 @@ public class UIStack : MonoBehaviour
     private readonly Stack<UISystemBase> _openStack = new Stack<UISystemBase>();    // 按打开顺序保存的界面栈。
 
     // 用于空白处检测
-    private GraphicRaycaster _raycaster;                                            // 用于判断点击是否命中 UI 的射线检测器。
-    private EventSystem _eventSystem;                                               // 创建指针射线数据所需的事件系统。
+    private readonly List<RaycastResult> _hits = new List<RaycastResult>();
 
     // 帧标记：防止同帧 Push 后立即被空白处检测 Pop 掉
     private bool _pushedThisFrame;                                                  // 本帧是否刚压入界面，用于避免同帧误关闭。
@@ -25,21 +24,17 @@ public class UIStack : MonoBehaviour
 
     #region 生命周期与回调
     /// <summary>
-    /// 建立 UI 栈单例，并缓存用于空白区域点击检测的射线检测器和事件系统。
+    /// 建立 UI 栈单例。面板所在的 Canvas 可能在场景启动之后才创建。
     /// </summary>
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
+    }
 
-        // 优先从父级 Canvas 获取 GraphicRaycaster，其次从事件系统层级获取；均找不到时警告。
-        _raycaster = GetComponentInParent<GraphicRaycaster>();
-        _eventSystem = EventSystem.current;
-        if (_raycaster == null && _eventSystem != null)
-            _raycaster = _eventSystem.GetComponentInParent<GraphicRaycaster>();
-
-        if (_raycaster == null)
-            Debug.LogWarning("[UIStack] 未找到 GraphicRaycaster，空白处检测将失效。请确保 Canvas 上已挂载该组件。");
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     /// <summary>
@@ -50,8 +45,8 @@ public class UIStack : MonoBehaviour
     {
         // 消费帧标记，跳过本帧检测
         if (_pushedThisFrame) { _pushedThisFrame = false; return; }
+        while (_openStack.Count > 0 && !_openStack.Peek()) _openStack.Pop();
         if (_openStack.Count == 0) return;
-        if (_raycaster == null || _eventSystem == null) return;
 
         // 检测输入（同时兼容鼠标与触屏）
         bool inputBegan = Input.GetMouseButtonDown(0);                              // 本帧是否开始了点击输入。
@@ -65,29 +60,31 @@ public class UIStack : MonoBehaviour
         }
 #endif
 
-        if (!inputBegan) return;
+        if (inputBegan) HandlePress(inputPos);
+    }
 
-        // 对输入位置做 UI 射线检测
-        var pointerData = new PointerEventData(_eventSystem) { position = inputPos };
-        var results = new List<RaycastResult>();
-        _raycaster.Raycast(pointerData, results);
-
-        // 检查是否命中了栈顶 UI 层级内的任意元素
-        UISystemBase top = _openStack.Peek();                                       // 当前最上层的打开界面。
-        if (top == null) { _openStack.Pop(); return; }
-
-        foreach (var result in results)
+    private void HandlePress(Vector2 inputPos)
+    {
+        var top = _openStack.Peek();
+        var events = EventSystem.current;
+        var raycaster = top.GetComponentInParent<GraphicRaycaster>();
+        if (!events || !raycaster || !raycaster.isActiveAndEnabled) return;
+        // 同时检查子 Canvas，避免把嵌套面板上的点击当作空白。
+        events.RaycastAll(new PointerEventData(events) { position = inputPos }, _hits);
+        bool inside = false;
+        foreach (var result in _hits)
         {
             if (result.gameObject != null &&
                 result.gameObject.transform.IsChildOf(top.transform))
             {
                 // 点击在 UI 内部，不关闭
-                return;
+                inside = true;
+                break;
             }
         }
 
-        // 点击到空白处，关闭最上层 UI
-        Pop();
+        _hits.Clear();
+        if (!inside) Pop();
     }
     #endregion
 
@@ -113,7 +110,7 @@ public class UIStack : MonoBehaviour
     {
         if (_openStack.Count == 0) return;
         UISystemBase top = _openStack.Pop();                                        // 需要关闭的最上层界面。
-        top?.UIMotionEffect(false);
+        if (top) top.UIMotionEffect(false);
     }
 
     /// <summary>

@@ -20,7 +20,8 @@ MonoBehaviour:
   - m_GUID: 02e5fcb71ad539a4cb37c564beed7079
     m_Address: Goat Professor
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 04afbe487c72cb74b98e12aa192c5b51
     m_Address: Raise the pay magic
@@ -35,7 +36,8 @@ MonoBehaviour:
   - m_GUID: 0bfc34df628bb1445a54cae2ea912a94
     m_Address: Dark Magic Monster Atlas
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_monsters
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1272f2d1ad2c4ba192e77f17db449a54
     m_Address: Chain Lightning Spell
@@ -45,22 +47,26 @@ MonoBehaviour:
   - m_GUID: 1e5ef6042975fbe46b44871f4ac8bd79
     m_Address: Omniscient
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 27b30745e0fd5fc429640bf22e879ffc
     m_Address: Goat Professor Idle Sheet
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 29d73030e936f2943b793b913ab62776
     m_Address: Kende-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2ee45f836ef7c7241970d1ba3b252a20
     m_Address: Mouse engineer-1
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_starter
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 31370e100b904be45b904fe2ce707709
     m_Address: Magic energy sing Magic
@@ -80,7 +86,8 @@ MonoBehaviour:
   - m_GUID: 4631f40497c34888b98b85a2e2194981
     m_Address: Healing Circle Spell
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_starter
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4b879efb7cd84944a3bad02dee1fbc08
     m_Address: Meteor Fall Spell
@@ -95,7 +102,8 @@ MonoBehaviour:
   - m_GUID: 5d11633518fac0647badaeac9342ce2a
     m_Address: Omniscient-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 65eae158291599548af255d89f537381
     m_Address: Unstable ore Magic
@@ -105,12 +113,14 @@ MonoBehaviour:
   - m_GUID: 65ed18f830cf3ac478a1eaf6f031c00b
     m_Address: Broom cat
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 676e85762f023574c81164dad42f1002
     m_Address: Bababoyi
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 692baea370ecfcf4ebf39a3e290925f7
     m_Address: Dancing statue Magic
@@ -140,7 +150,8 @@ MonoBehaviour:
   - m_GUID: 76d977a02e50b3247b482bb6fec94782
     m_Address: Crowbar Magic
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_starter
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8c2d9356298947a5a6e983b7f464bdb7
     m_Address: Whale Fall Spell
@@ -150,17 +161,20 @@ MonoBehaviour:
   - m_GUID: 8eccc33cada67824d81b8cf4410cbe6c
     m_Address: Broom cat AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 99d81ea97ab36364aa0fca1b7817ac11
     m_Address: Broom cat-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9ce84ce27b1e5d740bedd826f1517aab
     m_Address: Bababoyi Ac
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9ed0e5af1992444198898f6521ad141b
     m_Address: Thunder Lance Spell
@@ -170,12 +184,14 @@ MonoBehaviour:
   - m_GUID: a2e30763628f02941a3592ce0e4a2d44
     m_Address: Dark Magic Monster
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_monsters
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a643b23fd43be784a93bc53d0637c908
     m_Address: Bababoyi AP
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a8db648f7dccbb54db50a3970d00781c
     m_Address: Car magic
@@ -185,22 +201,26 @@ MonoBehaviour:
   - m_GUID: aa95d3c40eb16044ea737efb8f985332
     m_Address: Audience attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_monsters
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b08263a0e42448918fa9dac0deff20fd
     m_Address: Brick Slam Spell
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_starter
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b090a4d5bb1dc7c4aa641c380077aaaa
     m_Address: Kende-free
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b17b2242a2754004892cc9c58e3ea62e
     m_Address: Kende
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b6a2140c90022d645ac32f765a5bbbe0
     m_Address: Dark Drain Spell
@@ -215,22 +235,26 @@ MonoBehaviour:
   - m_GUID: bd7213aadb551534788d1af849918dea
     m_Address: Omniscient
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c7a0fccaac6b36e48a93bf4f2f97ebe4
     m_Address: Bababoyi-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ca9465d0d268a184b84b04f0cbe98fb4
     m_Address: Broom cat-free
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cab86a7b246644f4ca9c71c84bd0e9da
     m_Address: Broom cat
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d93032db680945cf84cdb2aba8877d87
     m_Address: Gravity Drill Spell
@@ -240,7 +264,8 @@ MonoBehaviour:
   - m_GUID: d945776edbc2f744cb4790bad3e0f9f8
     m_Address: Kende
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dac87bb4d83f4df5801fda097f736197
     m_Address: Shield Spell
@@ -260,12 +285,14 @@ MonoBehaviour:
   - m_GUID: f0cd2dc3b10171e40aa0e9c21bbe1525
     m_Address: Kende AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f46dd956e014a2c40b20ce7f1e8b43c0
     m_Address: Omniscient AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f61ee91fc3feb704f99c2b4d76963ca4
     m_Address: Prefab sentry tower
@@ -275,7 +302,8 @@ MonoBehaviour:
   - m_GUID: f7239a3b083f7b04ca1f788e1998a2f5
     m_Address: Bababoyi-free
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fab76b5ace06499bbe2c7fe277786a61
     m_Address: Gale Broom Spell
@@ -290,7 +318,8 @@ MonoBehaviour:
   - m_GUID: fc38847f2712a174282c1584201940a3
     m_Address: Omniscient-free
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}

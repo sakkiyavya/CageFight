@@ -37,8 +37,7 @@ public class CrystallizationDebuff : BuffBase
         if (state == null)
             return false;
 
-        state.Remove();
-        return true;
+        return state.Cancel(this);
     }
 }
 
@@ -71,6 +70,7 @@ class CrystallizationState : MonoBehaviour
             return;
 
         active = true;
+        enabled = true;
         originalType = prop.objectType;
 
         prop.objectType |= GameObjectType.Building;
@@ -102,38 +102,36 @@ class CrystallizationState : MonoBehaviour
         return Mathf.Max(0, Mathf.RoundToInt(damage.finalDamage * 0.3f));
     }
 
-    public void Remove()
+    public bool Cancel(CrystallizationDebuff buff)
+    {
+        if (!active || source != buff) return false;
+        Remove();
+        return true;
+    }
+
+    private void Remove()
     {
         if (!active)
             return;
 
         active = false;
+        // 延迟销毁会误删同一帧重新施加的晶化，因此只禁用并保留组件。
+        enabled = false;
         if (health != null)
             health.UnregisterDamageModifier(ReduceDamage);
-        Restore();
-
-        if (source != null && health != null)
-            health.RemoveBuff(source);
-
-        Destroy(this);
-    }
-
-    private void Restore()
-    {
-        prop.objectType = originalType;
-        prop.CrystalSpeed = 1f;
-
+        if (prop != null)
+        {
+            prop.objectType = originalType;
+            prop.CrystalSpeed = 1f;
+        }
+        var removed = source;
+        source = null;
+        if (removed != null && health != null)
+            health.RemoveBuff(removed);
     }
 
     private void OnDisable()
     {
-        if (health != null)
-            health.UnregisterDamageModifier(ReduceDamage);
-
-        if (!active)
-            return;
-
-        active = false;
-        Restore();
+        Remove();
     }
 }

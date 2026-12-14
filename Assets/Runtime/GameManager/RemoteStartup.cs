@@ -33,6 +33,9 @@ public sealed class RemoteStartup : MonoBehaviour
 
     private Image animationImage;
     private RawImage coverImage;
+    private RawImage title;
+    private StartupGlint titleGlint, progressGlint;
+    private float openingTime;
     private Material coverMaterial;
     private float coverTime;
     private const float CoverLoopSeconds = 6f;
@@ -210,7 +213,7 @@ public sealed class RemoteStartup : MonoBehaviour
         // Keep the title in the gap between the boulder and fireball as the cover crops.
         if (startupLogo && startupCover)
         {
-            var title = new GameObject("笼斗", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            title = new GameObject("笼斗", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
             title.transform.SetParent(coverImage.transform, false);
             title.texture = startupLogo;
             title.raycastTarget = false;
@@ -222,6 +225,8 @@ public sealed class RemoteStartup : MonoBehaviour
             title.rectTransform.anchorMax = center + half;
             title.rectTransform.sizeDelta = Vector2.zero;
             title.rectTransform.anchoredPosition = Vector2.zero;
+            titleGlint = StartupGlint.Create(title.rectTransform, true);
+            AnimateBranding(0);
         }
 
         progressText = CreateText("Download progress", loadingContent, new Vector2(86, -278), new Vector2(86, 36));
@@ -243,6 +248,8 @@ public sealed class RemoteStartup : MonoBehaviour
         progressFill.anchorMin = progressFill.anchorMax = new Vector2(0, .5f);
         progressFill.anchoredPosition = new Vector2(8, 0);
         progressFill.sizeDelta = new Vector2(0, 14);
+        progressGlint = StartupGlint.Create(progressFill, false);
+        progressGlint.enabled = false;
     }
 
     private static UnityEngine.UI.Image ProgressImage(string name, Transform parent, Sprite sprite)
@@ -273,6 +280,7 @@ public sealed class RemoteStartup : MonoBehaviour
         lastPercent = percent;
         float width = progressTrack.rectTransform.rect.width - 2 * progressFill.anchoredPosition.x;
         progressFill.sizeDelta = new Vector2(width * percent / 100f, progressFill.sizeDelta.y);
+        progressGlint.enabled = percent > 0;
         progressText.text = percent + "%";
     }
 
@@ -291,15 +299,36 @@ public sealed class RemoteStartup : MonoBehaviour
             overlay.SetActive(true);
         if (overlay && overlay.activeInHierarchy)
             FairyGuiViewport.FitCanvasPanel(loadingContent, loadingCanvas, false);
-        if (!complete && coverMaterial)
+        if (!complete && coverImage)
         {
             coverTime += Time.unscaledDeltaTime;
-            coverMaterial.SetFloat(CoverPhase, Mathf.Repeat(coverTime / CoverLoopSeconds, 1f));
-            coverMaterial.SetFloat(MotionWeight, Mathf.Clamp01(coverTime / .35f));
+            if (coverMaterial)
+            {
+                coverMaterial.SetFloat(CoverPhase, Mathf.Repeat(coverTime / CoverLoopSeconds, 1f));
+                coverMaterial.SetFloat(MotionWeight, Mathf.Clamp01(coverTime / .35f));
+            }
+            AnimateBranding(coverTime);
+            if (progressGlint && progressGlint.isActiveAndEnabled) progressGlint.Draw(coverTime);
         }
         if (!complete || !overlay || !overlay.activeInHierarchy || !animationImage || frames == null || frames.Length == 0) return;
         elapsed += Time.unscaledDeltaTime;
         animationImage.sprite = frames[(int)(elapsed * framesPerSecond) % frames.Length];
+    }
+
+    // Run alongside Addressables. Never hold a completed load for a cosmetic tween.
+    private void AnimateBranding(float t)
+    {
+        if (!title) return;
+        float u = Mathf.Clamp01(t / .57f) - 1;
+        float spring = u * u * (2.6f * u + 1.6f);
+        float leaving = shownLabel == StartupLabel.Opening ? Mathf.SmoothStep(0, 1, (t - openingTime) / .36f) : 0;
+        var rect = title.rectTransform;
+        rect.localScale = Vector3.one * ((1 + .56f * spring) * (1 - .24f * leaving));
+        rect.localRotation = Quaternion.Euler(0, 0, 3.5f * spring);
+        rect.anchoredPosition = new Vector2(0, 36 * leaving);
+        title.color = new Color(1, 1, 1, Mathf.Clamp01(t / .19f) * (1 - .42f * leaving));
+        titleGlint.enabled = t >= .32f && t < 1.42f && leaving == 0;
+        if (titleGlint.enabled) titleGlint.Draw(t);
     }
 
     private IEnumerator LoadMenu()
@@ -346,6 +375,7 @@ public sealed class RemoteStartup : MonoBehaviour
             yield break;
         }
 
+        openingTime = coverTime;
         SetStartupProgress(StartupLabel.Opening, 1f);
         // No menu GameObject exists before the preloading operation above succeeds.
         menu = Addressables.LoadSceneAsync(MenuAddress, LoadSceneMode.Single, true);

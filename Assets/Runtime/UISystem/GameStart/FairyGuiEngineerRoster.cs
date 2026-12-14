@@ -29,13 +29,16 @@ internal sealed class FairyGuiEngineerRoster
     readonly GTextField _previewName, _abilityLabel, _abilityName, _abilityDescription;
     readonly Func<Sprite, NTexture> _texture;
     readonly Func<string, bool> _selectEngineer;
+    readonly FairyGuiLoadoutMotion motion;
 
     Card _preview;
     string _equippedId;
     bool _ready, _open;
 
-    public FairyGuiEngineerRoster(GComponent panel, BookCatalog catalog, Func<Sprite, NTexture> texture, Func<string, bool> selectEngineer)
+    public FairyGuiEngineerRoster(GComponent panel, BookCatalog catalog, Func<Sprite, NTexture> texture,
+        Func<string, bool> selectEngineer, FairyGuiLoadoutMotion motion = null)
     {
+        this.motion = motion;
         _catalog = catalog;
         _roster = panel.GetChild("EngineerRoster").asCom;
         _confirm = panel.GetChild("ConfirmEngineer").asButton;
@@ -135,6 +138,7 @@ internal sealed class FairyGuiEngineerRoster
         if (!_selectEngineer(id)) return;
         _equippedId = id;
         Render(ResourceManager.Instance);
+        motion?.Selected(_confirm);
     }
 
     void Render(ResourceManager resources)
@@ -157,6 +161,8 @@ internal sealed class FairyGuiEngineerRoster
 
         var definition = _preview.Definition;
         SetArt(_previewArt, _preview.FullArtUrl, resources, definition, false);
+        motion?.ShowGrid(_roster, "Portrait", .16f);
+        motion?.Engineer(_previewArt, _preview.Button, definition.Id == "Goat Professor");
         _previewName.text = _preview.Name;
         string spellName = _preview.InnateSpellName;
         if (string.IsNullOrEmpty(spellName) && resources != null && resources.TryGetSpell(definition.InnateSpellId, out var spell))

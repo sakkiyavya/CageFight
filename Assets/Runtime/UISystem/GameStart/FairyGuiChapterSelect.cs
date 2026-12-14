@@ -8,6 +8,7 @@ public sealed class FairyGuiChapterSelect : IDisposable
     readonly GComponent host, panel;
     readonly GButton entry, enter;
     readonly GButton[] cards=new GButton[3];
+    readonly float[] cardOrigins = new float[3];
     readonly GTextField[] counts=new GTextField[3];
     readonly GTextField heading,status;
     readonly Action enterFirst;
@@ -16,8 +17,9 @@ public sealed class FairyGuiChapterSelect : IDisposable
     StageConfigLoader loader;
     int selected, page;
     float nextProgressRefresh;
-    readonly GObject[] routeControls=new GObject[4];
-    readonly bool[] routeVisibility=new bool[4];
+    readonly GObject[] routeControls=new GObject[6];
+    readonly bool[] routeVisibility=new bool[6];
+    readonly FairyGuiRouteMotion motion = new FairyGuiRouteMotion();
     bool routeSuppressed;
     [ResourceKey(typeof(UnityEngine.Sprite))]
     const string CityCoverKey = "ClockMarketChapter";
@@ -35,18 +37,26 @@ public sealed class FairyGuiChapterSelect : IDisposable
         routeControls[1]=host.GetChild("Back");
         routeControls[2]=host.GetChild("ModeButton");
         routeControls[3]=entry;
+        routeControls[4]=host.GetChild("Map");
+        routeControls[5]=host.GetChild("StageTrack");
         panel.name="ChapterSelection";panel.visible=false;host.AddChild(panel);
         entry.onClick.Add(Open);panel.GetChild("CloseChapters").onClick.Add(Close);
         for(int i=0;i<3;i++)
         {
             int index=i;cards[i]=panel.GetChild("Chapter"+(i+1)).asButton;
+            cardOrigins[i]=cards[i].x;
             cards[i].GetChild("Name").text=numbers[i]+" "+titles[i];
             cards[i].GetController("Locked").selectedIndex=i==0?0:1;
             counts[i]=cards[i].GetChild("Progress").asTextField;
+            counts[i].autoSize=cards[i].GetChild("Name").asTextField.autoSize=AutoSizeType.Shrink;
             UIClickFeedback.SetCue(cards[i], ClickCue.Stage);
             cards[i].onClick.Add(()=>Select(page * 3 + index));
         }
         heading=panel.GetChild("SelectedChapter").asTextField;status=panel.GetChild("ChapterStatus").asTextField;
+        heading.autoSize=status.autoSize=AutoSizeType.Shrink;
+        heading.singleLine=status.singleLine=false;
+        status.y=565;
+        status.height=75;
         enter=panel.GetChild("EnterChapter").asButton;enter.onClick.Add(Enter);
         panel.opaque = true;
         panel.GetChild("PreviousChapters")?.Dispose();
@@ -64,6 +74,8 @@ public sealed class FairyGuiChapterSelect : IDisposable
         nextProgressRefresh = UnityEngine.Time.unscaledTime + .25f;
         FairyGuiStageSelectBridge.FitViewportBackground(panel);
         int chapters=loader!=null?loader.ChapterCount:2;
+        int onPage = UnityEngine.Mathf.Clamp(chapters - page * 3, 1, 3);
+        float offset = GlobalRuleManager.IsMasterMode ? 0 : (cardOrigins[2] - cardOrigins[onPage - 1]) * .5f;
         for(int i=0;i<3;i++)
         {
             int chapter=page*3+i+1,total=0,cleared=0;
@@ -74,6 +86,7 @@ public sealed class FairyGuiChapterSelect : IDisposable
                 if(UserGlobalInfo.Instance!=null&&UserGlobalInfo.Instance.IsStageCleared(config.stageId,GlobalRuleManager.IsMasterMode))cleared++;
             }
             cards[i].visible=chapter<=chapters;
+            cards[i].x=cardOrigins[i]+offset;
             if (cards[i].GetChild("Artwork") is GLoader artwork)
                 SetArtwork(artwork, chapter, false);
             cards[i].GetChild("Name").text=Title(chapter-1);
@@ -87,8 +100,8 @@ public sealed class FairyGuiChapterSelect : IDisposable
         bool locked = available && !ChapterUnlocked(selected+1);
         if (available && LocalContentPreview.Active) status.text="测试预览（不存档）";
         else if (locked) status.text=selected+1==StageProgression.CityChapter
-            ? "普通模式通关前两章全部关卡后开放"
-            : $"通关第一章普通第{StageProgression.CatUnlockStage}关后开放";
+            ? "普通模式通关前两章\n全部关卡后开放"
+            : $"通关第一章普通模式\n第{StageProgression.CatUnlockStage}关后开放";
         else if (available && selected+1==StageProgression.CatChapter) status.text="猫族战役已开放";
         else status.text=available?"已开放":"暂无关卡";
         available &= !locked;
@@ -120,18 +133,21 @@ public sealed class FairyGuiChapterSelect : IDisposable
             routeSuppressed=true;
         }
         panel.visible=true;host.SetChildIndex(panel,host.numChildren-1);page=(loader!=null?loader.CurrentChapter-1:0)/3;Select(loader!=null?loader.CurrentChapter-1:0);
+        if (!GlobalRuleManager.IsMasterMode) motion.Chapters(panel, cards);
     }
     public void Close()
     {
-        if(!panel.isDisposed)panel.visible=false;
+        bool live = FairyGuiMotion.IsAlive(panel);
+        motion.Reset(live);
+        if (live) panel.visible=false;
         if(!routeSuppressed)return;
         for(int i=0;i<routeControls.Length;i++)
-            if(routeControls[i]!=null&&!routeControls[i].isDisposed)routeControls[i].visible=routeVisibility[i];
+            if(FairyGuiMotion.IsAlive(routeControls[i]))routeControls[i].visible=routeVisibility[i];
         routeSuppressed=false;
     }
     void Select(int index)
     {
-        selected=index;heading.text=Title(index);
+        selected=index;heading.text=Title(index).Replace(' ', '\n');
         if (panel.GetChild("SelectedArtwork") is GLoader artwork)
             SetArtwork(artwork, index + 1, true);
         nextProgressRefresh = 0f;

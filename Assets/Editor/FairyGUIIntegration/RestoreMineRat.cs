@@ -27,23 +27,39 @@ public static class RestoreMineRat
         // from this stable adjacent export path supplied to the batch process.
         string source=Environment.GetEnvironmentVariable("CAGEFIGHT_SOURCE_PROJECT")??project;
         string root=Path.Combine(source,"FairyGUIProject/assets/MenuPanels");
+        if(!Directory.Exists(root))root=Path.GetFullPath(Path.Combine(source,"../UI/assets/MenuPanels"));
+        if(!File.Exists(Path.Combine(root,"Mine/MinePanel.xml")))throw new DirectoryNotFoundException(root);
         string backup=Path.Combine(source,"Backups/Mine-rat-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         Directory.CreateDirectory(backup);File.Copy(Path.Combine(root,"Mine/MinePanel.xml"),Path.Combine(backup,"MinePanel.xml"));File.Copy(Path.Combine(root,"package.xml"),Path.Combine(backup,"package.xml"));
         string sheetPath=AssetDatabase.GetAssetPath(data.mineRatFrames[0]);
-        var importer=(TextureImporter)AssetImporter.GetAtPath(sheetPath);
-        var sheet=new Texture2D(2,2,TextureFormat.RGBA32,false);sheet.LoadImage(File.ReadAllBytes(sheetPath));
+        if(data.mineRatFrames.Any(s=>AssetDatabase.GetAssetPath(s)!=sheetPath || s.packed))
+            throw new InvalidOperationException("Mining frames must reference the same unpacked source sheet");
         var package=XDocument.Load(Path.Combine(root,"package.xml"));var resources=package.Root.Element("resources");
         string artDir=Path.Combine(root,"Mine/Art/MiningRat");Directory.CreateDirectory(artDir);
-        for(int i=0;i<data.mineRatFrames.Length;i++)
+        var sheet=new Texture2D(2,2,TextureFormat.RGBA32,false);
+        try
         {
-            var rect=importer.spritesheet.First(s=>s.name==data.mineRatFrames[i].name).rect;
-            var image=new Texture2D((int)rect.width,(int)rect.height,TextureFormat.RGBA32,false);
-            image.SetPixels(sheet.GetPixels((int)rect.x,(int)rect.y,(int)rect.width,(int)rect.height));image.Apply();
-            File.WriteAllBytes(Path.Combine(artDir,"Frame"+i+".png"),image.EncodeToPNG());UnityEngine.Object.DestroyImmediate(image);
-            string id="mineRatFrame"+i;resources.Elements().Where(e=>(string)e.Attribute("id")==id).Remove();
-            resources.Add(new XElement("image",new XAttribute("id",id),new XAttribute("name","Frame"+i+".png"),new XAttribute("path","/Mine/Art/MiningRat/")));
+            if(!sheet.LoadImage(File.ReadAllBytes(sheetPath)))throw new InvalidDataException(sheetPath);
+            for(int i=0;i<data.mineRatFrames.Length;i++)
+            {
+                // Map imported sprite edges back to original PNG pixels when the platform downsizes the sheet.
+                var frame=data.mineRatFrames[i];
+                var rect=frame.rect;
+                float sx=(float)sheet.width/frame.texture.width, sy=(float)sheet.height/frame.texture.height;
+                int x=Mathf.RoundToInt(rect.xMin*sx), y=Mathf.RoundToInt(rect.yMin*sy);
+                int w=Mathf.RoundToInt(rect.xMax*sx)-x, h=Mathf.RoundToInt(rect.yMax*sy)-y;
+                var image=new Texture2D(w,h,TextureFormat.RGBA32,false);
+                try
+                {
+                    image.SetPixels(sheet.GetPixels(x,y,w,h));
+                    File.WriteAllBytes(Path.Combine(artDir,"Frame"+i+".png"),image.EncodeToPNG());
+                }
+                finally { UnityEngine.Object.DestroyImmediate(image); }
+                string id="mineRatFrame"+i;resources.Elements().Where(e=>(string)e.Attribute("id")==id).Remove();
+                resources.Add(new XElement("image",new XAttribute("id",id),new XAttribute("name","Frame"+i+".png"),new XAttribute("path","/Mine/Art/MiningRat/")));
+            }
         }
-        UnityEngine.Object.DestroyImmediate(sheet);
+        finally { UnityEngine.Object.DestroyImmediate(sheet); }
         var transition=new XElement("transition",new XAttribute("name","MiningLoop"),new XAttribute("frameRate","60"),new XAttribute("autoPlay","true"),new XAttribute("autoPlayRepeat","-1"));
         for(int i=0;i<=15;i++)transition.Add(new XElement("item",new XAttribute("time",i*5),new XAttribute("type","Icon"),new XAttribute("target","frame"),new XAttribute("value","ui://cgpanl01mineRatFrame"+(i%15))));
         var animation=new XDocument(new XElement("component",new XAttribute("size","183.76,179.31"),

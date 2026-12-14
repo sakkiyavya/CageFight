@@ -161,11 +161,14 @@ public sealed partial class FairyGuiShopBridge
         bool afford = user.DiamondCount >= product.recruitDiamondPrice;
         ShopSecondaryDialogs.Confirm(this, afford ? "确认招募" : "钻石不足", product.recruitName, () =>
         {
+            if (!user || user != UserGlobalInfo.Instance) return;
+            int before = user.DiamondCount;
             bool acquired = _shopVisible && DailyRecruitment.Buy(user, batch, product);
             recruitNotice = acquired ? null : "招募失败，请检查名单与余额";
             RefreshCurrencyText();
             RefreshRecruitment();
-            if (acquired) ShopSecondaryDialogs.ItemReward(product.recruitName, TroopRewardTexture(product));
+            if (acquired && shopMotion?.Recruited(recruitIcons[index], _diamondText, before, user.DiamondCount) != true)
+                ShopSecondaryDialogs.ItemReward(product.recruitName, TroopRewardTexture(product));
         }, ShopSecondaryDialogs.Diamond, product.recruitDiamondPrice, afford, TroopRewardTexture(product), purchase: true);
     }
 
@@ -194,6 +197,7 @@ public sealed partial class FairyGuiShopBridge
             if (changed) displayedRecruitBatch = next;
             recruitNotice = changed ? null : "本次未刷新，次数未扣除";
             if (_shopVisible) RefreshRecruitment();
+            if (_shopVisible && changed) shopMotion?.Restock();
         });
     }
 
@@ -210,6 +214,12 @@ public sealed partial class FairyGuiShopBridge
     {
         var offer = _shopShell.GetChild("ChestPage")?.asCom?.GetChild(name)?.asCom;
         if (offer == null) return;
+        if (offer.GetChild("ChestTitle") == null)
+        {
+            var title = RecruitLabel(offer, 44, 36, 248, 49, 30, true);
+            title.name = "ChestTitle";
+            title.text = crystal ? "水晶宝箱" : "木箱";
+        }
         offer.GetChild("OpenChest").onClick.Add(() => ShowCatChest(crystal, false));
         offer.GetChild("RewardPreview").onClick.Add(() => ShowCatChest(crystal, true));
         if (!LocalContentPreview.Active) return;

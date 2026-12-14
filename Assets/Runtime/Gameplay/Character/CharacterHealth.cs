@@ -201,22 +201,10 @@ public class CharacterHealth : MonoBehaviour, ICollide
                 return false;
         }
 
-        if (!buff.ApplyBuff(_prop, damage))
+        if (!buff.ApplyAccepted(_prop, damage))
             return false;
 
-        buff.buffApplyTime = Time.time;
-
-        if (buff.isDeBuff)
-        {
-            if (!_prop.currentDebuff.Contains(buff))
-                _prop.currentDebuff.Add(buff);
-        }
-        else
-        {
-            if (!_prop.currentBuff.Contains(buff))
-                _prop.currentBuff.Add(buff);
-        }
-
+        _prop.RecordStatus(buff);
         return true;
     }
 
@@ -297,11 +285,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
         if (buff == null || _prop == null)
             return;
 
-        if (TryGetComponent<StatusEngravings>(out var marks)) marks.Removed(buff);
-        if (buff.isDeBuff)
-            _prop.currentDebuff.Remove(buff);
-        else
-            _prop.currentBuff.Remove(buff);
+        _prop.ForgetStatus(buff);
     }
 
     #region 统一生命扩展点（有序登记，登记方须在 OnDisable 对称注销）

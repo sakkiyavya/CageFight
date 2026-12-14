@@ -53,7 +53,7 @@ public class ArmorBuff : BuffBase
     /// </summary>
     protected override bool ApplyBuffInternal(GameObjectProperty prop)
     {
-        return ApplyArmor(prop, Damage.DefaultDamage);
+        return ApplyBuffInternal(prop, Damage.DefaultDamage);
     }
 
     /// <summary>
@@ -62,19 +62,8 @@ public class ArmorBuff : BuffBase
     /// <param name="prop">需要施加护甲的目标属性组件。</param>
     /// <param name="damage">包含创造者（施法者）与阵营的伤害数据。</param>
     /// <returns>目标存活且成功叠加一层时返回 <see langword="true"/>。</returns>
-    public override bool ApplyBuff(GameObjectProperty prop, Damage damage)
+    protected override bool ApplyBuffInternal(GameObjectProperty prop, Damage damage)
     {
-        if (!ApplyArmor(prop, damage)) return false;
-        StatusEngravings.Applied(prop, this);
-        return true;
-    }
-
-    private bool ApplyArmor(GameObjectProperty prop, Damage damage)
-    {
-        // 建筑免疫所有 Buff（与基类统一拦截一致）。
-        if (prop == null || prop.isDead || prop.GetComponent<BuildingBase>() != null)
-            return false;
-
         GameObjectProperty creatorProp = null;
         if (damage.source != null)
             creatorProp = damage.source.GetComponent<GameObjectProperty>();

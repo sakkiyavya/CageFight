@@ -13,6 +13,7 @@ public sealed class FairyGuiMenuData : ScriptableObject
     public int goldAdReward => ShopGiftPackCatalog.VideoSupplyAmount(diamond: false);
     public int diamondAdReward => ShopGiftPackCatalog.VideoSupplyAmount(diamond: true);
     public int loginGoldReward = 30, loginDiamondReward = 30;
+    public int sidebarGoldReward = 30, sidebarDiamondReward = 60;
     public RaceBase[] raceBases = Array.Empty<RaceBase>();
     public Sprite[] mineRatFrames = Array.Empty<Sprite>();
     public float mineRatFrameDuration = 1f / 12f;

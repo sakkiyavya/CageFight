@@ -8,7 +8,14 @@ using System.Threading.Tasks;
 /// </summary>
 public static class SaveLoadSystem
 {
-    private static ISaveStorage _storage = new LocalJsonSaveStorage();
+    private static ISaveStorage _storage = CreateDefaultStorage();
+
+    private static ISaveStorage CreateDefaultStorage()
+    {
+        var local = new LocalJsonSaveStorage();
+        if (DouyinLocalSaveStorage.IsMiniGame) return new DouyinLocalSaveStorage(local);
+        return local;
+    }
 
     public static string DefaultLocalSaveDirectoryPath =>
         LocalJsonSaveStorage.DefaultDirectoryPath;

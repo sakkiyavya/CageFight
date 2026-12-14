@@ -7,7 +7,7 @@ internal enum Lesson
 {
     Skip = 1, FirstSquad = 2, Repair = 4, Defeat = 8, Rewards = 16,
     Chest = 32, Recruit = 64, Upgrade = 128, Mine = 256, Graduate = 512,
-    Equipped = 1024
+    Equipped = 1024, RecruitPrompt = 2048
 }
 
 /// <summary>All guide geometry is expressed in GRoot coordinates. Only the four shutters and skip button receive input.</summary>
@@ -106,10 +106,9 @@ internal sealed class DoctorCue : IDisposable
 
     internal static string TroopName(TroopDefinition troop)
     {
-        if (!string.IsNullOrWhiteSpace(troop.DisplayName) && troop.DisplayName != troop.PrefabKey)
-            return troop.DisplayName;
         var catalog = FairyGuiMenuServices.Instance?.Data?.bookCatalog;
-        string name = catalog ? catalog.GetEntryByPrefabKey(troop.PrefabKey)?.displayName : null;
+        var entry = catalog ? catalog.GetEntryByPrefabKey(troop.PrefabKey) : null;
+        string name = (entry ?? BookProgress.FindHeroEntry(troop.Id))?.displayName;
         return string.IsNullOrWhiteSpace(name) ? troop.DisplayName : name;
     }
 

@@ -334,7 +334,7 @@ public sealed partial class FairyGuiShopBridge
         {
             var hint = RecruitLabel(card, 292, 58, 132, 28, 20, true);
             hint.align = AlignType.Left;
-            hint.text = "任选一项";
+            hint.text = offer.HasHeroChoices ? "英雄三选一" : "任选一项";
         }
         if (pages.Count < 2) return;
         var pager = new GComponent { name = "RewardPager", opaque = true };
@@ -370,10 +370,15 @@ public sealed partial class FairyGuiShopBridge
             else icon.url = "ui://cgshop01engweapon" + reward.WeaponIndex;
             return;
         }
-        if (reward.Hero && reward.Hero.HeroRule)
+        if (reward.Hero)
         {
-            icon.texture = ShopSpriteTexture(reward.Hero.HeroRule.Icon);
-            return;
+            var portrait = BookProgress.FindHeroEntry(reward.Hero.Id)?.ResolveHeroAvatar();
+            if (!portrait && reward.Hero.HeroRule) portrait = reward.Hero.HeroRule.Icon;
+            if (portrait)
+            {
+                icon.texture = ShopSpriteTexture(portrait);
+                return;
+            }
         }
         var resources = ResourceManager.Instance;
         if (!resources) return;
@@ -437,8 +442,7 @@ public sealed partial class FairyGuiShopBridge
     private void DrawVideoGiftPreview(GComponent panel, ShopGiftPackCatalog.Offer offer,
         ShopGiftPackCatalog.Reward? choice, string description)
     {
-        var rewards = choice.HasValue ? new List<ShopGiftPackCatalog.Reward> { choice.Value }
-            : new List<ShopGiftPackCatalog.Reward>(offer.Rewards());
+        var rewards = new List<ShopGiftPackCatalog.Reward>(offer.ClaimRewards(choice));
         if (rewards.Count == 0 || UIPackage.GetItemURL(PackageName, "RewardItem") == null) return;
 
         const int perPage = 3;
@@ -539,12 +543,13 @@ public sealed partial class FairyGuiShopBridge
         bool video = offer.VideosNeeded > 0;
         bool free = offer.payment == ShopGiftPackCatalog.Payment.Free;
         string issue = info.GiftPurchaseIssue(offer, choice);
-        if (issue == null && offer.ChooseOne && !choice.HasValue)
+        var choices = offer.ChoicesFor(info);
+        if (issue == null && choices != null && !choice.HasValue)
         {
-            ShopSecondaryDialogs.ChooseGift(_giftPage, offer, info, BindGiftRewardIcon, reward =>
+            ShopSecondaryDialogs.ChooseGift(_giftPage, choices, info, BindGiftRewardIcon, reward =>
             {
                 if (this && info == UserGlobalInfo.Instance) ConfirmGiftPack(offer, isGiftTabSelected, reward);
-            });
+            }, choices == offer ? null : "已拥有大卫-戴，选择替代奖励");
             return;
         }
         string description = offer.description;
@@ -554,7 +559,9 @@ public sealed partial class FairyGuiShopBridge
             description = (hero.HeroRule ? hero.HeroRule.Description : hero.HeroDescription) +
                 (string.IsNullOrWhiteSpace(description) ? "" : "\n" + description);
         }
-        string detail = offer.title + "\n" + (choice.HasValue ? "所选奖励：" + choice.Value.Label : offer.RewardText);
+        string detail = offer.title + "\n" + (choice.HasValue
+            ? "所选奖励：" + string.Join(" · ", System.Linq.Enumerable.Select(offer.ClaimRewards(choice), r => r.Label))
+            : offer.RewardText);
         if (!string.IsNullOrWhiteSpace(description)) detail += "\n" + description;
         string currency = video || free ? null : offer.payment == ShopGiftPackCatalog.Payment.Gold
             ? ShopSecondaryDialogs.Gold : ShopSecondaryDialogs.Diamond;

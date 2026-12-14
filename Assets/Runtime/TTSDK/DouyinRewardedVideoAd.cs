@@ -27,6 +27,9 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
     private AdErrorDelegate _errorHandler;
     private RewardedAdClosedDelegate _closeHandler;
     private ulong _requestId;
+    private const float RequestTimeoutSeconds = 300f;
+    private float _remaining;
+    private bool _paused;
 #endif
 
     /// <summary>
@@ -68,7 +71,6 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
             return _instance;
 
         GameObject gameObject = new GameObject(BootstrapObjectName);
-        DontDestroyOnLoad(gameObject);
         return gameObject.AddComponent<DouyinRewardedVideoAd>();
     }
 
@@ -124,6 +126,7 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
         }
 
         _requestInProgress = true;
+        _remaining = RequestTimeoutSeconds;
         _onResult = onResult;
         _requestProfile = profile;
         ulong requestId = ++_requestId;
@@ -158,6 +161,20 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
     }
 
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
+    private void OnApplicationPause(bool paused) => _paused = paused;
+
+    private void Update()
+    {
+        // SDK 没有返回关闭或错误回调时允许玩家重试。后台时间和恢复首帧不计入等待时间。
+        if (!_requestInProgress || _paused) return;
+        _remaining -= Mathf.Min(Time.unscaledDeltaTime, 1f);
+        if (_remaining <= 0f)
+        {
+            Debug.LogWarning("[DouyinRewardedVideoAd] 等待广告回调超时，本次不发奖。", this);
+            FinishRequest(false);
+        }
+    }
+
     private void HandleAdError(int errorCode, string errorMessage)
     {
         Debug.LogWarning(
@@ -183,7 +200,16 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
             {
                 if (grant) profile.RecordRewardedVideoCompletion();
             }
-            finally { result?.Invoke(grant); }
+            finally
+            {
+                try { result?.Invoke(grant); }
+                finally
+                {
+                    // 累计次数和本次实际奖励一起落盘，避免用户领完立即退出而丢失。
+                    if (grant && profile && profile == UserGlobalInfo.Instance)
+                        profile.GetComponent<UserGlobalInfoPersistence>()?.FlushPending();
+                }
+            }
         }
     }
 

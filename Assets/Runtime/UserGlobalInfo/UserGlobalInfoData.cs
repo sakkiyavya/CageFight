@@ -85,6 +85,9 @@ public sealed class UserGlobalInfoData
     }
     public int dailyGiftDay;
     public List<DailyGiftClaim> dailyGiftClaims = new List<DailyGiftClaim>();
+    // 北京时间 yyyyMMdd。旧存档缺失时默认为 0，两个入口各自限领。
+    public int lastLoginRewardDay;
+    public int lastSidebarRewardDay;
 
     [Header("通关奖励进度")]
     [Tooltip("已通关（已领取奖励）的普通模式关卡 ID 列表")]

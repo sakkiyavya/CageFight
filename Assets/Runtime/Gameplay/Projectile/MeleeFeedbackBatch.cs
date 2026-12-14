@@ -19,7 +19,7 @@ internal sealed class MeleeFeedbackBatch : MonoBehaviour
         public float started, lifetime;
     }
 
-    private readonly Mark[] light = new Mark[16];
+    private readonly Mark[] lightMarks = new Mark[16];
     private readonly Mark[] heavy = new Mark[8];
     private int lightCount, heavyCount;
     private int lightAdded, heavyAdded, budgetFrame = -1;
@@ -69,7 +69,7 @@ internal sealed class MeleeFeedbackBatch : MonoBehaviour
         };
         bool accepted = detailed
             ? Store(heavy, ref heavyCount, ref heavyAdded, mark, 5)
-            : Store(light, ref lightCount, ref lightAdded, mark, 8);
+            : Store(lightMarks, ref lightCount, ref lightAdded, mark, 8);
         if (!accepted) return;
 
         if (!enabled)
@@ -117,7 +117,7 @@ internal sealed class MeleeFeedbackBatch : MonoBehaviour
         nextUpdate = now + UpdateInterval;
         mesh.Begin();
         DrawBuffer(heavy, ref heavyCount, now, true);
-        DrawBuffer(light, ref lightCount, now, false);
+        DrawBuffer(lightMarks, ref lightCount, now, false);
         mesh.Submit();
         enabled = lightCount + heavyCount > 0;
     }

@@ -321,6 +321,10 @@ public static class StageSelectValidation
     }
 
     private static void CaptureStage(string name, Camera renderCamera = null)
+        => CapturePanel(Path.Combine(Application.dataPath, "../Temp/StageSelectValidation"), name, renderCamera);
+
+    // Batch mode may never present a Game view frame. Render synchronously before changing the panel.
+    internal static void CapturePanel(string folder, string name, Camera renderCamera = null)
     {
         Camera camera = renderCamera != null ? renderCamera : StageCamera.main;
         Require(camera != null, "FairyGUI rendering camera exists");
@@ -337,7 +341,6 @@ public static class StageSelectValidation
             pixels = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false);
             pixels.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
             pixels.Apply();
-            string folder = Path.Combine(Application.dataPath, "../Temp/StageSelectValidation");
             Directory.CreateDirectory(folder);
             File.WriteAllBytes(Path.Combine(folder, name), pixels.EncodeToPNG());
         }

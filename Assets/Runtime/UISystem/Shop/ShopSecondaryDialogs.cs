@@ -14,6 +14,8 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     private readonly Queue<Action> rewards = new Queue<Action>();
     private Action confirmation;
     private ShopChestOpeningAnimation chestOpening;
+    private FairyGuiRewardReveal reveal;
+    private FairyGuiShopMotion.Dialog shopDialog;
     private GComponent modal, dialog;
     private Rect dialogSafe;
     private object owner;
@@ -39,6 +41,17 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         string videoAction = null, Action<GComponent> giftPreview = null)
     {
         QueueConfirmation(source, ui => ui.OpenConfirm(title, details, apply, currency, cost, affordable, item, purchase, gift, videoAction, giftPreview));
+    }
+
+    internal static void Reveal(object source, string title, Action<GComponent, FairyGuiRewardReveal> draw,
+        Action apply = null, string videoAction = null, bool available = true)
+    {
+        QueueConfirmation(source, ui =>
+        {
+            var motion = ui.reveal = new FairyGuiRewardReveal();
+            ui.OpenConfirm(title, "", apply, null, 0, available, null, false, true,
+                videoAction, panel => draw(panel, motion));
+        });
     }
 
     private static void QueueConfirmation(object source, Action<ShopSecondaryDialogs> open)
@@ -183,7 +196,7 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
                 ui.Close();
                 if (hasKey) openWithKey();
             });
-            ui.Show(panel);
+            ui.Show(panel, shopEntry: true);
         });
     }
 
@@ -282,7 +295,7 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
                 SetText(grid, kind + "Chance", $"{odds.Weight(kind)}%");
             }
             close.onClick.Add(ui.Close);
-            ui.Show(panel);
+            ui.Show(panel, shopEntry: true);
         });
     }
 
@@ -328,10 +341,8 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     internal static void GrantCurrency(UserGlobalInfo info, long gold, long diamond, bool showRewardPopup = true)
     {
         if (info == null || info != UserGlobalInfo.Instance) return;
-        int oldGold = info.GoldBarCount, oldDiamond = info.DiamondCount;
-        if (gold > 0) info.SetGoldBarCount((int)Math.Min(int.MaxValue, oldGold + gold));
-        if (diamond > 0) info.SetDiamondCount((int)Math.Min(int.MaxValue, oldDiamond + diamond));
-        if (showRewardPopup) CurrencyReward(info.GoldBarCount - oldGold, info.DiamondCount - oldDiamond);
+        var credited = info.CreditCurrency(gold, diamond);
+        if (showRewardPopup) CurrencyReward(credited.gold, credited.diamond);
     }
 
     private readonly struct RewardItem
@@ -391,6 +402,7 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (chestOpening != null) chestOpening.Advance();
+                else if (reveal != null) reveal.Dismiss(Close);
                 else Close();
             }
             return;
@@ -453,13 +465,22 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         SetConfirmArtwork(confirm, purchase, videoAction);
         if (purchase || (currency != null && cost > 0))
             UIClickFeedback.SetCue(confirm, ClickCue.Buy);
-        cancel.onClick.Add(Close);
         confirm.touchable = affordable;
         if (!affordable) confirm.alpha = .5f;
-        confirm.onClick.Add(() => { Close(); if (affordable) apply?.Invoke(); });
+        void Complete() { Close(); if (affordable) apply?.Invoke(); }
+        if (reveal is FairyGuiRewardReveal motion)
+        {
+            cancel.onClick.Add(() => motion.Dismiss(Close));
+            confirm.onClick.Add(() => { if (affordable) motion.Confirm(Complete); });
+        }
+        else
+        {
+            cancel.onClick.Add(Close);
+            confirm.onClick.Add(Complete);
+        }
         // Custom previews can position the video caption together with its button before fitting.
         if (gift) giftPreview?.Invoke(panel);
-        Show(panel);
+        Show(panel, shopEntry: owner is FairyGuiShopBridge && !gift);
     }
 
     private static void SetConfirmArtwork(GObject confirm, bool purchase, string videoAction)
@@ -505,6 +526,11 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
     private void OpenGiftChoices(ShopGiftPackCatalog.Offer offer, UserGlobalInfo info,
         Action<GLoader, ShopGiftPackCatalog.Reward> bindIcon, Action<ShopGiftPackCatalog.Reward> select, string title)
     {
+        if (offer.HasHeroChoices && info && offer.HasValidItems())
+        {
+            Show(HeroChoicePanel(offer, info, bindIcon, select), true);
+            return;
+        }
         var panel = Create("PurchaseConfirmPanel");
         if (panel == null || !info) { panel?.Dispose(); Close(); return; }
         panel.GetTransition("UiEnter")?.SetAutoPlay(false, 1, 0);
@@ -587,6 +613,74 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         Show(panel);
     }
 
+    private GComponent HeroChoicePanel(ShopGiftPackCatalog.Offer offer, UserGlobalInfo info,
+        Action<GLoader, ShopGiftPackCatalog.Reward> bindIcon, Action<ShopGiftPackCatalog.Reward> select)
+    {
+        var panel = new GComponent { name = "HeroChoices", size = new Vector2(864, 498) };
+        var sign = UIPackage.CreateObject(Package, "TitleSign").asCom;
+        sign.SetScale(.61f, .61f);
+        sign.SetXY(241, -17);
+        var heading = sign.GetChild("ShopTitle").asTextField;
+        heading.autoSize = AutoSizeType.Shrink;
+        heading.text = "英雄三选一";
+        panel.AddChild(sign);
+        var cancel = UIPackage.CreateObject(Package, "CloseButton");
+        cancel.name = "Cancel";
+        cancel.SetScale(.53f, .53f);
+        cancel.SetXY(786, 8);
+        cancel.onClick.Add(Close);
+        panel.AddChild(cancel);
+
+        var cream = new Color32(255, 236, 196, 255);
+        var gold = new Color32(247, 186, 91, 255);
+        int index = 0;
+        bool picking = false;
+        foreach (var reward in offer.Rewards())
+        {
+            var hero = reward.Hero;
+            var card = new GComponent { name = "Choice" + index, opaque = true };
+            card.SetXY(4 + index++ * 288, 104);
+            card.SetSize(280, 384);
+            panel.AddChild(card);
+            var frame = new GImage { texture = UIPackage.GetItemAssetByURL("ui://cgshop01rccard") as NTexture, touchable = false };
+            frame.SetXY(-38, -19);
+            frame.SetSize(356, 431);
+            card.AddChild(frame);
+            var tint = hero.HeroRule ? new Color32(174, 113, 255, 255) : new Color32(80, 208, 255, 255);
+            FairyGuiPanelEffects.Glow(card, new Vector2(140, 99), 253, tint).alpha = .32f;
+            var icon = new GLoader { name = "HeroIcon", align = AlignType.Center, verticalAlign = VertAlignType.Middle,
+                fill = FillType.Scale, touchable = false };
+            icon.SetXY(66, 24);
+            icon.SetSize(148, 148);
+            card.AddChild(icon);
+            bindIcon(icon, reward);
+            DialogLabel(card, "HeroName", hero.DisplayName, 18, 172, 244, 39, 26, cream, AlignType.Center, true)
+                .autoSize = AutoSizeType.Shrink;
+            DialogLabel(card, "Role", hero.HeroRule ? "整局增益" : "出战英雄", 26, 214, 228, 27, 17, gold, AlignType.Center);
+            string effect = hero.HeroRule ? BattleRulePresentation.HeroChoiceSummary(hero.HeroRule) : hero.HeroDescription;
+            var summary = DialogLabel(card, "Effect", effect, 26, 244, 228, 60, 18, cream, AlignType.Center);
+            summary.singleLine = false;
+            summary.autoSize = AutoSizeType.Shrink;
+            var button = UIPackage.CreateObjectFromURL("ui://cgshop01bundleaction").asButton;
+            button.SetPivot(0, 0);
+            button.SetScale(.8f, .8f);
+            button.SetXY(35, 313);
+            button.touchable = false;
+            card.AddChild(button);
+            string issue = info.GiftOptionIssue(offer, reward);
+            button.title = issue ?? "选择英雄";
+            card.enabled = issue == null;
+            card.onClick.Add(() =>
+            {
+                if (picking || !info || info.GiftOptionIssue(offer, reward) != null) return;
+                picking = true;
+                Close();
+                select(reward);
+            });
+        }
+        return panel;
+    }
+
     private void OpenRewards(RewardItem[] items)
     {
         var panel = Create("RewardPanel");
@@ -639,7 +733,7 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         return panel;
     }
 
-    private void Show(GComponent panel)
+    private void Show(GComponent panel, bool shopEntry = false)
     {
         var root = GRoot.inst;
         modal = new GComponent { opaque = true, sortingOrder = 10000 };
@@ -650,7 +744,13 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         modal.AddChild(shade);
         shade.AddRelation(modal, RelationType.Size);
         dialog = panel;
-        modal.AddChild(panel);
+        if (reveal != null) modal.AddChild(reveal.Mount(panel, shade));
+        else if (shopEntry)
+        {
+            shopDialog = new FairyGuiShopMotion.Dialog(panel, shade);
+            modal.AddChild(shopDialog.Frame);
+        }
+        else modal.AddChild(panel);
         dialogSafe = default;
         FitDialog();
         root.AddChild(modal);
@@ -662,11 +762,15 @@ internal sealed class ShopSecondaryDialogs : MonoBehaviour
         if (safe == dialogSafe) return;
         dialogSafe = safe;
         float desired = 2f * Mathf.Min(safe.width / 1920f, safe.height / 824f);
-        FairyGuiViewport.FitCentered(dialog, safe, chestOpening != null ? float.PositiveInfinity : desired);
+        FairyGuiViewport.FitCentered(reveal?.Frame ?? shopDialog?.Frame ?? dialog, safe, chestOpening != null ? float.PositiveInfinity : desired);
     }
 
     private void Close()
     {
+        shopDialog?.Cancel();
+        shopDialog = null;
+        reveal?.Dispose();
+        reveal = null;
         chestOpening?.Dispose();
         chestOpening = null;
         modal?.Dispose();

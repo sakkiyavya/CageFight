@@ -21,7 +21,8 @@ public class DailyLoginClaimButton : MonoBehaviour, IPointerDownHandler
             return;
         }
 
-        ShopSecondaryDialogs.GrantCurrency(info, goldBarReward, diamondReward);
+        if (info.TryClaimDailyReward(UserGlobalInfo.DailyReward.Login, goldBarReward, diamondReward))
+            ShopSecondaryDialogs.CurrencyReward(goldBarReward, diamondReward);
 
         if (panelToClose != null)
             panelToClose.SetActive(false);

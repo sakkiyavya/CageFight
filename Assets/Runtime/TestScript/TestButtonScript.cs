@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,12 +18,9 @@ public class TestButtonScript : MonoBehaviour
             btn.onClick.AddListener(CreateNewObj);
     }
 
-    /// <summary>
-    /// Unity 每帧回调；当前测试脚本没有持续更新逻辑。
-    /// </summary>
-    void Update()
+    void OnDestroy()
     {
-        
+        if (btn != null) btn.onClick.RemoveListener(CreateNewObj);
     }
     #endregion
 
@@ -35,7 +30,8 @@ public class TestButtonScript : MonoBehaviour
     /// </summary>
     public void CreateNewObj()
     {
-        GameObject o = Instantiate(obj);    // 本次创建的测试对象。
+        if (!obj) return;
+        GameObject o = Instantiate(obj);
         o.transform.position = new Vector3(Random.Range(-3f,3f), Random.Range(-5f,5f), 0);
     }
     #endregion

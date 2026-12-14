@@ -5,7 +5,7 @@ using FairyGUI;
 using TMPro;
 using UnityEngine;
 
-internal sealed class BattleResultPresentation
+internal sealed partial class BattleResultPresentation : FairyGuiPanelEffects
 {
     const float Width = 1920f;
     const float Height = 824f;
@@ -90,9 +90,7 @@ internal sealed class BattleResultPresentation
         var view = new BattleResultPresentation(art) { releaseBattle = releaseBattle };
         active = view;
         view.FreezeBattle();
-        view.title.y = TitleBottom - view.titleHeight;
-        view.shade.alpha = .85f;
-        // 不播放砸落及倒地；战场随结算一起停住，Close 时统一恢复和清理。
+        view.RevealVictory();
         return true;
     }
 
@@ -152,20 +150,19 @@ internal sealed class BattleResultPresentation
 
     private IEnumerator RevealDefeat()
     {
-        float target = TitleBottom - titleHeight;
-        title.alpha = 0;
-        for (float elapsed = 0; elapsed < .28f; elapsed += Time.unscaledDeltaTime)
+        if (active != this) yield break;
+        var clock = layout.GetChild("DefeatClock");
+        Animate(.52f, p =>
         {
-            float ease = Mathf.SmoothStep(0, 1, elapsed / .28f);
-            title.y = target - (1f - ease) * 35;
-            title.alpha = ease;
-            shadow.alpha = ease;
-            shade.alpha = .85f * ease;
-            yield return null;
-        }
-        title.y = target;
-        title.alpha = shadow.alpha = 1;
-        shade.alpha = .85f;
+            float fall = Mathf.Pow(1 - p, 3);
+            title.y = TitleBottom - titleHeight - 610 * fall;
+            title.rotation = -9 * fall;
+            shadow.alpha = 1 - fall;
+            shade.alpha = .85f * (1 - fall);
+            if (clock != null) clock.alpha = Mathf.Clamp01(1 - p * 3);
+        });
+        Landing(false, .46f);
+        yield return new WaitForSecondsRealtime(.63f);
     }
 
     private void FreezeBattle()
@@ -290,8 +287,7 @@ internal sealed class BattleResultPresentation
             FontManager.RegisterFont(new TMPFont { name = "CageFightMenuFont", fontAsset = configuredFont,
                 fontWeight = FontWeight.Bold }, Font);
 
-        controls = new GComponent { alpha = 0f, touchable = false };
-        controls.y = 12f;
+        controls = new GComponent { touchable = false };
         layout.AddChild(controls);
 
         if (defeatReason == BattleDefeatReason.None)
@@ -318,7 +314,7 @@ internal sealed class BattleResultPresentation
             }
         }
 
-        AddButton(controls, "返回主菜单", 467, 676, 410, 88, null, () =>
+        var back = AddButton(controls, "返回主菜单", 467, 676, 410, 88, null, () =>
         {
             var fsm = SceneFSM.Instance;
             if (fsm != null && !fsm.IsTransitioning) fsm.LoadState(GameState.Menu);
@@ -326,28 +322,32 @@ internal sealed class BattleResultPresentation
         if (defeatReason == BattleDefeatReason.None)
         {
             bool releaseFinal = stage != null && StageProgression.IsReleaseFinalStage(stage.stageId);
-            AddButton(controls, releaseFinal ? "章节已通关 · 返回选关" : "下一关", 905, 676, 548, 88,
+            primary = AddButton(controls, releaseFinal ? "章节已通关 · 返回选关" : "下一关", 905, 676, 548, 88,
                 new Color(.48f, .92f, .87f), GameOverActionButton.TryStartNextStage,
                 cue: releaseFinal ? ClickCue.Back : ClickCue.Start);
         }
         else
         {
-            AddButton(controls, "重试本关", 905, 676, 548, 88, new Color(1f, .45f, .43f),
+            primary = AddButton(controls, "重试本关", 905, 676, 548, 88, new Color(1f, .45f, .43f),
                 () => SceneFSM.Instance?.RestartCurrentStage(), cue: ClickCue.Start);
         }
-        GTween.To(0f, 1f, .18f).SetIgnoreEngineTimeScale(true).SetTarget(controls)
-            .OnUpdate(tween =>
-            {
-                controls.alpha = tween.value.x;
-                controls.y = 12f * (1f - tween.value.x);
-            })
-            .OnComplete(() => controls.touchable = true);
+        EnterControls(back);
     }
 
     private void AddDefeatReason()
     {
         string cause = defeatReason == BattleDefeatReason.AttackTimedOut ? "进攻超时" : "我方大本营被摧毁";
-        AddImage(controls, Resources.Load<Texture2D>(Art + "RewardPlate"), 595, 572, 730, 74);
+        var ink = Resources.Load<Texture2D>("FairyGUI/BattleOpening/Ink");
+        if (ink != null)
+        {
+            var sheet = new NTexture(ink) { destroyMethod = DestroyMethod.None };
+            var stroke = new NTexture(sheet, new Rect(0, 518, 1024, 138), false);
+            textures.Add(stroke);
+            textures.Add(sheet);
+            controls.AddChild(new GImage { texture = stroke, touchable = false,
+                xy = new Vector2(600, 561), size = new Vector2(720, 96) });
+        }
+        else AddImage(controls, Resources.Load<Texture2D>(Art + "RewardPlate"), 595, 572, 730, 74);
         var label = AddText(controls, cause, 617, 572, 686, 74, 36);
         label.name = "DefeatReason";
     }
@@ -394,10 +394,8 @@ internal sealed class BattleResultPresentation
         if (keys > 0)
         {
             if (currency) AddDivider(strip, end - 5);
-            var brassIcon = brass ? AddKey(strip, "BrassKey", end + 38) : null;
-            var crystalIcon = crystal ? AddKey(strip, "CrystalKey", end + 38 + (brass ? 72 : 0)) : null;
-            if (brassIcon != null || crystalIcon != null)
-                keyDrop = new VictoryKeyDrop(viewport, layout, brassIcon, crystalIcon);
+            brassIcon = brass ? AddKey(strip, "BrassKey", end + 38) : null;
+            crystalIcon = crystal ? AddKey(strip, "CrystalKey", end + 38 + (brass ? 72 : 0)) : null;
         }
         if (!currency) return;
 
@@ -429,8 +427,7 @@ internal sealed class BattleResultPresentation
         if (active == null || active.doubleOffer == null || source == null || active.rewards != source)
             return;
 
-        if (active.goldCount != null) active.goldCount.text = "+" + source.GoldReward.ToString("N0");
-        if (active.diamondCount != null) active.diamondCount.text = "+" + source.DiamondReward.ToString("N0");
+        active.UpdateAmounts(source);
         bool ready = source.CanRequestDouble;
         active.doubleOffer.touchable = ready;
         active.doubleOffer.alpha = ready || source.Doubled ? 1f : .75f;
@@ -439,7 +436,8 @@ internal sealed class BattleResultPresentation
         if (active.offerPlate != null) active.offerPlate.visible = showGold;
         active.playIcon.visible = ready;
         active.claimedTick.visible = source.Doubled;
-        active.doubleCaption.SetXY(ready || source.Doubled ? 80 : 57, 0);
+        active.SetLoading(source.DoublePending);
+        active.doubleCaption.SetXY(ready || source.Doubled || source.DoublePending ? 80 : 57, 0);
         active.doubleCaption.color = showGold ? new Color32(76, 32, 5, 255) : new Color32(255, 220, 143, 255);
         active.doubleCaption.text = source.DoubleCaption;
     }
@@ -467,7 +465,11 @@ internal sealed class BattleResultPresentation
         socket.SetXY(x - 29, 17);
         strip.AddChild(socket);
         var key = AddImage(strip, Resources.Load<Texture2D>(Art + name), x - 18, 17, 36, 58);
-        if (key != null) key.name = name;
+        if (key != null)
+        {
+            key.name = name;
+            key.visible = false;
+        }
         return key;
     }
 
@@ -479,7 +481,8 @@ internal sealed class BattleResultPresentation
         float width = Mathf.Min(cell - 14, icon + 103);
         float x = left + (cell - width) / 2;
         float height = gold ? 55 : compact ? 41 : 49;
-        AddImage(strip, Resources.Load<Texture2D>(Art + currency), x, (92 - height) / 2, icon, height);
+        var picture = AddImage(strip, Resources.Load<Texture2D>(Art + currency), x, (92 - height) / 2, icon, height);
+        if (picture != null) picture.name = currency;
         var label = AddText(strip, "", x + icon, 0, width - icon, 92, compact ? 32 : 38);
         label.name = currency + "Count";
         label.singleLine = true;
@@ -502,6 +505,13 @@ internal sealed class BattleResultPresentation
         }
         AddText(button, caption, 12, 1, w - 24, h - 2, fontSize ?? h * .47f).name = "Caption";
         UIClickFeedback.SetCue(button, cue);
+        button.SetPivot(.5f, .5f);
+        button.onTouchBegin.Add(context =>
+        {
+            context.CaptureTouch();
+            button.SetScale(.94f, .94f);
+        });
+        button.onTouchEnd.Add(() => button.SetScale(1, 1));
         button.onClick.Add(() => pressed());
         return button;
     }
@@ -553,7 +563,7 @@ internal sealed class BattleResultPresentation
             keyDrop?.Fit(layout);
         }
         if (shade.size != viewport.size)
-            shade.DrawRect(viewport.width, viewport.height, 0, Color.clear, new Color(.055f, .045f, .035f, .24f));
+            shade.DrawRect(viewport.width, viewport.height, 0, Color.clear, new Color(.04f, .025f, .04f, .6f));
     }
 
     public static void Close()
@@ -562,12 +572,13 @@ internal sealed class BattleResultPresentation
         active = null;
         if (view == null) return;
 
+        GTween.Kill(view);
+        if (view.controls != null) GTween.Kill(view.controls);
         view.keyDrop?.Dispose();
         view.ResumeBattle();
         if (view.collapsedBase != null)
             view.collapsedBase.RestoreDeathPose();
         view.releaseBattle?.Invoke();
-        if (view.controls != null) GTween.Kill(view.controls);
         Timers.inst.Remove(view.Fit);
         view.viewport.Dispose();
         foreach (var texture in view.textures)

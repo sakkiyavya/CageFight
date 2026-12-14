@@ -43,17 +43,11 @@ public class DamageTextPool : MonoBehaviour
     }
 
     /// <summary>
-    /// Start 阶段预载伤害跳字的数字贴图（UIImage number_0..number_9，DamageText 数字模式用）：
-    /// 放在 Start 保证 ResourceManager.Awake 已建立单例（Awake 阶段它可能尚未就绪）。
+    /// 数字贴图通过 ResourceManager 的关卡公共资源统一加载，启动时只预热实例。
     /// </summary>
     private void Start()
     {
         WarmInstances();
-        if (ResourceManager.Instance != null)
-        {
-            for (int i = 0; i < 10; i++)
-                ResourceManager.Instance.LoadExtraResourceAsync<Sprite>("number_" + i);
-        }
     }
     #endregion
 

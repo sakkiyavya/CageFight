@@ -25,12 +25,6 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
     [SerializeField, Tooltip("按钮右下角金币角标上的花费文本；显示本按钮当前解析建筑（种族变体优先）的 1 级建造费用")]
     private TMP_Text costText;
 
-    /// <summary>设置本按钮创建的目标建筑预制体（测试工具种族切换使用）。</summary>
-    public void SetTargetBuilding(GameObject prefab)
-    {
-        targetBuilding = prefab;
-    }
-
     /// <summary>
     /// 解析本按钮本次点击要生成的建筑预制体：
     /// 优先取当前所选种族的同类型变体（种族→建筑→兵种链），未配置/未预载时回落默认预制体。
@@ -173,9 +167,6 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
             pool.Release(instance);
             return false;
         }
-        if (FightTest.DesiredSide >= 0 && instance.TryGetComponent<GameObjectProperty>(out var property))
-            property.side = FightTest.DesiredSide;
-
         place.EnterPlaceMode(building, pointerId);
         return true;
     }

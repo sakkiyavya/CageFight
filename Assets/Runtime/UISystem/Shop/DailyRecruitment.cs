@@ -33,6 +33,7 @@ internal static class DailyRecruitment
 
     internal static bool Eligible(UserGlobalInfo user, ShopProductDefinition product) =>
         product != null && product.kind == ShopProductKind.Troop && product.currency == ShopCurrency.Diamond && product.recruitDiamondPrice > 0
+        && ShopGiftPackCatalog.GiftSource(product.kind, product.contentId) == null
         && (product.catStar == 0 || user.CatRaceUnlocked)
         && !string.IsNullOrWhiteSpace(product.recruitName) && !user.IsTroopOwned(product.contentId)
         && (product.recruitAfterStage <= 0 || user.IsStageCleared(product.recruitAfterStage, false)
@@ -42,10 +43,14 @@ internal static class DailyRecruitment
         ShopProductCatalog.GetProducts(ShopProductKind.Troop).Where(p => Eligible(user, p)).GroupBy(p => p.contentId).Select(g => g.First());
 
     // Reconcile an existing day's shelves without consuming a refresh or resetting the day's quota.
-    internal static void UpdateCatAvailability(UserGlobalInfo user, DailyRecruitmentState saved)
+    internal static void ReconcileOffers(UserGlobalInfo user, DailyRecruitmentState saved, string grantedTroop = null)
     {
         if (saved?.offers == null || saved.seen == null || saved.day < Today) return;
-        saved.offers.RemoveAll(id => !user.CatRaceUnlocked && ShopProductCatalog.TryGetProduct(id, out var p) && p.catStar > 0);
+        // 保留本日已购买的卡位，只有下架、赠送和未解锁阵营的卡位需要补货。
+        saved.offers.RemoveAll(id => !ShopProductCatalog.TryGetProduct(id, out var p) ||
+            ShopGiftPackCatalog.GiftSource(p.kind, p.contentId) != null ||
+            p.contentId == grantedTroop || user.CatStarterTroopIds?.Contains(p.contentId) == true ||
+            (!user.CatRaceUnlocked && p.catStar > 0));
         if (saved.offers.Count >= Slots) return;
         var available = Pool(user).Select(p => p.productId).Except(saved.offers).ToList();
         while (saved.offers.Count < Slots && available.Count > 0)
@@ -85,6 +90,8 @@ internal static class DailyRecruitment
             || user.Recruitment != current || current.day != Today) return false;
         if (!next.offers.Any(id => !current.offers.Contains(id)
             && ShopProductCatalog.TryGetProduct(id, out var p) && Eligible(user, p))) return false;
+        // 播放刷新视频时可能恰好解锁猫族，预先抽取的商品也要排除刚赠送的兵种。
+        ReconcileOffers(user, next);
         user.CommitRecruitment(next);
         return true;
     }

@@ -23,6 +23,9 @@ public class SceneFSM : MonoBehaviour
     public GameState CurrentStateEnum => _currentStateEnum;      // 当前流程状态。
     public bool IsTransitioning => _isTransitioning;             // 状态切换协程是否正在运行。
     public StageConfig CurrentStageConfig { get; private set; }
+    internal bool StageLoadFailed { get; private set; }
+
+    internal void AcknowledgeStageLoadFailure() => StageLoadFailed = false;
     public string BattleMusicKey => (gameplayState as GameplayState)?.GetBackgroundMusic(CurrentStageConfig).key;
 
     #region 生命周期与回调
@@ -213,6 +216,7 @@ public class SceneFSM : MonoBehaviour
                 break;
             }
 
+            StageLoadFailed = _currentStateEnum == GameState.Loading && targetState == GameState.StageSelect;
             _currentStateEnum = targetState;
             _currentState = nextState;
             _hasCurrentState = true;

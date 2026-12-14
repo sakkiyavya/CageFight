@@ -276,7 +276,7 @@ public static class BookProgress
         if (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsBookEntryUnlocked(entry.id))
             return true;
 
-        if ((!string.IsNullOrEmpty(entry.heroTroopId) || entry.raceId == "cat") && IsOwned(entry)) return true;
+        if (IsOwned(entry)) return true;
 
         if (!string.IsNullOrEmpty(entry.prefabKey) && _unlockedPrefabKeys.Contains(entry.prefabKey))
             return PersistUnlock(entry.id);
@@ -296,8 +296,12 @@ public static class BookProgress
         if (entry.IsReferenceCard) return true;
         if (!string.IsNullOrEmpty(entry.heroTroopId))
             return UserGlobalInfo.Instance && UserGlobalInfo.Instance.IsTroopOwned(entry.heroTroopId);
-        if (entry.raceId == "cat" && ShopProductCatalog.TryGetCatBookProduct(entry.id, out var cat))
-            return UserGlobalInfo.Instance && UserGlobalInfo.Instance.IsTroopOwned(cat.contentId);
+        // 直接读取招募存档，已购兵种无需先训练或经过新手引导。鼠族保留旧图鉴记录。
+        if (ShopProductCatalog.TryGetBookProduct(entry.id, out var product))
+        {
+            if (UserGlobalInfo.Instance && UserGlobalInfo.Instance.IsTroopOwned(product.contentId)) return true;
+            if (entry.raceId == "cat") return false;
+        }
         if (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsBookEntryOwned(entry.id))
             return true;
 

@@ -69,6 +69,7 @@ public class ResourceManager : MonoBehaviour
 
     public ResourceState CurrentState { get; private set; } = ResourceState.None;                                                           // 当前关卡资源加载或卸载所处的阶段。
     public bool IsLoadoutRegistryReady => loadoutDefinitionRegistry != null;
+    private bool loadingRegistries = false;
 
     public event Action OnLoadComplete;                                                                                                     // 当前关卡所需资源全部进入缓存后触发。
     public event Action OnUnloadComplete;                                                                                                   // 已持有资源全部释放并清空缓存后触发。
@@ -156,6 +157,7 @@ public class ResourceManager : MonoBehaviour
         StartCoroutine(PreloadPersistentAudios());
 
 #else
+        loadingRegistries = true;
         StartCoroutine(LoadAllRegistriesRuntime());
 #endif
     }
@@ -280,6 +282,7 @@ public class ResourceManager : MonoBehaviour
         spriteRegistry?.Initialize();
         loadoutDefinitionRegistry?.Initialize();
 
+        loadingRegistries = false;
         yield return PreloadPersistentAudios();
 
         Debug.Log("[ResourceManager] 所有 Registry 加载完成。");
@@ -521,6 +524,8 @@ public class ResourceManager : MonoBehaviour
     private IEnumerator LoadRegisteredSprite(string key, bool presentation)
     {
         if (string.IsNullOrWhiteSpace(key)) yield break;
+        while (this && loadingRegistries) yield return null;
+        if (!this) yield break;
         var cache = presentation ? _presentationSprites : _spriteDict;
         if (cache.TryGetValue(key, out var cached) && cached) yield break;
         if (!presentation && GetSprite(key)) yield break;
@@ -1055,7 +1060,11 @@ public class ResourceManager : MonoBehaviour
     /// <returns>等待 Addressables 加载完成的协程。</returns>
     private IEnumerator CoLoadExtraResource<T>(string key, Action<T> onComplete) where T : UnityEngine.Object
     {
-        if (string.IsNullOrWhiteSpace(key))
+        int generation = _stageGeneration;
+        // 读档后菜单可能先于注册表请求已解锁兵种的图集子图。
+        // 等待期间若已切关，不将旧请求的资源写入新关卡缓存。
+        while (loadingRegistries && generation == _stageGeneration) yield return null;
+        if (generation != _stageGeneration || string.IsNullOrWhiteSpace(key))
         {
             onComplete?.Invoke(null);
             yield break;
@@ -1080,7 +1089,6 @@ public class ResourceManager : MonoBehaviour
         }
 #endif
 
-        int generation = _stageGeneration;
         IResourceLocation location = null;
         yield return ResolveResourceLocation(key, ResolveRegisteredKey<T>(key), typeof(T), result => location = result);
         if (generation != _stageGeneration || location == null)

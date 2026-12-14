@@ -12,6 +12,7 @@ public static class ChapterSelectValidation
     const string Key="CageFight.ChapterTest";
     static int step;
     static double started;
+    static double captureAfter;
     static string Folder=>Path.Combine(Application.dataPath,"../output/ChapterValidation");
     static ChapterSelectValidation(){EditorApplication.update+=Tick;}
     static void Check(bool value,string message){if(!value)throw new Exception(message);File.AppendAllText(Path.Combine(Folder,"results.txt"),"PASS "+message+"\n");}
@@ -52,20 +53,30 @@ public static class ChapterSelectValidation
             {
                 var loader=FairyGuiMenuServices.Ensure().Stages;
                 int chapterTwoCount=CountChapter(loader,2);
-                Check(panel.GetChild("EnterChapter").touchable==(chapterTwoCount>0),"Chapter two availability matches the current catalog");
-                if(chapterTwoCount>0)
+                bool unlocked=LocalContentPreview.Active || StageProgression.IsChapterOpen(UserGlobalInfo.Instance,StageProgression.CatChapter);
+                Check(panel.GetChild("EnterChapter").touchable==(chapterTwoCount>0 && unlocked),
+                    "Chapter two availability matches the catalog and player progression");
+                if(chapterTwoCount>0 && unlocked)
                 {
                     Click(panel.GetChild("EnterChapter"));
                     Check(loader.CurrentChapter==2 && loader.LoadedConfigs.Count==chapterTwoCount,"Chapter two enters with its current stage count");
                     foreach(var config in loader.LoadedConfigs)Check(Mathf.Max(1,config.chapterId)==2,"Chapter two excludes stages from other chapters");
                     Click(view.GetChild("ChooseChapter"));
                 }
-                else Check(panel.GetChild("ChapterStatus").text=="暂无关卡","Empty chapter explains why it cannot enter");
-                Click(panel.GetChild("Chapter1"));step=3;return;
+                else if(chapterTwoCount==0) Check(panel.GetChild("ChapterStatus").text=="暂无关卡","Empty chapter explains why it cannot enter");
+                else
+                {
+                    Check(panel.GetChild("ChapterStatus").text.Contains($"第{StageProgression.CatUnlockStage}关"),"Locked chapter explains the required clear");
+                    Click(panel.GetChild("EnterChapter"));
+                    Check(panel.visible && loader.CurrentChapter==1,"Direct click cannot bypass a locked chapter");
+                }
+                Click(panel.GetChild("Chapter1"));captureAfter=EditorApplication.timeSinceStartup+1;step=3;return;
             }
             if(step==3)
             {
-                Check(panel.GetChild("EnterChapter").touchable,"Existing chapter is available");Capture();
+                if(EditorApplication.timeSinceStartup<captureAfter)return;
+                Check(panel.GetChild("EnterChapter").touchable,"Existing chapter is available");
+                StageSelectValidation.CapturePanel(Folder,"ChapterSelection.png");
                 Click(panel.GetChild("EnterChapter"));Check(!panel.visible,"Enter chapter returns to the existing route");
                 Check(FairyGuiMenuServices.Ensure().Stages.CurrentPage==0,"Chapter one starts at its first page");
                 Check(FairyGuiMenuServices.Ensure().Stages.CurrentChapter==1&&FairyGuiMenuServices.Ensure().Stages.LoadedConfigs.Count==CountChapter(FairyGuiMenuServices.Ensure().Stages,1),"Chapter one restores its current stage list");
@@ -82,12 +93,6 @@ public static class ChapterSelectValidation
         int count=0;
         foreach(var config in loader.AllConfigs)if(Mathf.Max(1,config.chapterId)==chapter)count++;
         return count;
-    }
-    static void Capture()
-    {
-        var method=typeof(BattleUIValidation).GetMethod("Capture",BindingFlags.NonPublic|BindingFlags.Static);
-        method.Invoke(null,new object[]{"ChapterSelection.png"});
-        File.Copy(Path.Combine(Application.dataPath,"../output/BattleValidation/ChapterSelection.png"),Path.Combine(Folder,"ChapterSelection.png"),true);
     }
     static void CheckAuthoredLayout(FairyGuiStageSelectBridge bridge,GComponent view)
     {

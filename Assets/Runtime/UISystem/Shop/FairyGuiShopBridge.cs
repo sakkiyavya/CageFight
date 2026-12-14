@@ -29,6 +29,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private GObject _shopBackground;
     private GComponent _shopInputSurface;
     private GComponent _shopShell;
+    private FairyGuiShopMotion shopMotion;
     private Rect _lastSafeArea;
     private float _layoutExtraHeight;
     private Vector2 _lastRootSize;
@@ -89,6 +90,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
         if (_shopView != null)
         {
+            shopMotion?.Reset();
             _shopView.Dispose();
             _shopView = null;
         }
@@ -155,6 +157,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         if (!EnsureShopView())
             return false;
 
+        bool entering = !_shopVisible;
         BindUserInfo();
         RefreshCurrencyText();
         FairyGuiMotion.Reset(_shopView);
@@ -168,6 +171,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         _shopView.visible = true;
         _shopVisible = true;
         RefreshRecruitment();
+        if (entering) shopMotion.Enter();
+        PositionResponsiveContent();
         return true;
     }
 
@@ -235,6 +240,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             BindCatChest("CrystalChestOffer", true);
             BindGiftPacks();
             FairyGuiMotion.Install(_shopView);
+            shopMotion = new FairyGuiShopMotion(_shopView, shell);
             return true;
         }
         catch (Exception exception)
@@ -323,7 +329,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         if (homeTabs != null) homeTabs.y = 174f + _layoutExtraHeight * .5f;
         GObject counter = _shopShell.GetChild("Counter");
         if (counter != null)
-            counter.y = 322 + _layoutExtraHeight;
+            counter.y = 322 + _layoutExtraHeight + (shopMotion?.CounterOffset ?? 0);
 
         for (int i = 0; i < CategoryBaseY.Length; i++)
         {
@@ -332,6 +338,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
                 category.y = CategoryBaseY[i] + _layoutExtraHeight * 0.45f;
         }
 
+        shopMotion?.PositionMarker();
         foreach (string pageName in ResponsivePageNames)
         {
             GObject page = _shopShell.GetChild(pageName);
@@ -495,7 +502,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         GButton selection = null;
         foreach (var definition in definitions)
         {
-            if (!definition || string.IsNullOrWhiteSpace(definition.Id)) continue;
+            if (!definition || string.IsNullOrWhiteSpace(definition.Id) ||
+                ShopGiftPackCatalog.GiftSource(ShopProductKind.Engineer, definition.Id) != null) continue;
             var row = UIPackage.CreateObject(PackageName, "EngineerShopChoice").asButton;
             row.name = definition.Id;
             row.data = definition;
@@ -578,7 +586,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private bool TryGetEngineerOffer(out ShopProductDefinition product)
     {
         product = null;
-        return _previewEngineer && ShopProductCatalog.TryGetProduct("engineer/" + _previewEngineer.Id, out product);
+        return _previewEngineer && ShopGiftPackCatalog.GiftSource(ShopProductKind.Engineer, _previewEngineer.Id) == null &&
+            ShopProductCatalog.TryGetProduct("engineer/" + _previewEngineer.Id, out product);
     }
 
     private void RefreshEngineerShop()
@@ -628,6 +637,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private Controller _weaponCatalogSelection;
     private Controller _weaponPreviewSelection;
     private GTextField _weaponShopStatus;
+    private GComponent _weaponPrice;
+    private GTextField _weaponPriceAmount;
     private GButton _equipWeaponButton;
     private readonly Dictionary<int, NTexture> _extraWeaponIcons = new Dictionary<int, NTexture>();
     private GComponent _extraWeaponPreview;
@@ -645,10 +656,35 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         _weaponPreviewSelection = page.GetController("PreviewWeapon");
         _weaponShopStatus = page.GetChild("EquipmentStatus")?.asTextField;
         _equipWeaponButton = page.GetChild("EquipWeapon")?.asButton;
+        if (_equipWeaponButton != null) BindWeaponPrice(page);
         AddExtraWeaponsToShop(page, catalog);
         _weaponCatalogSelection?.onChanged.Add(RefreshEngineerWeaponShop);
         _equipWeaponButton?.onClick.Add(EquipShopWeapon);
         RefreshEngineerWeaponShop();
+    }
+
+    private void BindWeaponPrice(GComponent page)
+    {
+        _weaponPrice = new GComponent { name = "WeaponPrice", touchable = false };
+        _weaponPrice.SetSize(212, 90);
+        _weaponPrice.SetXY(_equipWeaponButton.x + (_equipWeaponButton.width - _weaponPrice.width) * .5f,
+            _equipWeaponButton.y - 94);
+        page.AddChild(_weaponPrice);
+        _weaponPrice.AddChild(new GImage
+        {
+            name = "PricePlate", texture = UIPackage.GetItemAssetByURL("ui://cgshop01cmbar") as NTexture,
+            size = _weaponPrice.size, touchable = false
+        });
+        AddShopArt(_weaponPrice, 48, 31, 46, 42).url = ShopSecondaryDialogs.Diamond;
+        _weaponPriceAmount = new GTextField
+        {
+            name = "Amount", textFormat = new TextFormat { font = ShopSansFontAlias, size = 34 },
+            verticalAlign = VertAlignType.Middle, autoSize = AutoSizeType.Shrink,
+            singleLine = true, touchable = false
+        };
+        _weaponPriceAmount.SetSize(92, 50);
+        _weaponPriceAmount.SetXY(104, 27);
+        _weaponPrice.AddChild(_weaponPriceAmount);
     }
 
     private int SelectedShopWeaponIndex => Array.IndexOf(
@@ -675,10 +711,19 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         bool canEquip = user != null && user.OwnsEngineerWeapon(equipmentIndex);
         bool equipped = canEquip && user.EquippedEngineerWeaponIndex == equipmentIndex;
         int price = EngineerWeaponEquipment.UnlockDiamondPrice(equipmentIndex);
-        bool forSale = user != null && !canEquip && price > 0;
+        bool forSale = user != null && !canEquip && price > 0 && ShopGiftPackCatalog.WeaponGiftSource(equipmentIndex) == null;
+        _weaponPrice.visible = forSale;
+        if (forSale)
+        {
+            _weaponPriceAmount.text = price.ToString("N0");
+            _weaponPriceAmount.color = user.DiamondCount >= price
+                ? new Color32(255, 239, 193, 255) : new Color32(255, 128, 101, 255);
+        }
         if (_weaponShopStatus != null)
-            _weaponShopStatus.text = equipped ? "当前使用中" : canEquip ? "已拥有 · 可装备" :
-                forSale ? $"{price:N0} 钻石 · 一次解锁" : "暂不可装备";
+        {
+            _weaponShopStatus.visible = !forSale;
+            _weaponShopStatus.text = equipped ? "当前使用中" : canEquip ? "已拥有 · 可装备" : "暂不可装备";
+        }
         _equipWeaponButton.title = equipped ? "已装备" : forSale ? "解锁武器" : "装备武器";
         _equipWeaponButton.touchable = (canEquip || forSale) && !equipped;
         _equipWeaponButton.grayed = !_equipWeaponButton.touchable;
@@ -695,7 +740,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         float rowHeight = nextRow.y - first.y;
         foreach (int index in EngineerWeaponEquipment.SelectableIndices)
         {
-            if (EngineerWeaponEquipment.UnlockDiamondPrice(index) <= 0) continue;
+            if (EngineerWeaponEquipment.UnlockDiamondPrice(index) <= 0 || ShopGiftPackCatalog.WeaponGiftSource(index) != null) continue;
             string name = EngineerWeaponEquipment.Names[index];
             if (_weaponCatalogSelection.HasPage(name)) continue;
             // The shop atlas has complete docked poses. The wrench uses the original magnet slot.
@@ -781,7 +826,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             return;
         }
         int price = EngineerWeaponEquipment.UnlockDiamondPrice(index);
-        if (price <= 0) return;
+        if (price <= 0 || ShopGiftPackCatalog.WeaponGiftSource(index) != null) return;
         string name = EngineerWeaponEquipment.Names[index];
         if (!_extraWeaponIcons.TryGetValue(index, out var art))
             art = UIPackage.GetItemAssetByURL("ui://cgshop01engweapon" + index) as NTexture;
@@ -797,7 +842,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
     internal static bool OpenEngineerOffer(string id)
     {
-        if (!ShopProductCatalog.TryGetProduct("engineer/" + id, out _) || !Open()) return false;
+        if (ShopGiftPackCatalog.GiftSource(ShopProductKind.Engineer, id) != null ||
+            !ShopProductCatalog.TryGetProduct("engineer/" + id, out _) || !Open()) return false;
         var shop = _instance;
         shop.SyncEngineerShopList();
         var row = shop._engineerList?.GetChild(id)?.asButton;
@@ -813,7 +859,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
 
     internal static bool OpenWeaponOffer(int index)
     {
-        if (EngineerWeaponEquipment.UnlockDiamondPrice(index) <= 0 || !Open()) return false;
+        if (EngineerWeaponEquipment.UnlockDiamondPrice(index) <= 0 ||
+            ShopGiftPackCatalog.WeaponGiftSource(index) != null || !Open()) return false;
         var shop = _instance;
         string name = EngineerWeaponEquipment.Names[index];
         if (shop._weaponCatalogSelection?.HasPage(name) != true) return false;

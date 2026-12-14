@@ -41,7 +41,7 @@ public class AudioManager : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
-        DontDestroyOnLoad(gameObject);
+        if (!transform.parent) DontDestroyOnLoad(gameObject);
         // MenuAmbientAudio 由场景显式挂载（规范：禁止核心单例 Awake 隐式自动安装外部模块）。
 
         _musicSource = CreateSource("MusicChannel", music: true);
@@ -114,12 +114,19 @@ public class AudioManager : MonoBehaviour
         music ? "CageFight.MusicEnabled" : "CageFight.SoundEnabled";
 
     internal static bool GetChannelEnabled(bool music) =>
-        PlayerPrefs.GetInt(ChannelPreference(music), 1) != 0;
+        (DouyinLocalSaveStorage.IsMiniGame
+            ? TTSDK.TTStorage.GetIntSync(ChannelPreference(music), 1)
+            : PlayerPrefs.GetInt(ChannelPreference(music), 1)) != 0;
 
     internal static void SetChannelEnabled(bool music, bool enabled)
     {
-        PlayerPrefs.SetInt(ChannelPreference(music), enabled ? 1 : 0);
-        PlayerPrefs.Save();
+        if (DouyinLocalSaveStorage.IsMiniGame)
+            TTSDK.TTStorage.SetIntSync(ChannelPreference(music), enabled ? 1 : 0);
+        else
+        {
+            PlayerPrefs.SetInt(ChannelPreference(music), enabled ? 1 : 0);
+            PlayerPrefs.Save();
+        }
 
         var manager = Instance;
         if (!manager) return;

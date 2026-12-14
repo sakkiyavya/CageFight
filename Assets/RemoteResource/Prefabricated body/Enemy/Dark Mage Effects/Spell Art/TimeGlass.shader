@@ -1,4 +1,8 @@
-Shader "CageFight/DarkMagic/TimeGlass" { Properties{ _MainTex ("Scene",2D)="white"{} } SubShader { Cull Off ZWrite Off ZTest Always Pass { CGPROGRAM
+Shader "CageFight/DarkMagic/TimeGlass"
+{
+    Properties{ _MainTex ("Scene",2D)="white"{} } SubShader { Cull Off ZWrite Off ZTest Always Pass
+    {
+        CGPROGRAM
 #pragma vertex vert_img
 #pragma fragment frag
 #pragma target 3.0

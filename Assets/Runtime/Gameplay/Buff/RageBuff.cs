@@ -252,7 +252,7 @@ internal class RageState : MonoBehaviour
         var layer = layers[index];
         layers.RemoveAt(index);
         if (!layers.Exists(remaining => remaining.source == layer.source))
-            GetComponent<CharacterHealth>()?.RemoveBuff(layer.source);
+            prop.ForgetStatus(layer.source);
         ApplyEffect();
 
         if (layers.Count == 0)
@@ -276,10 +276,9 @@ internal class RageState : MonoBehaviour
 
     private void OnDisable()
     {
-        var ownerHealth = GetComponent<CharacterHealth>();
-        if (ownerHealth != null)
+        if (prop != null)
             foreach (var layer in layers)
-                ownerHealth.RemoveBuff(layer.source);
+                prop.ForgetStatus(layer.source);
 
         RestoreEverything();
     }

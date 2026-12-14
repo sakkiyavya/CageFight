@@ -121,12 +121,18 @@ internal sealed class MenuLessons : IDisposable
         else if (page == 10 && !user.Learned(Lesson.Equipped))
             Present("先选一张法术卡，再点这里装备或卸下。",menu.GetChild("SpellPage")?.asCom?.GetChild("ConfirmSpell"));
         else if (page != 0) Hide();
-        else if (product != null)
+        // 提示只展示一次。打开图鉴时仍可定位新兵，完成 Recruit 引导。
+        else if (product != null && (!user.Learned(Lesson.RecruitPrompt) ||
+                 (offered == Lesson.Recruit && last != null)))
         {
+            offered = Lesson.Recruit;
             string building = product.chestTroopPool == ChestTroopPool.Dark ? "黑暗兵营" : "普通兵营";
             string source = product.chestTroopPool == ChestTroopPool.None || product.recruitTrainingLevel < 1 ?
                 "新成员报到" : $"{product.recruitTrainingLevel} 级{building}可训练";
-            Present($"「{product.recruitName}」{source}。\n去图鉴看看它的属性！",menu.GetChild("Hand_bookButton"));
+            string name = book?.FindAcquisition(product)?.displayName;
+            if (string.IsNullOrWhiteSpace(name)) name = product.recruitName;
+            Present($"「{name}」{source}。\n去图鉴看看它的属性！",menu.GetChild("Hand_bookButton"));
+            user.Learn(Lesson.RecruitPrompt);
         }
         else if (chest && CanOffer(Lesson.Chest))
             Present("带上黄铜钥匙，去商店开木宝箱吧！",menu.GetChild("ShooppingButton"));

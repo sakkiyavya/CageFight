@@ -1,4 +1,8 @@
-Shader "CageFight/DarkMagic/FlowingSoulInk" { SubShader { Tags {"Queue"="Transparent" "RenderType"="Transparent"} Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha Pass { CGPROGRAM
+Shader "CageFight/DarkMagic/FlowingSoulInk"
+{
+    SubShader { Tags {"Queue"="Transparent" "RenderType"="Transparent"} Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha Pass
+    {
+        CGPROGRAM
 #pragma vertex vert_img
 #pragma fragment frag
 #pragma target 3.0

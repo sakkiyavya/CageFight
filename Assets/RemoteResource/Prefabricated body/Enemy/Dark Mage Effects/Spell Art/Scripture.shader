@@ -1,4 +1,8 @@
-Shader "CageFight/DarkMagic/GrowingScripture" { Properties{_MainTex("Original sigil ink",2D)="white"{}} SubShader {Tags {"Queue"="Transparent"} Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha Pass { CGPROGRAM
+Shader "CageFight/DarkMagic/GrowingScripture"
+{
+    Properties{_MainTex("Original sigil ink",2D)="white"{}} SubShader {Tags {"Queue"="Transparent"} Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha Pass
+    {
+        CGPROGRAM
 #pragma vertex vert_img
 #pragma fragment frag
 #include "UnityCG.cginc"

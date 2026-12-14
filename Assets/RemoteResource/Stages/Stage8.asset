@@ -115,6 +115,8 @@ MonoBehaviour:
     - troop: {fileID: 11400000, guid: 1438486b41fb4017a901c79e669a3286, type: 2}
       unlockTime: 55
       preferred: 1
+  trialTroops:
+  - {fileID: 11400000, guid: 026c88abb6be4a0686493fbba68b455e, type: 2}
   globalRules: []
   victoryGoldBars: 84
   victoryDiamonds: 40

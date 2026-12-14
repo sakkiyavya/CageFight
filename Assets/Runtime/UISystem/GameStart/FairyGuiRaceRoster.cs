@@ -21,10 +21,13 @@ internal sealed class FairyGuiRaceRoster
     readonly GTextField story;
     readonly Func<Sprite, NTexture> texture;
     readonly Action<string> select;
+    readonly FairyGuiLoadoutMotion motion;
     readonly List<(RaceDefinition Race, GButton Button, GLoader Banner)> cards = new();
 
-    public FairyGuiRaceRoster(GComponent page, Func<Sprite, NTexture> texture, Action<string> select)
+    public FairyGuiRaceRoster(GComponent page, Func<Sprite, NTexture> texture, Action<string> select,
+        FairyGuiLoadoutMotion motion = null)
     {
+        this.motion = motion;
         this.texture = texture;
         this.select = select;
         var authoredTrack = page.GetChild("RaceRoster")?.asCom;
@@ -135,7 +138,13 @@ internal sealed class FairyGuiRaceRoster
             string icon = LegacyPortrait(race.Id);
             if (icon != null) button.icon = icon;
             string id = race.Id;
-            button.onClick.Add(() => select(id));
+            button.onClick.Add(() =>
+            {
+                var user = UserGlobalInfo.Instance;
+                string before = user?.SelectedRaceId;
+                select(id);
+                if (user && before != id && user.SelectedRaceId == id) motion?.Selected(button);
+            });
             tile.AddChild(button);
             cards.Add((race, button, banner));
         }

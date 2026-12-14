@@ -20,7 +20,7 @@ public class StageLoader : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
-        DontDestroyOnLoad(gameObject);
+        if (!transform.parent) DontDestroyOnLoad(gameObject);
     }
     #endregion
 

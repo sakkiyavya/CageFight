@@ -57,6 +57,7 @@ public static class PoolArchitectureValidation
             finally{UnityEngine.Object.DestroyImmediate(emptyLoadout);}
             ValidatePackageOwnership(report);
             ValidateGuideTeardown(report);
+            ValidateMineCollection(report);
             ValidateBuffIsolation(report);
             ValidateBattleState(report);
             ValidateResourceOwnership(report);
@@ -101,10 +102,29 @@ public static class PoolArchitectureValidation
             var prop=target.AddComponent<GameObjectProperty>();prop.atkRate=2f;
             var health=target.AddComponent<CharacterHealth>();var precise=source.AddComponent<PreciseBuff>();
             health.ApplyBuff(precise);precise.CancelBuff(prop);health.ApplyBuff(precise);
+            var crystal=source.AddComponent<CrystallizationDebuff>();
+            var replacement=source.AddComponent<CrystallizationDebuff>();
+            var originalType=prop.objectType;
+            Func<BuffBase,bool> immune = incoming => incoming.isDeBuff;
+            health.RegisterBuffFilter(immune);
+            var trauma=source.AddComponent<TraumaDebuff>();
+            Check(!crystal.ApplyBuff(prop) && !trauma.ApplyBuff(prop,Damage.DefaultDamage) &&
+                prop.currentDebuff.Count==0 && prop.objectType==originalType,
+                "property and damage entry points both respect immunity", report);
+            health.UnregisterBuffFilter(immune);
+            crystal.ApplyBuff(prop);crystal.CancelBuff(prop);health.ApplyBuff(crystal);
             int after=Time.frameCount+2;
             while(Time.frameCount<after)yield return null;
+            foreach (var tick in ValidateLateCanvas(report)) yield return tick;
             Check(!failedUiHandle.IsValid(),"failed UI package operation releases after deferred callbacks",report);
             Check(prop.atkRate>2f,"precise buff survives cancel and reapply in the same frame",report);
+            Check(prop.currentDebuff.Contains(crystal) && crystal.CancelBuff(prop) &&
+                prop.objectType==originalType && !prop.currentDebuff.Contains(crystal),
+                "crystallization survives same-frame reapplication and restores the target", report);
+            health.ApplyBuff(crystal);health.ApplyBuff(replacement);
+            Check(!crystal.CancelBuff(prop) && prop.currentDebuff.Contains(replacement) &&
+                !prop.currentDebuff.Contains(crystal),"expired source cannot cancel its replacement", report);
+            replacement.CancelBuff(prop);
             precise.CancelBuff(prop);
             Check(Mathf.Abs(prop.atkRate-2f)<.0001f&&!prop.currentBuff.Contains(precise),"precise cancellation restores base speed and removes its registration",report);
             var manager=ResourceManager.Instance;
@@ -122,6 +142,38 @@ public static class PoolArchitectureValidation
             File.WriteAllText("output/Architecture/pool-validation.txt",report.ToString());
         }
     }
+    static System.Collections.IEnumerable ValidateLateCanvas(System.Text.StringBuilder report)
+    {
+        var stack = UIStack.Instance;
+        Check(stack && UnityEngine.EventSystems.EventSystem.current, "scene has UI stack and event system", report);
+        var canvas = new GameObject("LateCanvas", typeof(Canvas), typeof(UnityEngine.UI.GraphicRaycaster));
+        var panel = new GameObject("TestPanel", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UISystemBase));
+        int before = stack.Count;
+        try
+        {
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            panel.transform.SetParent(canvas.transform, false);
+            var rect = (RectTransform)panel.transform;
+            rect.sizeDelta = new Vector2(100,100);
+            rect.anchoredPosition = Vector2.zero;
+            int ready = Time.frameCount + 2;
+            while (Time.frameCount < ready) yield return null;
+            Canvas.ForceUpdateCanvases();
+            stack.Push(panel.GetComponent<UISystemBase>());
+            var press = typeof(UIStack).GetMethod("HandlePress", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var center = RectTransformUtility.WorldToScreenPoint(null, rect.position);
+            press.Invoke(stack, new object[] { center });
+            Check(stack.Count == before + 1, $"press inside a late-created canvas preserves the panel at {center}, depth {panel.GetComponent<UnityEngine.UI.Image>().depth}", report);
+            press.Invoke(stack, new object[] { Vector2.one });
+            Check(stack.Count == before, "press outside a late-created canvas closes the panel", report);
+        }
+        finally
+        {
+            if (stack.Count > before) stack.Pop();
+            UnityEngine.Object.DestroyImmediate(canvas);
+        }
+    }
+
     static void ValidateGuideTeardown(System.Text.StringBuilder report)
     {
         var host=new GameObject("GuideTeardownValidation");
@@ -145,22 +197,60 @@ public static class PoolArchitectureValidation
         const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
         var type=typeof(FairyGuiPackageLoader).GetNestedType("PackageState",System.Reflection.BindingFlags.NonPublic);
         var complete=typeof(FairyGuiPackageLoader).GetMethod("Complete",flags);
+        var states=(System.Collections.IDictionary)typeof(FairyGuiPackageLoader).GetField("States",flags).GetValue(null);
         var invalid=UnityEngine.AddressableAssets.Addressables.ResourceManager.CreateCompletedOperation<System.Collections.Generic.IList<UnityEngine.Object>>(new System.Collections.Generic.List<UnityEngine.Object>(),null);
         var state=Activator.CreateInstance(type,true);type.GetField("Handle").SetValue(state,invalid);
+        // Complete ignores stale callbacks. Register the owner as Request does before delivery.
+        states.Add("MalformedFixturePackage",state);
         complete.Invoke(null,new object[]{"MalformedFixturePackage",state,invalid});
         Check(!invalid.IsValid()&&(bool)type.GetField("Failed").GetValue(state),"malformed UI package releases its owned resource handle",report);
         var failed=UnityEngine.AddressableAssets.Addressables.ResourceManager.CreateCompletedOperation<System.Collections.Generic.IList<UnityEngine.Object>>(null,"Expected fixture package failure");
         state=Activator.CreateInstance(type,true);type.GetField("Handle").SetValue(state,failed);
+        states.Add("FailedFixturePackage",state);
         complete.Invoke(null,new object[]{"FailedFixturePackage",state,failed});
         failedUiHandle=failed;
         var retained=(UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle<System.Collections.Generic.IList<UnityEngine.Object>>)type.GetField("Handle").GetValue(state);
         Check(!retained.IsValid()&&(bool)type.GetField("Failed").GetValue(state),"failed UI package load relinquishes its owned resource handle",report);
         var held=UnityEngine.AddressableAssets.Addressables.ResourceManager.CreateCompletedOperation<System.Collections.Generic.IList<UnityEngine.Object>>(new System.Collections.Generic.List<UnityEngine.Object>(),null);
         state=Activator.CreateInstance(type,true);type.GetField("Handle").SetValue(state,held);
-        var states=(System.Collections.IDictionary)typeof(FairyGuiPackageLoader).GetField("States",flags).GetValue(null);states.Add("HeldFixturePackage",state);
+        states.Add("HeldFixturePackage",state);
         typeof(FairyGuiPackageLoader).GetMethod("Reset",flags).Invoke(null,null);
         Check(!held.IsValid()&&states.Count==0,"UI package reset releases handles and clears retained state",report);
     }
+    static void ValidateMineCollection(System.Text.StringBuilder report)
+    {
+        // Never attach persistence or run Awake on the test profile.
+        var host = new GameObject("MineValidation");
+        host.SetActive(false);
+        try
+        {
+            var user = host.AddComponent<UserGlobalInfo>();
+            long future = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 3600;
+            var save = new UserGlobalInfoData
+            {
+                goldBarCount = int.MaxValue - 2,
+                mineGoldPending = 8.5,
+                mineDiamondPending = 4.25,
+                mineLastCollectUtc = future
+            };
+            Check(user.TryDeserializeFromJson(JsonUtility.ToJson(save),out _),"isolated mine profile loads",report);
+            int changes = 0;
+            user.Changed += () => changes++;
+            var paid = user.CollectMine();
+            Check(paid.gold == 2 && paid.diamond == 4 && changes == 1 &&
+                user.GoldBarCount == int.MaxValue && user.DiamondCount == 4,
+                "a single mine transaction credits only available wallet space",report);
+            var remaining = JsonUtility.FromJson<UserGlobalInfoData>(user.SerializeToJson());
+            Check(remaining.mineLastCollectUtc == future && remaining.mineGoldPending == 6.5 &&
+                remaining.mineDiamondPending == .25, "clock rollback and overflow preserve uncollected income",report);
+            Check(user.CollectMine() == (0,0) && changes == 1, "a repeated empty harvest sends no change event",report);
+            user.SetGoldBarCount(0);
+            Check(user.CollectMine() == (6,0) && user.GetMineStatus().GoldPending == .5,
+                "retained income can be collected once wallet space is available",report);
+        }
+        finally { UnityEngine.Object.DestroyImmediate(host); }
+    }
+
     static void ValidateBuffIsolation(System.Text.StringBuilder report)
     {
         var source=new GameObject("BuffDefinitionValidation");
@@ -321,7 +411,7 @@ public static class PoolArchitectureValidation
         var config=ScriptableObject.CreateInstance<StageConfig>();
         try
         {
-            var pending=(System.Collections.IEnumerator)typeof(ResourceManager).GetMethod("CoLoadStageResourcesWithOverlay",flags).Invoke(manager,new object[]{config,generation});
+            var pending=(System.Collections.IEnumerator)typeof(ResourceManager).GetMethod("CoLoadStageResourcesWithOverlay",flags).Invoke(manager,new object[]{config,generation,null});
             Check(pending.MoveNext(),"stage load waits one frame before starting work",report);
             manager.UnloadStageResource();
             Check(!pending.MoveNext()&&manager.CurrentState==ResourceState.UnloadComplete,"unloaded stage cannot restart a stale delayed load",report);

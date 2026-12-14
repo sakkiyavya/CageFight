@@ -18,7 +18,7 @@ internal sealed class FairyGuiFirstClearRewards
         crystal = result.CrystalKeyReward;
     }
 
-    internal void Draw(GComponent panel, UserGlobalInfo user, Action<GImage, string> bindSprite)
+    internal void Draw(GComponent panel, UserGlobalInfo user, Action<GImage, string> bindSprite, FairyGuiRewardReveal motion)
     {
         int count = 2 + (gold > 0 ? 1 : 0) + (diamonds > 0 ? 1 : 0) + (brass > 0 ? 1 : 0) + (crystal > 0 ? 1 : 0);
         float center = 270 + Mathf.Max(0, count - 4) * 68;
@@ -88,18 +88,23 @@ internal sealed class FairyGuiFirstClearRewards
             border.SetSize(96, 96);
             border.SetXY(x - 48, 87);
             panel.AddChild(border);
-            Label(panel, key + "Name", title, x, 177, 86, 29, 18, 0x391c0c);
-            Label(panel, key + "Hint", hint, x, 207, 84, 25, 16, color);
+            var name = Label(panel, key + "Name", title, x, 177, 86, 29, 18, 0x391c0c);
+            var purpose = Label(panel, key + "Hint", hint, x, 207, 84, 25, 16, color);
+            float delay = .30f + (index - 1) * .096f;
+            var focus = new Vector2(x, 135);
+            motion.Pop(delay, focus, 41, backing, icon, border, name, purpose);
+            motion.Burst(panel, focus, 55, delay + .22f, index % 2 == 0);
         }
     }
 
-    private static void Label(GComponent parent, string name, string text, float x, float y,
+    private static GTextField Label(GComponent parent, string name, string text, float x, float y,
         int width, int height, int size, int color)
     {
         var field = new GTextField { name = name };
         Layout(field, x, y, width, height, size, color);
         field.text = text;
         parent.AddChild(field);
+        return field;
     }
 
     private static void Layout(GTextField field, float x, float y, int width, int height, int size, int color)

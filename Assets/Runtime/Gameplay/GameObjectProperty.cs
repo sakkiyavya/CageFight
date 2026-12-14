@@ -527,6 +527,21 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
         transform.localScale = scale;
     }
 
+    // CharacterHealth and the engineer share the same registration rules.
+    internal void RecordStatus(BuffBase source)
+    {
+        source.buffApplyTime = Time.time;
+        var statuses = source.isDeBuff ? currentDebuff : currentBuff;
+        if (!statuses.Contains(source)) statuses.Add(source);
+    }
+
+    internal void ForgetStatus(BuffBase source)
+    {
+        if (!source) return;
+        if (TryGetComponent<StatusEngravings>(out var marks)) marks.Removed(source);
+        (source.isDeBuff ? currentDebuff : currentBuff).Remove(source);
+    }
+
     private void ClearStatusLayers(List<BuffBase> statuses)
     {
         while (statuses.Count > 0)

@@ -41,7 +41,7 @@ public sealed class SaveLoadManager : MonoBehaviour
         }
 
         Instance = this;
-        DontDestroyOnLoad(gameObject);
+        if (!transform.parent) DontDestroyOnLoad(gameObject);
     }
 
     private void OnDestroy()

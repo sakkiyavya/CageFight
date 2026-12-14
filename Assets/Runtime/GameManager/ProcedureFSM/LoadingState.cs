@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class LoadingState : SceneStateBase
 {
+    private const float BattleUiTimeout = 15f;
     [SerializeField] private PlayerLoadoutManager playerLoadout;
     [SerializeField, Tooltip("图鉴目录：进关前注册，供“遇见即解锁”标记解析条目。")]
     private BookCatalog bookCatalog;
@@ -32,6 +33,8 @@ public class LoadingState : SceneStateBase
         }
 
         Debug.Log($"[LoadingState] Loading resources for stage: {CurrentStageConfig.stageId}");
+        // 与关卡资源并行加载。操作界面就绪之前不能创建战场、开始计时或刷兵。
+        FairyGuiPackageLoader.EnsureReady("Battle");
         BookProgress.RegisterCatalog(bookCatalog);
         bool hasGuide = GuideDialoguePlayer.HasBattleGuide(CurrentStageConfig) ||
             GlobalRuleManager.DrawsCampaignNeutralRule(CurrentStageConfig);
@@ -134,6 +137,17 @@ public class LoadingState : SceneStateBase
                 RecoverFromLoadFailure();
                 yield break;
             }
+        }
+        float uiDeadline = Time.unscaledTime + BattleUiTimeout;
+        while (!FairyGuiPackageLoader.EnsureReady("Battle"))
+        {
+            if (Time.unscaledTime >= uiDeadline)
+            {
+                Debug.LogWarning("[LoadingState] 战斗界面加载超时。");
+                RecoverFromLoadFailure();
+                yield break;
+            }
+            yield return null;
         }
         GlobalRuleManager.BeginMatch(CurrentStageConfig, rulePool);
         if (hasGuide)

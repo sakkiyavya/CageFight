@@ -35,7 +35,8 @@ public sealed class DouyinSidebarRevisit : MonoBehaviour
     /// 最新启动/回前台参数是否确认来自首页侧边栏。
     /// 业务层仅应在此值为 true 时展示“领取奖励”。
     /// </summary>
-    public bool IsReturnedFromSidebar { get; private set; }
+    public bool IsReturnedFromSidebar => ReturnDay == DailyRecruitment.Today;
+    internal int ReturnDay { get; private set; }
 
     /// <summary>最近一次启动参数的场景值，仅用于日志和排查。</summary>
     public string LatestScene { get; private set; } = string.Empty;
@@ -236,10 +237,9 @@ public sealed class DouyinSidebarRevisit : MonoBehaviour
 
     private void SetReturnedFromSidebar(bool returnedFromSidebar)
     {
-        if (IsReturnedFromSidebar == returnedFromSidebar)
-            return;
-
-        IsReturnedFromSidebar = returnedFromSidebar;
+        int day = returnedFromSidebar ? DailyRecruitment.Today : 0;
+        if (ReturnDay == day) return;
+        ReturnDay = day;
         SidebarReturnStateChanged?.Invoke(returnedFromSidebar);
     }
 

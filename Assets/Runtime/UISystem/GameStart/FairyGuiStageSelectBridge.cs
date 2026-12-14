@@ -20,6 +20,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private GuideDialoguePlayer _guide;
     private GComponent _track;
     private readonly List<GComponent> _slots = new List<GComponent>();
+    private readonly GTextField[] _enemyNames = new GTextField[4];
     private int _selectedSlot = -1;
     private int _count = -1;
     private int _chapter = -1;
@@ -54,6 +55,9 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     }
 
     readonly MenuLessons tutorial = new MenuLessons();
+    readonly FairyGuiRouteMotion routeMotion = new FairyGuiRouteMotion();
+    readonly FairyGuiRouteMotion notice = new FairyGuiRouteMotion();
+    readonly FairyGuiRouteMotion portraits = new FairyGuiRouteMotion();
 
     private void LateUpdate()
     {
@@ -98,6 +102,13 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         RefreshMode();
         UpdateModeFlip();
         _chapters?.Update(_loader);
+        if (fsm.StageLoadFailed && _slots.Count > 0)
+        {
+            fsm.AcknowledgeStageLoadFailure();
+            int slot = 0;
+            while (slot < _slots.Count && ConfigAt(slot) != fsm.CurrentStageConfig) slot++;
+            notice.ShowTip(_view, _slots[slot < _slots.Count ? slot : 0], "加载失败，请重试", 4f);
+        }
         if (_loader != null && _loader.CurrentChapter == 1 && _slots.Count > 0 && ConfigAt(0)?.stageId == 1 &&
             !GlobalRuleManager.IsMasterMode && _chapters?.IsOpen != true)
             tutorial.Route(_selected ? DetailPart("Start") : _slots[0], _selected != null);
@@ -152,6 +163,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             UIClickFeedback.SetCue(start, ClickCue.Start);
             start.onClick.Add(StartStage);
             _view.GetController("StageSelection").selectedIndex = 0;
+            ConfigureDetails();
             RefreshDetails();
             FairyGuiMotion.Install(_view);
             _chapters=new FairyGuiChapterSelect(_view,()=>
@@ -159,6 +171,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
                 _track.scrollPane.SetPosX(0, false);
                 ClearSelection();RefreshStages();
             });
+            _view.GetChild("ChooseChapter").onClick.Add(notice.Reset);
             return true;
         }
         catch (Exception error)
@@ -230,6 +243,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private void RefreshStages()
     {
+        routeMotion.Reset();
+        notice.Reset();
         bool chapterChanged = _chapter != _loader.CurrentChapter;
         _chapter = _loader.CurrentChapter;
         _count = _loader.LoadedConfigs.Count;
@@ -277,6 +292,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         }
         RefreshDetails();
         RefreshProgressVisuals();
+        if (_count > 0 && !_lastProgressMaster)
+            routeMotion.Route(_view, _track, _slots, !_chapters.IsOpen);
     }
 
     private static bool IsClearedInMode(UserGlobalInfo info, int stageId, bool master)
@@ -300,7 +317,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             StageConfig config = ConfigAt(slot);
             if (config == null) continue;
             bool available = IsAvailable(info, config, master);
-            _slots[slot].touchable = available;
+            _slots[slot].touchable = available || !master;
             Controller progress = _slots[slot].asCom.GetController("Progress");
             if (progress == null) continue;
             bool cleared = IsClearedInMode(info, config.stageId, master);
@@ -319,7 +336,18 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private void SelectSlot(int slot)
     {
         StageConfig config = ConfigAt(slot);
-        if (!IsAvailable(UserGlobalInfo.Instance, config, GlobalRuleManager.IsMasterMode)) return;
+        notice.Reset();
+        if (!IsAvailable(UserGlobalInfo.Instance, config, GlobalRuleManager.IsMasterMode))
+        {
+            if (config != null && !GlobalRuleManager.IsMasterMode)
+            {
+                var previous = slot > 0 ? ConfigAt(slot - 1) : null;
+                string message = previous != null && previous.stageId == config.stageId - 1
+                    ? $"请先通关 {_chapter}-{slot}" : "该关卡尚未解锁";
+                notice.Locked(_view, _slots[slot], message);
+            }
+            return;
+        }
         _selected = config;
         _selectedSlot = slot;
         _view.GetController("StageSelection").selectedIndex = slot % 7 + 1;
@@ -330,6 +358,15 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             number.text = ConfigAt(i) == null ? "" : _loader.CurrentChapter + "-" + (i + 1);
         }
         RefreshDetails();
+        if (!GlobalRuleManager.IsMasterMode)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var icon = DetailPart("EnemyIcon" + i).asLoader;
+                if (icon.texture != null)
+                    portraits.Pop(.09f + .05f * i, icon.xy + icon.size * .5f, 12, icon, _enemyNames[i]);
+            }
+        }
         if (config.stageId != 1 || !MenuLessons.NewPlayer(UserGlobalInfo.Instance))
             _guide?.PlayStage(config);
     }
@@ -368,8 +405,49 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         return chapter.ToString();
     }
 
+    private void ConfigureDetails()
+    {
+        var hint = DetailPart("Hint").asTextField;
+        DetailPart("StageType").asTextField.autoSize = AutoSizeType.Shrink;
+        for (int i = 0; i < _enemyNames.Length; i++)
+        {
+            var label = new GTextField { name = "EnemyName" + i, touchable = false,
+                autoSize = AutoSizeType.Shrink, singleLine = true,
+                align = AlignType.Center, verticalAlign = VertAlignType.Middle };
+            label.SetSize(156, 34);
+            label.textFormat = hint.textFormat;
+            hint.parent.AddChild(label);
+            _enemyNames[i] = label;
+        }
+    }
+
+    private static string EnemyName(Sprite sprite)
+    {
+        var catalog = FairyGuiMenuServices.Instance?.Data?.bookCatalog;
+        if (!catalog || !sprite) return "";
+        string key = sprite.name;
+        foreach (var entry in catalog.Entries)
+            if (entry != null && entry.avatarSpriteKey == key)
+                return entry.displayName;
+        return "";
+    }
+
+    private static string Objective(StageConfig stage)
+    {
+        bool defense = stage.stageType == UserGlobalInfo.StageType.Defense;
+        bool boss = stage.stageType == UserGlobalInfo.StageType.Boss;
+        bool hasBase = (!boss || stage.spawnEnemyBaseInBossStage) && stage.enemyTeams?.Count > 0 &&
+            !string.IsNullOrEmpty(stage.enemyTeams[0]?.raceId);
+        int seconds = Mathf.CeilToInt(defense ? stage.DefenseTime : stage.attackTimeLimit);
+        if (boss || seconds <= 0) return BattleOpening.Objective(stage.stageType, false, hasBase);
+        string clock = $"{seconds / 60:00}:{seconds % 60:00}";
+        if (defense) return hasBase ? $"坚守 {clock} 或击破敌营" : $"坚守 {clock}";
+        return $"{clock} 内击破敌营";
+    }
+
     private void RefreshDetails()
     {
+        portraits.Reset();
         GTextField stageTitle = DetailPart("StageTitle").asTextField;
         stageTitle.autoSize = AutoSizeType.Shrink;
         stageTitle.text = "选择关卡";
@@ -386,16 +464,36 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         if (_selected != null)
             type = _selected.stageType == UserGlobalInfo.StageType.Defense ? "防御关" :
                 _selected.stageType == UserGlobalInfo.StageType.Attack ? "进攻关" : "首领关";
-        DetailPart("StageType").asTextField.text = type;
-        DetailPart("Hint").asTextField.text = _selected == null ? "请点击卷轴上的关卡" : "";
+        bool normal = !GlobalRuleManager.IsMasterMode;
+        var kind = DetailPart("StageType").asTextField;
+        kind.y = normal ? 127 : 142;
+        kind.text = type;
+        var hint = DetailPart("Hint").asTextField;
+        hint.text = _selected == null ? "请点击卷轴上的关卡" : normal ? Objective(_selected) : "";
         bool canStart = IsAvailable(UserGlobalInfo.Instance, _selected, GlobalRuleManager.IsMasterMode);
         DetailPart("Start").touchable = canStart;
         DetailPart("Start").alpha = canStart ? 1 : 0.55f;
+        int count = 0;
         for (int i = 0; i < 4; i++)
         {
             Sprite sprite = _selected != null && _selected.displayIcons != null && i < _selected.displayIcons.Count
                 ? _selected.displayIcons[i] : null;
-            DetailPart("EnemyIcon" + i).asLoader.texture = Wrap(sprite);
+            if (sprite == null && normal) continue;
+            _enemyNames[count].text = normal ? EnemyName(sprite) : "";
+            DetailPart("EnemyIcon" + count++).asLoader.texture = Wrap(sprite);
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            var icon = DetailPart("EnemyIcon" + i).asLoader;
+            if (i >= count) icon.texture = null;
+            var label = _enemyNames[i];
+            label.visible = normal && i < count && !string.IsNullOrEmpty(label.text);
+            bool single = count % 2 == 1 && i == count - 1;
+            float center = single ? 225 : 135 + i % 2 * 170;
+            int size = normal && count > 2 ? 80 : 110;
+            icon.SetSize(size, size);
+            icon.SetXY(center - size * .5f, count <= 2 ? 346 : 312 + i / 2 * 118);
+            label.SetXY(center - label.width * .5f, icon.y + size);
         }
     }
 
@@ -501,6 +599,9 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         }
         if (_lastProgressMaster != master)
         {
+            notice.Reset();
+            routeMotion.Reset();
+            if (!master && _count > 0) routeMotion.Route(_view, _track, _slots, false);
             RefreshProgressVisuals();
             RefreshDetails();
         }
@@ -588,13 +689,23 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
     private void Hide()
     {
+        bool live = FairyGuiMotion.IsAlive(_view);
+        routeMotion.Reset(live);
+        portraits.Reset(live);
+        notice.Reset(live);
         tutorial.Dispose();
-        FinishModeFlip();
-        _clickEffect?.Clear();
+        if (live)
+        {
+            FinishModeFlip();
+            _clickEffect?.Clear();
+        }
         _masterEdges?.Detach();
         _chapters?.Close();
-        FairyGuiMotion.Reset(_view);
-        _view?.RemoveFromParent();
+        if (live)
+        {
+            FairyGuiMotion.Reset(_view);
+            _view.RemoveFromParent();
+        }
         _guide?.SetFairyGuiPresentation(false);
         FairyGuiCameraVisibility.Refresh();
         _visible = false;

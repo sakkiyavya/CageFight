@@ -11,6 +11,7 @@ internal sealed class StageSelectClickEffect : IDisposable
     private readonly Burst[] bursts = new Burst[6];
     private int next;
     private float spin;
+    private readonly Func<bool> enabled;
 
     private sealed class Burst
     {
@@ -20,9 +21,10 @@ internal sealed class StageSelectClickEffect : IDisposable
         public float started, angle;
     }
 
-    public StageSelectClickEffect(GComponent view)
+    public StageSelectClickEffect(GComponent view, Func<bool> enabled = null)
     {
         this.view = view;
+        this.enabled = enabled;
         view.AddChild(layer);
         for (int i = 0; i < bursts.Length; i++)
         {
@@ -43,7 +45,7 @@ internal sealed class StageSelectClickEffect : IDisposable
         view.onTouchBegin.AddCapture(OnPress);
     }
 
-    private static GGraph Spark(GComponent parent, float size, Color color)
+    internal static GGraph Spark(GComponent parent, float size, Color color)
     {
         float c = size * .5f;
         var graph = new GGraph { touchable = false };
@@ -60,7 +62,7 @@ internal sealed class StageSelectClickEffect : IDisposable
 
     private void OnPress(EventContext context)
     {
-        if (view.parent == null || context.inputEvent == null ||
+        if (view.parent == null || context.inputEvent == null || (enabled != null && !enabled()) ||
             context.inputEvent.button != 0 || SceneFSM.Instance == null || SceneFSM.Instance.IsTransitioning)
             return;
         Vector2 point = view.GlobalToLocal(context.inputEvent.position);

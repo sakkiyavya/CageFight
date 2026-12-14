@@ -71,10 +71,10 @@ public sealed class RuneSummonerCurse : BuffBase
 
     protected override bool ApplyBuffInternal(GameObjectProperty prop) => false;
 
-    public override bool ApplyBuff(GameObjectProperty prop, Damage damage)
+    protected override bool ApplyBuffInternal(GameObjectProperty prop, Damage damage)
     {
-        if (prop != victim || !health || !pendingPrefab || prop.isDead || health.HP <= 0 ||
-            TeamRules.IsSameAlliance(damage.side, prop.side) || prop.TryGetComponent<BuildingBase>(out _))
+        if (prop != victim || !health || !pendingPrefab || health.HP <= 0 ||
+            TeamRules.IsSameAlliance(damage.side, prop.side))
             return false;
 
         // Do not detach/re-attach for refreshes; this buff remains independently cleanseable.

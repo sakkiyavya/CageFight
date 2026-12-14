@@ -107,6 +107,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
         var persistence = GetComponent<UserGlobalInfoPersistence>();
         int price = EngineerWeaponEquipment.UnlockDiamondPrice(index);
         if ((persistence != null && !persistence.IsLoaded) || price <= 0 || quotedPrice != price ||
+            ShopGiftPackCatalog.WeaponGiftSource(index) != null ||
             OwnsEngineerWeapon(index) || DiamondCount < price) return false;
         var profile = Data;
         profile.ownedEngineerWeaponIndices ??= new List<int>();
@@ -264,7 +265,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
         }
 
         Instance = this;
-        DontDestroyOnLoad(gameObject);
+        if (!transform.parent) DontDestroyOnLoad(gameObject);
         EnsureDataExists();
         NormalizeInspectorData();
         GrantCatStartersIfNeeded();
@@ -450,8 +451,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     internal bool CommitRecruitmentPurchase(ShopProductDefinition product)
     {
-        if (product == null || product.kind != ShopProductKind.Troop || product.currency != ShopCurrency.Diamond
-            || product.recruitDiamondPrice <= 0 || IsTroopOwned(product.contentId) || (product.catStar > 0 && !CatRaceUnlocked)
+        if (!DailyRecruitment.Eligible(this, product)
             || Data.diamondCount < product.recruitDiamondPrice)
             return false;
         Data.diamondCount -= product.recruitDiamondPrice;
@@ -478,7 +478,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
         {
             var candidates = new List<string>();
             foreach (var product in ShopProductCatalog.GetProducts(ShopProductKind.Troop))
-                if (product.catStar == star) candidates.Add(product.contentId);
+                if (product.catStar == star && ShopGiftPackCatalog.GiftSource(product.kind, product.contentId) == null)
+                    candidates.Add(product.contentId);
             if (candidates.Count == 0)
             {
                 Debug.LogError($"猫族初始兵种缺少 {star} 星配置，未发放奖励。");
@@ -491,7 +492,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
         foreach (string id in draws)
             if (!owned.Contains(id)) owned.Add(id);
         data.catStarterTroopIds = draws;
-        DailyRecruitment.UpdateCatAvailability(this, data.dailyRecruitment);
+        DailyRecruitment.ReconcileOffers(this, data.dailyRecruitment);
     }
 
     internal bool GrantNewProfileBrassKey()
@@ -549,7 +550,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
     public bool TryOwnProduct(ShopProductKind kind, string contentId)
     {
         contentId = NormalizeLoadoutId(contentId);
-        if (contentId.Length == 0 || (kind == ShopProductKind.Spell && IsRetiredSpell(contentId))) return false;
+        if (contentId.Length == 0 || (kind == ShopProductKind.Spell && IsRetiredSpell(contentId)) ||
+            ShopGiftPackCatalog.GiftSource(kind, contentId) != null) return false;
         List<string> owned = EnsureOwnedIds(kind);
         if (owned == null || owned.Contains(contentId)) return false;
         owned.Add(contentId);
@@ -565,7 +567,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
             product.currency != ShopCurrency.Diamond ||
             product.diamondPrice < 1 || string.IsNullOrWhiteSpace(product.contentId)) return false;
         if (!ShopProductCatalog.TryGetProduct(product.productId, out ShopProductDefinition configured) ||
-            !ReferenceEquals(configured, product)) return false;
+            !ReferenceEquals(configured, product) ||
+            ShopGiftPackCatalog.GiftSource(product.kind, product.contentId) != null) return false;
         List<string> owned = EnsureOwnedIds(product.kind);
         if (owned == null || owned.Contains(product.contentId) || DiamondCount < product.diamondPrice)
             return false;
@@ -580,6 +583,43 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     internal bool HasClaimedGiftPack(ShopGiftPackCatalog.Offer offer) =>
         offer.HasOneTimeClaim && Data.claimedGiftPackIds?.Contains(offer.oneTimeClaimId) == true;
+
+    internal enum DailyReward { Login, Sidebar }
+
+    internal bool HasClaimedToday(DailyReward reward) =>
+        (reward == DailyReward.Sidebar ? Data.lastSidebarRewardDay : Data.lastLoginRewardDay) >= DailyRecruitment.Today;
+
+    internal bool TryClaimDailyReward(DailyReward reward, int gold, int diamonds)
+    {
+        var persistence = GetComponent<UserGlobalInfoPersistence>();
+        if ((persistence && !persistence.IsLoaded) || gold < 0 || diamonds < 0 || (gold == 0 && diamonds == 0))
+            return false;
+
+        int today = DailyRecruitment.Today;
+        var profile = Data;
+        if (profile.goldBarCount > int.MaxValue - gold || profile.diamondCount > int.MaxValue - diamonds)
+            return false;
+        // 在任何回调或存档请求之前，一起提交领取日期和余额，防止连点、回调重入和时钟回拨。
+        var sidebar = DouyinSidebarRevisit.Instance;
+        switch (reward)
+        {
+            case DailyReward.Login:
+                if (profile.lastLoginRewardDay >= today) return false;
+                profile.lastLoginRewardDay = today;
+                break;
+            case DailyReward.Sidebar:
+                if (profile.lastSidebarRewardDay >= today || !sidebar || sidebar.ReturnDay != today) return false;
+                profile.lastSidebarRewardDay = today;
+                break;
+            default: return false;
+        }
+        profile.goldBarCount += gold;
+        profile.diamondCount += diamonds;
+        persistence?.SaveNow();
+        if (reward == DailyReward.Sidebar) sidebar.ConsumeSidebarReturn();
+        Changed?.Invoke();
+        return true;
+    }
 
     internal int DailyGiftCount(ShopGiftPackCatalog.Offer offer, int today)
     {
@@ -621,9 +661,19 @@ public sealed class UserGlobalInfo : MonoBehaviour
         int gemCost = offer.payment == ShopGiftPackCatalog.Payment.Diamond ? offer.Price : 0;
         if (GoldBarCount < goldCost) return "金条不足";
         if (DiamondCount < gemCost) return "钻石不足";
-        if (offer.ChooseOne)
+        if (!offer.ChooseOne)
         {
+            if ((long)GoldBarCount - goldCost + offer.goldBars > int.MaxValue ||
+                (long)DiamondCount - gemCost + offer.diamonds > int.MaxValue) return "资源已达上限";
             foreach (var reward in offer.Rewards())
+                if (offer.IsOtherGift(reward)) return "奖励仅限指定礼包领取";
+            string keyIssue = KeyRewardIssue(offer.brassKeys, offer.crystalKeys);
+            if (keyIssue != null) return keyIssue;
+        }
+        var choices = offer.ChoicesFor(this);
+        if (choices != null)
+        {
+            foreach (var reward in choices.Rewards())
             {
                 if (choice.HasValue && !reward.Equals(choice.Value)) continue;
                 string issue = GiftOptionIssue(offer, reward);
@@ -631,10 +681,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
             }
             return choice.HasValue ? "所选奖励已变更" : "当前没有可领取的奖励";
         }
-        if (choice.HasValue) return "此礼包无需选择";
-        if ((long)GoldBarCount - goldCost + offer.goldBars > int.MaxValue ||
-            (long)DiamondCount - gemCost + offer.diamonds > int.MaxValue) return "资源已达上限";
-        return KeyRewardIssue(offer.brassKeys, offer.crystalKeys);
+        return choice.HasValue ? "此礼包无需选择" : null;
     }
 
     private string KeyRewardIssue(int brass, int crystal)
@@ -646,6 +693,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     internal string GiftOptionIssue(ShopGiftPackCatalog.Offer offer, ShopGiftPackCatalog.Reward reward)
     {
+        if (offer.IsOtherGift(reward)) return "奖励仅限指定礼包领取";
         if (reward.Product != null && reward.Product.catStar > 0 && !CatRaceUnlocked) return "请先解锁猫族";
         if ((reward.Hero && IsTroopOwned(reward.Hero.Id)) ||
             reward.Product != null && IsProductOwned(reward.Product.kind, reward.Product.contentId) ||
@@ -676,7 +724,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
     internal bool TryPurchaseGiftPack(ShopGiftPackCatalog.Offer offer, int videosCompleted,
         List<ShopGiftPackCatalog.Reward> granted, ShopGiftPackCatalog.Reward? choice = null, int videoDay = 0)
     {
-        if (offer == null || offer.ChooseOne != choice.HasValue || GiftPurchaseIssue(offer, choice) != null ||
+        if (offer == null || (offer.ChoicesFor(this) != null) != choice.HasValue || GiftPurchaseIssue(offer, choice) != null ||
             offer.VideosNeeded != videosCompleted || (offer.IsVideoSeries && videoDay != DailyRecruitment.Today))
             return false;
         var profile = Data;
@@ -691,9 +739,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
             profile.mineDiamondPending = pending.DiamondPending;
             profile.mineLastCollectUtc = Math.Max(profile.mineLastCollectUtc, now);
         }
-        foreach (var reward in offer.Rewards())
+        foreach (var reward in offer.ClaimRewards(choice))
         {
-            if (choice.HasValue && !reward.Equals(choice.Value)) continue;
             if (reward.Hero)
             {
                 EnsureOwnedIds(ShopProductKind.Troop).Add(reward.Hero.Id);
@@ -704,6 +751,8 @@ public sealed class UserGlobalInfo : MonoBehaviour
                 var owned = EnsureOwnedIds(product.kind);
                 if (owned.Contains(product.contentId)) continue;
                 owned.Add(product.contentId);
+                if (product.kind == ShopProductKind.Troop)
+                    DailyRecruitment.ReconcileOffers(this, profile.dailyRecruitment, product.contentId);
             }
             else if (reward.WeaponIndex >= 0)
             {
@@ -824,6 +873,19 @@ public sealed class UserGlobalInfo : MonoBehaviour
         return SetNonNegativeValue(ref data.goldBarCount, value, nameof(GoldBarCount));
     }
 
+    // Apply both currencies before notifying listeners. Return only what fit in the wallet.
+    internal (int gold, int diamond) CreditCurrency(long gold, long diamond)
+    {
+        var profile = Data;
+        int bars = (int)Math.Min(Math.Max(0L, gold), int.MaxValue - profile.goldBarCount);
+        int gems = (int)Math.Min(Math.Max(0L, diamond), int.MaxValue - profile.diamondCount);
+        if (bars == 0 && gems == 0) return (0, 0);
+        profile.goldBarCount += bars;
+        profile.diamondCount += gems;
+        Changed?.Invoke();
+        return (bars, gems);
+    }
+
     #region 矿洞挂机收益
 
     /// <summary>矿洞每小时金条产量（默认值，后续可接升级/策划配置）。</summary>
@@ -891,18 +953,15 @@ public sealed class UserGlobalInfo : MonoBehaviour
     public (int gold, int diamond) CollectMine()
     {
         var snapshot = Data;
-        MineStatus status = GetMineStatus();
-        int gold = (int)status.GoldPending;
-        int diamond = (int)status.DiamondPending;
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        MineStatus status = GetMineStatus(now);
+        int gold = (int)Math.Min(status.GoldPending, int.MaxValue - snapshot.goldBarCount);
+        int diamond = (int)Math.Min(status.DiamondPending, int.MaxValue - snapshot.diamondCount);
+        if (gold == 0 && diamond == 0) return (0, 0);
         snapshot.mineGoldPending = status.GoldPending - gold;
         snapshot.mineDiamondPending = status.DiamondPending - diamond;
-        snapshot.mineLastCollectUtc = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        if (gold > 0) SetGoldBarCount(data.goldBarCount + gold);
-        else data.goldBarCount = Mathf.Max(0, data.goldBarCount);
-        if (diamond > 0) SetDiamondCount(data.diamondCount + diamond);
-        else data.diamondCount = Mathf.Max(0, data.diamondCount);
-        Changed?.Invoke();
-        return (gold, diamond);
+        snapshot.mineLastCollectUtc = Math.Max(snapshot.mineLastCollectUtc, now);
+        return CreditCurrency(gold, diamond);
     }
 
     #endregion
@@ -1064,10 +1123,18 @@ public sealed class UserGlobalInfo : MonoBehaviour
         candidate.crystalKeyCount = Mathf.Max(0, candidate.crystalKeyCount);
         candidate.rewardedVideoCompletedCount = Mathf.Max(0, candidate.rewardedVideoCompletedCount);
         data = candidate;
+        // 旧版「踏上旅途」只有金条，已领过的玩家补齐后来加入的铆钉发射器，不重发货币。
+        var rivetGift = ShopGiftPackCatalog.WeaponGiftSource(EngineerWeaponEquipment.RivetIndex);
+        if (rivetGift?.oneTimeClaimId == "adventure_expedition" && HasClaimedGiftPack(rivetGift) &&
+            !OwnsGiftWeapon(EngineerWeaponEquipment.RivetIndex))
+        {
+            data.ownedEngineerWeaponIndices ??= new List<int>();
+            data.ownedEngineerWeaponIndices.Add(EngineerWeaponEquipment.RivetIndex);
+        }
         data.engineerWeaponIndex = EquippedEngineerWeaponIndex;
         data.useEchoBell = false;
         GrantCatStartersIfNeeded();
-        if (!CatRaceUnlocked) DailyRecruitment.UpdateCatAvailability(this, data.dailyRecruitment);
+        DailyRecruitment.ReconcileOffers(this, data.dailyRecruitment);
         Changed?.Invoke();
         return true;
     }

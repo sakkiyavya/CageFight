@@ -38,7 +38,8 @@ internal sealed class ShopChestRewards
         {
             if (!entry.chestEligible ||
                 !ShopProductCatalog.TryGetProduct(entry.productId, out var product) ||
-                user.IsProductOwned(product.kind, product.contentId)) continue;
+                user.IsProductOwned(product.kind, product.contentId) ||
+                ShopGiftPackCatalog.GiftSource(product.kind, product.contentId) != null) continue;
             int bucket;
             switch (product.kind)
             {

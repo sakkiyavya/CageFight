@@ -8,7 +8,7 @@ public sealed class DarkMagicMonsterClaw : DamageSource
     {
         if (!target || receiver is not Component hit) return false;
         if (target.TryGetComponent(out CharacterHealth health) && health.EffectReceiver)
-            return receiver == health.EffectReceiver;
+            return hit == health.EffectReceiver;
 
         return hit.gameObject == target || hit.transform.IsChildOf(target.transform);
     }

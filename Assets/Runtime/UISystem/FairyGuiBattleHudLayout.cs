@@ -640,22 +640,37 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private const float DesignWidth = 1920f;
     private const float DesignHeight = 824f;
     private const float MinLayoutWidth = 1500f;
-    private Rect lastSafeArea, viewport;
+    private Rect lastSafeArea, lastCapsule, viewport;
+    private float headerRight, toolOffset;
     private float viewportScale;
 
-    private void LayoutViewport(Rect safe)
+    private void LayoutViewport(Rect safe, Rect capsule)
     {
         bool equipped = UserGlobalInfo.Instance?.HasMagicBackpack == true;
-        if ((safe == lastSafeArea && equipped == backpackLayout) || safe.width <= 0 || safe.height <= 0) return;
+        if ((safe == lastSafeArea && capsule == lastCapsule && equipped == backpackLayout) || safe.width <= 0 || safe.height <= 0) return;
         if (viewportScale > 0 && (joystickTouch != NoTouch || buildingTouch != NoTouch ||
             spellTouch != NoTouch || toggleHeld)) CancelTouches();
         lastSafeArea = safe;
+        lastCapsule = capsule;
         backpackLayout = equipped;
 
         float margin = 12f * Mathf.Min(safe.width / MinLayoutWidth, safe.height / DesignHeight);
         viewport = Rect.MinMaxRect(safe.xMin + margin, safe.yMin + margin, safe.xMax - margin, safe.yMax - margin);
         viewportScale = Mathf.Min(viewport.width / MinLayoutWidth, viewport.height / DesignHeight);
         float scale = viewportScale;
+        // Only the right side of the header shares space with the host capsule.
+        // Keep the clock centered and use the same offset for tool art and hit areas.
+        headerRight = viewport.xMax;
+        toolOffset = 0;
+        if (capsule.width > 0 && capsule.height > 0 && safe.Overlaps(capsule))
+        {
+            if (capsule.yMin < viewport.yMin + 150f * scale)
+                headerRight = Mathf.Min(headerRight, capsule.xMin - margin);
+            var firstTool = authored[remove];
+            float toolRight = viewport.xMax - (DesignWidth - firstTool.xMax) * scale;
+            if (toolRight > capsule.xMin - margin && capsule.yMin < viewport.yMin + firstTool.yMax * scale)
+                toolOffset = Mathf.Max(0, capsule.yMax + margin - viewport.yMin - firstTool.yMin * scale);
+        }
         foreach (var pair in authored) ApplyRect(pair.Key, Fit(pair.Value, anchors[pair.Key]));
         foreach (var hit in hits) ApplyRect(hit.node, Fit(hit.design, hit.anchor));
 
@@ -719,6 +734,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         float x = anchor == Anchor.TopCenter ? area.center.x + (design.x - DesignWidth * .5f) * scale :
             right ? area.xMax - (DesignWidth - design.x) * scale : area.xMin + design.x * scale;
         float y = bottom ? area.yMax - (DesignHeight - design.y) * scale : area.yMin + design.y * scale;
+        if (anchor == Anchor.TopRight)
+        {
+            y += toolOffset;
+            if (lastCapsule.width > 0 && lastCapsule.height > 0 &&
+                lastCapsule.Overlaps(new Rect(x, y, design.width * scale, design.height * scale)))
+                y = lastCapsule.yMax + 12f * scale;
+        }
         return new Rect(x, y, design.width * scale, design.height * scale);
     }
 
@@ -800,7 +822,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         }
 
         for (int i = 0; i < spellSlots.Length; i++) UpdateSpell(i);
-        opening.Update(viewport, viewportScale, Fit(authored[timer], Anchor.TopCenter).center,
+        opening.Update(viewport, viewportScale, Fit(authored[timer], Anchor.TopCenter).center, headerRight,
             ModalOpen || DialogueManager.IsInputBlocked || Time.timeScale <= 0f || rulePresentation.Playing,
             cancel.visible, Time.unscaledDeltaTime);
         UpdateRules();
@@ -944,8 +966,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         view.SetSize(root.width, root.height);
         joystick.SetSize(root.width, root.height);
         controls.Rules.SyncEntries();
-        var safe = FairyGuiViewport.RootSafe;
-        LayoutViewport(safe);
+        var safe = FairyGuiViewport.Safe(new Rect(Vector2.zero, root.size), out var capsule);
+        LayoutViewport(safe, capsule);
         bool wasBlocking = OpeningRuleVisible;
         bool blocked = suspended || settings.IsOpen || bookModal != null || DialogueManager.IsInputBlocked;
         rulePresentation.Tick(viewport, ruleIcons, blocked);

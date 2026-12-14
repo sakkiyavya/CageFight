@@ -48,31 +48,40 @@ public static class UpgradeLevelRules
     public static int GetUpgradeCost(int level) => (int)System.Math.Min(int.MaxValue, GetUpgradeCost(UpgradeBuildingKind.Barracks, level));
     public static int GetMagicUpgradeCost(int level) => (int)System.Math.Min(int.MaxValue, GetMagicUpgradeCost(UpgradeMagicKind.AttackMagic, level));
 
-    internal static void ConfirmUpgrade(object source, UpgradeBuildingKind kind, System.Action<bool> completed)
+    internal static void ConfirmUpgrade(object source, UpgradeBuildingKind kind, System.Action<bool> completed,
+        System.Action insufficient = null)
     {
         string name = kind == UpgradeBuildingKind.Barracks ? "兵营" : kind == UpgradeBuildingKind.DarkBarracks ? "黑暗兵营" : "哨塔";
-        Confirm(source, Item(kind), GetLevel(kind), name, completed);
+        Confirm(source, Item(kind), GetLevel(kind), name, completed, insufficient);
     }
 
-    internal static void ConfirmUpgrade(object source, UpgradeMagicKind kind, System.Action<bool> completed)
+    internal static void ConfirmUpgrade(object source, UpgradeMagicKind kind, System.Action<bool> completed,
+        System.Action insufficient = null)
     {
         string name = kind == UpgradeMagicKind.AttackMagic ? "攻击魔法" : "防御魔法";
-        Confirm(source, Item(kind), GetMagicLevel(kind), name, completed);
+        Confirm(source, Item(kind), GetMagicLevel(kind), name, completed, insufficient);
     }
 
-    internal static void ConfirmWeaponUpgrade(object source, System.Action<bool> completed)
+    internal static void ConfirmWeaponUpgrade(object source, System.Action<bool> completed,
+        System.Action insufficient = null)
     {
         var info = UserGlobalInfo.Instance;
-        if (info != null) Confirm(source, WorkshopUpgrade.Weapon, info.EngineerWeaponLevel, "武器", completed);
+        if (info != null) Confirm(source, WorkshopUpgrade.Weapon, info.EngineerWeaponLevel, "武器", completed, insufficient);
     }
 
-    private static void Confirm(object source, WorkshopUpgrade item, int level, string name, System.Action<bool> completed)
+    private static void Confirm(object source, WorkshopUpgrade item, int level, string name, System.Action<bool> completed,
+        System.Action insufficient)
     {
         var info = UserGlobalInfo.Instance;
         long price = WorkshopPrices.GetCost(item, level);
         if (info == null || level == int.MaxValue || price > int.MaxValue) return;
         bool magic = item == WorkshopUpgrade.AttackMagic || item == WorkshopUpgrade.DefenseMagic;
         bool affordable = price <= (magic ? info.DiamondCount : info.GoldBarCount);
+        if (!affordable && insufficient != null)
+        {
+            insufficient();
+            return;
+        }
         string details = $"{name}  Lv.{level} → Lv.{level + 1}";
         int nextTotal = LevelScale.TotalLevel(
             item == WorkshopUpgrade.Barracks ? level + 1 : info.BarracksLevel,
@@ -82,7 +91,14 @@ public static class UpgradeLevelRules
             details += $"\n总等级 {nextTotal}：工程师生命上限和法术伤害提升";
         ShopSecondaryDialogs.Confirm(source, affordable ? "确认升级" : (magic ? "钻石不足" : "金条不足"),
             details,
-            () => completed(info == UserGlobalInfo.Instance && info.TryWorkshopUpgrade(item, level, price)),
+            () =>
+            {
+                bool current = info && info == UserGlobalInfo.Instance;
+                bool success = current && info.TryWorkshopUpgrade(item, level, price);
+                if (!success && current && insufficient != null && price > (magic ? info.DiamondCount : info.GoldBarCount))
+                    insufficient();
+                else completed(success);
+            },
             magic ? ShopSecondaryDialogs.Diamond : ShopSecondaryDialogs.Gold, (int)price, affordable);
     }
 

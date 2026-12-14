@@ -118,29 +118,28 @@ public sealed class FairyGuiBookPresenter
         OpenCategory(id);
     }
 
-    internal bool FocusAcquisition(ShopProductDefinition product)
+    internal BookEntry FindAcquisition(ShopProductDefinition product)
     {
         foreach (var item in source)
         {
             if (item == null) continue;
-            bool match = !string.IsNullOrEmpty(product.bookEntryId) ? item.id == product.bookEntryId :
-                item.heroTroopId == product.contentId || (item.Bookmark == "mouse" &&
-                !string.IsNullOrEmpty(product.recruitName) && item.displayName == product.recruitName);
-            if (!match) continue;
-            // Older mouse products don't carry bookEntryId. Only register a confirmed purchase/award.
-            if (UserGlobalInfo.Instance && UserGlobalInfo.Instance.IsTroopOwned(product.contentId))
-                BookProgress.MarkOwned(item.prefabKey);
-            if (!unlocked(item)) return false;
-            OpenCategory(item.Bookmark);
-            int index = entries.IndexOf(item);
-            if (index < 0) return false;
-            page = index / PageSize;
-            selected = item;
-            showTheatreDetails = true;
-            Refresh();
-            return true;
+            if (item.id == product.bookEntryId || item.heroTroopId == product.contentId) return item;
         }
-        return false;
+        return null;
+    }
+
+    internal bool FocusAcquisition(ShopProductDefinition product)
+    {
+        var item = FindAcquisition(product);
+        if (item == null || !unlocked(item)) return false;
+        OpenCategory(item.Bookmark);
+        int index = entries.IndexOf(item);
+        if (index < 0) return false;
+        page = index / PageSize;
+        selected = item;
+        showTheatreDetails = true;
+        Refresh();
+        return true;
     }
 
     public void OpenCategory(string id)

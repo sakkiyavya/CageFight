@@ -9,6 +9,9 @@
 /Tools/*
 !/Tools/UnityEditorBridge.ps1
 
+/Assets/Editor/DouyinStorage/__pycache__/
+/Assets/Editor/DouyinStorage/__pycache__.meta
+
 # 保留目录结构
 !Assets/**
 !Packages/**

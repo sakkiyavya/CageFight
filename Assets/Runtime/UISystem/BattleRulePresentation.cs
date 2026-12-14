@@ -45,6 +45,16 @@ internal sealed class BattleRulePresentation : IDisposable
         ["nianGaoSpellEcho"] = new Card(18, "免费复放间隔", "0.5 秒", "我方工程师每次施法均会触发，第二次不消耗金币"),
     };
 
+    // Use the same values on the selection card and on the subsequent rule banner.
+    internal static string HeroChoiceSummary(GlobalRuleDefinition rule)
+    {
+        if (string.IsNullOrEmpty(rule.RuleId) || !Cards.TryGetValue(rule.RuleId, out var card))
+            return rule.Description;
+        // The interval alone does not explain which action repeats.
+        if (rule.RuleId == "nianGaoSpellEcho") return "工程师施法后 " + card.value + " 免费复放一次";
+        return card.caption + " " + card.value;
+    }
+
     readonly GlobalRuleIndicator indicator;
     readonly Func<Sprite, NTexture> texture;
     readonly NTexture coin;

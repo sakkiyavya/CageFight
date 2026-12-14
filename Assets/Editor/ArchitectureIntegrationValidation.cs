@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -12,6 +11,7 @@ public static class ArchitectureIntegrationValidation
     const string PhaseKey="CageFight.Architecture.Phase";
     const string StartKey="CageFight.Architecture.Start";
     const string Scene="Assets/Scenes/ToolTest 1.unity";
+    static double editModeReadyAt;
     static ArchitectureIntegrationValidation(){EditorApplication.update+=Tick;}
     public static void RunBatch()
     {
@@ -27,18 +27,7 @@ public static class ArchitectureIntegrationValidation
         Directory.CreateDirectory(Path.GetDirectoryName(report));File.WriteAllText(report,"");
         if(phase=="core")File.WriteAllText("Temp/PoolArchitectureValidation.request","run");
         else if(phase=="chapters")File.WriteAllText("Temp/ChapterValidation.request","run");
-        else
-        {
-            Directory.CreateDirectory("output/BattleUIExport");
-            foreach(var assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                var type=assembly.GetType("BattleUIValidation");if(type==null)continue;
-                var field=type.GetField("Key",BindingFlags.NonPublic|BindingFlags.Static);
-                SessionState.SetBool((string)field.GetRawConstantValue(),true);
-                EditorApplication.EnterPlaymode();return;
-            }
-            throw new InvalidOperationException("BattleUIValidation is unavailable.");
-        }
+        else BattleUIValidation.RunCurrentScene();
     }
     static string Report(string phase)=>phase=="core"?"output/Architecture/pool-validation.txt":phase=="chapters"?"output/ChapterValidation/results.txt":"output/BattleValidation/results.txt";
     static void Tick()
@@ -49,7 +38,15 @@ public static class ArchitectureIntegrationValidation
         if(EditorApplication.isCompiling||EditorApplication.isUpdating)return;
         if(EditorApplication.timeSinceStartup-SessionState.GetFloat(StartKey,0)>300)
         {Fail("Integration validation timed out in "+phase);return;}
-        if(EditorApplication.isPlayingOrWillChangePlaymode)return;
+        // ExitPlaymode clears the pending play flag before the old scene has stopped.
+        // Never arm the next runner while it can still tick in that scene.
+        if(EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            editModeReadyAt=0;
+            return;
+        }
+        if(editModeReadyAt==0)editModeReadyAt=EditorApplication.timeSinceStartup+1;
+        if(EditorApplication.timeSinceStartup<editModeReadyAt)return;
         string path=Report(phase);if(!File.Exists(path))return;
         string report=File.ReadAllText(path);if(report.Length==0)return;
         if(report.Contains("FAIL")){Fail("Failed integration phase: "+phase);return;}

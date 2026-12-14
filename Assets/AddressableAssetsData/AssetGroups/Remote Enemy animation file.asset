@@ -20,32 +20,38 @@ MonoBehaviour:
   - m_GUID: 6f862fc96d69b7a47b4aa8fa9a9535a2
     m_Address: Book ClockSeal
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_boss_theatre
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4eb62c1379db66a44b4b3ed6799ddda8
     m_Address: Book HeavyAttack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_boss_theatre
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 08937d5a4bca94b4ab5429a48670ef81
     m_Address: Mass-produce mouse-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_mass_mouse
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1233b7b152781d54d9d32d958686a7d2
     m_Address: Assets/RemoteResource/Animation/Enemy/Animation file/Y-3/Y-3-A.anim
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_y3
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 255d995f54973274194aa65b8caec08b
     m_Address: BabaDoctor Y-7 AP
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_doctor
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2c46efff02fcf8447bb3c3f0fecb202d
     m_Address: BabaDoctor Y-7-C
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_doctor
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3b00b97a7e4145341ba14c96f056e09a
     m_Address: Family follow-attack
@@ -55,17 +61,20 @@ MonoBehaviour:
   - m_GUID: 41286893d11d66242a737a8958af8500
     m_Address: Mass-produce mouse AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_mass_mouse
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4329746b2f44a5b489904b6ae6059ab5
     m_Address: Cage Envoy AP
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cage_envoy
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4817d64df5c2ba249aaa3cb7c351b898
     m_Address: Assets/RemoteResource/Animation/Enemy/Animation file/Y-3/Y-3.controller
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_y3
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 48e96a5d803b9a14196a9e2bfb20727f
     m_Address: Eternal follow-attack
@@ -75,12 +84,14 @@ MonoBehaviour:
   - m_GUID: 4dadb88d6d9818e418658714d22d5d0d
     m_Address: Y-3 AP
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_y3
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4ed0852f1778cea4596ca917f0b4838c
     m_Address: BabaDoctor Believer
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_doctor
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5f878a66bbaf4f042ac400b306670613
     m_Address: Eternal follow AC
@@ -90,42 +101,50 @@ MonoBehaviour:
   - m_GUID: 601fb0c8c564e4a44afd61f293d22cef
     m_Address: Assets/RemoteResource/Animation/Enemy/Animation file/Y-3/Y-3-C.anim
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_y3
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 679ffd19dc375e941a3a11dad2d38777
     m_Address: Assets/RemoteResource/Animation/Enemy/Animation file/Y-3/Y-3-B.anim
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_y3
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6979986ade6f1a7478673064f4c18024
     m_Address: BabaDoctor Believer-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_doctor
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8aaf14f9505f0bc4a86145cb2dccef07
     m_Address: BabaDoctor Y-7-free
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_doctor
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8b3b51c9f458acc46a31ad51bf693081
     m_Address: BabaDoctor Y-7
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_doctor
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9227a1c22b19c1342b75a007f6a6c62a
     m_Address: BabaDoctor Y-7-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_doctor
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 98b807a5faec1324daf1e905e925df6c
     m_Address: BabaDoctor Y-7-A
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_doctor
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9b7a81b7cfacf0a48933834c0e17b1d6
     m_Address: Mass-produce mouse-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_mass_mouse
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a1ebfe67a64352241b4c88c21cab19a0
     m_Address: Family follow AC
@@ -135,12 +154,14 @@ MonoBehaviour:
   - m_GUID: ac965fb956f7cc741bcad34d0a72b7fa
     m_Address: BabaDoctor Believer-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_doctor
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: afe8fd2f7a98d3942b1e4cccabfeb94f
     m_Address: Assets/RemoteResource/Animation/Enemy/Animation file/Y-3/Y-3-Idle.anim
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_y3
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b2bf53ba088cee747978b8d657535f75
     m_Address: Family follow
@@ -150,17 +171,20 @@ MonoBehaviour:
   - m_GUID: ba753152b29afb148bc9a950f7117e8c
     m_Address: Mass-produce mouse
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_mass_mouse
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bf555d9b5f6ead5498a67c21a9e4436f
     m_Address: Assets/RemoteResource/Animation/Enemy/Animation file/Y-3/Y-3-Move.anim
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_y3
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c9366dcef6effe84d88a894e7daafd36
     m_Address: BabaDoctor Y-7-B
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_doctor
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d384c32189af9764cb0ea64ffd0a539b
     m_Address: Eternal follow-move
@@ -175,7 +199,8 @@ MonoBehaviour:
   - m_GUID: f44e233d223f91240acc8157682b02d9
     m_Address: BabaDoctor Believer AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_doctor
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f99e9a6a31e9c75409fdfe042c8dcd4c
     m_Address: Eternal follow AP
@@ -185,7 +210,8 @@ MonoBehaviour:
   - m_GUID: 2d43add78485bd44b9d5d420e77b028f
     m_Address: Cage Envoy AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cage_envoy
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}

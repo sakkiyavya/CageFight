@@ -18,6 +18,7 @@ public static class BattleUIValidation
     static int frame;
     static GameObject training;
     static int expectedCoins;
+    static bool firstClear;
     static BuildingBase barracks, sentry;
     static readonly List<string> results = new List<string>();
     static string Folder => Path.Combine(Application.dataPath, "../output/BattleValidation");
@@ -26,19 +27,25 @@ public static class BattleUIValidation
     {
         if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty)
             throw new InvalidOperationException("Save the current scene before battle validation.");
-        results.Clear();step=0;deadline=0;next=0;
         RunBatch();
     }
 
     public static void RunBatch()
     {
-        Directory.CreateDirectory(Folder);
         var placeholder = new Texture2D(2,2);
         Check(placeholder.LoadImage(File.ReadAllBytes(Path.Combine(Application.dataPath,"../../UI/assets/Battle/Art/White.png"))),
             "Unity decodes the editor placeholder PNG");
         UnityEngine.Object.DestroyImmediate(placeholder);
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Startup.unity");
+        RunCurrentScene();
+    }
+
+    public static void RunCurrentScene()
+    {
+        Directory.CreateDirectory(Folder);
+        Directory.CreateDirectory("output/BattleUIExport");
+        results.Clear();step=0;deadline=0;next=0;
         SessionState.SetBool(Key, true);
         EditorApplication.EnterPlaymode();
     }
@@ -86,6 +93,43 @@ public static class BattleUIValidation
         var stage = FairyGUI.Stage.inst;
         stage.SetCustomInput(position, down);
         UpdateFairyGuiStage.Invoke(stage, null);
+    }
+
+    static void CheckHeader(GComponent hud)
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var bridge = UnityEngine.Object.FindObjectOfType<FairyGuiBattleBridge>();
+        var layout = typeof(FairyGuiBattleBridge).GetField("hud", flags).GetValue(bridge);
+        var fit = layout.GetType().GetMethod("LayoutViewport", flags);
+        var update = layout.GetType().GetMethod("Update", flags);
+        var opening = layout.GetType().GetField("opening", flags).GetValue(layout);
+        var clock = (GComponent)opening.GetType().GetField("clock", flags).GetValue(opening);
+        var badge = (GComponent)opening.GetType().GetField("enemy", flags).GetValue(opening);
+        if (!(bool)opening.GetType().GetField("settled", flags).GetValue(opening))
+            throw new InvalidOperationException("Wait for the opening animation before checking the docked HUD");
+        foreach (var safe in new[] { new Rect(82,0,996,505), new Rect(0,0,852,393), new Rect(0,16,1280,684) })
+        {
+            var capsule = new Rect(safe.xMax-110, safe.yMin+8, 108, 49);
+            void Fit(Rect host)
+            {
+                fit.Invoke(layout, new object[] { safe, host });
+                update.Invoke(layout, null);
+            }
+            Fit(default);
+            var coin = hud.GetChild("CoinCount_26");
+            float coinY = coin.y, clockY = clock.y, badgeY = badge.y;
+            var bottom = hud.GetChild("BuildMain").xy;
+            Fit(capsule);
+            Check(Mathf.Approximately(coinY,coin.y) && Mathf.Approximately(clockY,clock.y) &&
+                Mathf.Approximately(badgeY,badge.y) && Mathf.Abs(clock.x-safe.center.x)<1 &&
+                clock.y < safe.yMin + safe.height * .12f && hud.GetChild("BuildMain").xy == bottom,
+                "Capsule preserves top anchors and bottom controls at "+safe);
+            Check(badge.visible && badge.x+495*badge.scaleX<=capsule.xMin &&
+                hud.GetChild("RemoveInput").y == hud.GetChild("RemoveBuild_11").y &&
+                hud.GetChild("RemoveInput").y >= capsule.yMax,
+                "Level badge and demolition hit target clear the capsule at "+safe);
+        }
+        // TickRules re-reads the actual device geometry on the next frame.
     }
 
     static BuildingBase PlaceBuilding(GComponent hud, int slot, string name)
@@ -142,7 +186,23 @@ public static class BattleUIValidation
         results.Add((condition ? "PASS " : "FAIL ") + message);
         if (!condition) throw new Exception(message);
     }
-    static void Capture(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(Folder, name));
+    static void Capture(string name)
+    {
+        var state = SceneFSM.Instance.CurrentStateEnum;
+        bool battle = state == GameState.Gameplay || state == GameState.GameOver;
+        if (Application.isBatchMode) StageSelectValidation.CapturePanel(Folder, name, battle ? Camera.main : null);
+        else ScreenCapture.CaptureScreenshot(Path.Combine(Folder, name));
+    }
+    static GComponent FirstClearPanel(GComponent parent)
+    {
+        if (parent.name == "FirstClearRewards") return parent;
+        foreach (var child in parent.GetChildren().OfType<GComponent>())
+        {
+            var match = FirstClearPanel(child);
+            if (match != null) return match;
+        }
+        return null;
+    }
     [Serializable] sealed class Preview { public List<PreviewItem> items = new List<PreviewItem>(); }
     [Serializable] sealed class PreviewItem
     {
@@ -186,6 +246,10 @@ public static class BattleUIValidation
             {
                 var stages = FairyGuiMenuServices.Ensure().Stages;
                 if (fsm.CurrentStateEnum != GameState.Menu || stages.LoadedConfigs.Count == 0 || UIPackage.GetByName("MainMenu") == null) return;
+                var saves = UserGlobalInfo.Instance?.GetComponent<UserGlobalInfoPersistence>();
+                if (!saves || !saves.IsLoaded) return;
+                // This run can skip the tutorial and trigger a real victory. Keep both in Play Mode only.
+                saves.enabled = false;
                 fsm.BeginStageLoad(stages.LoadedConfigs[0]);
                 step = 1; next = EditorApplication.timeSinceStartup + 2; return;
             }
@@ -204,8 +268,10 @@ public static class BattleUIValidation
                     "Editor preview excludes the retired full-screen input catcher");
                 preview.Dispose();
                 Check(View("BattleHUD").touchable, "The published HUD owns its controls");
-                float textScale=Mathf.Min(Screen.safeArea.width*GRoot.inst.width/Screen.width/1920f,
-                    Screen.safeArea.height*GRoot.inst.height/Screen.height/824f);
+                float safeWidth=Screen.safeArea.width*GRoot.inst.width/Screen.width;
+                float safeHeight=Screen.safeArea.height*GRoot.inst.height/Screen.height;
+                float inset=12f*Mathf.Min(safeWidth/1500f,safeHeight/824f);
+                float textScale=Mathf.Min((safeWidth-2*inset)/1500f,(safeHeight-2*inset)/824f);
                 foreach (var counter in new[] { (Name: "CoinCount_26", FontSize: 37), (Name: "CoinPerSecond_27", FontSize: 28) })
                 {
                     var label = View("BattleHUD").GetChild(counter.Name).asTextField;
@@ -229,6 +295,18 @@ public static class BattleUIValidation
                 ExportPreview("BattleHUD"); ExportPreview("BattleJoystick");
                 Capture("Battle.png");
                 step = 2; next = EditorApplication.timeSinceStartup + 1; return;
+            }
+            if (step == 2 || step == 19)
+            {
+                var lesson = GRoot.inst.GetChild("DoctorLesson")?.asCom;
+                var skip = lesson?.GetChild("SkipLesson");
+                if (lesson != null && lesson.visible && skip != null && skip.visible && skip.touchable)
+                {
+                    Click(skip);
+                    Check(!lesson.visible || !skip.visible, "Skip lesson releases the first-stage construction restriction");
+                    next = EditorApplication.timeSinceStartup + .2;
+                    return;
+                }
             }
             if (step == 2)
             {
@@ -287,7 +365,9 @@ public static class BattleUIValidation
             if (step == 20)
             {
                 Check(View("BattleHUD").GetController("BuildFan").selectedIndex==0,"Fold animation finishes with the fan hidden");
-                Check(View("BattleHUD").GetChildren().OfType<GTextField>().Any(t=>t.name.StartsWith("CoinCount_") && int.TryParse(t.text,out int amount) && amount >= expectedCoins), "Coin income reaches the published HUD text");
+                Check(int.TryParse(View("BattleHUD").GetChild("CoinCount_26").text, NumberStyles.Number,
+                    CultureInfo.InvariantCulture, out int amount) && amount == Coins.Instance.CurrentCoins && amount >= expectedCoins,
+                    "Coin income reaches the published HUD text");
                 Check(View("BattleTraining") != null && View("BattleTraining").numChildren == 30, "Pooled training prefab binds all 30 graphics");
                 ExportPreview("BattleTraining");
                 training.SetActive(false);
@@ -297,24 +377,44 @@ public static class BattleUIValidation
             {
                 Check(!View("BattleTraining").visible, "Training presentation hides when its native controller closes");
                 UnityEngine.Object.Destroy(training);
-                fsm.LoadState(GameState.GameOver);
+                step = 28; next = EditorApplication.timeSinceStartup + 3; return;
+            }
+            if (step == 28)
+            {
+                CheckHeader(View("BattleHUD"));
+                firstClear = fsm.CurrentStageConfig.stageId == 1 && !GlobalRuleManager.IsMasterMode &&
+                    !LocalContentPreview.Active && !UserGlobalInfo.Instance.IsStageCleared(1, false);
+                GameOverManager.Instance.TriggerGameOver(true);
                 step = 3; next = EditorApplication.timeSinceStartup + 2; return;
             }
             if (step == 3)
             {
+                if (firstClear)
+                {
+                    if (fsm.CurrentStateEnum != GameState.Menu) return;
+                    var panel = FirstClearPanel(GRoot.inst);
+                    if (panel == null || !panel.touchable || !panel.visible) return;
+                    Check(panel.onStage && UserGlobalInfo.Instance.IsStageCleared(1, false) &&
+                        panel.GetChild("GoldName") != null && panel.GetChild("DiamondName") != null,
+                        "First clear returns to the menu with the gold and diamond payout");
+                    Capture("FirstClear.png");
+                    Click(panel.GetChild("Cancel"));
+                    step = 4; next = EditorApplication.timeSinceStartup + 1; return;
+                }
                 if (fsm.CurrentStateEnum != GameState.GameOver) return;
-                Check(View("BattleResult") != null && View("BattleResult").visible, "Result presentation activates on GameOver");
+                var result = GRoot.inst.GetChild("VictoryResult")?.asCom;
+                if (result == null || !result.visible) return;
+                Check(result.onStage, "Victory presentation activates on GameOver");
                 Check(View("BattleHUD") == null, "HUD disappears after gameplay exit");
-                var resultArt = View("BattleResult").GetChildren().OfType<GImage>().First();
-                Check(resultArt.width <= GRoot.inst.width + 1 && resultArt.height <= GRoot.inst.height + 1, "Result plate fits the viewport together with native hit targets");
+                Check(Mathf.Abs(result.width-GRoot.inst.width)<1 && Mathf.Abs(result.height-GRoot.inst.height)<1,
+                    "Victory viewport matches the screen");
                 Capture("Result.png");
-                ExportPreview("BattleResult");
                 fsm.LoadState(GameState.Menu);
                 step = 4; next = EditorApplication.timeSinceStartup + 2; return;
             }
             if (step == 4)
             {
-                Check(View("BattleHUD") == null && View("BattleResult") == null, "Returning to menu disposes battle presentation");
+                Check(View("BattleHUD") == null && GRoot.inst.GetChild("VictoryResult") == null, "Returning to menu disposes battle presentation");
                 Check(JoyStick.Instance && JoyStick.Instance.InputDir == Vector2.zero, "Joystick input resets on teardown");
                 var menu = View("MenuMain", "MainMenu");
                 Check(menu != null && menu.visible, "Result exit restores the published main menu");

@@ -40,7 +40,7 @@ public class TraumaDebuff : BuffBase
     /// </summary>
     protected override bool ApplyBuffInternal(GameObjectProperty prop)
     {
-        return ApplyTrauma(prop, Damage.DefaultDamage);
+        return ApplyBuffInternal(prop, Damage.DefaultDamage);
     }
 
     /// <summary>
@@ -49,19 +49,8 @@ public class TraumaDebuff : BuffBase
     /// <param name="prop">需要施加创伤的目标属性组件。</param>
     /// <param name="damage">包含施法者与阵营的伤害数据，用于等级加成与阵营归属。</param>
     /// <returns>目标存活且成功叠加一层时返回 <see langword="true"/>。</returns>
-    public override bool ApplyBuff(GameObjectProperty prop, Damage damage)
+    protected override bool ApplyBuffInternal(GameObjectProperty prop, Damage damage)
     {
-        if (!ApplyTrauma(prop, damage)) return false;
-        StatusEngravings.Applied(prop, this);
-        return true;
-    }
-
-    private bool ApplyTrauma(GameObjectProperty prop, Damage damage)
-    {
-        // 建筑免疫所有 Buff（与基类统一拦截一致）。
-        if (prop == null || prop.isDead || prop.GetComponent<BuildingBase>() != null)
-            return false;
-
         GameObjectProperty casterProp = null;
         if (damage.source != null)
             casterProp = damage.source.GetComponent<GameObjectProperty>();

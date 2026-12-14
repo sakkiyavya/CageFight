@@ -70,12 +70,12 @@ MonoBehaviour:
     dailyClaimLimit: 3
     dailyClaimId: 
     productIds: []
-    weaponIndices: 
+    weaponIndices: 01000000
     heroChoices: []
     heroRaceId: 
     oneTimeClaimId: adventure_expedition
     hideUntilUnlocked: 0
-    goldBars: 200
+    goldBars: 400
     diamonds: 0
     brassKeys: 0
     crystalKeys: 0
@@ -85,11 +85,11 @@ MonoBehaviour:
     requiredStageId: 5
     requiredStageNumber: 5
   - visible: 1
-    title: "\u9F20\u9F20\u6697\u9ED1\u5305"
+    title: "\u82F1\u96C4\u793C\u5305\u8865\u7ED9"
     description: 
-    artwork: 2
+    artwork: 3
     image: {fileID: 0}
-    rowId: 
+    rowId: adventure
     payment: 2
     diamondPrice: 0
     goldPrice: 0
@@ -97,22 +97,24 @@ MonoBehaviour:
     videosPerClaim: 3
     dailyClaimLimit: 3
     dailyClaimId: 
-    productIds:
-    - troop/huge_monster
+    productIds: []
     weaponIndices: 
-    heroChoices: []
+    heroChoices:
+    - {fileID: 11400000, guid: ac951d02b3b94bf3bd5ec762160a62f8, type: 2}
+    - {fileID: 11400000, guid: 845926a5f8364875b0ca243b55578035, type: 2}
+    - {fileID: 11400000, guid: 585f1fa9ddc74fa3b6dcc14590423b88, type: 2}
     heroRaceId: 
-    oneTimeClaimId: adventure_dark_bundle
+    oneTimeClaimId: adventure_hero_choice
     hideUntilUnlocked: 0
-    goldBars: 500
-    diamonds: 100
+    goldBars: 0
+    diamonds: 0
     brassKeys: 0
     crystalKeys: 0
     unlockCondition: 2
     requiredVideoCount: 1
     requiredChapterId: 1
-    requiredStageId: 10
-    requiredStageNumber: 10
+    requiredStageId: 8
+    requiredStageNumber: 8
   - visible: 1
     title: "\u91D1\u6761\u8865\u7ED9"
     description: 
@@ -170,9 +172,9 @@ MonoBehaviour:
     requiredStageId: 0
     requiredStageNumber: 0
   - visible: 1
-    title: "\u5C0F\u91D1\u5E93"
+    title: "\u9F20\u9F20\u6697\u9ED1\u5305"
     description: 
-    artwork: 1
+    artwork: 4
     image: {fileID: 0}
     rowId: 
     payment: 2
@@ -182,21 +184,22 @@ MonoBehaviour:
     videosPerClaim: 3
     dailyClaimLimit: 3
     dailyClaimId: 
-    productIds: []
+    productIds:
+    - troop/huge_monster
     weaponIndices: 
     heroChoices: []
     heroRaceId: 
-    oneTimeClaimId: adventure_gold_cache
+    oneTimeClaimId: adventure_dark_bundle
     hideUntilUnlocked: 0
-    goldBars: 1000
-    diamonds: 200
+    goldBars: 500
+    diamonds: 100
     brassKeys: 0
     crystalKeys: 0
     unlockCondition: 2
     requiredVideoCount: 1
     requiredChapterId: 1
-    requiredStageId: 20
-    requiredStageNumber: 20
+    requiredStageId: 10
+    requiredStageNumber: 10
   - visible: 1
     title: "\u91D1\u9550\u5B50\u793C\u5305"
     description: "\u5B8C\u6574\u89C2\u770B 1 \u6B21\u6FC0\u52B1\u5E7F\u544A\u540E\u9886\u53D6\u3002\u77FF\u6D1E\u6BCF\u5C0F\u65F6\u6C38\u4E45\u591A\u4EA7
@@ -227,11 +230,11 @@ MonoBehaviour:
     requiredStageId: 0
     requiredStageNumber: 0
   - visible: 1
-    title: "\u91D1\u6761\u591A\u591A"
+    title: "\u5C0F\u91D1\u5E93"
     description: 
-    artwork: 7
+    artwork: 1
     image: {fileID: 0}
-    rowId: adventure
+    rowId: 
     payment: 2
     diamondPrice: 0
     goldPrice: 0
@@ -243,17 +246,17 @@ MonoBehaviour:
     weaponIndices: 
     heroChoices: []
     heroRaceId: 
-    oneTimeClaimId: 
+    oneTimeClaimId: adventure_gold_cache
     hideUntilUnlocked: 0
     goldBars: 1000
-    diamonds: 0
+    diamonds: 200
     brassKeys: 0
     crystalKeys: 0
     unlockCondition: 2
     requiredVideoCount: 1
     requiredChapterId: 1
-    requiredStageId: 30
-    requiredStageNumber: 30
+    requiredStageId: 20
+    requiredStageNumber: 20
   - visible: 1
     title: "\u8D85\u7EA7\u77FF\u8F66"
     description: "\u5B8C\u6574\u89C2\u770B 1 \u6B21\u6FC0\u52B1\u89C6\u9891\uFF0C\u77FF\u6D1E\u91D1\u6761\u548C\u94BB\u77F3\u7684\u5B58\u50A8\u4E0A\u9650\u5404\u6C38\u4E45\u63D0\u5347
@@ -284,9 +287,9 @@ MonoBehaviour:
     requiredStageId: 0
     requiredStageNumber: 0
   - visible: 1
-    title: "\u94BB\u77F3\u591A\u591A"
+    title: "\u91D1\u6761\u591A\u591A"
     description: 
-    artwork: 8
+    artwork: 7
     image: {fileID: 0}
     rowId: adventure
     payment: 2
@@ -300,17 +303,17 @@ MonoBehaviour:
     weaponIndices: 
     heroChoices: []
     heroRaceId: 
-    oneTimeClaimId: 
+    oneTimeClaimId: adventure_gold_bars
     hideUntilUnlocked: 0
-    goldBars: 0
-    diamonds: 200
+    goldBars: 1000
+    diamonds: 0
     brassKeys: 0
     crystalKeys: 0
     unlockCondition: 2
     requiredVideoCount: 1
     requiredChapterId: 1
-    requiredStageId: 35
-    requiredStageNumber: 35
+    requiredStageId: 30
+    requiredStageNumber: 30
   - visible: 1
     title: "\u4E00\u70B9\u5FC3\u610F"
     description: 
@@ -385,7 +388,7 @@ MonoBehaviour:
     weaponIndices: 
     heroChoices: []
     heroRaceId: 
-    oneTimeClaimId: 
+    oneTimeClaimId: special_goat_professor
     hideUntilUnlocked: 0
     goldBars: 0
     diamonds: 200
@@ -413,7 +416,7 @@ MonoBehaviour:
     weaponIndices: 
     heroChoices: []
     heroRaceId: 
-    oneTimeClaimId: 
+    oneTimeClaimId: special_super_bundle
     hideUntilUnlocked: 0
     goldBars: 1000
     diamonds: 400
@@ -480,6 +483,62 @@ MonoBehaviour:
     requiredChapterId: 0
     requiredStageId: 0
     requiredStageNumber: 0
+  - visible: 1
+    title: "\u5927\u5BA2\u6237\uFF01"
+    description: "\u5927\u5BA2\u6237\uFF01"
+    artwork: 11
+    image: {fileID: 0}
+    rowId: d0228e4c34ef46789d2145f6d416a424
+    payment: 3
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
+    productIds: []
+    weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: special_vip
+    hideUntilUnlocked: 0
+    goldBars: 1000
+    diamonds: 1000
+    brassKeys: 10
+    crystalKeys: 1
+    unlockCondition: 1
+    requiredVideoCount: 80
+    requiredChapterId: 0
+    requiredStageId: 0
+    requiredStageNumber: 0
+  - visible: 1
+    title: "\u94BB\u77F3\u591A\u591A"
+    description: 
+    artwork: 8
+    image: {fileID: 0}
+    rowId: adventure
+    payment: 2
+    diamondPrice: 0
+    goldPrice: 0
+    videoAdUnitId: 
+    videosPerClaim: 3
+    dailyClaimLimit: 3
+    dailyClaimId: 
+    productIds: []
+    weaponIndices: 
+    heroChoices: []
+    heroRaceId: 
+    oneTimeClaimId: adventure_diamonds
+    hideUntilUnlocked: 0
+    goldBars: 0
+    diamonds: 400
+    brassKeys: 0
+    crystalKeys: 0
+    unlockCondition: 2
+    requiredVideoCount: 1
+    requiredChapterId: 1
+    requiredStageId: 35
+    requiredStageNumber: 35
   artworkPresets:
   - artwork: 4
     sprite: {fileID: 21300000, guid: eb45395599744cc9b34d92990c348b81, type: 3}
