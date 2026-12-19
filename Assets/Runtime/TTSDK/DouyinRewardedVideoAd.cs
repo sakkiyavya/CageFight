@@ -17,6 +17,7 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
     private const string BootstrapObjectName = "DouyinRewardedVideoAd";
 
     private static DouyinRewardedVideoAd _instance;
+    public static bool IsBusy => _instance != null && _instance._requestInProgress;
 
     private bool _requestInProgress;
     private Action<bool> _onResult;
@@ -97,9 +98,9 @@ public sealed class DouyinRewardedVideoAd : MonoBehaviour
 
     private void ShowInternal(string adUnitId, Action<bool> onResult)
     {
-        if (_requestInProgress)
+        if (_requestInProgress || DouyinBattleRecorder.IsSharing)
         {
-            Debug.LogWarning("[DouyinRewardedVideoAd] 已有广告请求进行中，忽略本次展示请求。", this);
+            Debug.LogWarning("[DouyinRewardedVideoAd] 广告或视频分享进行中，请稍后再试。", this);
             onResult(false);
             return;
         }

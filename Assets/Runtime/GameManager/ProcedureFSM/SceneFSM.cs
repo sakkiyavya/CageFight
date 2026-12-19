@@ -58,7 +58,10 @@ public class SceneFSM : MonoBehaviour
     {
         RemoteStartup.Instance?.HideLoading(this);
         if (_instance == this)
+        {
+            DouyinBattleRecorder.DiscardCurrent();
             _instance = null;
+        }
     }
 
     /// <summary>
@@ -239,6 +242,11 @@ public class SceneFSM : MonoBehaviour
                 yield return null;
             cover.HideLoading(this);
         }
+
+        // 开局、重试和下一关均在战场可见后开始录制，加载失败不触发。
+        if (targetState == GameState.Gameplay && _currentStateEnum == GameState.Gameplay && !_isTransitioning &&
+            CurrentStageConfig && !StageProgression.IsLocalTestStage(CurrentStageConfig.stageId))
+            DouyinBattleRecorder.BeginBattle();
     }
     #endregion
 }

@@ -93,6 +93,10 @@ namespace TTSDK
         }
     }
 }
+public static class DouyinBattleRecorder
+{
+    public static bool IsSharing;
+}
 public class DouyinSidebarRevisit
 {
     public static DouyinSidebarRevisit Instance = new DouyinSidebarRevisit();
@@ -149,6 +153,10 @@ public static class RewardedVideoCheck
     public static void Main()
     {
         var owner = UserGlobalInfo.Instance;
+        DouyinBattleRecorder.IsSharing = true;
+        DouyinRewardedVideoAd.ShowWithResult("fixture", ok => Check(!ok, "blocked while sharing"));
+        Check(!DouyinRewardedVideoAd.IsBusy && TT.ad == null, "no ad started while sharing");
+        DouyinBattleRecorder.IsSharing = false;
         DouyinRewardedVideoAd.ShowWithResult("", ok => Check(!ok, "blank placement"));
         DouyinSidebarRevisit.Instance.IsSdkInitialized = false;
         Request();

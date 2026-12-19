@@ -40,6 +40,7 @@ internal sealed partial class BattleResultPresentation : FairyGuiPanelEffects
     GGraph playIcon, claimedTick;
     GTextField goldCount, diamondCount, doubleCaption;
     GameOverRewards rewards;
+    BattleRecordingShare recording;
     VictoryKeyDrop keyDrop;
     float titleHeight;
 
@@ -331,8 +332,28 @@ internal sealed partial class BattleResultPresentation : FairyGuiPanelEffects
             primary = AddButton(controls, "重试本关", 905, 676, 548, 88, new Color(1f, .45f, .43f),
                 () => SceneFSM.Instance?.RestartCurrentStage(), cue: ClickCue.Start);
         }
+        // Only a mounted settlement takes ownership. Stage one's first win goes straight
+        // to the menu reward panel, even when the victory animation was already visible.
+        long recordingId = DouyinBattleRecorder.CurrentId;
+        if (recordingId != 0)
+        {
+            recording = new BattleRecordingShare(recordingId);
+            // Center all three plates before the entrance animation. The 28-unit gaps
+            // and fixed positions keep the primary action rightmost during generation.
+            back.x = 286;
+            primary.x = 1086;
+            recordingButton = AddButton(controls, "", 724, 676, 334, 88,
+                new Color(.78f, .86f, 1f), null, 36);
+            var caption = recordingButton.GetChild("Caption").asTextField;
+            caption.singleLine = true;
+            recording.Bind(recordingButton, caption);
+        }
+        // The previous share can still be closing after a fast restart without a new clip.
+        if (doubleOffer != null) DouyinBattleRecorder.Changed += RefreshShareLock;
         EnterControls(back);
     }
+
+    private void RefreshShareLock() => RefreshRewards(rewards);
 
     private void AddDefeatReason()
     {
@@ -512,7 +533,7 @@ internal sealed partial class BattleResultPresentation : FairyGuiPanelEffects
             button.SetScale(.94f, .94f);
         });
         button.onTouchEnd.Add(() => button.SetScale(1, 1));
-        button.onClick.Add(() => pressed());
+        if (pressed != null) button.onClick.Add(() => pressed());
         return button;
     }
 
@@ -572,6 +593,8 @@ internal sealed partial class BattleResultPresentation : FairyGuiPanelEffects
         active = null;
         if (view == null) return;
 
+        DouyinBattleRecorder.Changed -= view.RefreshShareLock;
+        view.recording?.Dispose();
         GTween.Kill(view);
         if (view.controls != null) GTween.Kill(view.controls);
         view.keyDrop?.Dispose();

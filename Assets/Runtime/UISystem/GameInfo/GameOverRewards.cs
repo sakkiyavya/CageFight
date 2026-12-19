@@ -58,7 +58,8 @@ public sealed class GameOverRewards : MonoBehaviour, IPointerDownHandler,
         ? (CrystalKeyReward > 0 ? "木箱钥匙 +1    水晶钥匙 +1" : "木箱钥匙 +1")
         : (CrystalKeyReward > 0 ? "水晶钥匙 +1" : string.Empty);
     internal bool ShowDoubleOffer => !_doubled && (_baseGold > 0 || _baseDiamond > 0);
-    internal bool CanRequestDouble => ShowDoubleOffer && !_adPending && !string.IsNullOrEmpty(_doubleAdPlacement);
+    internal bool CanRequestDouble => ShowDoubleOffer && !_adPending && !DouyinBattleRecorder.IsSharing
+        && !string.IsNullOrEmpty(_doubleAdPlacement);
     internal string DoubleCaption => _doubled ? "奖励已翻倍"
         : string.IsNullOrEmpty(_doubleAdPlacement) ? "翻倍暂未开放"
         : _adPending ? "广告加载中…" : _adRetryCaption ?? "看广告翻倍";

@@ -162,7 +162,8 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         [InspectorName("金币购买")] Gold,
         [InspectorName("观看视频")] Video,
         [InspectorName("免费领取")] Free,
-        [InspectorName("连续观看视频")] ConsecutiveVideo
+        // 旧礼包资源的序号 4 保持不变，按单条完整观看结算，沿用原来的每日限额。
+        [InspectorName("每日限次视频")] DailyVideo = 4
     }
 
     public enum UnlockCondition
@@ -259,7 +260,8 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         [Min(0)] public int diamondPrice;
         [Min(0)] public int goldPrice;
         public string videoAdUnitId;
-        [Min(1)] public int videosPerClaim = 3;
+        // 仅用于兼容旧版序列化数据，不能用于计算领取条件。
+        [HideInInspector] public int videosPerClaim = 1;
         [Min(1)] public int dailyClaimLimit = 3;
         [HideInInspector] public string dailyClaimId;
         public List<string> productIds = new List<string>();
@@ -335,19 +337,18 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         public bool HasKeys => brassKeys > 0 || crystalKeys > 0;
         public bool HasItems => HasKeys || IsMineUpgrade || HasHeroChoices || (productIds?.Count ?? 0) + (weaponIndices?.Count ?? 0) > 0;
         public bool HasRewards => goldBars > 0 || diamonds > 0 || HasItems;
-        public bool IsVideoSeries => payment == Payment.ConsecutiveVideo;
-        public int VideosNeeded => IsVideoSeries ? videosPerClaim : payment == Payment.Video ? 1 : 0;
+        public bool IsDailyVideo => payment == Payment.DailyVideo;
+        public int VideosNeeded => payment == Payment.Video || IsDailyVideo ? 1 : 0;
         // 冒险和累计广告礼包按存档限领，支付方式不能覆盖此规则。
         public bool RequiresOneTimeClaim => HasHeroChoices || RowId == AdventureRowId ||
             unlockCondition == UnlockCondition.RewardedVideos || payment == Payment.Free;
-        public bool HasOneTimeClaim => (!IsVideoSeries || RequiresOneTimeClaim) && !string.IsNullOrWhiteSpace(oneTimeClaimId);
+        public bool HasOneTimeClaim => (!IsDailyVideo || RequiresOneTimeClaim) && !string.IsNullOrWhiteSpace(oneTimeClaimId);
         public int Price => payment == Payment.Gold ? goldPrice : payment == Payment.Diamond ? diamondPrice : 0;
         // The mine upgrade can reuse the existing home reward placement if no dedicated one is assigned.
         public string VideoPlacement => RewardedAdSettings.Resolve(videoAdUnitId,
             IsMineUpgrade ? RewardedAdSettings.Current?.homeGoldAdUnitId : null);
         public string PriceText => payment == Payment.Free ? "免费领取" :
-            IsVideoSeries ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : $"连看{videosPerClaim}次领取") :
-            payment == Payment.Video ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : IsMineUpgrade ? "看 1 次广告" : "看视频领取") : Price == 0 ? "仅展示" :
+            VideosNeeded > 0 ? (string.IsNullOrWhiteSpace(VideoPlacement) ? "视频暂未开放" : IsMineUpgrade || IsDailyVideo ? "看 1 次广告" : "看视频领取") : Price == 0 ? "仅展示" :
             $"{Price:N0} {(payment == Payment.Gold ? "金条" : "钻石")}";
 
         public bool HasValidItems()
@@ -377,12 +378,12 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         }
 
         public bool IsValid => !string.IsNullOrWhiteSpace(title) && Enum.IsDefined(typeof(Payment), payment) &&
-            Price >= 0 && (!IsVideoSeries || (videosPerClaim > 0 && dailyClaimLimit > 0)) &&
+            Price >= 0 && (!IsDailyVideo || dailyClaimLimit > 0) &&
             goldBars >= 0 && diamonds >= 0 && HasRewards && HasValidItems() && HasValidUnlockCondition;
         public bool CanPurchase => IsValid && (!RequiresOneTimeClaim || HasOneTimeClaim) && (payment switch
         {
             Payment.Free => true,
-            Payment.ConsecutiveVideo => !string.IsNullOrWhiteSpace(dailyClaimId) && !string.IsNullOrWhiteSpace(VideoPlacement),
+            Payment.DailyVideo => !string.IsNullOrWhiteSpace(dailyClaimId) && !string.IsNullOrWhiteSpace(VideoPlacement),
             Payment.Video => !string.IsNullOrWhiteSpace(VideoPlacement),
             _ => Price > 0
         });
@@ -407,7 +408,7 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
             if (unlockCondition == UnlockCondition.StageReached) return $"达到第{requiredChapterId}章第{requiredStageNumber}关解锁";
             if (unlockCondition == UnlockCondition.StageCleared) return $"通关第{requiredChapterId}章第{requiredStageNumber}关解锁";
             if (unlockCondition == UnlockCondition.RewardedVideos)
-                return $"累计观看{requiredVideoCount}次广告解锁";
+                return $"累计观看{requiredVideoCount}次广告解锁" + (VideosNeeded > 0 ? "，另看1次领取" : "");
             return "无需解锁";
         }
 

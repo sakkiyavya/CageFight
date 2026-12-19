@@ -62,7 +62,7 @@ internal static class FairyGuiCatUnlock
     }
 
     internal static void Draw(GComponent panel, UserGlobalInfo info, Action<GImage, string> bindPortrait, NTexture seal,
-        FairyGuiRewardReveal motion, Action<Action<bool>> showVideo)
+        FairyGuiRewardReveal motion, int goldReward, Action<Action<bool>> showVideo)
     {
         panel.SetSize(560, 410);
         var background = panel.GetChild("Background");
@@ -72,7 +72,7 @@ internal static class FairyGuiCatUnlock
         LayoutText(panel.GetChild("Title").asTextField, 160, 56, 240, 48, 29, 0x422007);
 
         int count = Mathf.Clamp(info.RewardedVideoCompletedCount, 0, UserGlobalInfo.CatRaceVideoGoal);
-        var segments = DrawProgress(panel, count);
+        var segments = DrawProgress(panel, count, goldReward);
         DrawRewards(panel, bindPortrait, motion);
         DrawCampaign(panel, seal);
 
@@ -90,10 +90,10 @@ internal static class FairyGuiCatUnlock
         play.DrawPolygon(13, 16, new[] { Vector2.zero, new Vector2(13, 8), new Vector2(0, 16) }, Ink(0x562906));
         play.SetXY(27, 12);
         confirm.AddChild(play);
-        BindWatch(panel, info, motion, showVideo, count, segments);
+        BindWatch(panel, info, motion, showVideo, count, segments, goldReward);
     }
 
-    private static GComponent[] DrawProgress(GComponent panel, int count)
+    private static GComponent[] DrawProgress(GComponent panel, int count, int goldReward)
     {
         const int goal = UserGlobalInfo.CatRaceVideoGoal;
         Label(panel, "ProgressTitle", "累计观看广告", 112, 99, 126, 30, 18, 0x40220e, AlignType.Left);
@@ -125,12 +125,14 @@ internal static class FairyGuiCatUnlock
             Block(fill, 0, 0, step - 2, 6, 0xffc436, 2);
             Block(fill, 1, 0, step - 4, 2, 0xffeb94, 1);
         }
-        Label(panel, "WatchHint", "完整观看任意广告均可累计（含局内翻倍）", 100, 150, 360, 25, 15, 0x684128);
+        Label(panel, "WatchHint", goldReward > 0
+            ? $"在此看完 1 条领 {goldReward:N0} 金条，其他广告也计入进度"
+            : "完整观看任意激励视频均可累计", 86, 150, 388, 25, 15, 0x684128);
         return segments;
     }
 
     private static void BindWatch(GComponent panel, UserGlobalInfo info, FairyGuiRewardReveal motion,
-        Action<Action<bool>> showVideo, int count, GComponent[] segments)
+        Action<Action<bool>> showVideo, int count, GComponent[] segments, int goldReward)
     {
         var confirm = panel.GetChild("Confirm").asCom;
         var caption = confirm.GetChild("VideoAction");
@@ -190,6 +192,7 @@ internal static class FairyGuiCatUnlock
                     }, () => { if (request == current) tip.visible = false; });
                     return;
                 }
+                panel.GetChild("WatchHint").text = $"已获得 {goldReward:N0} 金条 · 在此每看完 1 条领 {goldReward:N0} 金条";
                 if (next == segments.Length)
                 {
                     motion.CanCancel = false;

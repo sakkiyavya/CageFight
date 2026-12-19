@@ -206,7 +206,7 @@ public sealed partial class FairyGuiShopBridge
             if (offer.hideUntilUnlocked && offer.HasItems && card.GetChild("RewardPage0") == null)
                 DrawGiftRewardStrip(card, offer);
             condition.text = offer.UnlockConditionText(info);
-            if (offer.IsVideoSeries && hint == null && !loading)
+            if (offer.IsDailyVideo && hint == null && !loading)
             {
                 int claimedToday = info.DailyGiftCount(offer, _giftDay);
                 bool exhausted = claimedToday >= offer.dailyClaimLimit;
@@ -565,70 +565,57 @@ public sealed partial class FairyGuiShopBridge
         if (!string.IsNullOrWhiteSpace(description)) detail += "\n" + description;
         string currency = video || free ? null : offer.payment == ShopGiftPackCatalog.Payment.Gold
             ? ShopSecondaryDialogs.Gold : ShopSecondaryDialogs.Diamond;
-        // 本轮进度只由这组确认框持有。取消、切走或中断后，下次从第 1 条开始。
-        int day = DailyRecruitment.Today;
-        int needed = offer.VideosNeeded;
         bool Active() => this && _shopVisible && isGiftTabSelected() && info && info == UserGlobalInfo.Instance;
-        bool Expired()
+        string title = issue ?? (free ? "确认领取礼包" : video ? "看完视频领取礼包" : "确认购买礼包");
+        string action = free ? "免费领取" : video ? "看广告领取" : null;
+        string note = description;
+        if (offer.IsDailyVideo && issue == null)
         {
-            if (!offer.IsVideoSeries || day == DailyRecruitment.Today) return false;
-            if (Active()) ShopSecondaryDialogs.Confirm(_giftPage, "今日次数已刷新", "请重新开始本轮观看。", null);
-            return true;
+            string reward = offer.brassKeys > 0 && offer.crystalKeys == 0 ? $"{offer.brassKeys} 把黄铜钥匙"
+                : offer.crystalKeys > 0 && offer.brassKeys == 0 ? $"{offer.crystalKeys} 把水晶钥匙" : "上方奖励";
+            note = $"看完 1 条广告，获得 {reward}。今日已领 {info.DailyGiftCount(offer, DailyRecruitment.Today)}/{offer.dailyClaimLimit}。"
+                + (string.IsNullOrWhiteSpace(description) ? "" : "\n" + description);
         }
-        Prompt(0);
-
-        void Prompt(int watched)
+        else if (video && offer.unlockCondition == ShopGiftPackCatalog.UnlockCondition.RewardedVideos)
         {
-            string title = issue ?? (free ? "确认领取礼包" : video ? "看完视频领取礼包" : "确认购买礼包");
-            string action = free ? "免费领取" : video ? "看广告领取" : null;
-            string note = description;
-            if (offer.IsVideoSeries && issue == null)
-            {
-                title = $"本轮已看 {watched}/{needed}";
-                action = $"观看第 {watched + 1} 条";
-                note = $"连看 {needed} 条领一次，今日已领 {info.DailyGiftCount(offer, day)}/{offer.dailyClaimLimit}。中断需重看。"
-                    + (string.IsNullOrWhiteSpace(description) ? "" : "\n" + description);
-            }
-            bool started = false;
-            bool handled = false;
-            ShopSecondaryDialogs.Confirm(_giftPage, title, detail, () =>
-            {
-                if (started || !Active() || Expired()) return;
-                started = true;
-                var purchaseIssue = info.GiftPurchaseIssue(offer, choice);
-                if (purchaseIssue != null)
-                {
-                    ShopSecondaryDialogs.Confirm(_giftPage, "本次未领取礼包", purchaseIssue, null);
-                    return;
-                }
-                if (video) DouyinRewardedVideoAd.ShowWithResult(offer.VideoPlacement, Grant);
-                else Grant(true);
-            }, currency, offer.Price, issue == null, gift: true, videoAction: action,
-                giftPreview: video ? panel => DrawVideoGiftPreview(panel, offer, choice, note) : null);
+            note = $"已累计观看 {offer.requiredVideoCount} 条广告解锁本礼包，再看 1 条即可领取。"
+                + (string.IsNullOrWhiteSpace(description) ? "" : "\n" + description);
+        }
 
-            void Grant(bool completed)
+        bool started = false;
+        bool handled = false;
+        ShopSecondaryDialogs.Confirm(_giftPage, title, detail, () =>
+        {
+            if (started || !Active()) return;
+            started = true;
+            var purchaseIssue = info.GiftPurchaseIssue(offer, choice);
+            if (purchaseIssue != null)
             {
-                if (handled) return;
-                handled = true;
-                if (info == null || info != UserGlobalInfo.Instance || Expired()) return;
-                if (!completed)
-                {
-                    if (Active()) ShopSecondaryDialogs.Confirm(_giftPage, "本次未领取礼包",
-                        offer.IsVideoSeries ? "本轮观看已中断，请从第 1 条重新开始。今日领取次数未扣除。" : "请稍后重试并完整观看视频。", null);
-                    return;
-                }
-                int total = video ? watched + 1 : 0;
-                if (total < needed)
-                {
-                    if (Active()) Prompt(total);
-                    return;
-                }
-                var granted = new List<ShopGiftPackCatalog.Reward>();
-                if (info.TryPurchaseGiftPack(offer, total, granted, choice, day))
-                    ShopSecondaryDialogs.GiftReward(granted, BindGiftRewardIcon);
-                else if (Active())
-                    ShopSecondaryDialogs.Confirm(_giftPage, "本次未领取礼包", info.GiftPurchaseIssue(offer, choice) ?? "请重新选择奖励。", null);
+                ShopSecondaryDialogs.Confirm(_giftPage, "本次未领取礼包", purchaseIssue, null);
+                return;
             }
+            if (video) DouyinRewardedVideoAd.ShowWithResult(offer.VideoPlacement, Grant);
+            else Grant(true);
+        }, currency, offer.Price, issue == null, gift: true, videoAction: action,
+            giftPreview: video ? panel => DrawVideoGiftPreview(panel, offer, choice, note) : null);
+
+        void Grant(bool completed)
+        {
+            if (handled) return;
+            handled = true;
+            if (info == null || info != UserGlobalInfo.Instance) return;
+            if (!completed)
+            {
+                if (Active()) ShopSecondaryDialogs.Confirm(_giftPage, "本次未领取礼包", "请稍后重试并完整观看视频。", null);
+                return;
+            }
+
+            // 广告完成后即使玩家已离开商店也要发奖，只在原界面仍可见时显示结果。
+            var granted = new List<ShopGiftPackCatalog.Reward>();
+            bool success = info.TryPurchaseGiftPack(offer, video ? 1 : 0, granted, choice);
+            if (!Active()) return;
+            if (success) ShopSecondaryDialogs.GiftReward(granted, BindGiftRewardIcon);
+            else ShopSecondaryDialogs.Confirm(_giftPage, "本次未领取礼包", info.GiftPurchaseIssue(offer, choice) ?? "请重新选择奖励。", null);
         }
     }
 }

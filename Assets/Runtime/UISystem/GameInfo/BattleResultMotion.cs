@@ -5,7 +5,7 @@ using static UnityEngine.Mathf;
 /// <summary>All motion is local to the frozen result view. Only GameOverRewards changes the payout.</summary>
 internal sealed partial class BattleResultPresentation
 {
-    GComponent primary, loading;
+    GComponent primary, loading, recordingButton;
     GTweener loadingTween;
     GImage brassIcon, crystalIcon;
     long goldTarget, diamondTarget;
@@ -80,6 +80,7 @@ internal sealed partial class BattleResultPresentation
             Rise(strip, stripY, age / .36f);
             Rise(back, backY, (age - .16f) / .34f);
             Rise(primary, primaryY, (age - .27f) / .34f);
+            Rise(recordingButton, primaryY, (age - .27f) / .34f);
             if (strip != null && !doubled)
             {
                 float p = Clamp01((age - .19f) / .4f);

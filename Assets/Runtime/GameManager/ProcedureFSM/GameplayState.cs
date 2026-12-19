@@ -97,7 +97,9 @@ public class GameplayState : SceneStateBase
     /// <returns>局内状态的退出协程。</returns>
     public override IEnumerator Exit()
     {
-        if (GameOverManager.Instance != null && GameOverManager.Instance.IsGameOver)
+        bool settled = GameOverManager.Instance != null && GameOverManager.Instance.IsGameOver;
+        DouyinBattleRecorder.EndBattle(settled);
+        if (settled)
         {
             foreach (var module in StateModules)
                 if (module != null) module.gameObject.SetActive(false);

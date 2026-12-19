@@ -1,4 +1,5 @@
-"""Run from CageFight with the sibling UI checkout. Python 3.9+, no third-party modules."""
+"""Full audit uses the sibling UI checkout. Use --published-ui-only for game-only checkouts."""
+import argparse
 from collections import Counter
 import json
 from pathlib import Path
@@ -43,14 +44,25 @@ def check_entry(path, catalog, address, label):
           "Missing registration, address or label", path, address, label)
 
 
-def check_packages():
+def check_packages(published_only=False):
+    if published_only:
+        print("Partial UI audit: published packages only. UI source references were not checked.")
+        names = [p.name.removesuffix("_fui.bytes") for p in (assets / "FairyGUI").glob("*_fui.bytes")]
+        check(names, "No published FairyGUI packages")
+        check_published_packages(names)
+        counts["Published UI packages"] = len(names)
+        return
+    if not (UI / "settings/PackageGroup.json").is_file():
+        check(False, "Missing sibling UI checkout:", UI, "(--published-ui-only skips source checks)")
+        return
     groups = json.loads(read(UI / "settings/PackageGroup.json"))
     ids = [key for group in groups for key in group["pkgs"]]
     packages = {}
     components = []
-    catalog = entries("Remote FairyGUI")
+    package_names = []
     for path in (UI / "assets").glob("*/package.xml"):
         folder = path.parent
+        package_names.append(folder.name)
         doc = ET.parse(path).getroot()
         key = doc.attrib["id"]
         check(key not in packages, "Duplicate package ID", key)
@@ -64,20 +76,8 @@ def check_packages():
             if resource.tag == "component":
                 components.append((key, file))
             counts["UI items"] += 1
-        published = assets / "FairyGUI"
-        atlas = list(published.glob(folder.name + "_atlas*.png"))
-        check(atlas, "No published atlas", folder)
-        for file in [published / (folder.name + "_fui.bytes"), *atlas]:
-            check(file.is_file(), "Missing published asset", file)
-            check_entry(file, catalog, file.relative_to(ROOT).as_posix(), "fgui_" + folder.name)
-            counts["Published UI files"] += 1
+    check_published_packages(package_names)
     check(Counter(ids) == Counter(packages.keys()), "Each UI package must be grouped exactly once")
-    # The same remote group hosts the hand-bound race banners and portraits.
-    for file in (assets / "RemoteResource/LoadoutDefinitions/Race").glob("*.png"):
-        if guid(file) in catalog:
-            check_entry(file, catalog, file.stem, "RaceSelectionArt")
-            counts["Race artwork"] += 1
-    check(counts["Published UI files"] + counts["Race artwork"] == len(catalog), "Unmatched UI catalog entries")
     for key, file in components:
         for node in ET.parse(file).iter():
             if "src" not in node.attrib:
@@ -86,6 +86,26 @@ def check_packages():
             check(node.get("src") in packages.get(other, ()), "Broken src", file, other, node.get("src"))
             counts["Component references"] += 1
     counts.update({"UI groups": len(groups), "UI packages": len(packages), "UI components": len(components)})
+
+
+def check_published_packages(names):
+    published = assets / "FairyGUI"
+    catalog = entries("Remote FairyGUI")
+    for name in names:
+        atlas = list(published.glob(name + "_atlas*.png"))
+        check(atlas, "No published atlas", name)
+        for file in [published / (name + "_fui.bytes"), *atlas]:
+            if not file.is_file():
+                check(False, "Missing published asset", file)
+                continue
+            check_entry(file, catalog, file.relative_to(ROOT).as_posix(), "fgui_" + name)
+            counts["Published UI files"] += 1
+    # The same remote group hosts the hand-bound race banners and portraits.
+    for file in (assets / "RemoteResource/LoadoutDefinitions/Race").glob("*.png"):
+        if guid(file) in catalog:
+            check_entry(file, catalog, file.stem, "RaceSelectionArt")
+            counts["Race artwork"] += 1
+    check(counts["Published UI files"] + counts["Race artwork"] == len(catalog), "Unmatched UI catalog entries")
 
 
 def check_packing():
@@ -165,33 +185,38 @@ def check_gifts():
     rows = re.split(r"^  - visible: ", offers, flags=re.M)[1:]
     check(rows, "No gift offers found")
     once, daily = set(), set()
+    key_rewards = []
     for index, row in enumerate(rows, 1):
         if row.splitlines()[0].strip() == "0":
             continue
         fields = dict(re.findall(r"^    (\w+):[ \t]*(.*)$", row, re.M))
         payment = fields["payment"]
-        # ShopGiftPackCatalog.Offer.RequiresOneTimeClaim and IsVideoSeries
+        # ShopGiftPackCatalog.Offer.RequiresOneTimeClaim and IsDailyVideo
         adventure = fields["rowId"] in ("", "adventure")
         milestone = fields["unlockCondition"] == "1"
         required = adventure or milestone or payment == "3"  # Free
-        series = payment == "4"  # ConsecutiveVideo
+        daily_video = payment == "4"  # DailyVideo
         claim = fields["oneTimeClaimId"].strip()
         check(not required or claim, "Missing one-time claim ID on offer", index)
-        if claim and (required or not series):
+        if claim and (required or not daily_video):
             check(claim not in once, "Duplicate one-time claim ID", claim)
             once.add(claim)
         if milestone:
             check(int(fields["requiredVideoCount"]) > 0, "Invalid milestone", index)
-        if series:
+        if fields["rowId"] == "video" and fields["artwork"] in ("12", "13"):  # BrassKey, CrystalKey
+            check(daily_video and fields["dailyClaimLimit"] == "3", "Invalid key gift daily limit", index)
+            key_rewards.append((fields["artwork"], int(fields["brassKeys"]), int(fields["crystalKeys"])))
+        if daily_video:
             key = fields["dailyClaimId"].strip()
             check(key and key not in daily, "Missing or duplicate daily claim ID on offer", index)
-            check(int(fields["dailyClaimLimit"]) > 0 and int(fields["videosPerClaim"]) > 0,
-                  "Invalid daily video limits", index)
+            check(int(fields["dailyClaimLimit"]) > 0, "Invalid daily video limit", index)
+            check(fields.get("videosPerClaim", "1") == "1", "Multiple videos per reward", index)
             daily.add(key)
         counts["Adventure packs"] += int(adventure)
         counts["Video milestones"] += int(milestone)
+    check(sorted(key_rewards) == [("12", 1, 0), ("13", 0, 1)], "Expected one matching key per video offer")
     counts["One-time gift IDs"] = len(once)
-    counts["Daily video series IDs"] = len(daily)
+    counts["Daily video gift IDs"] = len(daily)
 
 
 def check_textures():
@@ -246,7 +271,9 @@ def check_troops():
 
 
 if __name__ == "__main__":
-    check_packages()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--published-ui-only", action="store_true", help="Skip source UI XML and grouping checks")
+    check_packages(parser.parse_args().published_ui_only)
     check_packing()
     check_stages()
     check_gifts()

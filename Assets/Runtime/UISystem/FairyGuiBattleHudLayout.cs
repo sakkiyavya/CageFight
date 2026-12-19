@@ -133,6 +133,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private readonly GImage joystickBase, joystickHandle;
     private readonly GImage upgrade, remove;
     private readonly GTextField timer, balance, income;
+    private readonly GComponent recordingControl;
     private readonly BattleOpening opening;
     private readonly bool hasResourceDivider;
     private readonly GObject fanPlate, buildToggle, cancel;
@@ -242,6 +243,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         income = view.GetChild("CoinPerSecond_27").asTextField;
         hasResourceDivider = view.GetChild("ResourceDivider") != null;
         timer = view.GetChild("BattleTimer").asTextField;
+        recordingControl = CreateRecordingControl();
         opening = new BattleOpening(view, timer, controls.Goal);
         resourcePlate = view.GetChild("BG_25")?.asCom;
         resourceArtwork = resourcePlate?.GetChild("Artwork");
@@ -447,6 +449,42 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         if (format.outline <= 0) return;
         format.outline = Mathf.Clamp(format.outline / Mathf.Max(1, format.size), 0, .12f);
         label.textFormat = format;
+    }
+
+    private GComponent CreateRecordingControl()
+    {
+        // 和其他 HUD 按钮共用安全区域及世界点击拦截，位于设置和图鉴下方。
+        var hit = CreateHit(view, "StopBattleRecording", new Rect(62, 263, 218, 58), Anchor.TopLeft);
+        hit.visible = false;
+        var badge = new GComponent { touchable = false };
+        badge.SetSize(218, 58);
+        hit.AddChild(badge);
+        var background = new GGraph { touchable = false };
+        background.DrawRoundRect(218, 58, new Color(.105f, .076f, .055f, .86f),
+            new float[] { 27, 27, 27, 27 });
+        badge.AddChild(background);
+        var dot = new GGraph { touchable = false };
+        dot.DrawEllipse(17, 17, new Color32(255, 87, 66, 255));
+        dot.SetXY(17, 20);
+        badge.AddChild(dot);
+        var label = new GTextField { autoSize = AutoSizeType.Shrink, singleLine = true,
+            touchable = false, align = AlignType.Center, verticalAlign = VertAlignType.Middle };
+        var format = label.textFormat;
+        format.font = "Noto Sans SC Medium";
+        format.color = new Color32(255, 240, 201, 255);
+        format.size = 24;
+        label.textFormat = format;
+        label.SetSize(175, 56);
+        label.SetXY(35, 1);
+        label.text = "录制中 · 关闭";
+        badge.AddChild(label);
+        hit.onClick.Add(() =>
+        {
+            if (ModalOpen || !DouyinBattleRecorder.IsRecording) return;
+            DouyinBattleRecorder.DiscardCurrent();
+            hit.visible = false;
+        });
+        return hit;
     }
 
     private GComponent CreateHit(GComponent parent, string name, Rect design, Anchor anchor, Vector2[] polygon = null)
@@ -673,6 +711,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         }
         foreach (var pair in authored) ApplyRect(pair.Key, Fit(pair.Value, anchors[pair.Key]));
         foreach (var hit in hits) ApplyRect(hit.node, Fit(hit.design, hit.anchor));
+        recordingControl.GetChildAt(0).SetScale(scale, scale);
 
         // 普通三槽沿用发布包的位置和大小；背包四槽以原左列和底行作为定位基准。
         Rect first = authored[spellSlots[0].frame], bottom = authored[spellSlots[2].frame];
@@ -773,6 +812,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     internal void Update()
     {
+        recordingControl.visible = DouyinBattleRecorder.IsRecording;
         UpdateEngineerHealthBars();
         UpdateHeroSelection();
         joystickHandle.xy = Fit(authored[joystickHandle], Anchor.BottomLeft).position + stickOffset;

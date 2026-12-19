@@ -648,13 +648,16 @@ public sealed class UserGlobalInfo : MonoBehaviour
         claim.count = Mathf.Max(0, claim.count) + 1;
     }
 
-    internal string GiftPurchaseIssue(ShopGiftPackCatalog.Offer offer, ShopGiftPackCatalog.Reward? choice = null)
+    internal string GiftPurchaseIssue(ShopGiftPackCatalog.Offer offer, ShopGiftPackCatalog.Reward? choice = null) =>
+        GiftPurchaseIssue(offer, choice, DailyRecruitment.Today);
+
+    private string GiftPurchaseIssue(ShopGiftPackCatalog.Offer offer, ShopGiftPackCatalog.Reward? choice, int today)
     {
         if (offer == null || !offer.visible || !offer.CanPurchase) return "礼包不可购买";
         var hint = offer.GetUnlockHint(this);
         if (hint != null) return hint;
         if (HasClaimedGiftPack(offer)) return "礼包已领取";
-        if (offer.IsVideoSeries && DailyGiftCount(offer, DailyRecruitment.Today) >= offer.dailyClaimLimit)
+        if (offer.IsDailyVideo && DailyGiftCount(offer, today) >= offer.dailyClaimLimit)
             return "今日已领完";
         if (OwnsAllGiftRewards(offer)) return "奖励已全部拥有";
         int goldCost = offer.payment == ShopGiftPackCatalog.Payment.Gold ? offer.Price : 0;
@@ -722,10 +725,12 @@ public sealed class UserGlobalInfo : MonoBehaviour
     }
 
     internal bool TryPurchaseGiftPack(ShopGiftPackCatalog.Offer offer, int videosCompleted,
-        List<ShopGiftPackCatalog.Reward> granted, ShopGiftPackCatalog.Reward? choice = null, int videoDay = 0)
+        List<ShopGiftPackCatalog.Reward> granted, ShopGiftPackCatalog.Reward? choice = null)
     {
-        if (offer == null || (offer.ChoicesFor(this) != null) != choice.HasValue || GiftPurchaseIssue(offer, choice) != null ||
-            offer.VideosNeeded != videosCompleted || (offer.IsVideoSeries && videoDay != DailyRecruitment.Today))
+        // 跨午夜的广告按完整观看回调当天结算，校验和写入使用同一天。
+        int today = DailyRecruitment.Today;
+        if (offer == null || offer.VideosNeeded != videosCompleted ||
+            (offer.ChoicesFor(this) != null) != choice.HasValue || GiftPurchaseIssue(offer, choice, today) != null)
             return false;
         var profile = Data;
         if (offer.payment == ShopGiftPackCatalog.Payment.Gold) profile.goldBarCount -= offer.Price;
@@ -769,13 +774,13 @@ public sealed class UserGlobalInfo : MonoBehaviour
             }
             granted?.Add(reward);
         }
-        if (offer.IsVideoSeries) RecordDailyGift(offer, videoDay);
+        if (offer.IsDailyVideo) RecordDailyGift(offer, today);
         if (offer.HasOneTimeClaim)
         {
             if (profile.claimedGiftPackIds == null) profile.claimedGiftPackIds = new List<string>();
             profile.claimedGiftPackIds.Add(offer.oneTimeClaimId);
         }
-        if (offer.HasOneTimeClaim || offer.IsVideoSeries) GetComponent<UserGlobalInfoPersistence>()?.SaveNow();
+        if (offer.HasOneTimeClaim || offer.IsDailyVideo) GetComponent<UserGlobalInfoPersistence>()?.SaveNow();
         Changed?.Invoke();
         return true;
     }

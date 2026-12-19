@@ -95,18 +95,37 @@ internal sealed class FairyGuiCampMotion
             amount.textFormat = format;
             amount.y -= 6;
         }
-        // GImage has TouchDisabled in FairyGUI, even when touchable is set to true.
-        // Keep the package artwork and let a regular FairyGUI button own its bounds.
+        // 原贴图自带固定文案。沿用它的设计位置与热区，按复访状态绘制动作。
         if (!(sidebar.GetChild("OK_3") is GImage art)) return;
         var button = new GButton { name = art.name, opaque = true, size = art.size, xy = art.xy };
         sidebar.AddChildAt(button, sidebar.GetChildIndex(art));
-        button.AddChild(art);
-        art.name = "Art";
-        art.xy = Vector2.zero;
-        art.SetPivot(.5f, .5f, false);
-        button.onTouchBegin.Add(context => { context.CaptureTouch(); art.SetScale(.93f, .93f); });
-        button.onTouchEnd.Add(() => art.SetScale(1, 1));
-        button.onRemovedFromStage.Add(() => art.SetScale(1, 1));
+        art.Dispose();
+        void Plate(int inset, int bottom, Color color)
+        {
+            var plate = new GGraph { touchable = false };
+            plate.DrawRoundRect(button.width - 2 * inset, button.height - bottom - inset,
+                color, new float[] { 16, 16, 16, 16 });
+            plate.SetXY(inset, inset);
+            button.AddChild(plate);
+        }
+        Plate(0, 0, new Color32(99, 49, 15, 255));
+        Plate(3, 7, new Color32(254, 218, 122, 255));
+        Plate(6, 10, new Color32(246, 174, 57, 255));
+        var label = new GTextField { name = "SidebarAction", touchable = false, singleLine = true,
+            align = AlignType.Center, verticalAlign = VertAlignType.Middle, autoSize = AutoSizeType.Shrink };
+        var style = label.textFormat;
+        style.font = "Noto Sans SC Medium";
+        style.color = new Color32(80, 39, 12, 255);
+        style.size = 25;
+        label.textFormat = style;
+        label.SetXY(8, 0);
+        label.SetSize(button.width - 16, button.height - 4);
+        label.text = "去首页侧边栏";
+        button.AddChild(label);
+        button.SetPivot(.5f, .5f, false);
+        button.onTouchBegin.Add(context => { context.CaptureTouch(); button.SetScale(.93f, .93f); });
+        button.onTouchEnd.Add(() => button.SetScale(1, 1));
+        button.onRemovedFromStage.Add(() => button.SetScale(1, 1));
     }
 
     static void BindSwitch(GButton button)

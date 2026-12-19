@@ -29,6 +29,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     bool _openingStageSelect;
     float _retryAt,_refreshAt,_noticeUntil;
     GTextField _notice;
+    DouyinSidebarRevisit _sidebar;
     bool _mineOpen;
     float _mineStartedAt;
     readonly Dictionary<string,int> _loadoutPages=new Dictionary<string,int>();
@@ -52,6 +53,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     {
         _instance = null;
         _firstClearSpellGuideFlow = null;
+        firstRewards = null;
     }
 
     static FairyGuiFirstClearRewards firstRewards;
@@ -69,6 +71,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         var user = UserGlobalInfo.Instance;
         if (user && !user.Learned(Lesson.Skip)) user.Learn(Lesson.Rewards);
         var rewards = firstRewards;
+        firstRewards = null;
         ShopSecondaryDialogs.Reveal(this, "首通奖励",
             (panel, motion) => rewards.Draw(panel, user, BindMenuSprite, motion),
             () =>
@@ -174,9 +177,10 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             foreach(string name in new[]{"Book","Upgrade","Engineer","Race","Spell"})
             {Bind(Page(name),"CloseButton",()=>SetPage(0));Bind(Page(name),"ReturnToMenuButton",()=>SetPage(0));}
             FairyGuiMotion.Install(_view,true,_homeLayout?.Camp);
+            BindSidebar();
             return true;
         }
-        catch(Exception e){_view?.Dispose();_view=null;if(!_warned)Debug.LogError("[MainMenu] Initialization failed: "+e);_warned=true;return false;}
+        catch(Exception e){UnbindSidebar();_view?.Dispose();_view=null;if(!_warned)Debug.LogError("[MainMenu] Initialization failed: "+e);_warned=true;return false;}
     }
     static void RegisterFont()
     {
@@ -1196,6 +1200,43 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         texture=new NTexture(sprite.texture,cell){destroyMethod=DestroyMethod.None};
         _miningFrames.Add(sprite,texture);return texture;
     }
+    void BindSidebar()
+    {
+        _sidebar = DouyinSidebarRevisit.Instance;
+        if (_sidebar)
+        {
+            _sidebar.SidebarSupportChanged += SyncSidebarEntry;
+            _sidebar.SidebarReturnStateChanged += RefreshSidebarReturn;
+            _sidebar.SidebarRequestFailed += SidebarRequestFailed;
+        }
+        // 检测可能早于主菜单资源加载，也可能稍后才返回。
+        SyncSidebarEntry(_sidebar && _sidebar.IsSidebarSupported);
+    }
+
+    void UnbindSidebar()
+    {
+        if (!_sidebar) return;
+        _sidebar.SidebarSupportChanged -= SyncSidebarEntry;
+        _sidebar.SidebarReturnStateChanged -= RefreshSidebarReturn;
+        _sidebar.SidebarRequestFailed -= SidebarRequestFailed;
+        _sidebar = null;
+    }
+
+    void SyncSidebarEntry(bool supported)
+    {
+        var entry = _view.GetChild("chebianlanButton");
+        if (entry != null) entry.visible = entry.touchable = supported;
+        if (!supported && _view.GetController("MenuPage").selectedPage == "Sidebar") SetPage(0);
+        _refreshAt = 0;
+    }
+
+    void RefreshSidebarReturn(bool returned) => _refreshAt = 0;
+
+    void SidebarRequestFailed(int code, string message)
+    {
+        if (_visible) Notice("暂时无法打开侧边栏，请重试", 2.5f);
+    }
+
     void RefreshDailyClaim(UserGlobalInfo info, bool sidebar)
     {
         var page = Page(sidebar ? "Sidebar" : "DailyLogin");
@@ -1204,10 +1245,13 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         button.touchable = !claimed && DailyRecruitment.Ready(info) && CampRewards?.Playing != true;
         FairyGuiCampRewards.SetClaimed(page, button, claimed);
         if (!sidebar) return;
+        bool returned = _sidebar && _sidebar.IsReturnedFromSidebar;
+        button.touchable &= _sidebar && _sidebar.IsSidebarSupported;
+        var label = button.asCom?.GetChild("SidebarAction");
+        if (label != null) label.text = returned ? "领取奖励" : "去首页侧边栏";
         var hint = page.GetChild("Text__TMP__4").asTextField;
         hint.visible = !claimed;
-        hint.text = DouyinSidebarRevisit.Instance?.IsReturnedFromSidebar == true
-            ? "已从侧边栏进入，点击领取" : "每日从侧边栏进入即可领取！";
+        hint.text = returned ? "已从侧边栏进入" : "在首页侧边栏点击本游戏返回";
     }
 
     void ClaimDaily(UserGlobalInfo.DailyReward reward)
@@ -1215,9 +1259,16 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         var info = UserGlobalInfo.Instance;
         if (!DailyRecruitment.Ready(info) || CampRewards?.Playing == true || info.HasClaimedToday(reward)) return;
         bool sidebar = reward == UserGlobalInfo.DailyReward.Sidebar;
-        if (sidebar && DouyinSidebarRevisit.Instance?.IsReturnedFromSidebar != true)
+        if (sidebar && (!_sidebar || !_sidebar.IsSidebarSupported))
         {
-            DouyinSidebarRevisit.Instance?.NavigateToSidebarFromUserClick();
+            SyncSidebarEntry(false);
+            Notice("当前环境暂不支持侧边栏");
+            return;
+        }
+        if (sidebar && !_sidebar.IsReturnedFromSidebar)
+        {
+            SetPage(0);
+            _sidebar.NavigateToSidebarFromUserClick();
             return;
         }
         var config = _services.Data;
@@ -1259,12 +1310,15 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         var info = UserGlobalInfo.Instance;
         if (info == null) return;
         string placement = RewardedAdSettings.Resolve(RewardedAdSettings.Current?.homeGoldAdUnitId, _services.Data.goldAdUnitId);
-        bool available = !string.IsNullOrEmpty(placement);
+        int bars = _services.Data.goldAdReward;
+        bool available = !string.IsNullOrEmpty(placement) && bars > 0;
         ShopSecondaryDialogs.Reveal(this, "解锁猫族", (panel, motion) =>
             FairyGuiCatUnlock.Draw(panel, info, BindMenuSprite,
-                Texture(Resources.Load<Sprite>("FairyGUI/StageScrollCompass")), motion,
+                Texture(Resources.Load<Sprite>("FairyGUI/StageScrollCompass")), motion, available ? bars : 0,
                 report => DouyinRewardedVideoAd.ShowWithResult(placement, completed =>
                 {
+                    // 发奖不依赖弹窗是否仍然打开。统一的广告回调已校验玩家并记录进度。
+                    if (completed) ShopSecondaryDialogs.GrantCurrency(info, bars, 0, showRewardPopup: false);
                     if (!this || !_visible || !motion.Active || !info || info != UserGlobalInfo.Instance) return;
                     _refreshAt = 0;
                     report(completed);
@@ -1363,5 +1417,5 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     }
 #endif
     void Hide(){tutorial.Dispose();ReleaseWeaponPanel();ShopSecondaryDialogs.CloseOwnedBy(this);FairyGuiMotion.Reset(_view);_view?.RemoveFromParent();if(_view!=null)_view.GetController("MenuPage").selectedIndex=0;_visible=false;FairyGuiShopBridge.Close();FairyGuiCameraVisibility.Refresh();}
-    void OnDestroy(){RemoteStartup.Instance?.HideLoading(this);Hide();_view?.Dispose();_engineerIdle.Dispose();foreach(var texture in _miningFrames.Values)texture.Dispose();foreach(var texture in _textures.Values)texture.Dispose();if(_instance==this)_instance=null;}
+    void OnDestroy(){UnbindSidebar();RemoteStartup.Instance?.HideLoading(this);Hide();_view?.Dispose();_engineerIdle.Dispose();foreach(var texture in _miningFrames.Values)texture.Dispose();foreach(var texture in _textures.Values)texture.Dispose();if(_instance==this)_instance=null;}
 }

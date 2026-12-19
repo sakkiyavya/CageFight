@@ -7,10 +7,12 @@ internal sealed class FairyGuiFirstClearRewards
 {
     readonly long gold, diamonds;
     readonly int brass, crystal;
+    readonly long recordingId;
 
     // The battle scene is unloaded before the menu can display the payout.
     internal FairyGuiFirstClearRewards(GameOverRewards result)
     {
+        recordingId = DouyinBattleRecorder.CurrentId;
         if (!result) return;
         gold = result.GoldReward;
         diamonds = result.DiamondReward;
@@ -22,6 +24,7 @@ internal sealed class FairyGuiFirstClearRewards
     {
         int count = 2 + (gold > 0 ? 1 : 0) + (diamonds > 0 ? 1 : 0) + (brass > 0 ? 1 : 0) + (crystal > 0 ? 1 : 0);
         float center = 270 + Mathf.Max(0, count - 4) * 68;
+        if (recordingId != 0) center = Mathf.Max(center, 300);
         panel.name = "FirstClearRewards";
         panel.SetSize(center * 2, 356);
         var background = panel.GetChild("Background");
@@ -52,6 +55,29 @@ internal sealed class FairyGuiFirstClearRewards
         plate.SetSize(170, 56);
         close.AddChild(plate);
         Label(close, "Continue", "继续", 80, -2, 144, 44, 21, 0xffedd1);
+
+        if (recordingId != 0)
+        {
+            // Reserve a separate slot before the reveal so a late recording never moves
+            // either of the two navigation targets under the player's finger.
+            close.x = center - 264;
+            confirm.x = center + 104;
+            var share = new GComponent { opaque = true };
+            share.SetSize(160, 40);
+            share.SetXY(center - 80, 265);
+            panel.AddChild(share);
+            var sharePlate = new GImage { touchable = false, texture = plate.texture,
+                color = new Color32(110, 155, 175, 255) };
+            sharePlate.SetXY(-9, -8);
+            sharePlate.SetSize(170, 56);
+            share.AddChild(sharePlate);
+            var caption = Label(share, "Caption", "", 80, -2, 144, 44, 20, 0xffedd1);
+            UIClickFeedback.SetCue(share, ClickCue.Menu);
+            var recording = new BattleRecordingShare(recordingId);
+            recording.Bind(share, caption);
+            // Covers both existing buttons, Escape, and an owner/scene closing the modal.
+            panel.onRemovedFromStage.Add(recording.Dispose);
+        }
 
         void Item(string key, string url, string name, string purpose)
         {

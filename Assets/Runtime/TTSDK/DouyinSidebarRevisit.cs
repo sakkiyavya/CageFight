@@ -43,6 +43,7 @@ public sealed class DouyinSidebarRevisit : MonoBehaviour
 
     public event Action<bool> SidebarSupportChanged;
     public event Action<bool> SidebarReturnStateChanged;
+    /// <summary>仅响应由用户发起的跳转失败，启动时的能力检测失败不打扰玩家。</summary>
     public event Action<int, string> SidebarRequestFailed;
 
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
@@ -51,6 +52,7 @@ public sealed class DouyinSidebarRevisit : MonoBehaviour
 
     private bool _sdkInitialized;
     private bool _isNavigating;
+    private int _navigationId;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void CreateBeforeFirstScene()
@@ -76,12 +78,14 @@ public sealed class DouyinSidebarRevisit : MonoBehaviour
 
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
         // 对应指南的“游戏启动时同步监听”。初始化成功后立即注册 OnShow。
-        TT.InitSDK(HandleSdkInitialized);
+        try { TT.InitSDK(HandleSdkInitialized); }
+        catch (Exception e) { Debug.LogWarning($"[DouyinSidebarRevisit] 初始化失败：{e.Message}", this); }
 #endif
     }
 
     private void OnDestroy()
     {
+        _isNavigating = false;
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
         if (_appLifeCycle != null)
             _appLifeCycle.OnShow -= HandleAppShow;
@@ -99,9 +103,7 @@ public sealed class DouyinSidebarRevisit : MonoBehaviour
     {
         if (!_sdkInitialized || !IsSidebarSupported)
         {
-            Debug.LogWarning(
-                "[DouyinSidebarRevisit] 当前宿主不支持侧边栏，或 TTSDK 尚未初始化。",
-                this);
+            NotifyFailed(-1, "当前环境暂不支持侧边栏。");
             return;
         }
 
@@ -111,16 +113,16 @@ public sealed class DouyinSidebarRevisit : MonoBehaviour
         _isNavigating = true;
 
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
-        JsonData data = new JsonData();
-        data["scene"] = "sidebar";
-
-        TT.NavigateToScene(
-            data,
-            () => Debug.Log(
-                "[DouyinSidebarRevisit] 已请求跳转首页侧边栏；请等待用户从侧边栏重新进入游戏。",
-                this),
-            () => _isNavigating = false,
-            HandleNavigateFailed);
+        int id = ++_navigationId;
+        try
+        {
+            TT.NavigateToScene(new JsonData { ["scene"] = "sidebar" },
+                () => EndNavigation(id),
+                () => { },
+                (code, message) => EndNavigation(id, code, message));
+            if (_isNavigating) StartCoroutine(WatchNavigation(id));
+        }
+        catch (Exception e) { EndNavigation(id, -1, e.Message); }
 #else
         _isNavigating = false;
         Debug.LogWarning(
@@ -141,15 +143,31 @@ public sealed class DouyinSidebarRevisit : MonoBehaviour
 #if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_ANDROID || UNITY_IOS)
     private void HandleSdkInitialized(int errorCode, ContainerEnv containerEnvironment)
     {
+        if (Instance != this || _sdkInitialized) return;
         if (errorCode != 0 || containerEnvironment == null)
         {
-            NotifyFailed(errorCode, "TTSDK 初始化失败，侧边栏复访能力未启用。");
+            Debug.LogWarning($"[DouyinSidebarRevisit] TTSDK 初始化失败 ({errorCode})。", this);
             return;
         }
 
         _sdkInitialized = true;
-        RegisterOnShow();
-        CheckSidebarSupport();
+        try
+        {
+            _appLifeCycle = TT.GetAppLifeCycle();
+            if (_appLifeCycle == null) throw new InvalidOperationException("无法监听 OnShow。");
+            _appLifeCycle.OnShow += HandleAppShow;
+            TT.CheckScene(TTSideBar.SceneEnum.SideBar, SetSidebarSupport, () => { },
+                (code, message) =>
+                {
+                    SetSidebarSupport(false);
+                    Debug.LogWarning($"[DouyinSidebarRevisit] 能力检测失败 ({code})：{message}", this);
+                });
+        }
+        catch (Exception e)
+        {
+            SetSidebarSupport(false);
+            Debug.LogWarning($"[DouyinSidebarRevisit] 无法启用侧边栏：{e.Message}", this);
+        }
 
         // 冷启动可能不会再补发 OnShow，因此用 ContainerEnv 保存第一次启动参数。
         try
@@ -168,31 +186,6 @@ public sealed class DouyinSidebarRevisit : MonoBehaviour
         }
     }
 
-    private void RegisterOnShow()
-    {
-        _appLifeCycle = TT.GetAppLifeCycle();
-        if (_appLifeCycle == null)
-        {
-            NotifyFailed(-1, "未获取到 TTAppLifeCycle，无法监听 OnShow。");
-            return;
-        }
-
-        _appLifeCycle.OnShow += HandleAppShow;
-    }
-
-    private void CheckSidebarSupport()
-    {
-        TT.CheckScene(
-            TTSideBar.SceneEnum.SideBar,
-            SetSidebarSupport,
-            () => { },
-            (errorCode, errorMessage) =>
-            {
-                SetSidebarSupport(false);
-                NotifyFailed(errorCode, errorMessage);
-            });
-    }
-
     private void HandleAppShow(Dictionary<string, object> launchOptions)
     {
         // 不同 SDK/宿主使用 launch_from 或 launchFrom；两种都兼容。
@@ -202,10 +195,17 @@ public sealed class DouyinSidebarRevisit : MonoBehaviour
             GetString(launchOptions, "location"));
     }
 
-    private void HandleNavigateFailed(int errorCode, string errorMessage)
+    private System.Collections.IEnumerator WatchNavigation(int id)
     {
+        yield return new WaitForSecondsRealtime(8f);
+        EndNavigation(id, -1, "跳转超时");
+    }
+
+    private void EndNavigation(int id, int? errorCode = null, string errorMessage = null)
+    {
+        if (!_isNavigating || _navigationId != id) return;
         _isNavigating = false;
-        NotifyFailed(errorCode, errorMessage);
+        if (errorCode.HasValue) NotifyFailed(errorCode.Value, errorMessage);
     }
 #endif
 
