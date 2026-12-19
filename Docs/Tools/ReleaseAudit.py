@@ -140,6 +140,39 @@ def check_packing():
     counts["Pack labels"] = len(used)
 
 
+def check_deferred_art():
+    ui = entries("Remote Magic and UI animation picture")
+    remote = assets / "RemoteResource"
+    names = {"Bookmark", "BookmarkSelected", "Cover", "Floor", "Nameplate", "Tome"}
+    for name in names:
+        path = remote / "BookTheatre" / (name + ".png")
+        check_entry(path, ui, "BookTheatre/" + name, "book_theatre")
+        check(not (assets / "Resources/FairyGUI/BookTheatre" / path.name).exists(),
+              "Book texture also in player", name)
+    book = [guid for guid, lines in ui.items() if "    - book_theatre" in lines]
+    check(len(book) == len(names), "Unexpected book_theatre label contents")
+    counts["Book textures on demand"] = len(book)
+    for name in ("Buff", "Engineer", "Spell"):
+        check(not (assets / "Resources/FairyGUI/BookCards" / (name + ".png")).exists(),
+              "Unused book card back in player", name)
+
+    group = entries("Remote Engineers and spells")
+    art = remote / "EngineerWeaponArt"
+    weapons = remote / "EngineerWeapons"
+    preview = art / "EngineerWeaponPreview.asset"
+    battle = weapons / "UniversalEngineerWeaponSettings.asset"
+    check_entry(preview, group, "EngineerWeaponPreview", "StartupPreload")
+    check_entry(battle, group, "UniversalEngineerWeaponSettings", "pack_weapon_battle")
+    check(not (assets / "Resources" / battle.name).exists(), "Weapon configuration back in player")
+    icons = list((art / "Preview").glob("*.png"))
+    icons += [weapons / "StarterCannon" / f"Cannon{part}.png" for part in ("Body", "Barrel")]
+    refs = set(re.findall(r"fileID: 2800000, guid: (\w+)", read(preview)))
+    check(refs == {guid(p) for p in icons}, "Weapon preview textures and shared bundle disagree")
+    for path in icons:
+        check_entry(path, group, "EngineerPreview/" + path.stem, "StartupPreload")
+    counts["Shared weapon previews"] = len(icons)
+
+
 def check_stages():
     catalog = entries("StageConfig")
     troops = {guid(p) for p in (assets / "RemoteResource/TroopDefinitions").rglob("*.asset")}
@@ -275,6 +308,7 @@ if __name__ == "__main__":
     parser.add_argument("--published-ui-only", action="store_true", help="Skip source UI XML and grouping checks")
     check_packages(parser.parse_args().published_ui_only)
     check_packing()
+    check_deferred_art()
     check_stages()
     check_gifts()
     check_textures()

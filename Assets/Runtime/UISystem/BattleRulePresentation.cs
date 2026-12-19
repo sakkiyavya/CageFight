@@ -85,7 +85,7 @@ internal sealed class BattleRulePresentation : IDisposable
                 if (!bellLoaded)
                 {
                     bellLoaded = true;
-                    var art = Resources.Load<Texture2D>("FairyGUI/EngineerWeapons/EchoBell");
+                    var art = EngineerWeaponPreview.Current.BodyTexture(EngineerWeaponEquipment.EchoBellIndex);
                     if (art) bell = new NTexture(art) { destroyMethod = DestroyMethod.None };
                 }
                 return bell;

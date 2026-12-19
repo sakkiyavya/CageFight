@@ -5,16 +5,40 @@ using UnityEngine;
 public sealed class UniversalEngineerWeaponSettings : ScriptableObject
 {
     public const string ResourceName = "UniversalEngineerWeaponSettings";
-    static UniversalEngineerWeaponSettings current;
+    public Texture2D strokes, highlights, workshopEffects;
+#if UNITY_EDITOR
+    static UniversalEngineerWeaponSettings editorSettings;
+#endif
 
     public static UniversalEngineerWeaponSettings Current
     {
         get
         {
-            if (!current) current = Resources.Load<UniversalEngineerWeaponSettings>(ResourceName);
-            if (!current) current = CreateInstance<UniversalEngineerWeaponSettings>();
+            var current = ResourceManager.Instance?.WeaponSettings;
+#if UNITY_EDITOR
+            // Local combat previews can run without the normal stage loader.
+            if (!current)
+            {
+                if (!editorSettings) editorSettings = UnityEditor.AssetDatabase.LoadAssetAtPath<UniversalEngineerWeaponSettings>(
+                    "Assets/RemoteResource/EngineerWeapons/UniversalEngineerWeaponSettings.asset");
+                current = editorSettings;
+            }
+#endif
             return current;
         }
+    }
+
+    internal bool IsComplete()
+    {
+        if (!strokes || !highlights || !workshopEffects || !rivetPrefab || !broomPrefab || !wrenchPrefab ||
+            !starterCannon.barrelTexture || !starterCannon.roundPrefab || !stormOrb.shellTexture ||
+            !thunderKettle.projectileTexture || !steamRotaryCannon.effectsAtlas) return false;
+        foreach (int index in EngineerWeaponEquipment.SelectableIndices)
+        {
+            if (index == EngineerWeaponEquipment.WrenchIndex || index == EngineerWeaponEquipment.BroomIndex) continue;
+            if (!BodyTexture(index)) return false;
+        }
+        return true;
     }
 
     [Serializable]
@@ -60,18 +84,6 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
             sprites[key] = sprite;
         }
         return sprite;
-    }
-
-    Texture2D rotaryWorkbenchArt;
-
-    public Texture2D PreviewTexture(int index)
-    {
-        if (index == EngineerWeaponEquipment.ShardFanIndex && fan.openTexture) return fan.openTexture;
-        if (index == EngineerWeaponEquipment.PneumaticFistIndex && pneumaticFist.closedTexture) return pneumaticFist.closedTexture;
-        if (index != EngineerWeaponEquipment.SteamRotaryCannonIndex) return BodyTexture(index);
-        if (!rotaryWorkbenchArt)
-            rotaryWorkbenchArt = Resources.Load<Texture2D>("FairyGUI/EngineerWeapons/SteamRotaryCannonWorkbench");
-        return rotaryWorkbenchArt ? rotaryWorkbenchArt : BodyTexture(index);
     }
 
     public Texture2D magicBackpackTexture;

@@ -40,6 +40,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     int? _spellTargetSlot;
     FairyGuiSpellSelectionPreview _spellSelectionPreview;
     FairyGuiBookPresenter _bookPresenter;
+    readonly FairyGuiBookArt.Opening _openingBook = new FairyGuiBookArt.Opening();
     FairyGuiEngineerRoster _engineerRoster;
     FairyGuiRaceRoster _raceRoster;
     PresentationMap _map;
@@ -111,7 +112,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             }
         }
 
-        if (fsm.IsTransitioning) { tutorial.Hide(); return; }
+        if (fsm.IsTransitioning) { _openingBook.Cancel(); tutorial.Hide(); return; }
         if (!_visible)
         {
             GRoot.inst.AddChild(_view);
@@ -120,6 +121,11 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             RemoteStartup.Instance?.HideLoading(this);
         }
         ShowFirstClearSpellGuide(fsm);
+        if (_openingBook.Active)
+        {
+            if (HomeShowcaseVisible) _openingBook.Tick();
+            else _openingBook.Cancel();
+        }
         FitToScreen();RefreshMiningRat();if(_view.GetController("MenuPage").selectedIndex==4)RefreshMineIncome();
         _view.touchable = !FairyGuiShopBridge.CoversMenu;
         if (_view.touchable && !ShopSecondaryDialogs.IsOpen && Input.GetKeyDown(KeyCode.Escape))
@@ -967,7 +973,19 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     }
     void BindBook()
     {
-        _bookPresenter = BindBattleBook(Page("Book"), _services.Data, Texture);
+        // The authored button otherwise changes MenuPage before the remote artwork is ready.
+        var button = _view.GetChild("Hand_bookButton").asButton;
+        button.relatedController = null;
+        button.onClick.Add(() => _openingBook.Begin(OpenBook));
+        _view.onRemovedFromStage.Add(_openingBook.Cancel);
+        _bookPresenter = null;
+    }
+
+    void OpenBook()
+    {
+        _bookPresenter ??= BindBattleBook(Page("Book"), _services.Data, Texture);
+        if (_bookPresenter != null) SetPage(3);
+        else Notice("图鉴暂时无法打开，请重试");
     }
 
     internal static FairyGuiBookPresenter BindBattleBook(GComponent book, FairyGuiMenuData data, Func<Sprite,NTexture> texture)

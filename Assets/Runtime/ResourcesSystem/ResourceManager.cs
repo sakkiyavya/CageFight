@@ -21,7 +21,8 @@ public enum ResourceState
     Loading,
     LoadComplete,
     Unloading,
-    UnloadComplete
+    UnloadComplete,
+    LoadFailed
 }
 
 /// <summary>
@@ -66,6 +67,10 @@ public class ResourceManager : MonoBehaviour
     [SerializeField] private List<string> commonSprites = new List<string> { "Build Animation_6", "State1 AP_1", "State1 AP_32", "State1 AP_6", "Bullet3 AP_1", "Buff1 AP_0" };
 
     private int _stageGeneration;
+    // One shared combat bundle serves both teams. Keep the handle while cached sprites and materials can outlive a stage.
+    private AsyncOperationHandle<UniversalEngineerWeaponSettings> _weapons;
+    internal UniversalEngineerWeaponSettings WeaponSettings =>
+        _weapons.IsValid() && _weapons.Status == AsyncOperationStatus.Succeeded ? _weapons.Result : null;
 
     public ResourceState CurrentState { get; private set; } = ResourceState.None;                                                           // 当前关卡资源加载或卸载所处的阶段。
     public bool IsLoadoutRegistryReady => loadoutDefinitionRegistry != null;
@@ -229,6 +234,7 @@ public class ResourceManager : MonoBehaviour
         ReleaseOwnedHandles(_persistentAudioHandles);
         ReleaseOwnedHandles(_presentationSpriteHandles);
         ReleaseOwnedHandles(_registryHandles);
+        if (_weapons.IsValid()) Addressables.Release(_weapons);
         _persistentAudioDict.Clear();
         if (Instance == this)
             Instance = null;
@@ -640,6 +646,10 @@ public class ResourceManager : MonoBehaviour
         // Updating here would delay entry and could mix in-memory assets from different versions.
         if (generation != _stageGeneration) yield break;
 
+        // Start on first battle, alongside the level requests. Never prefetch combat audio on the menu.
+        if (!_weapons.IsValid())
+            _weapons = Addressables.LoadAssetAsync<UniversalEngineerWeaponSettings>(UniversalEngineerWeaponSettings.ResourceName);
+
         // 初始化所有已配置的注册表
         if (prefabRegistry != null) prefabRegistry.Initialize();
         if (textureRegistry != null) textureRegistry.Initialize();
@@ -712,6 +722,16 @@ public class ResourceManager : MonoBehaviour
         }
 
         if (generation != _stageGeneration) yield break;
+        if (!_weapons.IsDone) yield return _weapons;
+        if (generation != _stageGeneration) yield break;
+        if (!WeaponSettings || !WeaponSettings.IsComplete())
+        {
+            Debug.LogError($"[ResourceManager] 工程师武器资源加载失败，已取消进关。{_weapons.OperationException?.Message}");
+            Addressables.Release(_weapons);
+            _weapons = default;
+            CurrentState = ResourceState.LoadFailed;
+            yield break;
+        }
         MessengerOfOrder.WarmDefaultFields(this, 4);
         DiceHandAbility.WarmBattle(this);
         DamageText.PrewarmDigits();

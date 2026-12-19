@@ -143,9 +143,13 @@ MonoBehaviour:
     m_LabelNames:
     - default
     - StartupPreload
+    - book_theatre
     - pack_bellcat
+    - pack_book_cover
+    - pack_book_details
     - pack_book_roles
     - pack_book_scenery
+    - pack_book_tome
     - pack_boss_theatre
     - pack_cage_envoy
     - pack_chests
@@ -163,6 +167,7 @@ MonoBehaviour:
     - pack_spell_effects
     - pack_spell_icons
     - pack_starter
+    - pack_weapon_battle
     - pack_y3
     - fgui_Shop
     - fgui_MenuPanels

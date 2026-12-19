@@ -27,7 +27,6 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
     readonly GGraph[] swordSparks = new GGraph[9];
     int weaponIndex = int.MinValue;
     float weaponStartedAt;
-    readonly Dictionary<string, NTexture> weaponTextures = new Dictionary<string, NTexture>();
 
     readonly Dictionary<Texture2D, NTexture> configurableIcons = new Dictionary<Texture2D, NTexture>();
 
@@ -90,8 +89,8 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                     SetWeaponPart(weaponPart, StarterCannonBarrelIcon(), 47f, 25f, 50f, 25.5f, 0f);
                     break;
                 case 1:
-                    SetWeaponPart(weaponBody, "RivetBody", 0, 7, 63, 64, 0);
-                    SetWeaponPart(weaponPart, "RivetBarrel", 43, 23, 68, 33, 0);
+                    SetWeaponPart(weaponBody, WeaponIcon(index), 0, 7, 63, 64, 0);
+                    SetWeaponPart(weaponPart, ConfigurableIcon(EngineerWeaponPreview.Current.rivetBarrel), 43, 23, 68, 33, 0);
                     break;
                 case EngineerWeaponEquipment.JadeSwordIndex:
                     var blade = WeaponIcon(index);
@@ -116,7 +115,7 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                 case EngineerWeaponEquipment.SteamRotaryCannonIndex:
                 case EngineerWeaponEquipment.MagicClockworkIndex:
                 case EngineerWeaponEquipment.ThunderKettleIndex:
-                    var artwork = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
+                    var artwork = EngineerWeaponPreview.Current.BodyTexture(index);
                     const float weaponWidth = 98f;
                     float weaponHeight = artwork ? weaponWidth * artwork.height / artwork.width : 72f;
                     float fit = index >= EngineerWeaponEquipment.MagicBackpackIndex ? Mathf.Min(1f, 76f / weaponHeight) : 1f;
@@ -135,12 +134,12 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
                     SetWeaponPart(weaponBody, WeaponIcon(index), 23, 0, 60, 78, 0);
                     break;
                 case EngineerWeaponEquipment.WrenchIndex:
-                    SetWeaponPart(weaponBody, "MagnetBody", 13, 9, 82, 58, 0);
-                    SetWeaponPart(weaponPart, "ReturningWrench", 58, 30, 55, 16, 90);
+                    SetWeaponPart(weaponBody, WeaponIcon(index), 13, 9, 82, 58, 0);
+                    SetWeaponPart(weaponPart, ConfigurableIcon(EngineerWeaponPreview.Current.wrench), 58, 30, 55, 16, 90);
                     break;
                 case EngineerWeaponEquipment.BroomIndex:
-                    SetWeaponPart(weaponBody, "BroomBody", 0, 5, 105, 45, 0);
-                    SetWeaponPart(weaponPart, "BroomChimes", 34, 34, 48, 42, 0);
+                    SetWeaponPart(weaponBody, WeaponIcon(index), 0, 5, 105, 45, 0);
+                    SetWeaponPart(weaponPart, ConfigurableIcon(EngineerWeaponPreview.Current.broomChimes), 34, 34, 48, 42, 0);
                     weaponPart.SetPivot(.5f, .1f);
                     break;
             }
@@ -225,7 +224,7 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
             var shell = stormShells[i];
             if (shell == null)
             {
-                var art = UniversalEngineerWeaponSettings.Current.stormOrb.shellTexture;
+                var art = EngineerWeaponPreview.Current.stormShell;
                 if (!art) return;
                 shell = stormShells[i] = new GImage { touchable = false };
                 float width = weaponBody.width * UniversalEngineerWeaponSettings.StormOrb.ShellWidthRatio;
@@ -241,7 +240,8 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
 
     public Vector2 SetWorkbenchArt(GLoader loader, int index)
     {
-        var art = UniversalEngineerWeaponSettings.Current.PreviewTexture(index);
+        var preview = EngineerWeaponPreview.Current;
+        var art = preview.PreviewTexture(index);
         var body = art ? ConfigurableIcon(art) : WeaponIcon(index);
         string assemblyName = loader.name + "Assembly";
         loader.parent.GetChild(assemblyName)?.Dispose();
@@ -256,11 +256,11 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
         switch (index)
         {
             case EngineerWeaponEquipment.StarterCannonIndex: attachment = StarterCannonBarrelIcon(); break;
-            case 1: attachment = WeaponTexture("RivetBarrel"); break;
-            case EngineerWeaponEquipment.BroomIndex: attachment = WeaponTexture("BroomChimes"); break;
-            case EngineerWeaponEquipment.WrenchIndex: attachment = WeaponTexture("ReturningWrench"); break;
+            case EngineerWeaponEquipment.RivetIndex: attachment = ConfigurableIcon(preview.rivetBarrel); break;
+            case EngineerWeaponEquipment.BroomIndex: attachment = ConfigurableIcon(preview.broomChimes); break;
+            case EngineerWeaponEquipment.WrenchIndex: attachment = ConfigurableIcon(preview.wrench); break;
             case EngineerWeaponEquipment.StormOrbIndex:
-                var shell = UniversalEngineerWeaponSettings.Current.stormOrb.shellTexture;
+                var shell = preview.stormShell;
                 attachment = shell ? ConfigurableIcon(shell) : null;
                 break;
             default: attachment = null; break;
@@ -315,26 +315,13 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
 
     public NTexture WeaponIcon(int index)
     {
-        if (index == EngineerWeaponEquipment.StarterCannonIndex)
-        {
-            var body = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
-            return body ? ConfigurableIcon(body) : null;
-        }
-        if (index == EngineerWeaponEquipment.WrenchIndex) return WeaponTexture("MagnetBody");
-        if (index == EngineerWeaponEquipment.BroomIndex) return WeaponTexture("BroomBody");
-        if (!EngineerWeaponEquipment.IsUniversal(index)) return null;
-        var art = UniversalEngineerWeaponSettings.Current.BodyTexture(index);
-        if (!art && index >= EngineerWeaponEquipment.SlagBlunderbussIndex) return null;
-        if (!art) return WeaponTexture(index == EngineerWeaponEquipment.EchoBellIndex ? "EchoBell" :
-            index == EngineerWeaponEquipment.FireflyIndex ? "FireflyLanternClosed" :
-            index == EngineerWeaponEquipment.JadeSwordIndex ? "JadeSword" :
-            index == EngineerWeaponEquipment.StormOrbIndex ? "StormOrbCore" : "ShardFanClosed");
-        return ConfigurableIcon(art);
+        var art = EngineerWeaponPreview.Current.BodyTexture(index);
+        return art ? ConfigurableIcon(art) : null;
     }
 
     NTexture StarterCannonBarrelIcon()
     {
-        var art = UniversalEngineerWeaponSettings.Current.starterCannon?.barrelTexture;
+        var art = EngineerWeaponPreview.Current.cannonBarrel;
         return art ? ConfigurableIcon(art) : null;
     }
 
@@ -347,21 +334,6 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
         }
         return texture;
     }
-
-    NTexture WeaponTexture(string key)
-    {
-        if (key == null) return null;
-        if (!weaponTextures.TryGetValue(key, out var texture))
-        {
-            var art = Resources.Load<Texture2D>("FairyGUI/EngineerWeapons/" + key);
-            texture = art == null ? null : new NTexture(art) { destroyMethod = DestroyMethod.None };
-            weaponTextures.Add(key, texture);
-        }
-        return texture;
-    }
-
-    void SetWeaponPart(GImage part, string key, float x, float y, float w, float h, float angle) =>
-        SetWeaponPart(part, WeaponTexture(key), x, y, w, h, angle);
 
     static void SetWeaponPart(GImage part, NTexture art, float x, float y, float w, float h, float angle)
     {
@@ -464,8 +436,6 @@ internal sealed class FairyGuiEngineerIdle : IDisposable
     {
         foreach (var frame in fullFrames.Values) frame.Dispose();
         fullFrames.Clear();
-        foreach (var art in weaponTextures.Values) art?.Dispose();
-        weaponTextures.Clear();
         foreach (var art in configurableIcons.Values) art.Dispose();
         configurableIcons.Clear();
     }

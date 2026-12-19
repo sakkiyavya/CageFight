@@ -39,10 +39,9 @@ internal sealed class WeaponStrokePlayer
         this.reference = reference;
     }
 
-    static Material LoadSheet(string name, int first, int columns, int rows)
+    static Material LoadSheet(Texture2D sheet, int first, int columns, int rows)
     {
-        var sheet = Resources.Load<Texture2D>(name);
-        var material = new Material(Resources.Load<Shader>("WeaponInk")) { name = name };
+        var material = new Material(Resources.Load<Shader>("WeaponInk")) { name = sheet.name };
         material.SetTexture("_BrushAtlas", sheet);
         material.SetVector("_Grid", new Vector4(columns, rows, 0f, 0f));
         int size = sheet.width / columns;
@@ -62,9 +61,9 @@ internal sealed class WeaponStrokePlayer
     {
         if ((int)brush >= (int)WeaponStroke.ShellPop)
         {
-            if (!highlights) highlights = LoadSheet("EngineerWeaponHighlights", (int)WeaponStroke.ShellPop, 6, 3);
+            if (!highlights) highlights = LoadSheet(UniversalEngineerWeaponSettings.Current.highlights, (int)WeaponStroke.ShellPop, 6, 3);
         }
-        else if (!ink) ink = LoadSheet("EngineerWeaponStrokes", 0, 4, 4);
+        else if (!ink) ink = LoadSheet(UniversalEngineerWeaponSettings.Current.strokes, 0, 4, 4);
         return brushes[(int)brush];
     }
 

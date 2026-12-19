@@ -56,6 +56,7 @@ public sealed class RemoteStartup : MonoBehaviour
     private Button retryButton;
     private GameObject retryEvents;
     private AsyncOperationHandle<IList<Object>> assets;
+    internal EngineerWeaponPreview WeaponPreview { get; private set; }
     private AsyncOperationHandle<SceneInstance> menu;
     private readonly HashSet<object> loadingOwners = new HashSet<object>();
     private const float LoadingOverlayDelay = 0.18f;
@@ -375,6 +376,19 @@ public sealed class RemoteStartup : MonoBehaviour
             yield break;
         }
 
+        // The preload handle owns the preview textures for the lifetime of the menu.
+        WeaponPreview = null;
+        foreach (var asset in assets.Result)
+            if (asset is EngineerWeaponPreview preview) { WeaponPreview = preview; break; }
+        if (!WeaponPreview || !WeaponPreview.IsComplete())
+        {
+            WeaponPreview = null;
+            Addressables.Release(assets);
+            assets = default;
+            Fail("工程师武器预览资源不完整，请检查 StartupPreload。");
+            yield break;
+        }
+
         openingTime = coverTime;
         SetStartupProgress(StartupLabel.Opening, 1f);
         // No menu GameObject exists before the preloading operation above succeeds.
@@ -382,6 +396,7 @@ public sealed class RemoteStartup : MonoBehaviour
         yield return menu;
         if (menu.Status != AsyncOperationStatus.Succeeded)
         {
+            WeaponPreview = null;
             error = menu.OperationException?.Message;
             Addressables.Release(menu);
             menu = default;

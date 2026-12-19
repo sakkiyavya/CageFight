@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ce011bb9dc74a9284608d22a2343064, type: 3}
+  m_Name: EngineerWeaponPreview
+  m_EditorClassIdentifier:
+  bodies:
+  - {fileID: 2800000, guid: 7b380993f84f45d988a7fcbc348a8415, type: 3}
+  - {fileID: 2800000, guid: 8510462ec41846f3922bdaaf36bb5e60, type: 3}
+  - {fileID: 2800000, guid: 23dfc1d7653b48a090f525b020bcc67a, type: 3}
+  - {fileID: 2800000, guid: 50e219fa8c8742d497d7f6a25b7422ff, type: 3}
+  - {fileID: 2800000, guid: bb027adfd688479fbed7f0b02ee78637, type: 3}
+  - {fileID: 2800000, guid: 565300b18e034f5bb367820958396701, type: 3}
+  - {fileID: 2800000, guid: f308b5267258419c977dd38044a58c7a, type: 3}
+  - {fileID: 2800000, guid: 8979fce360624c4983f8207e6bc17547, type: 3}
+  - {fileID: 2800000, guid: f0f88b57266f457a9c3d80381e7068d3, type: 3}
+  - {fileID: 2800000, guid: 2e08e28a68ae44d999145133590c79ac, type: 3}
+  - {fileID: 2800000, guid: 6634c2529c42465d9d0f6f9cb53f9952, type: 3}
+  - {fileID: 2800000, guid: 70e2ac1c1f914f808ede2125975790c5, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 2800000, guid: a45c8e4f308b4b868fcdf566b4a1c539, type: 3}
+  - {fileID: 2800000, guid: bafd70540ac74f3e82d073f0802c5b22, type: 3}
+  - {fileID: 2800000, guid: dcdea2bc4f504235a34dd904b6eea29e, type: 3}
+  - {fileID: 2800000, guid: bb60b93f0bca4b92ba6b6cda100b713a, type: 3}
+  - {fileID: 2800000, guid: 319968b761194e518119fdb12a28a0e0, type: 3}
+  - {fileID: 2800000, guid: 929fec7ab28340f6a76822c42586d0a2, type: 3}
+  cannonBarrel: {fileID: 2800000, guid: 9d6f4a2e18b5465c9cc56fd62a450cfe, type: 3}
+  rivetBarrel: {fileID: 2800000, guid: d1cb276b566d430fa2ff3b28e7928f89, type: 3}
+  broomChimes: {fileID: 2800000, guid: ce6c3639056b49faa36a8e83863f57b6, type: 3}
+  wrench: {fileID: 2800000, guid: decaab9bd5644ea5b945e06879e697cf, type: 3}
+  stormShell: {fileID: 2800000, guid: 417bf8ebd2b2495c9f9e7619d03e2d44, type: 3}
+  openFan: {fileID: 2800000, guid: c69ccc85c0d241ab9c99d2952d5ba394, type: 3}
+  closedFist: {fileID: 2800000, guid: b9ff1f5810f14287982f2114d36ce364, type: 3}

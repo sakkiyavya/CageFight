@@ -746,17 +746,8 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             // The shop atlas has complete docked poses. The wrench uses the original magnet slot.
             int slotId = index == EngineerWeaponEquipment.WrenchIndex ? 0 : index;
             var icon = UIPackage.GetItemAssetByURL("ui://cgshop01engweapon" + slotId) as NTexture;
-            var settings = UniversalEngineerWeaponSettings.Current;
-            var art = icon == null ? settings.PreviewTexture(index) : null;
-            Sprite sprite = null;
-            if (icon == null && !art)
-            {
-                var barrel = index == EngineerWeaponEquipment.WrenchIndex && settings.wrenchPrefab
-                    ? settings.wrenchPrefab.barrel : index == EngineerWeaponEquipment.BroomIndex && settings.broomPrefab
-                        ? settings.broomPrefab.barrel : null;
-                sprite = barrel ? barrel.GetComponent<SpriteRenderer>()?.sprite : null;
-                if (!sprite) continue;
-            }
+            var art = icon == null ? EngineerWeaponPreview.Current.PreviewTexture(index) : null;
+            if (icon == null && !art) continue;
             var button = UIPackage.CreateObject(PackageName, "EngineerWeaponShopChoice")?.asButton;
             if (button == null) break;
 
@@ -770,7 +761,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             catalog.AddChild(button);
             if (icon == null)
             {
-                icon = sprite ? new NTexture(sprite) : new NTexture(art);
+                icon = new NTexture(art);
                 icon.destroyMethod = DestroyMethod.None;
             }
             _extraWeaponIcons.Add(index, icon);

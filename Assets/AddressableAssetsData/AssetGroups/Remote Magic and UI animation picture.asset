@@ -617,6 +617,48 @@ MonoBehaviour:
     m_SerializedLabels:
     - pack_chests
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e04aef969cf843c88a63c5e6d4653592
+    m_Address: BookTheatre/Bookmark
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - book_theatre
+    - pack_book_details
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 11aaf47bb8c1406283dd93e12fb84c03
+    m_Address: BookTheatre/BookmarkSelected
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - book_theatre
+    - pack_book_details
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a28fb20d67d349b8970e4ab9377c9153
+    m_Address: BookTheatre/Cover
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - book_theatre
+    - pack_book_cover
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3bdfdec4e05b4a71a51c64fff0a44dd9
+    m_Address: BookTheatre/Floor
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - book_theatre
+    - pack_book_details
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8d885d381ba247a493ac5d5f80533da9
+    m_Address: BookTheatre/Nameplate
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - book_theatre
+    - pack_book_details
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cee77af2bfe4496790d07431f5b74900
+    m_Address: BookTheatre/Tome
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - book_theatre
+    - pack_book_tome
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}
   m_SchemaSet:

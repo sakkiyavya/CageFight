@@ -8,10 +8,10 @@
 
 | 检查项 | 实测结果 |
 | --- | --- |
-| 逻辑与回调 | [侧边栏](Tools/SidebarRevisitCheck.cs) 16 项、[激励广告](Tools/RewardedVideoCheck.cs) 16 项、[录屏](Tools/BattleRecorderCheck.cs) 30 项、[礼包](Tools/DailyGiftCheck.ps1) 14 项，共 76 项通过。使用模拟宿主回调和测试存档，未调用真实广告或发布器 |
+| 逻辑与回调 | [侧边栏](Tools/SidebarRevisitCheck.cs) 16 项、[激励广告](Tools/RewardedVideoCheck.cs) 16 项、[录屏](Tools/BattleRecorderCheck.cs) 30 项、[礼包](Tools/DailyGiftCheck.ps1) 14 项、[图鉴按需加载](Tools/BookOpeningCheck.cs) 16 项，共 92 项通过。使用模拟宿主回调和测试存档，未调用真实广告或发布器 |
 | Unity 实际菜单 | 批处理加载 59 组已发布 FairyGUI 包，创建 `MainMenu/MenuMain`。验证入口显隐、可点击状态、目标页 `Sidebar` 和 195 × 64 的动态文字按钮。未验证手机渲染和触控 |
-| 资源与配置 | 发布资源模式通过，覆盖 123 个 UI 文件、65 个发版关卡和两款每日礼包。默认完整审计未通过，缺少同级 UI 工程的 `../UI/settings/PackageGroup.json`，无法核对源文件引用 |
-| 本地构建 | 在隔离副本使用本地 Addressables 构建器和 TTSDK 新包体流程导出成功。520 个运行时 C# 文件和礼包资源与工作区一致。空分组 `LevelObjects` 缺少 Schema，已确认没有资源条目 |
+| 资源与配置 | 发布资源模式通过，覆盖 123 个 UI 文件、65 个发版关卡、两款每日礼包和远程分组。默认完整审计未通过，缺少同级 UI 工程的 `../UI/settings/PackageGroup.json`，无法核对源文件引用 |
+| 本地构建 | 在隔离副本使用本地 Addressables 构建器和 TTSDK 新包体流程导出成功。521 个运行时 C# 文件和礼包资源与工作区一致。空分组 `LevelObjects` 缺少 Schema，已确认没有资源条目 |
 | 导出检查 | 导出配置与 game.js 的 AppID 均匹配 Unity 设置，默认广告位非空。4 个 JSON 可解析，5 个 JS 通过语法检查，分包路径、数据文件大小和启动文件引用一致。远程目录使用 HTTPS 开发环境，未核对正式后台归属和网络可用性 |
 
 运行以下命令可在项目根目录复测逻辑及发布资源。第一条使用 PowerShell 7.2 及以上版本，Unity 路径按安装位置调整。补齐同级 UI 工程后再运行最后一条，完整检查仍会对缺失的源工程报错。
@@ -22,13 +22,31 @@ python -B Docs/Tools/ReleaseAudit.py --published-ui-only
 python -B Docs/Tools/ReleaseAudit.py
 ```
 
-## 提审前优先处理包体
+## 包体优化与本地交付
 
-本机验证包位于 `Library/DYCheck/Project/LocalExport/tt-minigame`，日志位于 `Library/DYCheck/Unity-final.log`。两者在 Unity 的本机缓存下，清理 Library 后需要重新构建。本次未上传远程资源、测试版本或提审包。
+本机验证包位于 `Builds/DouyinLean/tt-minigame`。配套开发环境资源位于 `Builds/DouyinLean/ServerData/Douyin-dev/WebGL`。产物在 Git 忽略目录中，完整构建日志位于 `Library/DYCheck/Unity-Final.log`。资源目录初查把同一文件的 Texture2D 和 Sprite 当作两张图，改用纹理地址和唯一文件路径复核通过，结果见 `Library/DYCheck/Unity-CatalogLocal.log`。使用本地打包器跳过了项目默认的自动上传，未在平台部署或提审。
 
-- 已使用 Brotli 压缩。导出目录 17 个文件共 44,737,659 字节，约 42.67 MiB。数据分包 34.24 MiB，代码分包 7.44 MiB。仅数据分包就超过[官方 Data CDN 说明](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/guide/game-engine/rd-to-SCgame/unity-game-access/packaging-release/webgl-data-cdn-tutorial)列出的 30 MB。目录总量和平台计量可能不同，按[新包体说明](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/guide/game-engine/rd-to-SCgame/unity-game-access/install-connect/unity-new)使用开发者工具实测。
-- 首轮 Unity 报告中纹理占未压缩资源的 93.5%。优先检查 `SourceHanSansSC-Bold SDF.asset` 的字形使用范围、`BattleOpening` 的 RuleTitles 和 Ink，以及 `BookTheatre`、`BookCards` 的图集。先核查重复引用和是否必须随首包加载，再评估按需加载。每轮重打包后比较压缩产物，复测断网启动、首次开战和图鉴。未压缩资源大小不能直接换算为减包收益。
-- 当前未改画质、字体或 CDN。若压缩和资源拆分仍不能满足限制，再评估 Data CDN。官方提示该模式有启动开销，并建议升级至 TTSDK 6.9.1 或以上再使用。
+| 阶段 | 压缩数据文件 | 完整导出目录 |
+| --- | ---: | ---: |
+| 原始版本 | 34.24 MiB | 42.67 MiB |
+| 归档三张未发现引用的旧图 | 30.31 MiB | 38.73 MiB |
+| 同时优化启动图和 2D 渲染器 | 27.17 MiB | 仅单独测量 Data，未计算整包 |
+| 再将图鉴、武器和音效转为按需加载 | 15.12 MiB | 23.55 MiB |
+
+最终目录共 24,695,690 字节，较原始版本减少 19.11 MiB，降幅 44.8%。保留本地 Brotli 数据分包，未启用整包 Data CDN。以 27 MiB 作为本项目的本地检查目标。[官方新格式说明](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/guide/game-engine/rd-to-SCgame/unity-game-access/install-connect/unity-new)要求按开发者工具的实际结果确认平台限制。
+
+- 旧图连同原 GUID 保存在 `Assets/Editor/ArchivedBookCards`，方便恢复。启动背景和 Logo 仅 WebGL 端的最大导入尺寸分别改为 1024 和 512。2D 渲染器移除了未用的内置后处理数据引用。中文字体、开场动画切片和音频编码保持不变。
+- [图鉴](../Assets/Runtime/UISystem/FairyGuiBookArt.cs)在菜单或战斗中首次打开时读取 `book_theatre`，6 张纹理分为 3 包，约 5.76 MiB。成功后复用，允许超时、取消和重新打开。共享矿石图集和翻页音效仍在本地。
+- [菜单预览](../Assets/Runtime/GameManager/RemoteStartup.cs)通过 `StartupPreload` 获取 25 张共用纹理和预览配置，增加约 2.17 MiB 启动下载。[首场战斗](../Assets/Runtime/ResourcesSystem/ResourceManager.cs)再加载约 6.13 MiB 的完整武器配置、特效和声音，和关卡请求并行。玩家和敌方共用整套战斗配置，校验失败时走关卡加载失败流程。后续关卡复用已加载的资源。
+- 远程目录比原始构建多 5 个资源包。完整目录包含 127 个 Bundle，以及配对的资源目录和哈希文件。发布前检查正式环境、版本隔离和域名，避免覆盖已上线版本的同名目录文件。先确保对应资源已部署可下载，再验证该环境的客户端。仅导入本地游戏包不能完成远程加载验证。
+
+在项目根目录执行下面的命令，可复查实际输出体积和远程资源是否齐全。
+
+```powershell
+python -B Docs/Tools/CheckDouyinSize.py Builds/DouyinLean/tt-minigame --bundles Builds/DouyinLean/ServerData/Douyin-dev/WebGL
+```
+
+**待真机回归**　清缓存冷启动，核对背景与 Logo 清晰度、首页武器预览和商店。首次进关测试下载失败返回、重试、敌我武器和击中特效。分别从主菜单和战斗打开图鉴，测试首次加载、取消、弱网重试、翻页及招募引导。检查暗法师和流星效果，并比较第二次进入的等待时间。
 
 ## 1. 钥匙礼包改为单次激励
 

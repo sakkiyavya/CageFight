@@ -32,7 +32,7 @@ internal sealed class WorkshopWeaponEffects
             var white = Texture2D.whiteTexture;
             quad = Sprite.Create(white, new Rect(0, 0, white.width, white.height), Vector2.one * .5f, white.width, 0, SpriteMeshType.FullRect);
             var shader = Resources.Load<Shader>("WorkshopEffects");
-            var atlas = Resources.Load<Texture2D>("WorkshopEffectBrushes");
+            var atlas = UniversalEngineerWeaponSettings.Current.workshopEffects;
             for (int i = 0; i < brushes.Length; i++)
             {
                 brushes[i] = new Material(shader) { name = "Workshop " + (Brush)i };

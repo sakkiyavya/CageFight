@@ -161,6 +161,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private readonly GTextField ruleText;
     private int openRuleIndex;
     private GComponent bookModal, book;
+    private readonly FairyGuiBookArt.Opening openingBook = new FairyGuiBookArt.Opening();
     private BattleHeroSelection heroSelection;
     private FairyGuiBookPresenter bookPresenter;
     private float nextBookRefresh;
@@ -190,7 +191,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             if (spellSlots[i].hit.visible) return spellSlots[i].frame;
         return spellSlots[0].hit.visible ? spellSlots[0].frame : null;
     }
-    internal bool ModalOpen => settings.IsOpen || bookModal != null || heroSelection?.IsOpen == true || FairyGuiBattleBridge.IsEntryGuideOpen;
+    internal bool ModalOpen => settings.IsOpen || openingBook.Active || bookModal != null || heroSelection?.IsOpen == true || FairyGuiBattleBridge.IsEntryGuideOpen;
 
     internal FairyGuiBattleHudLayout(FairyGuiBattleControls controls, FairyGuiSettingsPanel settings, Func<Sprite, NTexture> texture)
     {
@@ -815,6 +816,12 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         recordingControl.visible = DouyinBattleRecorder.IsRecording;
         UpdateEngineerHealthBars();
         UpdateHeroSelection();
+        if (openingBook.Active)
+        {
+            if (settings.IsOpen || heroSelection?.IsOpen == true || FairyGuiBattleBridge.IsEntryGuideOpen || DialogueManager.IsInputBlocked)
+                openingBook.Cancel();
+            else openingBook.Tick();
+        }
         joystickHandle.xy = Fit(authored[joystickHandle], Anchor.BottomLeft).position + stickOffset;
         var placement = BuildingPlace.Instance;
         bool placing = placement && placement.IsPlacing;
@@ -1009,7 +1016,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         var safe = FairyGuiViewport.Safe(new Rect(Vector2.zero, root.size), out var capsule);
         LayoutViewport(safe, capsule);
         bool wasBlocking = OpeningRuleVisible;
-        bool blocked = suspended || settings.IsOpen || bookModal != null || DialogueManager.IsInputBlocked;
+        bool blocked = suspended || settings.IsOpen || openingBook.Active || bookModal != null || DialogueManager.IsInputBlocked;
         rulePresentation.Tick(viewport, ruleIcons, blocked);
         if (!wasBlocking && OpeningRuleVisible)
         {
@@ -1055,7 +1062,13 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     private void OpenBook()
     {
-        if (!FairyGuiPackageLoader.EnsureReady("MenuPanels") || !FairyGuiPackageLoader.EnsureReady("StageSelect")) return;
+        if (ModalOpen) return;
+        CancelTouches();
+        openingBook.Begin(ShowBook, battle: true);
+    }
+
+    private void ShowBook()
+    {
         var panel = UIPackage.CreateObject("MenuPanels", "BookPanel")?.asCom;
         var presenter = FairyGuiMenuBridge.BindBattleBook(panel, FairyGuiMenuServices.Ensure().Data, texture);
         if (presenter == null)
@@ -1063,7 +1076,6 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             panel?.Dispose();
             return;
         }
-        CancelTouches();
         book = panel;
         bookPresenter = presenter;
         var close = book.GetChild("CloseButton");
@@ -1086,6 +1098,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     private void CloseBook()
     {
+        openingBook.Cancel();
         bookModal?.Dispose();
         bookModal = book = null;
         bookPresenter = null;

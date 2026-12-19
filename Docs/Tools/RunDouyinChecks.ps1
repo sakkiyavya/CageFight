@@ -10,8 +10,12 @@ New-Item -ItemType Directory -Path $output -Force | Out-Null
 $references = foreach ($dll in 'mscorlib', 'System', 'System.Core') {
     "-r:$mono/lib/mono/4.5/$dll.dll"
 }
-foreach ($test in 'SidebarRevisit', 'RewardedVideo', 'BattleRecorder') {
-    $source = if ($test -eq 'RewardedVideo') { 'DouyinRewardedVideoAd' } else { "Douyin$test" }
+foreach ($test in 'SidebarRevisit', 'RewardedVideo', 'BattleRecorder', 'BookOpening') {
+    $source = switch ($test) {
+        'BookOpening' { '../UISystem/FairyGuiBookArt' }
+        'RewardedVideo' { 'DouyinRewardedVideoAd' }
+        default { "Douyin$test" }
+    }
     $executable = Join-Path $output "${test}Check.exe"
     & "$data/NetCoreRuntime/dotnet.exe" "$data/DotNetSdkRoslyn/csc.dll" -nologo -target:exe -langversion:9.0 `
         -define:UNITY_WEBGL -nostdlib @references "-out:$executable" "$PSScriptRoot/${test}Check.cs" "$runtime/$source.cs"

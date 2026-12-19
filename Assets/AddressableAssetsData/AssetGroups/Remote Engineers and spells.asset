@@ -321,6 +321,168 @@ MonoBehaviour:
     m_SerializedLabels:
     - pack_engineers
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 23dfc1d7653b48a090f525b020bcc67a
+    m_Address: EngineerPreview/BroomBody
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce6c3639056b49faa36a8e83863f57b6
+    m_Address: EngineerPreview/BroomChimes
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6634c2529c42465d9d0f6f9cb53f9952
+    m_Address: EngineerPreview/CollapseWinch
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 50e219fa8c8742d497d7f6a25b7422ff
+    m_Address: EngineerPreview/EchoBell
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bb027adfd688479fbed7f0b02ee78637
+    m_Address: EngineerPreview/FireflyLanternClosed
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a45c8e4f308b4b868fcdf566b4a1c539
+    m_Address: EngineerPreview/FurnaceMask
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f308b5267258419c977dd38044a58c7a
+    m_Address: EngineerPreview/JadeSword
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 70e2ac1c1f914f808ede2125975790c5
+    m_Address: EngineerPreview/MagicBackpack
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 319968b761194e518119fdb12a28a0e0
+    m_Address: EngineerPreview/MagicClockwork
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bb60b93f0bca4b92ba6b6cda100b713a
+    m_Address: EngineerPreview/MagnetBody
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b9ff1f5810f14287982f2114d36ce364
+    m_Address: EngineerPreview/PneumaticFistClosed
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2e08e28a68ae44d999145133590c79ac
+    m_Address: EngineerPreview/PneumaticFistOpen
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: decaab9bd5644ea5b945e06879e697cf
+    m_Address: EngineerPreview/ReturningWrench
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d1cb276b566d430fa2ff3b28e7928f89
+    m_Address: EngineerPreview/RivetBarrel
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8510462ec41846f3922bdaaf36bb5e60
+    m_Address: EngineerPreview/RivetBody
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 565300b18e034f5bb367820958396701
+    m_Address: EngineerPreview/ShardFanClosed
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c69ccc85c0d241ab9c99d2952d5ba394
+    m_Address: EngineerPreview/ShardFanOpen
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f0f88b57266f457a9c3d80381e7068d3
+    m_Address: EngineerPreview/SlagBlunderbuss
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dcdea2bc4f504235a34dd904b6eea29e
+    m_Address: EngineerPreview/SteamRotaryCannon
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8979fce360624c4983f8207e6bc17547
+    m_Address: EngineerPreview/StormOrbCore
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 417bf8ebd2b2495c9f9e7619d03e2d44
+    m_Address: EngineerPreview/StormOrbShell
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 929fec7ab28340f6a76822c42586d0a2
+    m_Address: EngineerPreview/ThunderKettle
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bafd70540ac74f3e82d073f0802c5b22
+    m_Address: EngineerPreview/WindFan
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9d6f4a2e18b5465c9cc56fd62a450cfe
+    m_Address: EngineerPreview/CannonBarrel
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7b380993f84f45d988a7fcbc348a8415
+    m_Address: EngineerPreview/CannonBody
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ee202587207e46deafec05b15a46173b
+    m_Address: EngineerWeaponPreview
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - StartupPreload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 297262718c9c4a9291526dd70d192ced
+    m_Address: UniversalEngineerWeaponSettings
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - pack_weapon_battle
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}
   m_SchemaSet:

@@ -11,6 +11,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1bdbf724be054a27ac6a29d8156db1fa, type: 3}
   m_Name: UniversalEngineerWeaponSettings
+  strokes: {fileID: 2800000, guid: 32a55aec77be4d9b9f525b595a49bcf2, type: 3}
+  highlights: {fileID: 2800000, guid: f464238033a7444d851dc21fac669d36, type: 3}
+  workshopEffects: {fileID: 2800000, guid: 3981600b7bbe46f6a7a9dffffad7a3f8, type: 3}
   m_EditorClassIdentifier: 
   magicBackpackTexture: {fileID: 2800000, guid: 70e2ac1c1f914f808ede2125975790c5, type: 3}
   rivetPrefab: {fileID: 2680680819129024241, guid: 69790369f55e4224b233e9ccc7dcbe3f, type: 3}
