@@ -208,10 +208,6 @@ public class CharacterAI : MonoBehaviour
             return;
         }
 
-        // 余音绕梁会减慢出手事件，安全钳也应只计入这一帧实际推进的攻击时间。
-        if (_prop.BellAttackRate < 1f)
-            _attackLatchStamp += Time.deltaTime * (1f - _prop.BellAttackRate);
-
         if (Time.time - _attackLatchStamp > AttackLatchLimit)
         {
             StopShoot();

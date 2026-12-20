@@ -19,22 +19,23 @@ public class UnitFreezeLock : MonoBehaviour
     private float _originalAnimatorSpeed = 1f;
 
     /// <summary>当前是否有任意控制来源持有锁定。</summary>
-    public bool IsLocked => _lockCount > 0;
+    public bool IsLocked => _locked;
 
-    // A timed attack-speed effect may expire during a stun. Change the speed to restore,
-    // without unfreezing the animator before the last owner releases its lock.
-    internal float ThawedAnimatorSpeed
+    private bool _locked;
+    private GameObjectProperty _owner;
+    private bool _actUnderIce;
+
+    /// <summary>仅抵消寒冷十层对应的一把锁。麻痹和时停仍按各自来源持有、释放。</summary>
+    internal void AllowActionUnderIce(bool allow)
     {
-        get => IsLocked ? _originalAnimatorSpeed : _animator.speed;
-        set
-        {
-            if (IsLocked) _originalAnimatorSpeed = value;
-            else _animator.speed = value;
-        }
+        if (_actUnderIce == allow) return;
+        _actUnderIce = allow;
+        RefreshControl();
     }
 
     private void Awake()
     {
+        _owner = GetComponent<GameObjectProperty>();
         _ai = GetComponent<CharacterAI>();
         _animator = GetComponent<Animator>();
         _body = GetComponent<Rigidbody2D>();
@@ -43,7 +44,18 @@ public class UnitFreezeLock : MonoBehaviour
     /// <summary>加锁：首个来源时记录原始状态并冻结 AI/动画。</summary>
     public void Lock()
     {
-        if (_lockCount == 0)
+        _lockCount++;
+        RefreshControl();
+    }
+
+    /// <summary>寒冷组件先写入逐层减速再加解锁，十层时移速为 1 - 10 × 7%。</summary>
+    private void RefreshControl()
+    {
+        bool cold = _actUnderIce && _owner && _owner.ColdSpeed <= .30001f;
+        bool locked = _lockCount > (cold ? 1 : 0);
+        if (_locked == locked) return;
+        _locked = locked;
+        if (_locked)
         {
             if (_ai != null)
             {
@@ -55,17 +67,8 @@ public class UnitFreezeLock : MonoBehaviour
                 _originalAnimatorSpeed = _animator.speed;
                 _animator.speed = 0f;
             }
-        }
-
-        _lockCount++;
-    }
-
-    /// <summary>解锁：全部来源解除后才恢复 AI 与动画。</summary>
-    public void Unlock()
-    {
-        _lockCount = Mathf.Max(0, _lockCount - 1);
-        if (_lockCount > 0)
             return;
+        }
 
         if (_ai != null && _aiWasEnabled)
             _ai.enabled = true;
@@ -74,10 +77,17 @@ public class UnitFreezeLock : MonoBehaviour
             _animator.speed = _originalAnimatorSpeed;
     }
 
+    /// <summary>解锁：全部有效来源解除后才恢复 AI 与动画。</summary>
+    public void Unlock()
+    {
+        _lockCount = Mathf.Max(0, _lockCount - 1);
+        RefreshControl();
+    }
+
     private void Update()
     {
         // 任一控制锁生效期间持续压住物理速度，防止冻结单位被残余速度滑走。
-        if (_lockCount > 0 && _body != null)
+        if (_locked && _body != null)
         {
             _body.velocity = Vector2.zero;
             _body.angularVelocity = 0f;
@@ -87,12 +97,8 @@ public class UnitFreezeLock : MonoBehaviour
     private void OnDisable()
     {
         // 宿主回收/失效时复位，避免池化复用后残留上一任单位的锁状态。
-        if (_ai != null && _aiWasEnabled && _lockCount > 0)
-            _ai.enabled = true;
-
-        if (_animator != null && _lockCount > 0)
-            _animator.speed = _originalAnimatorSpeed;
-
         _lockCount = 0;
+        _actUnderIce = false;
+        RefreshControl();
     }
 }

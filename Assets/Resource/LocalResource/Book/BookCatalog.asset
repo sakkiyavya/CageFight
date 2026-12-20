@@ -3202,35 +3202,6 @@ MonoBehaviour:
       3.43 \u683C\u7684\u6536\u7F29\u6F29\u6DA1\uFF0C\u6301\u7EED 6 \u79D2\uFF0C\u5171
       7 \u6B21\u6C72\u53D6\uFF0C\u6BCF\u6B21 12 \u70B9\u57FA\u7840\u9B54\u6CD5\u4F24\u5BB3\u3002\u654C\u5175\u9996\u6B21\u5165\u9635\u83B7\u5F97\u4E24\u5C42\u9ECF\u9ECF\u3002\u7ED3\u675F\u540E\u6309\u5B9E\u9645\u6C72\u53D6\u91CF\u53EC\u5524\u9ED1\u6CD5\u5996\uFF0C\u9ED1\u6CD5\u5996\u751F\u547D\u4E0A\u9650\u4E3A\u5B9E\u9645\u6C72\u53D6\u91CF\u7684
       200%\u3002"
-  - id: BellCat
-    cardKind: 0
-    previewBeforeEncounter: 0
-    enemyPerformance:
-    theatreCaption: "一更听风，二更闻钟，三更索命。"
-    detailText:
-    statusPreview: {fileID: 0}
-    displayName: "镇夜钟魁·三更"
-    categoryId: en
-    raceId: cat
-    avatarSprite: {fileID: 21300000, guid: 22df92d858754198944e90ac20f5cc33, type: 3}
-    roleSprite: {fileID: 21300000, guid: 412ce7f66ec6409dafac8403fe09f055, type: 3}
-    avatarSpriteKey: Book Avatar BellCat
-    roleSpriteKey: Book Role BellCat
-    star: 7
-    prefabKey: BellCat
-    heroTroopId:
-    heroRule: {fileID: 0}
-    heroPortrait: {fileID: 0}
-    repelText: 2
-    quantityText: "\u2014"
-    scopeText: "2\xD75"
-    timeText: "\u2014"
-    weightText: 10
-    coinText: "\u2014"
-    normalDamage: 260
-    engineeringDamage: 5
-    buildingTrait: 0
-    explainText: "【裂金横扫】\n挥爪击退近敌。\n【震地钟鸣】\n双拳砸地，震飞轻兵。\n【余音绕梁】\n灵猫掠过，前方敌兵攻速降低35%，持续6秒。\n【三更索命】\n生命首次低于一半时，蓄力1.5秒后连震三次，范围逐次扩大。随后力竭3秒，受到的伤害提高30%。"
   - id: Cage Envoy
     cardKind: 0
     enemyPerformance: 
@@ -3432,3 +3403,93 @@ MonoBehaviour:
     buildingTrait: 0
     mechanicsOnly: 1
     explainText: "\u88AB\u51FB\u4E2D\u6216\u63A5\u8FD1\u654C\u4EBA\u65F6\u70B9\u71C3\u5F15\u4FE1\uFF0C\u8FFD\u7740\u654C\u4EBA\u8DD1\u3002\u5F15\u4FE1\u70E7\u5B8C\u5C31\u81EA\u7206\uFF1B\u63D0\u524D\u88AB\u51FB\u8D25\uFF0C\u5F15\u4FE1\u5C31\u7184\u706D\u3002"
+  - id: Shadow Captain
+    cardKind: 0
+    enemyPerformance:
+    theatreCaption:
+    detailText: "\u58A8\u6708\u65A9\u4E00\u6325\u4E24\u53D1\uFF0C\u5750\u9A91\u8E0F\u51FA\u6697\u6F6E\u3002\u961F\u957F\u524D\u671F\u6BCF\u6CE2\u53EC\u56DB\u540D\u62A4\u536B\uFF0C\u9000\u81F3\u76FE\u540E\u6CBB\u7597\u5E76\u4EE5\u9ED1\u638C\u8F70\u51FB\u3002\n\u9996\u6B21\u4F4E\u4E8E\u534A\u8840\u540E\uFF0C\u62A4\u536B\u4E0A\u9650\u56FA\u5B9A\u516D\u540D\uFF1B\u81F3\u5C11\u7B4910\u79D2\u624D\u5F00\u59CB\u8865\u5458\uFF0C\u6B64\u540E\u95F4\u969424\u79D2\uFF0C\u6BCF\u6B21\u6700\u591A\u8865\u4E24\u540D\u3002\u6CBB\u7597\u4E3A\u9EBE\u4E0B\u62A4\u536B\u53E0\u4E00\u5C42\u6C38\u4E45\u5DE8\u5316\uFF1B\u62A4\u536B\u590D\u6D3B\u6D88\u8017\u961F\u957F\u6700\u5927\u751F\u547D\u76840.5%\uFF0C\u5168\u961F\u5171\u752810\u79D2\u590D\u6D3B\u51B7\u5374\u3002\n\u300C\u76FE\u671D\u524D\u3002\u80CC\u540E\u6709\u6211\u3002\u300D"
+    statusPreview: {fileID: 0}
+    displayName: "\u961F\u957F"
+    categoryId: en
+    raceId: cat
+    avatarSprite: {fileID: 21300000, guid: 548a82bff8e34158a5a4931981dda5b2, type: 3}
+    roleSprite: {fileID: -308577773, guid: df5d7df01a42ac74e886791b2bb17c9b, type: 3}
+    avatarSpriteKey: Book Avatar Shadow Captain
+    roleSpriteKey: Book Figure Shadow Captain
+    star: 7
+    prefabKey: Shadow Captain
+    heroTroopId:
+    heroRule: {fileID: 0}
+    heroPortrait: {fileID: 0}
+    repelText: 0
+    quantityText: 1
+    scopeText: "9\xD75"
+    timeText: "2.1 / 1.15 \u79D2"
+    weightText: 7
+    coinText: "\u2014"
+    normalDamage: 240
+    normalDamageLabel:
+    engineeringDamage: 240
+    buildingTrait: 0
+    mechanicsOnly: 0
+    explainText: "\u58A8\u6708\u65A9\u4E00\u6325\u4E24\u53D1\u3002\u534A\u8840\u540E\u62A4\u536B\u6700\u591A\u516D\u540D\uFF0C\u6BCF\u6B21\u6700\u591A\u8865\u4E24\u540D\u3002\u6CBB\u7597\u7ED9\u62A4\u536B\u53E0\u4E00\u5C42\u6C38\u4E45\u5DE8\u5316\u3002"
+  - id: Shadow Guard
+    cardKind: 0
+    enemyPerformance:
+    theatreCaption: "\u7AD9\u5B9A\u4E3E\u76FE\uFF0C\u66FF\u961F\u957F\u6321\u4F24\u3002"
+    detailText: "\u961F\u957F\u53EC\u5524\u7684\u524D\u6392\u62A4\u536B\uFF0C\u5360\u4E00\u683C\u3002\u7AD9\u5B9A\u4E3E\u76FE\u65F6\u53D7\u5230\u7684\u4F24\u5BB3\u51CF\u534A\uFF1B\u79FB\u52A8\u3001\u6325\u51FB\u6216\u88AB\u51FB\u9000\u65F6\u4E0D\u80FD\u683C\u6321\u3002\n\u961F\u957F\u8FDB\u5165\u534A\u8840\u9636\u6BB5\u540E\u53EF\u4EE5\u7275\u5F15\u590D\u6D3B\u62A4\u536B\uFF0C\u5168\u961F\u5171\u752810\u79D2\u6551\u63F4\u51B7\u5374\uFF1B\u53D7\u5230\u961F\u957F\u6CBB\u7597\u65F6\u53E0\u4E00\u5C42\u6C38\u4E45\u5DE8\u5316\u3002\n\u300C\u4E00\u6B65\u4E5F\u4E0D\u8BA9\u3002\u300D"
+    statusPreview: {fileID: 0}
+    displayName: "\u5F71\u76FE\u62A4\u536B"
+    categoryId: en
+    raceId: cat
+    avatarSprite: {fileID: 21300000, guid: edbee4baea434b07b278a4f64f516355, type: 3}
+    roleSprite: {fileID: 799518777, guid: d4465650566ac7d4b929202f57b63f4f, type: 3}
+    avatarSpriteKey: Book Avatar Shadow Guard
+    roleSpriteKey: Book Figure Shadow Guard
+    star: 3
+    prefabKey: Shadow Guard
+    heroTroopId:
+    heroRule: {fileID: 0}
+    heroPortrait: {fileID: 0}
+    repelText: 0
+    quantityText: "\u524D\u671F\u6BCF\u6CE24\uFF1B\u540E\u671F\u6BCF\u6B21\u6700\u591A2"
+    scopeText: "2\xD73"
+    timeText: "1.95 \u79D2"
+    weightText: 2
+    coinText: "\u2014"
+    normalDamage: 35
+    normalDamageLabel:
+    engineeringDamage: 35
+    buildingTrait: 0
+    mechanicsOnly: 0
+    explainText: "\u961F\u957F\u53EC\u5524\u7684\u524D\u6392\u62A4\u536B\u3002\u7AD9\u5B9A\u4E3E\u76FE\u65F6\u5165\u4F24\u51CF\u534A\uFF1B\u79FB\u52A8\u3001\u6325\u51FB\u6216\u88AB\u51FB\u9000\u65F6\u4E0D\u80FD\u683C\u6321\u3002"
+  - id: Bell Tiger
+    cardKind: 0
+    enemyPerformance:
+    theatreCaption: "\u5BC5\u4E09  \xB7  \u4E03\u54CD\u50AC\u547D\uFF0C\u843D\u949F\u53EF\u7834\u3002"
+    detailText: "\u5BC5\u4E09\u8840\u8D8A\u5C11\uFF0C\u638C\u3001\u817F\u3001\u8098\u8D8A\u5FEB\uFF0C\u4E09\u5F0F\u5404\u9020\u621050%\u653B\u51FB\u529B\u7684\u5355\u4F53\u4F24\u5BB3\u3002\u6BCF\u6B21\u51FA\u62DB\u540E\u53E0\u4E00\u5C42\u7CBE\u51C6\uFF0C\u5404\u6301\u7EED6\u79D2\u3002\u62B1\u949F\u8DC3\u7838\u9707\u6655\u654C\u4EBA2.4\u79D2\uFF0C\u81EA\u5DF1\u66553\u79D2\u3002\n\u4F4E\u4E8E65%\u751F\u547D\u65F6\u8FDE\u6572\u4E03\u54CD\uFF0C\u6BCF\u54CD\u53E0\u4E00\u5C42\u5984\u4E1A\u4E4B\u529B\uFF0C\u8D85\u8FC7\u76EE\u6807\u8D28\u91CF\u4E09\u500D\u4FBF\u89E6\u53D1\u5047\u6B7B\u3002\u8DC3\u7838\u9020\u621065%\u653B\u51FB\u529B\u7684\u9B54\u6CD5\u4F24\u5BB3\u3002\u4F4E\u4E8E60%\u751F\u547D\u65F6\u53EF\u6012\u543C\u9707\u949F\uFF0C\u83B7\u5F97\u4E00\u5C42\u6124\u6012\u548C\u4E00\u5C42\u5DE8\u5316\uFF0C\u5404\u6301\u7EED10\u79D2\uFF0C\u51B7\u537420\u79D2\u3002\u6BCF24\u79D2\u53EF\u56DE\u6C14\uFF0C\u83B7\u5F97\u4E00\u5C42\u987B\u81FE\u4E4B\u70EC\u3002\u751F\u547D\u9996\u6B21\u4F4E\u4E8E30%\u540E\u6C38\u4E45\u83B7\u5F97\u4E00\u5C42\u6124\u6012\uFF0C\u51CF\u76CA\u65F6\u957F\u51CF\u534A\uFF0C\u7ED3\u51B0\u65F6\u4ECD\u53EF\u884C\u52A8\u3002\u654C\u65B9\u5355\u4F4D\u89E6\u53D1\u5984\u4E1A\u4E4B\u529B\u7684\u5047\u6B7B\u65F6\uFF0C\u5BC5\u4E09\u7ACB\u5373\u65BD\u52A04\u79D2\u754F\u60E7\u3002"
+    statusPreview: {fileID: 0}
+    displayName: "\u5BC5\u4E09"
+    categoryId: en
+    raceId: cat
+    avatarSprite: {fileID: 21300000, guid: e6bfdf75b9734a138c2c7ff2a162b6e0, type: 3}
+    roleSprite: {fileID: -383097220, guid: 8aeb24377d5417f4a9c063c89b9620a5, type: 3}
+    avatarSpriteKey: Book Avatar Bell Tiger
+    roleSpriteKey: Book Figure Bell Tiger
+    star: 7
+    prefabKey: Bell Tiger
+    heroTroopId:
+    heroRule: {fileID: 0}
+    heroPortrait: {fileID: 0}
+    repelText: 0
+    quantityText: 1
+    scopeText: "3\xD73"
+    timeText: "1.25 / \u7EA60.53 \u79D2"
+    weightText: 7
+    coinText: "\u2014"
+    normalDamage: 132
+    normalDamageLabel:
+    engineeringDamage: 265
+    buildingTrait: 0
+    mechanicsOnly: 0
+    explainText: "\u638C\u3001\u817F\u3001\u8098\u5404\u9020\u621050%\u653B\u51FB\u529B\u7684\u5355\u4F53\u4F24\u5BB3\uFF0C\u751F\u547D\u8D8A\u4F4E\u51FA\u62DB\u8D8A\u5FEB\u3002\u6BCF\u6B21\u51FA\u62DB\u83B7\u5F97\u4E00\u5C42\u7CBE\u51C6\uFF0C\u6301\u7EED6\u79D2\u3002\u751F\u547D\u4F4E\u4E8E60%\u4F1A\u6012\u543C\u9707\u949F\uFF0C\u83B7\u5F97\u4E00\u5C42\u6124\u6012\u548C\u4E00\u5C42\u5DE8\u5316\uFF0C\u6301\u7EED10\u79D2\uFF0C\u51B7\u537420\u79D2\u3002"

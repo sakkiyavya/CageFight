@@ -1,0 +1,185 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Remote Bell Tiger Encounter
+  m_EditorClassIdentifier: 
+  m_GroupName: Remote Bell Tiger Encounter
+  m_Data:
+    m_SerializedData: []
+  m_GUID: cf3c2f7e6a525d044bde9b86b5eeeca7
+  m_SerializeEntries:
+  - m_GUID: 02ca0eca9de08ae459ff3e086cb6460f
+    m_Address: Bell Tiger-Stun
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 030e4ab5f71f93849bcb8ecd39e26c9c
+    m_Address: Bell Tiger-Leap
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 03db153d607464946959cc7e9e504ab9
+    m_Address: Bell Tiger Roar
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 09777651ef2366d4fa8c5c95baddc7c6
+    m_Address: Bell Tiger AP 1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0da582598973bb24c824a1917030bd04
+    m_Address: Bell Tiger-Chime
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0e45685a61c571544aad33a95ce4767e
+    m_Address: Bell Tiger Shadow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 16c9807ee61dde44a9716d7d8c4f43fa
+    m_Address: Bell Tiger Chime
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 201beff6ef5fef44cbc54afd4c5c84eb
+    m_Address: Bell Tiger-Breath
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 37df16c63f677ff4e80897895ffee12f
+    m_Address: Bell Tiger AP 4
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4513034d76a5f7941882e87a103b6294
+    m_Address: Bell Tiger Ink Chime
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4fd808a5a8f187848836b7e7d37f7607
+    m_Address: Bell Tiger Elbow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5094ae8e514460b4e8bb5f67c5b1511e
+    m_Address: Bell Tiger-Palm
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5221a6d6749187145af1db8bddeecf5b
+    m_Address: Bell Tiger AP 2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 55611124f336d5b439bc4e1db842df54
+    m_Address: Bell Tiger Doom
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5bce350414fff574faa21fbf45815597
+    m_Address: Bell Tiger-Move
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6136fdb8ad57b0a4eb317e11f0808394
+    m_Address: Bell Tiger Shock
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6fbe0dd9dafd85a49b072ca5baa7f7e6
+    m_Address: Bell Tiger Warning
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7030ec3291019a04d86bffd4b970016a
+    m_Address: Bell Tiger AP 3
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 757968e4c5a37a44a89f9b96b86ef7dc
+    m_Address: Bell Tiger Palm
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 78417bdbe6268fa4daac0f47cb4150c2
+    m_Address: Bell Tiger Kick
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7db18bac36b5112489df16a273e60eee
+    m_Address: Bell Tiger-Elbow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8ae54f14bdec31e46973ab529021ccd6
+    m_Address: Bell Tiger Breath
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: af5044029053c8c44a321953b99b9f2d
+    m_Address: Bell Tiger Spark
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b295ce7abe29361499cd06c743ba55dc
+    m_Address: Bell Tiger-Kick
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b743569dbb65935438bbd53da88aaf54
+    m_Address: Boss Ink Resonance
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b88ee8b171dd3384aaeb859fa20894c5
+    m_Address: Bell Tiger Slam
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b9d452ac4c6ae0748a2d37e8f49637cc
+    m_Address: Boss Ink Bell Glow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bfbccaa8bd5169443b9acfe48ff0e0f4
+    m_Address: Bell Tiger AC
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d2df946f1a75ecc4eb479c01b17efd2b
+    m_Address: Bell Tiger Roar AP
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d654ec780463f73498793a7e4fc42ccc
+    m_Address: Bell Tiger-Roar
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: db424926950501e4c910fee1d368ee61
+    m_Address: Bell Tiger
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ec3ca5c6107c72e4fb2cac163741243b
+    m_Address: Bell Tiger-Idle
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: f1d5371f26ca6dd4dbc78def4f680f8f, type: 2}
+    - {fileID: 11400000, guid: 4b37a77ddfe68b04c947554467488949, type: 2}

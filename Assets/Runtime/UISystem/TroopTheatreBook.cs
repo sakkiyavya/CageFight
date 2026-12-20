@@ -64,8 +64,7 @@ internal sealed class TroopTheatreBook
     {
         ("BabaDoctor Y-7", "Escort", "Enemy Troop UI_1", "BabaDoctor Y-7 AP_7"),
         ("Y-3", "Deployment", "Enemy Troop UI_0", "Y-3 AP_0"),
-        (BellCatBookExhibit.Key, null, null, null),
-        ("Great Dark Mage", "Clock", "Book Avatar Great Dark Mage", "1111_0"),
+        ("Great Dark Mage", "Clock", null, "1111_0"),
         ("Dark Magic Beast", "Barrier", null, "Dark Magic Beast AP_6"),
         ("Family follow", "Grapple", "Enemy Troop UI_5", "Family follow_15"),
         ("Mass-produce mouse", "March", "Enemy Troop UI_7", "Mass-produce mouse_7"),
@@ -115,7 +114,6 @@ internal sealed class TroopTheatreBook
     GLoader heroFigure;
     HeroPaperMotion heroMotion;
     CageEnvoyBookExhibit cageExhibit;
-    BellCatBookExhibit bellExhibit;
     Transition action, greeting;
     internal string LayoutPage { get; }
     internal GComponent Spread { get; }
@@ -395,13 +393,7 @@ internal sealed class TroopTheatreBook
         bool changed = shown != entry;
         if (changed || stats) ReleaseMotion();
         bool showCage = LayoutPage == "Enemy" && CageEnvoyBookExhibit.Matches(entry);
-        bool showBell = LayoutPage == "Enemy" && entry?.prefabKey == BellCatBookExhibit.Key;
-        if (showBell && !stats)
-        {
-            bellExhibit ??= new BellCatBookExhibit(stage, actor);
-            bellExhibit.Show(role);
-        }
-        else if (showCage)
+        if (showCage)
         {
             actor.texture = null;
             if (cageExhibit == null) cageExhibit = new CageEnvoyBookExhibit(stage);
@@ -481,7 +473,7 @@ internal sealed class TroopTheatreBook
             {
                 if (showCage) cageExhibit.Play();
                 else if (entry != null && entry.heroRule) heroMotion.Play(entry.heroTroopId);
-                else if (!showBell && entry != null && attackProfile == null && !eggFitted && pose != "Eyes")
+                else if (entry != null && attackProfile == null && !eggFitted && pose != "Eyes")
                     body.ShowIdle(FigureLoader(), entry.prefabKey);
             }
             else if (!IsSpell) Replay();
@@ -510,7 +502,6 @@ internal sealed class TroopTheatreBook
         Stop();
         if (heroStage != null) heroStage.visible = false;
         cageExhibit?.Hide();
-        bellExhibit?.Clear();
         spriteAttack?.Clear();
         if (eggFitted && !actor.isDisposed)
         {
@@ -570,11 +561,6 @@ internal sealed class TroopTheatreBook
             factionAccent?.Play();
         }
         if (shown == null) return;
-        if (LayoutPage == "Enemy" && shown.prefabKey == BellCatBookExhibit.Key)
-        {
-            bellExhibit?.Play();
-            return;
-        }
         if (LayoutPage == "Enemy" && CageEnvoyBookExhibit.Matches(shown))
         {
             cageExhibit?.Play();

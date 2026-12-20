@@ -1091,3 +1091,157 @@ MonoBehaviour:
       m_SubObjectType: 
       m_EditorAssetChanged: 0
     animationClip: {fileID: 7400000, guid: 8bc48019a33e9f24a937b67c226277e4, type: 2}
+  - key: Shadow Guard-Idle
+    animationClipReference:
+      m_AssetGUID: 5ab8a9ef5ca3a0f45bb7a513db01f4a0
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 5ab8a9ef5ca3a0f45bb7a513db01f4a0, type: 2}
+  - key: Shadow Guard-Move
+    animationClipReference:
+      m_AssetGUID: 3febb8d3b0a9845499572a99c8bc6e08
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 3febb8d3b0a9845499572a99c8bc6e08, type: 2}
+  - key: Shadow Guard-Attack
+    animationClipReference:
+      m_AssetGUID: 07f80f71c0b539f4c897e331316434e1
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 07f80f71c0b539f4c897e331316434e1, type: 2}
+  - key: Shadow Guard-Block
+    animationClipReference:
+      m_AssetGUID: e797a5a9d3d57f7449c3b01097d84bc7
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: e797a5a9d3d57f7449c3b01097d84bc7, type: 2}
+  - key: Shadow Captain-Idle
+    animationClipReference:
+      m_AssetGUID: 77e14c75534e7ec4caee9bd951d94a96
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 77e14c75534e7ec4caee9bd951d94a96, type: 2}
+  - key: Shadow Captain-Move
+    animationClipReference:
+      m_AssetGUID: 89d67921ba8589d4f9b5daff92b8b060
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 89d67921ba8589d4f9b5daff92b8b060, type: 2}
+  - key: Shadow Captain-Slash
+    animationClipReference:
+      m_AssetGUID: a711e6e1cb8a971478c6710e9f6b48f1
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: a711e6e1cb8a971478c6710e9f6b48f1, type: 2}
+  - key: Shadow Captain-Pulse
+    animationClipReference:
+      m_AssetGUID: a2b5b57df8b225d47b4302385c45858e
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: a2b5b57df8b225d47b4302385c45858e, type: 2}
+  - key: Shadow Captain-Summon
+    animationClipReference:
+      m_AssetGUID: 637807a40fe40a143beb34f4db140a98
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 637807a40fe40a143beb34f4db140a98, type: 2}
+  - key: Shadow Captain-Heal
+    animationClipReference:
+      m_AssetGUID: 846fcc508fc946a45a49f1251de69f49
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 846fcc508fc946a45a49f1251de69f49, type: 2}
+  - key: Shadow Captain-Cannon
+    animationClipReference:
+      m_AssetGUID: b51684be1b825574283da772cb07d07c
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: b51684be1b825574283da772cb07d07c, type: 2}
+  - key: Shadow Captain-Retreat
+    animationClipReference:
+      m_AssetGUID: 99d1daf757eefbe4db06c33ab28127ec
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 99d1daf757eefbe4db06c33ab28127ec, type: 2}
+  - key: Bell Tiger-Idle
+    animationClipReference:
+      m_AssetGUID: ec3ca5c6107c72e4fb2cac163741243b
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: ec3ca5c6107c72e4fb2cac163741243b, type: 2}
+  - key: Bell Tiger-Move
+    animationClipReference:
+      m_AssetGUID: 5bce350414fff574faa21fbf45815597
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 5bce350414fff574faa21fbf45815597, type: 2}
+  - key: Bell Tiger-Palm
+    animationClipReference:
+      m_AssetGUID: 5094ae8e514460b4e8bb5f67c5b1511e
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 5094ae8e514460b4e8bb5f67c5b1511e, type: 2}
+  - key: Bell Tiger-Kick
+    animationClipReference:
+      m_AssetGUID: b295ce7abe29361499cd06c743ba55dc
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: b295ce7abe29361499cd06c743ba55dc, type: 2}
+  - key: Bell Tiger-Elbow
+    animationClipReference:
+      m_AssetGUID: 7db18bac36b5112489df16a273e60eee
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 7db18bac36b5112489df16a273e60eee, type: 2}
+  - key: Bell Tiger-Leap
+    animationClipReference:
+      m_AssetGUID: 030e4ab5f71f93849bcb8ecd39e26c9c
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 030e4ab5f71f93849bcb8ecd39e26c9c, type: 2}
+  - key: Bell Tiger-Chime
+    animationClipReference:
+      m_AssetGUID: 0da582598973bb24c824a1917030bd04
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 0da582598973bb24c824a1917030bd04, type: 2}
+  - key: Bell Tiger-Breath
+    animationClipReference:
+      m_AssetGUID: 201beff6ef5fef44cbc54afd4c5c84eb
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 201beff6ef5fef44cbc54afd4c5c84eb, type: 2}
+  - key: Bell Tiger-Stun
+    animationClipReference:
+      m_AssetGUID: 02ca0eca9de08ae459ff3e086cb6460f
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: 02ca0eca9de08ae459ff3e086cb6460f, type: 2}
+  - key: Bell Tiger-Roar
+    animationClipReference:
+      m_AssetGUID: d654ec780463f73498793a7e4fc42ccc
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animationClip: {fileID: 7400000, guid: d654ec780463f73498793a7e4fc42ccc, type: 2}

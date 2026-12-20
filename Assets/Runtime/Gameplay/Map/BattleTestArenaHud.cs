@@ -376,7 +376,7 @@ public sealed partial class BattleTestArena
 
     private void UnitName(Rect rect, Unit unit)
     {
-        // 编队槽只有 81 像素，按实际字宽缩小长名，保留“镇夜钟魁·三更”的末尾。
+        // 编队槽只有 81 像素，按实际字宽缩小长名，避免末尾被截断。
         unitNameContent.text = unit.Label;
         GUIStyle style = caption;
         if (unit.Label.Length > 5)

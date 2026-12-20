@@ -14,11 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stageId: 1007
   chapterId: 2
-  stageType: 2
+  stageType: 1
   DefenseTime: 0
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: 21300000, guid: 22df92d858754198944e90ac20f5cc33, type: 3}
   - {fileID: -1175045800, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   - {fileID: -1894981418, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   objects: []
@@ -39,10 +38,7 @@ MonoBehaviour:
   animatorControllers: []
   sprites: []
   useIncomeCurve: 1
-  guideDialogues:
-  - avatarSpriteKey: Guide_6
-    text: "镇夜钟魁·三更来了！他半血时会连震三次，等第三震落下，趁他力竭反击！"
-    audioKey:
+  guideDialogues: []
   baseGoldPerSecond: 100
   incomeGrowth:
   - startTime: 0
@@ -101,10 +97,10 @@ MonoBehaviour:
   normalVictoryDiamonds: 20
   attackTimeLimit: 0
   bossTimeLimit: 0
-  bossSpawnDelay: 110
-  bossPrefabKey: BellCat
-  bossGridPosition: {x: 47, y: 3}
-  spawnEnemyBaseInBossStage: 1
+  bossSpawnDelay: 0
+  bossPrefabKey:
+  bossGridPosition: {x: 0, y: 0}
+  spawnEnemyBaseInBossStage: 0
   bossHealthOverride: 0
   bossDamageMultiplier: 1
   references:

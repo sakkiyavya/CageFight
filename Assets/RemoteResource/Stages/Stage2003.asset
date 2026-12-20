@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4ef6c8b64f543249a7d45a2148ddbf4, type: 3}
+  m_Name: Stage2003
+  m_EditorClassIdentifier: 
+  stageId: 2003
+  chapterId: 3
+  stageType: 2
+  DefenseTime: 0
+  icon: {fileID: 0}
+  displayIcons:
+  - {fileID: -1185539807, guid: df5d7df01a42ac74e886791b2bb17c9b, type: 3}
+  - {fileID: 1016716682, guid: d4465650566ac7d4b929202f57b63f4f, type: 3}
+  objects: []
+  hasFriendlyMainBaseGridPosition: 1
+  friendlyMainBaseGridPosition: {x: 2, y: 6}
+  friendlyStartingSentries: []
+  friendlyMainBaseStartLevel: 1
+  freeFriendlyMainBaseUpgrade: 0
+  disableHeroSummoning: 0
+  heroTrialEnabled: 0
+  hasEnemyMainBaseGridPosition: 1
+  enemyMainBaseGridPosition: {x: 74, y: 6}
+  enemyMainBaseStartHealth: 1
+  enemyMainBaseStartLevel: 1
+  hasPlayerSpawnGridPosition: 1
+  playerSpawnGridPosition: {x: 39, y: 7}
+  prefabs:
+  - Cat Base1
+  - Cat Barracks1
+  - Cat Dark barracks1
+  - Cat Sentry tower1
+  - Mouse Base1
+  - Mouse Barracks1
+  - Mouse Dark barracks1
+  - Mouse Sentry tower1
+  - Shadow Captain
+  - Shadow Guard
+  - Shadow Captain Bolt
+  audios: []
+  textures: []
+  animationClips: []
+  animatorControllers: []
+  sprites: []
+  useIncomeCurve: 1
+  guideDialogues:
+  - avatarSpriteKey: Guide_6
+    text: "\u5148\u522B\u6025\u7740\u6253\u76FE\u3002\u7B49\u62A4\u536B\u62AC\u811A\uFF0C\u518D\u7ED5\u5230\u767D\u732B\u961F\u957F\u8EAB\u8FB9\uFF01"
+    audioKey: 
+  battleGuideDialogues: []
+  baseGoldPerSecond: 100
+  incomeGrowth:
+  - startTime: 0
+    endTime: 170
+    stepInterval: 10
+    stepAmount: 10
+  hasPlayerStartGold: 1
+  playerStartGold: 5200
+  enemyBarracksLevel: 1
+  enemyDarkBarracksLevel: 1
+  enemySentryTowerLevel: 1
+  enemyDefenseMagicLevel: 1
+  enemyAttackMagicLevel: 1
+  enemyBaseDistance: 60
+  enemyTeams: []
+  trialTroops: []
+  globalRules: []
+  victoryGoldBars: 50
+  victoryDiamonds: 30
+  customNormalReward: 1
+  normalVictoryGoldBars: 20
+  normalVictoryDiamonds: 10
+  attackTimeLimit: 0
+  bossTimeLimit: 0
+  bossSpawnDelay: 5
+  bossPrefabKey: Shadow Captain
+  bossGridPosition: {x: 49, y: 6}
+  spawnEnemyBaseInBossStage: 0
+  bossHealthOverride: 0
+  bossDamageMultiplier: 1
+  references:
+    version: 2
+    RefIds: []

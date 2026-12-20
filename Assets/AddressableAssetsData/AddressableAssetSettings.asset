@@ -47,6 +47,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 82c74742dc7bfd045874316f8d7e2aef, type: 2}
   - {fileID: 11400000, guid: df9df426f6d98ea408f02d5f71338354, type: 2}
   - {fileID: 11400000, guid: 0d4c705557642c94caac45ff09024210, type: 2}
+  - {fileID: 11400000, guid: 48a418fa8edf9b146ad106d78e54b553, type: 2}
   - {fileID: 11400000, guid: a06b4218c61093e4bb90ef3239b52498, type: 2}
   - {fileID: 11400000, guid: 460d057625ad6fc4fb999d2bba614715, type: 2}
   - {fileID: 11400000, guid: 1434d82d8fa941fc81ba1176259ab681, type: 2}
@@ -57,6 +58,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 272e0b8571c2c614c818f3bb7a60f828, type: 2}
   - {fileID: 11400000, guid: 0b2c3e5af6305ef4bbafc1019eca3485, type: 2}
   - {fileID: 11400000, guid: c29efbcf6b02a84439bf85610db2270c, type: 2}
+  - {fileID: 11400000, guid: 144957193441cbc4ba690d274536d60d, type: 2}
   - {fileID: 11400000, guid: 280cf98679282fc48adc1137523c21fd, type: 2}
   - {fileID: 11400000, guid: 1f1d771e485e2ec48bb7b9baec4eb78f, type: 2}
   - {fileID: 11400000, guid: 659f9765f65d8744897bf6ac75e39035, type: 2}
@@ -69,6 +71,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4cc2273d5ef100944a57dd090efcabec, type: 2}
   - {fileID: 11400000, guid: 0df27c9947d7a164891ccccd2dfe9f1f, type: 2}
   - {fileID: 11400000, guid: a64d1a078ecc465498afd56be3001e9c, type: 2}
+  - {fileID: 11400000, guid: 903d603911ca7544b9b6755ad1936493, type: 2}
+  - {fileID: 11400000, guid: 82648b01ae4ca1f4cacd4e6855636e17, type: 2}
   - {fileID: 11400000, guid: b3e9c8c057e9c004f98668866e82dcdc, type: 2}
   - {fileID: 11400000, guid: 01eef2a0515a9204e80b31be37db2597, type: 2}
   - {fileID: 11400000, guid: c5f4c849de60cf04f878b73c4883765e, type: 2}
@@ -144,7 +148,6 @@ MonoBehaviour:
     - default
     - StartupPreload
     - book_theatre
-    - pack_bellcat
     - pack_book_cover
     - pack_book_details
     - pack_book_roles

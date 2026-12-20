@@ -1,0 +1,270 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Remote Shadow Captain Encounter
+  m_EditorClassIdentifier: 
+  m_GroupName: Remote Shadow Captain Encounter
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 6a169a7aede913745b6c061cb5473523
+  m_SerializeEntries:
+  - m_GUID: 05f237e9dea9b29429d06f499e8c997e
+    m_Address: Boss Ink Arc
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 07f80f71c0b539f4c897e331316434e1
+    m_Address: Shadow Guard-Attack
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0c93d263eff421e4ebfe5a826a0ff37d
+    m_Address: Shadow Guard AC
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0d6a1fa4b9deb8b488bf9841018612c0
+    m_Address: Shadow Captain Ink Summon
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 22f05336754e55e40989d16cb5250bb8
+    m_Address: Shadow Captain Crescent
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2da9ac206aaa5724d8fb84cc0130eb24
+    m_Address: Boss Ink Dark Palm
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3119ce3784458424f8dd9e1f2ea9ac60
+    m_Address: Boss Ink Tail
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 31593cac3b8a14148ac36fa20783bdf4
+    m_Address: Boss Ink Blast
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 31f4d0a8aff84c0fb0d1f6004c5c7fdb
+    m_Address: Shadow Captain Bind
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3770af6a298011844a158c67d6c864b4
+    m_Address: Shadow Captain Pulse
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 39463e30329d4829a8d98beeb0319c8c
+    m_Address: Shadow Captain Revive
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3febb8d3b0a9845499572a99c8bc6e08
+    m_Address: Shadow Guard-Move
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 44ff7981b1905f94f83cfbccc113ac13
+    m_Address: Shadow Captain Mist
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 45aedb91f3e23144f882ec0fa4338261
+    m_Address: Shadow Captain Cannon
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5941534d1611a7b47a48c47a6b8ba652
+    m_Address: Shadow Captain
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5ab8a9ef5ca3a0f45bb7a513db01f4a0
+    m_Address: Shadow Guard-Idle
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 637807a40fe40a143beb34f4db140a98
+    m_Address: Shadow Captain-Summon
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6a9868a75e8d83742903332c70401788
+    m_Address: Shadow Captain Ink Slash
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6b797bcc1a40e9c499cfd73103cf38a8
+    m_Address: Boss Ink Beam
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6dcc8b4963f92cd4a8d3f92a3a2f7f98
+    m_Address: Shadow Captain Bolt
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 702378dcb88b9d54d9ae3466d9796aff
+    m_Address: Shadow Captain Flies
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 74c45e9e74c5ef746992932d8f25b4e1
+    m_Address: Boss Ink Vine
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 77e14c75534e7ec4caee9bd951d94a96
+    m_Address: Shadow Captain-Idle
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7a8701c71b424214794ed423211c5273
+    m_Address: Shadow Captain AC
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7cdf4972075a5344b96f38ec61d5c034
+    m_Address: Boss Ink Shroud
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7d8b0e6f1dae4d6fb7137eea009a1bb3
+    m_Address: Shadow Captain Charge
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 846fcc508fc946a45a49f1251de69f49
+    m_Address: Shadow Captain-Heal
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 89d67921ba8589d4f9b5daff92b8b060
+    m_Address: Shadow Captain-Move
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8eda48e32ef229948ac790a810b82571
+    m_Address: Shadow Captain Ink Pulse
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 90e0fc85b4641fc4bac1de329b40ed27
+    m_Address: Shadow Captain Summon
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 99d1daf757eefbe4db06c33ab28127ec
+    m_Address: Shadow Captain-Retreat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c3a409c8d261dc499f18b12cbbc534d
+    m_Address: CageFight/Boss Ink Jet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a2b5b57df8b225d47b4302385c45858e
+    m_Address: Shadow Captain-Pulse
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a4f94a0b77e9ef340b3276bc1a13b7ed
+    m_Address: Shadow Guard
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a711e6e1cb8a971478c6710e9f6b48f1
+    m_Address: Shadow Captain-Slash
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a8f394236f4aea646a6fd703d980445f
+    m_Address: Shadow Captain Slash
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aa52b39451850fa4eaf66664a33c6765
+    m_Address: Shadow Captain AP 2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ae26dca2ea9f79045ac5266cc5ff6675
+    m_Address: Shadow Captain AP 1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b51684be1b825574283da772cb07d07c
+    m_Address: Shadow Captain-Cannon
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c550806cf485f504e998812a5f826039
+    m_Address: Shadow Guard AP 1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c84fdd23956a71d43b5dd1332d06945c
+    m_Address: Shadow Captain Block
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cd774b69418d6bf4ebee825da70ec229
+    m_Address: Shadow Captain Beam
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d8bdef493c100bc43883e2cf74ebf5cb
+    m_Address: Shadow Captain Heal
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e34d1911b4e6f35488648fc23c247810
+    m_Address: CageFight/Boss Ink Cord
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e797a5a9d3d57f7449c3b01097d84bc7
+    m_Address: Shadow Guard-Block
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eda603f30aad3f24ab01146025d46d9b
+    m_Address: Shadow Captain Sigil
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f6534c2363de7d54eaede88faadb74b8
+    m_Address: Shadow Captain AP 3
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f99a05061a5e75a47b267b2dce51b41a
+    m_Address: Boss Ink Rift
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fe164e61204c943499a1b97b10b5a422
+    m_Address: Shadow Captain Ink Bolt
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: bda7b761d1656124385d38c8cfcfb103, type: 2}
+    - {fileID: 11400000, guid: 3d5dbcc3b258b1b43a1322386648bedf, type: 2}

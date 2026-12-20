@@ -69,7 +69,7 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     internal float AttackRateWithBonus(float bonus)
     {
         float modifier = RageSpeed + PreciseSpeed - WoundAttack + (ColdSpeed - 1f);
-        return baseAtkRate * Mathf.Max(0f, 1f + modifier + bonus + GlobalRuleManager.RingSpeed(this)) * DarkActionRate * BellAttackRate;
+        return baseAtkRate * Mathf.Max(0f, 1f + modifier + bonus + GlobalRuleManager.RingSpeed(this)) * DarkActionRate;
     }
     // Serialized keys are retained for old prefabs, level assets and JSON.
     [FormerlySerializedAs("magicAtk"), SerializeField, InspectorName("工程伤害")] private int baseMagicAtk = 5;
@@ -99,7 +99,6 @@ public class GameObjectProperty : MonoBehaviour, IStageComponent
     [FormerlySerializedAs("missChance"), SerializeField] private float _statusMissChance;
     internal bool CrownConfused { get; set; }
     internal float DarkActionRate { get; set; } = 1f;
-    internal float BellAttackRate { get; set; } = 1f;
     internal bool IsDarkTimeStopped { get; set; }
     public float missChance
     {

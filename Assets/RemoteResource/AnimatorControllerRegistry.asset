@@ -573,3 +573,24 @@ MonoBehaviour:
       m_SubObjectType: 
       m_EditorAssetChanged: 0
     animatorController: {fileID: 9100000, guid: b1d20dfd60a3ad94a98fbdbb982fa77f, type: 2}
+  - key: Shadow Guard AC
+    animatorControllerReference:
+      m_AssetGUID: 0c93d263eff421e4ebfe5a826a0ff37d
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animatorController: {fileID: 9100000, guid: 0c93d263eff421e4ebfe5a826a0ff37d, type: 2}
+  - key: Shadow Captain AC
+    animatorControllerReference:
+      m_AssetGUID: 7a8701c71b424214794ed423211c5273
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animatorController: {fileID: 9100000, guid: 7a8701c71b424214794ed423211c5273, type: 2}
+  - key: Bell Tiger AC
+    animatorControllerReference:
+      m_AssetGUID: bfbccaa8bd5169443b9acfe48ff0e0f4
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    animatorController: {fileID: 9100000, guid: bfbccaa8bd5169443b9acfe48ff0e0f4, type: 2}

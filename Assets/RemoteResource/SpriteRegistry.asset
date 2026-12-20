@@ -20429,22 +20429,6 @@ MonoBehaviour:
         Culture=neutral, PublicKeyToken=null
       m_EditorAssetChanged: 1
     sprite: {fileID: 21300000, guid: 59e75c4676f4b7f4088cca6117d53560, type: 3}
-  - key: Book Avatar BellCat
-    spriteReference:
-      m_AssetGUID: 22df92d858754198944e90ac20f5cc33
-      m_SubObjectName: Book Avatar BellCat
-      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
-        Culture=neutral, PublicKeyToken=null
-      m_EditorAssetChanged: 1
-    sprite: {fileID: 21300000, guid: 22df92d858754198944e90ac20f5cc33, type: 3}
-  - key: Book Role BellCat
-    spriteReference:
-      m_AssetGUID: 412ce7f66ec6409dafac8403fe09f055
-      m_SubObjectName: Book Role BellCat
-      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
-        Culture=neutral, PublicKeyToken=null
-      m_EditorAssetChanged: 1
-    sprite: {fileID: 21300000, guid: 412ce7f66ec6409dafac8403fe09f055, type: 3}
   - key: Book Avatar Great Dark Mage
     spriteReference:
       m_AssetGUID: 1f6c6fbacc30ee74481fe92efae4887e
@@ -21157,3 +21141,1891 @@ MonoBehaviour:
       m_SubObjectType:
       m_EditorAssetChanged: 0
     sprite: {fileID: 21300000, guid: 5ae870afa06b42d393d7cecbc6c184be, type: 3}
+  - key: Shadow Captain Crescent
+    spriteReference:
+      m_AssetGUID: 22f05336754e55e40989d16cb5250bb8
+      m_SubObjectName: Shadow Captain Crescent
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 22f05336754e55e40989d16cb5250bb8, type: 3}
+  - key: Shadow Captain Beam
+    spriteReference:
+      m_AssetGUID: cd774b69418d6bf4ebee825da70ec229
+      m_SubObjectName: Shadow Captain Beam
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: cd774b69418d6bf4ebee825da70ec229, type: 3}
+  - key: Shadow Captain Sigil
+    spriteReference:
+      m_AssetGUID: eda603f30aad3f24ab01146025d46d9b
+      m_SubObjectName: Shadow Captain Sigil
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: eda603f30aad3f24ab01146025d46d9b, type: 3}
+  - key: Shadow Captain Flies
+    spriteReference:
+      m_AssetGUID: 702378dcb88b9d54d9ae3466d9796aff
+      m_SubObjectName: Shadow Captain Flies
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 702378dcb88b9d54d9ae3466d9796aff, type: 3}
+  - key: Shadow Captain Mist
+    spriteReference:
+      m_AssetGUID: 44ff7981b1905f94f83cfbccc113ac13
+      m_SubObjectName: Shadow Captain Mist
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 44ff7981b1905f94f83cfbccc113ac13, type: 3}
+  - key: Shadow Guard AP_0
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_0
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1793554824, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_1
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_1
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -230962033, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_10
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_10
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1909066177, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_11
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_11
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 313310017, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_12
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_12
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -219152697, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_13
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_13
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1159657054, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_14
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_14
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -856960805, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_15
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_15
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1622231470, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_16
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_16
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -149595167, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_17
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_17
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1345559966, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_18
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_18
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1148691456, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_19
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_19
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1205403739, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_2
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_2
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 133628030, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_20
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_20
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 436246523, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_21
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_21
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1255098005, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_22
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_22
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1792192783, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_23
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_23
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1520509086, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_24
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_24
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1858548505, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_25
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_25
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -655221670, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_26
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_26
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -421949492, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_27
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_27
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1194295644, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_28
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_28
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -676354596, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_29
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_29
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1220907241, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_3
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_3
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -79306118, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_30
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_30
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1042684357, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_31
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_31
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -559219236, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_4
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_4
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1596941137, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_5
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_5
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1955287110, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_6
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_6
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 286815302, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_7
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_7
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 336409912, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_8
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_8
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1392526162, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Shadow Guard AP_9
+    spriteReference:
+      m_AssetGUID: c550806cf485f504e998812a5f826039
+      m_SubObjectName: Shadow Guard AP_9
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1565869893, guid: c550806cf485f504e998812a5f826039, type: 3}
+  - key: Book Avatar Shadow Guard
+    spriteReference:
+      m_AssetGUID: edbee4baea434b07b278a4f64f516355
+      m_SubObjectName: Book Avatar Shadow Guard
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: edbee4baea434b07b278a4f64f516355, type: 3}
+  - key: Book Figure Shadow Guard
+    spriteReference:
+      m_AssetGUID: d4465650566ac7d4b929202f57b63f4f
+      m_SubObjectName: Book Figure Shadow Guard
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 799518777, guid: d4465650566ac7d4b929202f57b63f4f, type: 3}
+  - key: Shadow Captain AP_0
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_0
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -846083432, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_1
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_1
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1818789914, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_10
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_10
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1136112908, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_11
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_11
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1685274107, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_12
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_12
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 771744233, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_13
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_13
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -2127447979, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_14
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_14
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -821384829, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_15
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_15
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1171005656, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_16
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_16
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1419516580, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_17
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_17
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1659313003, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_18
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_18
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1469877667, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_19
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_19
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1701016761, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_2
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_2
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 514667058, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_20
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_20
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -23799292, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_21
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_21
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1065315482, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_22
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_22
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1399264629, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_23
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_23
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -599301408, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_24
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_24
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 398420702, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_25
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_25
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1107098814, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_26
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_26
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 767327384, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_27
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_27
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -904271015, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_28
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_28
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 774175219, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_29
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_29
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -465410498, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_3
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_3
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 621563494, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_30
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_30
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1363727559, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_31
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_31
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1966056853, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_32
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_32
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2140377091, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_33
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_33
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 438987570, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_34
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_34
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1282870065, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_35
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_35
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2084458562, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_4
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_4
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1896333025, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_5
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_5
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1780389885, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_6
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_6
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 238285705, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_7
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_7
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1665710303, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_8
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_8
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1772332333, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_9
+    spriteReference:
+      m_AssetGUID: ae26dca2ea9f79045ac5266cc5ff6675
+      m_SubObjectName: Shadow Captain AP_9
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1056408523, guid: ae26dca2ea9f79045ac5266cc5ff6675, type: 3}
+  - key: Shadow Captain AP_36
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_36
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 312199475, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_37
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_37
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1857770868, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_38
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_38
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 217159528, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_39
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_39
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1872736960, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_40
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_40
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2112131682, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_41
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_41
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1147071029, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_42
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_42
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -647529774, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_43
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_43
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 347510739, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_44
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_44
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1853627412, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_45
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_45
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1018035722, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_46
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_46
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1329286599, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_47
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_47
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1159967246, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_48
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_48
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -958405415, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_49
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_49
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -659638369, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_50
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_50
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 186240622, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_51
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_51
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1795326730, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_52
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_52
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1274225212, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_53
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_53
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 785543848, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_54
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_54
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -38736236, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_55
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_55
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1668022445, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_56
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_56
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 854960043, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_57
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_57
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -401072400, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_58
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_58
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1120282603, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_59
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_59
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1331369557, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_60
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_60
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 828642289, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_61
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_61
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1092852072, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_62
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_62
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 435928380, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_63
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_63
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1037617671, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_64
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_64
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1478706112, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_65
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_65
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1556924363, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_66
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_66
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1463651317, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_67
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_67
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1546303908, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_68
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_68
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1137937238, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_69
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_69
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 543148343, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_70
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_70
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1797189138, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_71
+    spriteReference:
+      m_AssetGUID: aa52b39451850fa4eaf66664a33c6765
+      m_SubObjectName: Shadow Captain AP_71
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1546395026, guid: aa52b39451850fa4eaf66664a33c6765, type: 3}
+  - key: Shadow Captain AP_72
+    spriteReference:
+      m_AssetGUID: f6534c2363de7d54eaede88faadb74b8
+      m_SubObjectName: Shadow Captain AP_72
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2120297848, guid: f6534c2363de7d54eaede88faadb74b8, type: 3}
+  - key: Shadow Captain AP_73
+    spriteReference:
+      m_AssetGUID: f6534c2363de7d54eaede88faadb74b8
+      m_SubObjectName: Shadow Captain AP_73
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 728345730, guid: f6534c2363de7d54eaede88faadb74b8, type: 3}
+  - key: Shadow Captain AP_74
+    spriteReference:
+      m_AssetGUID: f6534c2363de7d54eaede88faadb74b8
+      m_SubObjectName: Shadow Captain AP_74
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 231746290, guid: f6534c2363de7d54eaede88faadb74b8, type: 3}
+  - key: Shadow Captain AP_75
+    spriteReference:
+      m_AssetGUID: f6534c2363de7d54eaede88faadb74b8
+      m_SubObjectName: Shadow Captain AP_75
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2127402027, guid: f6534c2363de7d54eaede88faadb74b8, type: 3}
+  - key: Shadow Captain AP_76
+    spriteReference:
+      m_AssetGUID: f6534c2363de7d54eaede88faadb74b8
+      m_SubObjectName: Shadow Captain AP_76
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1276241220, guid: f6534c2363de7d54eaede88faadb74b8, type: 3}
+  - key: Shadow Captain AP_77
+    spriteReference:
+      m_AssetGUID: f6534c2363de7d54eaede88faadb74b8
+      m_SubObjectName: Shadow Captain AP_77
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1557487424, guid: f6534c2363de7d54eaede88faadb74b8, type: 3}
+  - key: Book Avatar Shadow Captain
+    spriteReference:
+      m_AssetGUID: 548a82bff8e34158a5a4931981dda5b2
+      m_SubObjectName: Book Avatar Shadow Captain
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 548a82bff8e34158a5a4931981dda5b2, type: 3}
+  - key: Book Figure Shadow Captain
+    spriteReference:
+      m_AssetGUID: df5d7df01a42ac74e886791b2bb17c9b
+      m_SubObjectName: Book Figure Shadow Captain
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -308577773, guid: df5d7df01a42ac74e886791b2bb17c9b, type: 3}
+  - key: Bell Tiger Shock
+    spriteReference:
+      m_AssetGUID: 6136fdb8ad57b0a4eb317e11f0808394
+      m_SubObjectName: Bell Tiger Shock
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 6136fdb8ad57b0a4eb317e11f0808394, type: 3}
+  - key: Bell Tiger Spark
+    spriteReference:
+      m_AssetGUID: af5044029053c8c44a321953b99b9f2d
+      m_SubObjectName: Bell Tiger Spark
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: af5044029053c8c44a321953b99b9f2d, type: 3}
+  - key: Bell Tiger Warning
+    spriteReference:
+      m_AssetGUID: 6fbe0dd9dafd85a49b072ca5baa7f7e6
+      m_SubObjectName: Bell Tiger Warning
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 6fbe0dd9dafd85a49b072ca5baa7f7e6, type: 3}
+  - key: Bell Tiger Shadow
+    spriteReference:
+      m_AssetGUID: 0e45685a61c571544aad33a95ce4767e
+      m_SubObjectName: Bell Tiger Shadow
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 0e45685a61c571544aad33a95ce4767e, type: 3}
+  - key: Bell Tiger AP_0
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_0
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1900410861, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_1
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_1
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1884219749, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_10
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_10
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1177683897, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_11
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_11
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -2045621435, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_12
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_12
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 210728408, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_13
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_13
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1248824502, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_14
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_14
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1316924696, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_15
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_15
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -921533956, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_16
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_16
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -193595409, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_17
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_17
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -2032756631, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_18
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_18
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2136723066, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_19
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_19
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1143939716, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_2
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_2
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1764018038, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_20
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_20
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1650008576, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_21
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_21
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1700662492, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_22
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_22
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1064914490, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_23
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_23
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1780477409, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_24
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_24
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2051059006, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_3
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_3
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -278813582, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_4
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_4
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1305159050, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_5
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_5
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1924069210, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_6
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_6
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1205020362, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_7
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_7
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -520891500, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_8
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_8
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -862581906, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_9
+    spriteReference:
+      m_AssetGUID: 09777651ef2366d4fa8c5c95baddc7c6
+      m_SubObjectName: Bell Tiger AP_9
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2084599030, guid: 09777651ef2366d4fa8c5c95baddc7c6, type: 3}
+  - key: Bell Tiger AP_25
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_25
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 490793522, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_26
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_26
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -882053832, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_27
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_27
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -562630875, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_28
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_28
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1080659961, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_29
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_29
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1195952263, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_30
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_30
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -974572372, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_31
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_31
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2110135895, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_32
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_32
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1967568111, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_33
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_33
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 608767312, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_34
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_34
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1681042150, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_35
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_35
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -338216620, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_36
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_36
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1089108907, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_37
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_37
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -520898499, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_38
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_38
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -752245101, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_39
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_39
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -128355291, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_40
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_40
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -927994960, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_41
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_41
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -170897442, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_42
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_42
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 416519848, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_43
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_43
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1798727151, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_44
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_44
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 352708481, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_45
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_45
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1679114904, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_46
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_46
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1449736361, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_47
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_47
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 314532869, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_48
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_48
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 680636928, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_49
+    spriteReference:
+      m_AssetGUID: 5221a6d6749187145af1db8bddeecf5b
+      m_SubObjectName: Bell Tiger AP_49
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 453920808, guid: 5221a6d6749187145af1db8bddeecf5b, type: 3}
+  - key: Bell Tiger AP_50
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_50
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1663150476, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_51
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_51
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 480956343, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_52
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_52
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -923618615, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_53
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_53
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 465755873, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_54
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_54
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1740431616, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_55
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_55
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -873401649, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_56
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_56
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 520288831, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_57
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_57
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1773121154, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_58
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_58
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1757082522, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_59
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_59
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 187568375, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_60
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_60
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1784893592, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_61
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_61
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 339301150, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_62
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_62
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1487518, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_63
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_63
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1508441731, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_64
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_64
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1431022565, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_65
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_65
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1343575934, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_66
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_66
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -525066952, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_67
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_67
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 752697478, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_68
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_68
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 509720120, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_69
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_69
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 844993872, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_70
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_70
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -893626199, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_71
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_71
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1427136472, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_72
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_72
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 965729552, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_73
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_73
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1174520953, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_74
+    spriteReference:
+      m_AssetGUID: 7030ec3291019a04d86bffd4b970016a
+      m_SubObjectName: Bell Tiger AP_74
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -21340920, guid: 7030ec3291019a04d86bffd4b970016a, type: 3}
+  - key: Bell Tiger AP_75
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_75
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -973651293, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_76
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_76
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1105439089, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_77
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_77
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 420142129, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_78
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_78
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 912018247, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_79
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_79
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 524275424, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_80
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_80
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1625355911, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_81
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_81
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1939947305, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_82
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_82
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1516050674, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_83
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_83
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -584858437, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_84
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_84
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1405840758, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_85
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_85
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1421817288, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_86
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_86
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -2066673538, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_87
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_87
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 639434112, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_88
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_88
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -140173586, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Bell Tiger AP_89
+    spriteReference:
+      m_AssetGUID: 37df16c63f677ff4e80897895ffee12f
+      m_SubObjectName: Bell Tiger AP_89
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 113323056, guid: 37df16c63f677ff4e80897895ffee12f, type: 3}
+  - key: Book Avatar Bell Tiger
+    spriteReference:
+      m_AssetGUID: e6bfdf75b9734a138c2c7ff2a162b6e0
+      m_SubObjectName: Book Avatar Bell Tiger
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: e6bfdf75b9734a138c2c7ff2a162b6e0, type: 3}
+  - key: Book Figure Bell Tiger
+    spriteReference:
+      m_AssetGUID: 8aeb24377d5417f4a9c063c89b9620a5
+      m_SubObjectName: Book Figure Bell Tiger
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -383097220, guid: 8aeb24377d5417f4a9c063c89b9620a5, type: 3}
+  - key: Bell Tiger Ink Chime
+    spriteReference:
+      m_AssetGUID: 4513034d76a5f7941882e87a103b6294
+      m_SubObjectName: Bell Tiger Ink Chime
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 4513034d76a5f7941882e87a103b6294, type: 3}
+  - key: Shadow Captain Ink Summon
+    spriteReference:
+      m_AssetGUID: 0d6a1fa4b9deb8b488bf9841018612c0
+      m_SubObjectName: Shadow Captain Ink Summon
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 0d6a1fa4b9deb8b488bf9841018612c0, type: 3}
+  - key: Shadow Captain Ink Slash
+    spriteReference:
+      m_AssetGUID: 6a9868a75e8d83742903332c70401788
+      m_SubObjectName: Shadow Captain Ink Slash
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 6a9868a75e8d83742903332c70401788, type: 3}
+  - key: Shadow Captain Ink Bolt
+    spriteReference:
+      m_AssetGUID: fe164e61204c943499a1b97b10b5a422
+      m_SubObjectName: Shadow Captain Ink Bolt
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: fe164e61204c943499a1b97b10b5a422, type: 3}
+  - key: Shadow Captain Ink Pulse
+    spriteReference:
+      m_AssetGUID: 8eda48e32ef229948ac790a810b82571
+      m_SubObjectName: Shadow Captain Ink Pulse
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 21300000, guid: 8eda48e32ef229948ac790a810b82571, type: 3}
+  - key: Bell Tiger Roar AP_1
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_1
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -2122697536, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_10
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_10
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1216403370, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_11
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_11
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 593346235, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_12
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_12
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1934432386, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_13
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_13
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1342306566, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_14
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_14
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1371613241, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_15
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_15
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -548453734, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_16
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_16
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1484940467, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_2
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_2
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1283443651, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_3
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_3
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 653802692, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_4
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_4
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1317642827, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_5
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_5
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 401092524, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_6
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_6
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 2039585171, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_7
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_7
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1574348973, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_8
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_8
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: -1738018120, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}
+  - key: Bell Tiger Roar AP_9
+    spriteReference:
+      m_AssetGUID: d2df946f1a75ecc4eb479c01b17efd2b
+      m_SubObjectName: Bell Tiger Roar AP_9
+      m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0,
+        Culture=neutral, PublicKeyToken=null
+      m_EditorAssetChanged: 1
+    sprite: {fileID: 1888575739, guid: d2df946f1a75ecc4eb479c01b17efd2b, type: 3}

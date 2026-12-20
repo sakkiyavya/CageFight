@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Remote Shadow Captain Book
+  m_EditorClassIdentifier: 
+  m_GroupName: Remote Shadow Captain Book
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 21db38f5801d655489cf0120fc93a1a6
+  m_SerializeEntries:
+  - m_GUID: d4465650566ac7d4b929202f57b63f4f
+    m_Address: Book Shadow Guard
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: df5d7df01a42ac74e886791b2bb17c9b
+    m_Address: Book Shadow Captain
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 548a82bff8e34158a5a4931981dda5b2
+    m_Address: Book Avatar Shadow Captain
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Book Unit Portraits
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: edbee4baea434b07b278a4f64f516355
+    m_Address: Book Avatar Shadow Guard
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Book Unit Portraits
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 9872351ea194d48419a9fcb03d0f34eb, type: 2}
+    - {fileID: 11400000, guid: 39aeaa18daf41654f95efedb3370955f, type: 2}

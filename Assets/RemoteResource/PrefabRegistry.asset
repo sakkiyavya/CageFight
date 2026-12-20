@@ -1245,13 +1245,6 @@ MonoBehaviour:
       m_SubObjectType: 
       m_EditorAssetChanged: 0
     prefab: {fileID: 4047134141218439034, guid: b6a2140c90022d645ac32f765a5bbbe0, type: 3}
-  - key: BellCat
-    prefabReference:
-      m_AssetGUID: 3ec6f0b93efc44fdab0a75db28f5ce31
-      m_SubObjectName:
-      m_SubObjectType:
-      m_EditorAssetChanged: 0
-    prefab: {fileID: 2169928049467925093, guid: 3ec6f0b93efc44fdab0a75db28f5ce31, type: 3}
   - key: Cage Envoy
     prefabReference:
       m_AssetGUID: 342fd64b35b8b9f46aa72da08171eb5e
@@ -1350,3 +1343,31 @@ MonoBehaviour:
       m_SubObjectType: 
       m_EditorAssetChanged: 0
     prefab: {fileID: 7532414752043397748, guid: a0e7d8a1fff6053449a7e6da5c616300, type: 3}
+  - key: Shadow Captain Bolt
+    prefabReference:
+      m_AssetGUID: 6dcc8b4963f92cd4a8d3f92a3a2f7f98
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    prefab: {fileID: 6605785259627629014, guid: 6dcc8b4963f92cd4a8d3f92a3a2f7f98, type: 3}
+  - key: Shadow Guard
+    prefabReference:
+      m_AssetGUID: a4f94a0b77e9ef340b3276bc1a13b7ed
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    prefab: {fileID: 3154346210149514999, guid: a4f94a0b77e9ef340b3276bc1a13b7ed, type: 3}
+  - key: Shadow Captain
+    prefabReference:
+      m_AssetGUID: 5941534d1611a7b47a48c47a6b8ba652
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    prefab: {fileID: 13003997629620101, guid: 5941534d1611a7b47a48c47a6b8ba652, type: 3}
+  - key: Bell Tiger
+    prefabReference:
+      m_AssetGUID: db424926950501e4c910fee1d368ee61
+      m_SubObjectName:
+      m_SubObjectType:
+      m_EditorAssetChanged: 0
+    prefab: {fileID: 8875593604110204320, guid: db424926950501e4c910fee1d368ee61, type: 3}

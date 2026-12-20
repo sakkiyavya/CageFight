@@ -98,6 +98,7 @@ internal class FalseLifeState : MonoBehaviour
     private const int SoundPriority = 32;
 
     private readonly List<Layer> layers = new List<Layer>();
+    internal static event System.Action<CharacterHealth, GameObjectProperty> Triggered;
 
     /// <summary>
     /// 该单位是否已触发过一次妄业之力复活；触发后恒为 true，
@@ -268,6 +269,7 @@ internal class FalseLifeState : MonoBehaviour
         if (drainRoutine != null)
             StopCoroutine(drainRoutine);
         drainRoutine = StartCoroutine(DrainRoutine(restoreHp, totalSeconds));
+        Triggered?.Invoke(health, prop);
         return true;
     }
 
