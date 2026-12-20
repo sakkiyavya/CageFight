@@ -494,7 +494,8 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
             target.TryGetComponent(out CharacterAI _) && target.TryStartGroundPull(destination, duration);
     }
 
-    internal static void Hit(GameObjectProperty owner, GameObjectProperty target, int amount, DamageType type)
+    internal static void Hit(GameObjectProperty owner, GameObjectProperty target, int amount, DamageType type,
+        float repel = 0f, bool advanceRepelDuringStun = false)
     {
         if (!target.TryGetComponent<ICollide>(out var receiver)) return;
         var hit = Damage.DefaultDamage;
@@ -503,6 +504,8 @@ public sealed class CageEnvoyEncounter : MonoBehaviour
         hit.target = target.gameObject;
         hit.initialDamage = amount;
         hit.type = type;
+        hit.repel = repel;
+        hit.advanceRepelDuringStun = advanceRepelDuringStun;
         hit.collideDir = target.transform.position.x < owner.transform.position.x ? -1 : 1;
         receiver.OnCollide(hit);
     }

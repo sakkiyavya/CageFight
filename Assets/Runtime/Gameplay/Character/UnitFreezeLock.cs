@@ -84,6 +84,20 @@ public class UnitFreezeLock : MonoBehaviour
         RefreshControl();
     }
 
+    /// <summary>仅推进本次撞击已经结算的弧线。AI 和动画仍保持锁定，不接管后续击退。</summary>
+    internal bool AdvanceImpact()
+    {
+        if (!_locked || !_owner || _owner.isDead || !_owner.isRepel || _owner.IsGroundPulled)
+            return false;
+        if (!_ai || !_aiWasEnabled || _lockCount > 1 || _owner.RootSpell || _owner.IsDarkTimeStopped || _owner.MinecartCarrier)
+        {
+            _owner.StartRepel(transform.position, 0f);
+            return false;
+        }
+        _ai.Repel();
+        return _owner.isRepel;
+    }
+
     private void Update()
     {
         // 任一控制锁生效期间持续压住物理速度，防止冻结单位被残余速度滑走。

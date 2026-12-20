@@ -33,6 +33,8 @@ public sealed class ShadowCaptainBehaviour : ShadowOrderBehaviour
     [SerializeField, Range(.0001f, 1f)] private float _revivalFraction = .005f;
 
     public const string BossKey = "Shadow Captain";
+    // 只修正本体直伤，月刃的两枚投射物与两种范围技在各自结算时只取整一次。
+    private int DirectDamage(float power) => Mathf.RoundToInt(Owner.atk * power * .75f);
 
     private ShadowGuardBehaviour _guardPrefab;
     private DamageSource _boltPrefab;
@@ -236,6 +238,12 @@ public sealed class ShadowCaptainBehaviour : ShadowOrderBehaviour
             if (_effects) _effects.ShowImpactCharge(_strike, PulseRadii, _pose);
         }
         return true;
+    }
+
+    internal override bool InterruptForMovement(bool moving)
+    {
+        if (_effects) _effects.ClearImpactCharge();
+        return base.InterruptForMovement(moving);
     }
 
     protected override void Advance(float progress)
@@ -525,7 +533,7 @@ public sealed class ShadowCaptainBehaviour : ShadowOrderBehaviour
         Damage hit = Damage.DefaultDamage;
         hit.source = gameObject;
         hit.side = Owner.side;
-        hit.initialDamage = Owner.atk;
+        hit.initialDamage = DirectDamage(1f);
         hit.engineeringDamage = Owner.EngineeringDamage;
         hit.collideDir = Owner.isFacingLeft ? -1 : 1;
         var source = obj.GetComponent<DamageSource>();
@@ -546,7 +554,7 @@ public sealed class ShadowCaptainBehaviour : ShadowOrderBehaviour
         Vector2 max = beam ? Vector2.Max(start, end) + Vector2.one : _strike + PulseRadii;
         CageEnvoyEncounter.CollectUnits(Owner.side, min, max, _hits, _engineers);
         if (Owner.target) _hits.Add(Owner.target);
-        int damage = Mathf.RoundToInt(Owner.atk * (beam ? 1.65f : .74f));
+        int damage = DirectDamage(beam ? 1.65f : .74f);
         foreach (var go in _hits)
         {
             if (!CageEnvoyEncounter.TryGetHostile(Owner.side, go, out var victim, true)) continue;

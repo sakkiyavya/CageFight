@@ -69,6 +69,8 @@ public class CharacterHealth : MonoBehaviour, ICollide
     private float _launchTilt;
     private Vector3 _barUpBaseScale = Vector3.one;                                                      // 前景血条在预制体里的设计缩放。
     private Vector3 _barBottomBaseScale = Vector3.one;                                                  // 背景血条在预制体里的设计缩放。
+    private Vector3 _bossBarOffset, _barParentScale;
+    private UnitFreezeLock _impactLock;
 
     // ── 统一生命扩展点（有序登记，登记顺序即执行顺序；登记方须在 OnDisable 对称注销）──────────
     private readonly List<Func<Damage, int>> _damageModifiers = new List<Func<Damage, int>>(4);         // 入伤修正器：护盾吸收/减伤/反击，正式扣血前依序修正最终伤害。
@@ -109,6 +111,16 @@ public class CharacterHealth : MonoBehaviour, ICollide
             _barUpBaseScale = HpBarUp.transform.localScale;
         if (HpBarBottom != null)
             _barBottomBaseScale = HpBarBottom.transform.localScale;
+        if (HpBarUp && HpBarBottom && HpBarUp.transform.parent == HpBarBottom.transform.parent &&
+            HpBarUp.TryGetComponent(out SpriteRenderer fill) && HpBarBottom.TryGetComponent(out SpriteRenderer frame) &&
+            frame.sprite && fill.sprite && frame.sprite.name == "Boss blood_0" && fill.sprite.name == "Boss blood_1")
+        {
+            // 原画的透明槽中心与填色中心相对各自左中轴点分别为 (720,6.5)、(516,-1) 像素。
+            // 框压在填色之上，每边向框内多铺约 3 个源像素，盖住圆角和缩放取样边缘。
+            _barUpBaseScale = Vector3.Scale(_barBottomBaseScale, new Vector3(1.006f, 1.072f, 1f));
+            _bossBarOffset = new Vector3(720f - 516f * 1.006f, 6.5f + 1.072f, 0f) / frame.sprite.pixelsPerUnit;
+            frame.sortingOrder = fill.sortingOrder + 1;
+        }
     }
 
     /// <summary>
@@ -116,6 +128,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// </summary>
     private void OnDisable()
     {
+        _impactLock = null;
         if (_hitEffectCoroutine != null)
         {
             StopCoroutine(_hitEffectCoroutine);
@@ -348,6 +361,7 @@ public class CharacterHealth : MonoBehaviour, ICollide
     /// </summary>
     private void Update()
     {
+        if (_impactLock && !_impactLock.AdvanceImpact()) _impactLock = null;
         if (!alwaysShowBar && hideTime >= 0f && Time.time >= hideTime)
         {
             SetBarActive(false);
@@ -433,13 +447,19 @@ public class CharacterHealth : MonoBehaviour, ICollide
         {
             // 坚毅格挡：本次伤害已被降为 1 点，免疫击退，并消耗一层格挡。
             _prop.blockHits--;
+            // 本次格挡也要终止刚才由眩晕锁推进的弧线，避免解控后补走旧轨迹。
+            if (_impactLock && _prop.isRepel && !_prop.IsGroundPulled)
+                _prop.StartRepel(transform.position, 0f);
+            _impactLock = null;
             _prop.repelDistance = 0f;
         }
         else
         {
             // 重伤等倍率修正：受击退倍率（默认 1，重伤时 1.3）在最终击退位移上乘算。
-            _prop.StartRepel(transform.position,
-                d.repel / _prop.antiRepel * d.collideDir * _prop.repelTakenMultiplier);
+            float distance = d.repel / _prop.antiRepel * d.collideDir * _prop.repelTakenMultiplier;
+            if (damage.advanceRepelDuringStun && (d.finalDamage <= 0 || d.missed)) distance = 0f;
+            _prop.StartRepel(transform.position, distance);
+            _impactLock = damage.advanceRepelDuringStun && _prop.isRepel ? GetComponent<UnitFreezeLock>() : null;
             GroundLaunch launch = damage.groundLaunch;
             if (launch.duration > 0f && _prop.isRepel && d.finalDamage > 0 && !d.missed)
             {
@@ -969,6 +989,14 @@ public class CharacterHealth : MonoBehaviour, ICollide
         _hasHitEffectState = false;
     }
 
+    private void LateUpdate()
+    {
+        // 受击形变和巨化也会在生命值不变时改变父级比例。
+        if (_bossBarOffset.x != 0f && HpBarBottom.activeSelf &&
+            HpBarBottom.transform.parent.lossyScale != _barParentScale)
+            ApplyBarVisual();
+    }
+
     /// <summary>
     /// 根据当前生命比例更新前景血条的横向缩放。
     /// 以预制体设计缩放为基准，在其上叠加血量比例与父级累计缩放补偿。
@@ -999,6 +1027,12 @@ public class CharacterHealth : MonoBehaviour, ICollide
                     _barBottomBaseScale.x * invX,
                     _barBottomBaseScale.y * invY,
                     1f);
+                if (_bossBarOffset.x != 0f)
+                {
+                    _barParentScale = parentLossy;
+                    HpBarUp.transform.localPosition = HpBarBottom.transform.localPosition +
+                        Vector3.Scale(_bossBarOffset, HpBarBottom.transform.localScale);
+                }
             }
         }
     }

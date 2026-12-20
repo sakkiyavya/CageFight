@@ -5,7 +5,7 @@ using UnityEngine;
 /// 寻敌、寻路和普通行走继续交给 FindEnemy、FindPath 和 Move。
 /// </summary>
 [RequireComponent(typeof(CharacterBase), typeof(CharacterHealth), typeof(Animator))]
-public abstract class ShadowOrderBehaviour : BehaviourBase
+public abstract class ShadowOrderBehaviour : BehaviourBase, IFearMovement
 {
     private const string Idle = "Idle";
     private const string Move = "Move";
@@ -191,6 +191,17 @@ public abstract class ShadowOrderBehaviour : BehaviourBase
     {
         Owner.path?.Clear();
         Owner.currentPathSession = null;
+    }
+
+    /// <summary>被迫移动时撤销未结算的接触帧。移动结束后允许下一帧重新决策。</summary>
+    bool IFearMovement.SetFleeing(bool moving) => InterruptForMovement(moving);
+
+    internal virtual bool InterruptForMovement(bool moving)
+    {
+        _aimCache = null;
+        _movingFrame = -2;
+        Finish();
+        return true;
     }
 
     private void OnWalk()

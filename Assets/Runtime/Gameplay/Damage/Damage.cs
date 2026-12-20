@@ -44,6 +44,7 @@ public struct Damage
     [NonSerialized] internal int engineeringDamage; // Companion building-only power from a troop attack.
     [NonSerialized] internal AttackAim swingAim;
     [NonSerialized] internal bool useRepelPathOnDeath;
+    [NonSerialized] internal bool advanceRepelDuringStun; // 同一击带来的眩晕与位移同时开始。
     [NonSerialized] internal GroundLaunch groundLaunch;
     [NonSerialized] internal bool hasCustomHitVisual;
     [NonSerialized] internal bool affectsAlliances;

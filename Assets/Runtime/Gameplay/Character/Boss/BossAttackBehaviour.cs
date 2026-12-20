@@ -11,7 +11,7 @@ using UnityEngine;
 /// 弹幕资源键与伤害百分比（伤害 = 自身 atk × damagePercent%）。
 /// </summary>
 [DisallowMultipleComponent]
-public sealed class BossAttackBehaviour : BehaviourBase
+public sealed class BossAttackBehaviour : BehaviourBase, IFearMovement
 {
     [Serializable]
     public sealed class AttackSlot
@@ -153,6 +153,15 @@ public sealed class BossAttackBehaviour : BehaviourBase
                 : 0;
             ConfigureAnimation(slot, unitName);
         }
+    }
+
+    /// <summary>被迫逃跑时收回当前攻击槽，交还单位自身的移动动画。</summary>
+    bool IFearMovement.SetFleeing(bool moving)
+    {
+        if (_activeSlot != null) EndAttack();
+        if (_hasMoveParameter && _animator && _animator.isActiveAndEnabled)
+            _animator.SetBool("IsMoving", moving);
+        return true;
     }
 
     public override bool AIBehaviour(GameObject self, GameObjectProperty prop, CharacterHealth health)

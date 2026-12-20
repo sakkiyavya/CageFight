@@ -104,7 +104,7 @@ public class CharacterAI : MonoBehaviour
     /// <summary>
     /// 沿二次贝塞尔曲线完成击退，落点仍使用原有击退距离。
     /// </summary>
-    protected virtual void Repel()
+    protected internal virtual void Repel()
     {
         if (!_prop.repelInitialized)
             _prop.StartRepel(transform.position, _prop.repelDistance);

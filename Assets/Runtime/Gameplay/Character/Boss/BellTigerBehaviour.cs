@@ -248,6 +248,19 @@ public sealed class BellTigerBehaviour : ShadowOrderBehaviour
         return true;
     }
 
+    internal override bool InterruptForMovement(bool moving)
+    {
+        if (SelfStunned) return false;
+        if (_jumping)
+        {
+            _jumping = false;
+            transform.position = _foot;
+            Body.RefreshOccupancy();
+            if (_warning) _warning.enabled = false;
+        }
+        return base.InterruptForMovement(moving);
+    }
+
     protected override void Advance(float progress)
     {
         if (CurrentAction == Leap && _jumping)
@@ -321,7 +334,7 @@ public sealed class BellTigerBehaviour : ShadowOrderBehaviour
         _sparkAt = Time.time;
         if (_spark) Place(_spark, enemy.transform.position + Vector3.up * .86f, Vector2.one * .64f, 1f);
         int power = Mathf.RoundToInt(Owner.atk * _openingPower);
-        CageEnvoyEncounter.Hit(Owner, enemy, power, DamageType.normal);
+        CageEnvoyEncounter.Hit(Owner, enemy, power, DamageType.normal, repel: 1.5f);
         if (Owner && !Owner.isDead) Owner.OnAtt?.Invoke();
     }
 
@@ -379,8 +392,9 @@ public sealed class BellTigerBehaviour : ShadowOrderBehaviour
                 !obj.TryGetComponent(out CharacterHealth health)) continue;
             if (impact)
             {
-                health.ApplyBuff(_stun);
-                CageEnvoyEncounter.Hit(Owner, target, Mathf.RoundToInt(Owner.atk * _impactPower), DamageType.magic);
+                bool stunned = health.ApplyBuff(_stun);
+                CageEnvoyEncounter.Hit(Owner, target, Mathf.RoundToInt(Owner.atk * _impactPower), DamageType.magic,
+                    repel: 2.25f, advanceRepelDuringStun: stunned);
             }
             else Mark(target, health);
             if (!isActiveAndEnabled || Owner.isDead) return;
