@@ -136,12 +136,11 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
     {
         if (!building || activeBuilding != building) return;
         activeBuilding = null;
-        if (instance)
-        {
+        if (!instance) return;
+        if (UIStack.Instance && UIStack.Instance.Peek() == instance)
+            UIStack.Instance.Pop();
+        else
             instance.Hide();
-            if (UIStack.Instance && UIStack.Instance.Peek() == instance)
-                UIStack.Instance.Pop();
-        }
     }
 
     /// <summary>槽位点击后交给兵营训练。成功时关闭面板。</summary>
@@ -269,8 +268,9 @@ public sealed class TroopTrainingPanel : UISystemBase, IPointerDownHandler, IPoi
     /// <summary>UIStack 弹栈时调用：立即隐藏面板并取消建筑选中（不依赖关闭动画）。</summary>
     public override void UIMotionEffect(bool toEnd)
     {
-        base.UIMotionEffect(toEnd);
+        // 兵营销毁或退出关卡时面板可能已经停用，立即关闭无需再启动动画协程。
         if (!toEnd) Hide();
+        else if (isActiveAndEnabled) base.UIMotionEffect(true);
     }
 
     private void HideAllSlots()

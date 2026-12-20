@@ -243,7 +243,7 @@ public class SceneFSM : MonoBehaviour
             cover.HideLoading(this);
         }
 
-        // 开局、重试和下一关均在战场可见后开始录制，加载失败不触发。
+        // 战场可见后才允许玩家手动开启录屏，重试和下一关也默认关闭。
         if (targetState == GameState.Gameplay && _currentStateEnum == GameState.Gameplay && !_isTransitioning &&
             CurrentStageConfig && !StageProgression.IsLocalTestStage(CurrentStageConfig.stageId))
             DouyinBattleRecorder.BeginBattle();

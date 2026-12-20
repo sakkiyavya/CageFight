@@ -30,6 +30,8 @@ public sealed class FairyGuiSettingsPanel : MonoBehaviour
         }
 
         BindAudioToggles(settings);
+        if (DouyinBattleRecorder.CanStartRecording)
+            AddRecordingButton(openHelp.asButton);
         close.onClick.Add(() => FairyGuiMotion.Close(settings, Dismiss));
         openHelp.onClick.Add(() => FairyGuiMotion.Close(settings, () => Show(help)));
         closeHelp.onClick.Add(() => FairyGuiMotion.Close(help, () => Show(settings)));
@@ -45,6 +47,35 @@ public sealed class FairyGuiSettingsPanel : MonoBehaviour
         Show(settings);
         FairyGuiCameraVisibility.Refresh();
         return true;
+    }
+
+    private void AddRecordingButton(GButton helpButton)
+    {
+        if (helpButton == null || !(UIPackage.CreateObjectFromURL(helpButton.resourceURL) is GButton record))
+            return;
+
+        // 复用帮助按钮的皮肤和按压动效，只在战斗设置里拆分这一行。
+        const float gap = 14;
+        float width = (helpButton.width - gap) / 2;
+        void FitButton(GButton button)
+        {
+            // 按压动效使用中心轴，缩窄时保持左边缘不变，避免入场动画结束后两侧偏移。
+            button.SetSize(width, button.height, ignorePivot: true);
+            button.GetChild("Background").width = width;
+            button.GetChild("title").width = width - 40;
+        }
+        FitButton(helpButton);
+        FitButton(record);
+        record.name = "StartBattleRecording";
+        record.title = "开始录屏";
+        record.SetXY(helpButton.x + width + gap, helpButton.y);
+        settings.AddChild(record);
+        record.onClick.Add(() =>
+        {
+            if (page != settings || !DouyinBattleRecorder.CanStartRecording) return;
+            DouyinBattleRecorder.TryStartRecording();
+            FairyGuiMotion.Close(settings, Dismiss);
+        });
     }
 
     private void LateUpdate()

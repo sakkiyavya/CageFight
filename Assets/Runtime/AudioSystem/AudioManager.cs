@@ -12,6 +12,25 @@ public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
+    // WebGL 的资源对象可能早于音频数据就绪，读取 length 和给通道赋值都需要等待解码。
+    public static float LoadedLength(AudioClip clip, float fallback = 0f) =>
+        clip && clip.loadState == AudioDataLoadState.Loaded ? clip.length : fallback;
+
+    public static float PitchForDuration(AudioClip clip, float duration, float speed = 1f, float minPitch = .1f)
+    {
+        if (duration <= 0f) return 1f;
+        float length = LoadedLength(clip);
+        return length > 0f ? Mathf.Clamp(speed * length / duration, minPitch, 3f) : 1f;
+    }
+
+    static AudioDataLoadState RequestAudioData(AudioClip clip)
+    {
+        var state = clip.loadState;
+        if (state != AudioDataLoadState.Unloaded) return state;
+        clip.LoadAudioData();
+        return clip.loadState;
+    }
+
     private const int CHANNEL_DEFAULT = 8;                                           // 默认并发音效通道数量。
     private const int POOL_MAX = 16;                                                 // 音效通道池允许扩展到的上限。
 
@@ -306,6 +325,10 @@ public class AudioManager : MonoBehaviour
     /// <returns>等待旧音乐淡出并将新音乐淡入至目标音量的协程。</returns>
     private IEnumerator FadeMusicTo(AudioClip newClip, float targetVolume, bool loop)
     {
+        RequestAudioData(newClip);
+        while (newClip && newClip.loadState == AudioDataLoadState.Loading) yield return null;
+        if (!newClip || newClip.loadState != AudioDataLoadState.Loaded) yield break;
+
         // FadeOut
         float startVol = _musicSource.volume;                                        // 当前音乐淡出前的音量。
         for (float t = 0; t < fadeDuration; t += Time.deltaTime)
@@ -385,12 +408,20 @@ public class AudioManager : MonoBehaviour
     /// <param name="pitch">播放音调。</param>
     /// <param name="followPan">是否按声源的屏幕位置调整左右声道。</param>
     /// <param name="linearFalloff">使用线性衰减，让主音效在屏幕边缘更容易听清。</param>
-    /// <returns>请求是否获得通道并开始播放。</returns>
+    /// <returns>音效是否已播放或正在等待解码。</returns>
     public bool PlayEffectClip(AudioClip clip, uint priority, Transform origin, float volume = 1f, float pitch = 1f,
         bool followPan = false, bool linearFalloff = false)
     {
         if (clip == null)
             return false;
+
+        var state = RequestAudioData(clip);
+        if (state == AudioDataLoadState.Loading)
+        {
+            StartCoroutine(PlayAfterDecode(clip, priority, origin, volume, pitch, followPan, linearFalloff));
+            return true;
+        }
+        if (state != AudioDataLoadState.Loaded) return false;
 
         if (_requestCarrier == null)
             _requestCarrier = CreateSource("EffectRequestCarrier");
@@ -406,6 +437,19 @@ public class AudioManager : MonoBehaviour
         return PlayEffectAt(_requestCarrier, priority, origin, followPan, linearFalloff);
     }
 
+    // 只保存本次请求的参数，避免等待期间共享载体被后续音效覆盖，过期的战斗音效不再补播。
+    private IEnumerator PlayAfterDecode(AudioClip clip, uint priority, Transform origin, float volume, float pitch,
+        bool followPan, bool linearFalloff)
+    {
+        float deadline = Time.unscaledTime + .5f;
+        bool hasOrigin = origin;
+        while (clip && clip.loadState == AudioDataLoadState.Loading && Time.unscaledTime < deadline)
+            yield return null;
+        if (clip && clip.loadState == AudioDataLoadState.Loaded && Time.unscaledTime < deadline &&
+            (!hasOrigin || (origin && origin.gameObject.activeInHierarchy)))
+            PlayEffectClip(clip, priority, origin, volume, pitch, followPan, linearFalloff);
+    }
+
     /// <summary>
     /// 根据优先级、当前通道占用情况和声源距离决定是否接受音效请求。
     /// 紧急请求可以抢占最低优先级通道，其余请求仅在池容量和竞争规则允许时播放。
@@ -418,6 +462,8 @@ public class AudioManager : MonoBehaviour
     public bool PlayEffect(AudioSource source, uint priority, float distance, Transform origin, bool followPan = false, bool linearFalloff = false)
     {
         if (source == null || source.clip == null) return false;
+        if (source != _requestCarrier && source.clip.loadState != AudioDataLoadState.Loaded)
+            return PlayEffectClip(source.clip, priority, origin, source.volume, source.pitch, followPan, linearFalloff);
 
         // 分支 1：紧急抢占（priority == 0）
         if (priority == 0 && _activeChannels.Count > 0)

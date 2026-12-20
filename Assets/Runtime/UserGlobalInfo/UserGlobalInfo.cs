@@ -1129,7 +1129,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
         candidate.rewardedVideoCompletedCount = Mathf.Max(0, candidate.rewardedVideoCompletedCount);
         data = candidate;
         // 旧版「踏上旅途」只有金条，已领过的玩家补齐后来加入的铆钉发射器，不重发货币。
-        var rivetGift = ShopGiftPackCatalog.WeaponGiftSource(EngineerWeaponEquipment.RivetIndex);
+        var rivetGift = ShopGiftPackCatalog.FixedWeaponGiftSource(EngineerWeaponEquipment.RivetIndex);
         if (rivetGift?.oneTimeClaimId == "adventure_expedition" && HasClaimedGiftPack(rivetGift) &&
             !OwnsGiftWeapon(EngineerWeaponEquipment.RivetIndex))
         {

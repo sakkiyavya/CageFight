@@ -20,6 +20,8 @@ class FakeClient:
         return self.objects[key]
 
     def put_object_from_file(self, bucket, key, file_path, **kwargs):
+        if kwargs["forbid_overwrite"] and key in self.objects:
+            raise RuntimeError("simulated conflict")
         if self.fail and key.endswith(self.fail):
             raise RuntimeError("simulated upload failure")
         self.writes.append(key)
@@ -92,6 +94,26 @@ class UploadTests(unittest.TestCase):
     def test_unregistered_old_file_is_not_uploaded(self):
         (self.root / "old.bundle").write_text("stale")
         self.assertNotIn("old.bundle", [p.name for p, _ in uploader.plan(self.manifest)])
+
+    def test_repair_is_create_only_including_catalog_and_hash(self):
+        class CreateOnly(FakeClient):
+            def put_object_from_file(self, *args, **kwargs):
+                if not kwargs["forbid_overwrite"]:
+                    raise AssertionError("Overwrite permitted")
+                return super().put_object_from_file(*args, **kwargs)
+        client = CreateOnly()
+        for _ in range(2):
+            uploader.publish(client, uploader.plan(self.manifest), Missing, lambda *_: None, missing_only=True)
+        self.assertEqual(len(client.writes), 3)
+
+    def test_repair_refuses_conflicting_catalog_or_hash(self):
+        for suffix in (".json", ".hash"):
+            client = FakeClient()
+            key = uploader.PREFIX + "catalog_1" + suffix
+            client.objects[key] = SimpleNamespace(content_length=1, meta={}, etag="different")
+            with self.assertRaisesRegex(RuntimeError, "Existing object differs"):
+                uploader.publish(client, uploader.plan(self.manifest), Missing, lambda *_: None, missing_only=True)
+            self.assertNotIn(key, client.writes)
 
 
 if __name__ == "__main__":

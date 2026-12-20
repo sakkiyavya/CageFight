@@ -17,7 +17,7 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
     const int MinimumMs = 3000;
     const float CallbackTimeout = 10f;
 
-    enum Phase { Waiting, Starting, Recording, Stopping, Ready, TooShort }
+    enum Phase { Starting, Recording, Stopping, Ready, TooShort }
 
     sealed class Clip
     {
@@ -36,12 +36,13 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
     Clip current, capturing;
     TTGameRecorder recorder;
     TTAppLifeCycle lifecycle;
-    bool paused, hidden, adBusy;
+    bool paused, hidden, adBusy, canStart;
     long shareRequest;
     float shareTimeout;
 
     public static event Action Changed;
     public static long CurrentId => instance ? instance.current?.Id ?? 0 : 0;
+    internal static bool CanStartRecording => instance && instance.canStart;
     public static bool IsRecording => instance && instance.current?.Phase == Phase.Recording;
     public static bool IsSharing => instance && instance.shareRequest != 0;
 
@@ -56,6 +57,7 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
 
     internal static void BeginBattle()
     {
+        DiscardCurrent();
         if (LocalContentPreview.Active) return;
         if (!instance)
         {
@@ -63,15 +65,34 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
             DontDestroyOnLoad(host);
             instance = host.AddComponent<DouyinBattleRecorder>();
         }
-        DiscardCurrent();
-        instance.current = new Clip { Id = ++serial };
+        instance.canStart = true;
+    }
+
+    // 只从战斗设置的点击回调进入。不排队，避免切回前台或 SDK 就绪后突然开始录制。
+    internal static bool TryStartRecording()
+    {
+        if (!CanStartRecording) return false;
+        if (instance.paused || instance.hidden || instance.capturing != null ||
+            DouyinRewardedVideoAd.IsBusy || DouyinSidebarRevisit.Instance?.IsSdkInitialized != true)
+        {
+            ShowMessage("录屏暂未就绪，请稍后重试");
+            return false;
+        }
+
+        instance.canStart = false;
+        var clip = new Clip { Id = ++serial };
+        instance.current = clip;
+        instance.StartCapture(clip);
+        return instance.current == clip;
     }
 
     internal static void EndBattle(bool settled)
     {
-        if (!instance || instance.current == null) return;
+        if (!instance) return;
+        instance.canStart = false;
+        if (instance.current == null) return;
         var clip = instance.current;
-        if (!settled || clip.Phase == Phase.Waiting)
+        if (!settled)
         {
             DiscardCurrent();
             return;
@@ -88,7 +109,9 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
 
     public static void DiscardCurrent()
     {
-        if (!instance || instance.current == null) return;
+        if (!instance) return;
+        instance.canStart = false;
+        if (instance.current == null) return;
         var clip = instance.current;
         instance.current = null;
         instance.shareRequest = 0;
@@ -117,12 +140,6 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
                 StopCapture(active);
             }
         }
-
-        var next = current;
-        if (next?.Phase != Phase.Waiting || capturing != null) return;
-        if ((next.Remaining -= dt) <= 0) { DiscardCurrent(); return; }
-        if (IsSharing || adBusy || DouyinSidebarRevisit.Instance?.IsSdkInitialized != true) return;
-        StartCapture(next);
     }
 
     void StartCapture(Clip clip)
@@ -132,12 +149,14 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
             if (!CanIUse.GetGameRecorder || !CanIUse.TTGameRecorder.Start ||
                 !CanIUse.TTGameRecorder.Stop || !CanIUse.ShareAppMessage)
             {
+                ShowMessage("当前设备不支持录屏");
                 DiscardCurrent();
                 return;
             }
             recorder = TT.GetGameRecorder();
             if (recorder == null || (CanIUse.TTGameRecorder.GetEnabled && !recorder.GetEnabled()))
             {
+                ShowMessage("当前无法录屏，请检查录屏权限");
                 DiscardCurrent();
                 return;
             }
@@ -159,7 +178,11 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
         {
             Debug.LogWarning($"[DouyinBattleRecorder] 无法启动录屏：{ex.Message}");
             if (capturing == clip) Fail(clip);
-            else if (current == clip) DiscardCurrent();
+            else if (current == clip)
+            {
+                ShowMessage("当前无法录屏");
+                DiscardCurrent();
+            }
         }
     }
 
@@ -232,6 +255,7 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
         else
         {
             current = null;
+            if (clip.Phase == Phase.Starting && !clip.Ended) ShowMessage("当前无法录屏");
             Debug.LogWarning($"[DouyinBattleRecorder] 本局录屏不可用（{code}）。");
         }
         Notify();
@@ -335,6 +359,8 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
 #else
     public static event Action Changed { add { } remove { } }
     public static long CurrentId => 0;
+    internal static bool CanStartRecording => false;
+    internal static bool TryStartRecording() => false;
     public static bool IsRecording => false;
     public static bool IsSharing => false;
     public static bool IsReady(long id) => false;

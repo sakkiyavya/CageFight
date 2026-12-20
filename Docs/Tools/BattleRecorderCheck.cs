@@ -35,6 +35,7 @@ static class BattleRecorderCheck
     static long Begin()
     {
         Recording.BeginBattle();
+        Recording.TryStartRecording();
         Tick();
         return Recording.CurrentId;
     }
@@ -54,10 +55,29 @@ static class BattleRecorderCheck
     {
         int changes = 0;
         Recording.Changed += () => changes++;
-        long first = Begin();
-        Expect(!Recording.IsRecording && Recorder.Starts == 0, "wait for SDK");
+        Expect(!Recording.TryStartRecording(), "outside a battle");
+        Recording.BeginBattle();
+        Expect(Recording.CanStartRecording && Recording.CurrentId == 0, "opt-in control only, no clip");
+        Expect(!Recording.TryStartRecording() && Recorder.Starts == 0, "SDK not ready");
         DouyinSidebarRevisit.Instance.IsSdkInitialized = true;
+        Tick(20);
+        Expect(Recorder.Starts == 0 && Recording.CurrentId == 0, "SDK initialization cannot start recording");
+        Recording.EndBattle(true);
+        Expect(!Recording.CanStartRecording && !Recording.TryStartRecording() &&
+               Recording.CurrentId == 0 && Recorder.Stops == 0, "no recording or sharing when skipped");
+        Recording.BeginBattle();
+        Tick(310);
+        Expect(Recorder.Starts == 0 && Recording.CanStartRecording, "idle battle stays off indefinitely");
+        DouyinRewardedVideoAd.IsBusy = true;
+        Expect(!Recording.TryStartRecording(), "cannot start over ad");
+        DouyinRewardedVideoAd.IsBusy = false;
         Tick();
+        Expect(Recorder.Starts == 0, "no queued recording after ad");
+        TT.Toasts = 0;
+        Expect(Recording.TryStartRecording() && Recorder.Starts == 1, "start only on tap");
+        long first = Recording.CurrentId;
+        Expect(!Recording.TryStartRecording() && Recorder.Starts == 1 && !Recording.IsRecording,
+            "double tap while waiting for recorder");
         Recorder.Started();
         Expect(Recording.IsRecording && !Recorder.Audio && Recorder.Limit == 300, "start parameters");
         Tick(300);
@@ -115,10 +135,13 @@ static class BattleRecorderCheck
         Recorder.Started();
         var staleStop = Recorder.Completed;
         int starts = Recorder.Starts;
-        long retry = Begin();
-        Expect(Recorder.Starts == starts, "wait for old stop");
+        Recording.BeginBattle();
+        Expect(!Recording.TryStartRecording() && Recorder.Starts == starts, "wait for old stop");
         staleStop("old");
         Tick();
+        Expect(Recorder.Starts == starts && Recording.CurrentId == 0, "old stop cannot auto-start retry");
+        Expect(Recording.TryStartRecording(), "manual retry after old stop");
+        long retry = Recording.CurrentId;
         Recorder.Started();
         staleStop("stale");
         Expect(Recording.IsRecording && Recording.CurrentId == retry, "ignore stale callback");
@@ -136,7 +159,18 @@ static class BattleRecorderCheck
         Recorder.Started();
         Recording.DiscardCurrent();
         Recorder.Completed("discarded");
-        Expect(Recording.CurrentId == 0, "HUD opt out");
+        Tick(12);
+        Expect(Recording.CurrentId == 0 && !Recording.TryStartRecording(), "HUD opt out");
+        starts = Recorder.Starts;
+        Recording.EndBattle(true);
+        Recording.BeginBattle();
+        TT.Lifecycle.Hide();
+        TT.Lifecycle.Show();
+        Tick(12);
+        Expect(Recorder.Starts == starts && Recording.CurrentId == 0 && Recording.CanStartRecording,
+            "next battle defaults off after explicit start and close");
+        Recording.EndBattle(false);
+        Expect(!Recording.TryStartRecording(), "exit without recording disables the control");
         Begin();
         Recorder.Failed(10208, "denied");
         Expect(Recording.CurrentId == 0, "permission denied");

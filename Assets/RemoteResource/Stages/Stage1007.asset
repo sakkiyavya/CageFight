@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stageId: 1007
   chapterId: 2
-  stageType: 1
+  stageType: 2
   DefenseTime: 0
   icon: {fileID: 0}
   displayIcons:
+  - {fileID: 1399312887, guid: 8aeb24377d5417f4a9c063c89b9620a5, type: 3}
   - {fileID: -1175045800, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   - {fileID: -1894981418, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   objects: []
@@ -32,6 +33,7 @@ MonoBehaviour:
   - Mouse Barracks1
   - Mouse Dark barracks1
   - Mouse Sentry tower1
+  - Bell Tiger
   audios: []
   textures: []
   animationClips: []
@@ -90,19 +92,19 @@ MonoBehaviour:
       unlockTime: 30
       preferred: 1
   globalRules: []
-  victoryGoldBars: 132
+  victoryGoldBars: 142
   victoryDiamonds: 40
   customNormalReward: 1
-  normalVictoryGoldBars: 60
+  normalVictoryGoldBars: 64
   normalVictoryDiamonds: 20
   attackTimeLimit: 0
   bossTimeLimit: 0
-  bossSpawnDelay: 0
-  bossPrefabKey:
-  bossGridPosition: {x: 0, y: 0}
-  spawnEnemyBaseInBossStage: 0
-  bossHealthOverride: 0
-  bossDamageMultiplier: 1
+  bossSpawnDelay: 90
+  bossPrefabKey: Bell Tiger
+  bossGridPosition: {x: 47, y: 3}
+  spawnEnemyBaseInBossStage: 1
+  bossHealthOverride: 32000
+  bossDamageMultiplier: 0.9
   references:
     version: 2
     RefIds: []

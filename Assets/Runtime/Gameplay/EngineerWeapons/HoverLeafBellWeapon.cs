@@ -307,7 +307,7 @@ internal sealed class HoverLeafBellWeapon : MonoBehaviour
     {
         var clip = takes?.Length > 0 ? takes[take % takes.Length] : null;
         float gain = clip ? Tuning.volume : Tuning.volume * fallbackGain;
-        float pitch = clip && duration > 0f ? Mathf.Clamp(clip.length / duration, .1f, 3f) : 1f;
+        float pitch = AudioManager.PitchForDuration(clip, duration);
         if (!clip) clip = fallback;
         if (clip && AudioManager.Instance) AudioManager.Instance.PlayEffectClip(clip, 100, origin, gain, pitch);
     }

@@ -981,7 +981,7 @@ internal sealed class HoverWorkshopWeapon : MonoBehaviour
         if (soundTake < 0) return;
         var clip = takes?.Length > 0 ? takes[(soundTake + variationOffset) % takes.Length] : null;
         float gain = tuning.volume * level;
-        float pitch = clip && seconds > 0f ? Mathf.Clamp(clip.length / seconds, .1f, 3f) : 1f;
+        float pitch = AudioManager.PitchForDuration(clip, seconds);
         if (!clip) { clip = fallback; gain *= fallbackGain; }
         if (clip && AudioManager.Instance) AudioManager.Instance.PlayEffectClip(clip, 100, source, gain, pitch, followPan: IsKnife || hammer != null || IsDefense);
     }

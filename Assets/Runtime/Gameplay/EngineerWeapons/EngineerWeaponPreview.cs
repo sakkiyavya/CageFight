@@ -9,6 +9,10 @@ public sealed class EngineerWeaponPreview : ScriptableObject
     [SerializeField] Texture2D openFan, closedFist;
     Texture2D workbench;
 
+#if UNITY_EDITOR
+    public const string EditorAssetPath = "Assets/RemoteResource/EngineerWeaponArt/EngineerWeaponPreview.asset";
+#endif
+
     internal static EngineerWeaponPreview Current
     {
         get
@@ -16,8 +20,7 @@ public sealed class EngineerWeaponPreview : ScriptableObject
             var preview = RemoteStartup.Instance?.WeaponPreview;
 #if UNITY_EDITOR
             // 直接在编辑器打开菜单场景时不会经过启动场景。
-            if (!preview) preview = UnityEditor.AssetDatabase.LoadAssetAtPath<EngineerWeaponPreview>(
-                "Assets/RemoteResource/EngineerWeaponArt/EngineerWeaponPreview.asset");
+            if (!preview) preview = UnityEditor.AssetDatabase.LoadAssetAtPath<EngineerWeaponPreview>(EditorAssetPath);
 #endif
             return preview;
         }
@@ -35,7 +38,7 @@ public sealed class EngineerWeaponPreview : ScriptableObject
     internal Texture2D BodyTexture(int index) =>
         bodies != null && (uint)index < bodies.Length ? bodies[index] : null;
 
-    internal Texture2D PreviewTexture(int index)
+    public Texture2D PreviewTexture(int index)
     {
         if (index == EngineerWeaponEquipment.ShardFanIndex) return openFan;
         if (index == EngineerWeaponEquipment.PneumaticFistIndex) return closedFist;

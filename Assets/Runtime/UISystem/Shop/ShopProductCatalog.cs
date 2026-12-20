@@ -41,11 +41,30 @@ public sealed class ShopProductDefinition
 }
 
 [Serializable]
-internal sealed class ShopProductCatalogData
+public sealed class WeaponUnlockPrice
+{
+    public int weaponIndex;
+    public int diamondPrice;
+}
+
+[Serializable]
+public sealed class ShopProductCatalogData
 {
     public int schemaVersion = 1;
     public string recruitRefreshAdUnitId;
     public List<ShopProductDefinition> products = new List<ShopProductDefinition>();
+    // Only edited prices are stored. Use the save index, never the display order or migrated slots.
+    public List<WeaponUnlockPrice> weaponPrices;
+
+    public int GetWeaponPrice(int index)
+    {
+        int fallback = EngineerWeaponEquipment.DefaultUnlockDiamondPrice(index);
+        if (fallback > 0 && weaponPrices != null)
+            foreach (var price in weaponPrices)
+                if (price != null && price.weaponIndex == index && price.diamondPrice > 0)
+                    return price.diamondPrice;
+        return fallback;
+    }
 }
 
 /// <summary>
@@ -70,6 +89,23 @@ public static class ShopProductCatalog
     private static ShopProductCatalogData data;
     private static Dictionary<string, ShopProductDefinition> byProductId;
     private static Dictionary<string, ShopProductDefinition> troopBookEntries;
+
+    internal static int WeaponUnlockPrice(int index)
+    {
+        EnsureLoaded();
+        return data.GetWeaponPrice(index);
+    }
+
+#if UNITY_EDITOR
+    // The editor can enter Play Mode without reloading the scripting domain.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    public static void InvalidateEditorCache()
+    {
+        data = null;
+        byProductId = null;
+        troopBookEntries = null;
+    }
+#endif
 
     internal static bool TryGetBookProduct(string entryId, out ShopProductDefinition product)
     {

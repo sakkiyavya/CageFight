@@ -118,6 +118,14 @@ public static class TroopPreloader
             if (prefab == null)
                 return;
 
+            // 部分兵种（如呆呆）只在预制体上配置了首帧和控制器。保留兵种表显式配置的优先级。
+            if (string.IsNullOrWhiteSpace(troop.AnimationSpriteKey) &&
+                prefab.TryGetComponent(out StageTexture texture) && !string.IsNullOrWhiteSpace(texture.spriteKey))
+                ResourceManager.Instance.LoadExtraResourceAsync<Sprite>(texture.spriteKey);
+            if (string.IsNullOrWhiteSpace(troop.AnimatorControllerKey) &&
+                prefab.TryGetComponent(out StageAnimatorController controller) && !string.IsNullOrWhiteSpace(controller.animatorControllerKey))
+                ResourceManager.Instance.LoadExtraResourceAsync<RuntimeAnimatorController>(controller.animatorControllerKey);
+
             // 自动扫描预制体携带的依赖：攻击投射物（含其音效）+ 本体的 StageAudio 音效键。
             GameObjectProperty prop = prefab.GetComponent<GameObjectProperty>();
             if (prop != null && !string.IsNullOrEmpty(prop.atkObj))

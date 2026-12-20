@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using FairyGUI;
 using UnityEngine;
 
-internal sealed class FairyGuiEngineerRoster
+public sealed class FairyGuiEngineerRoster
 {
     const string StarterEngineerId = UserGlobalInfo.StarterEngineerId;
     internal const string ArtPrefix = "ui://cgpanl01resprite";
@@ -35,7 +35,7 @@ internal sealed class FairyGuiEngineerRoster
     string _equippedId;
     bool _ready, _open;
 
-    public FairyGuiEngineerRoster(GComponent panel, BookCatalog catalog, Func<Sprite, NTexture> texture,
+    internal FairyGuiEngineerRoster(GComponent panel, BookCatalog catalog, Func<Sprite, NTexture> texture,
         Func<string, bool> selectEngineer, FairyGuiLoadoutMotion motion = null)
     {
         this.motion = motion;
@@ -193,7 +193,7 @@ internal sealed class FairyGuiEngineerRoster
         if (loader.texture != texture) loader.texture = texture;
     }
 
-    internal static (string Name, int ArtIndex) Presentation(EngineerDefinition definition) => definition.Id switch
+    public static (string Name, int ArtIndex) Presentation(EngineerDefinition definition) => definition.Id switch
     {
         StarterEngineerId => ("鼠工程师", 7),
         "Bababoyi" => ("巴巴博伊", 1),

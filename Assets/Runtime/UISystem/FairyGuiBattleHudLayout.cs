@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using FairyGUI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 /// <summary>Uses the published Battle components for both rendering and pointer input.</summary>
 public sealed class FairyGuiBattleHudLayout : IDisposable
@@ -12,7 +13,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     internal const string SettingsInput = "SettingsInput";
     internal const string BookInput = "BookInput";
 
-    private enum Anchor { TopLeft, TopCenter, TopRight, BottomLeft, BottomRight }
+    private enum Anchor { TopLeft, TopCenter, TopRight, BottomRight, Construction }
 
     private sealed class Hit
     {
@@ -119,6 +120,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     }
 
     private const int NoTouch = int.MinValue;
+    private const float ThumbScale = 1.2f;
     private const float BackpackScale = .85f;
     private const float BackpackPitch = 176f;
     private const float RuleIconSize = 96f;
@@ -126,7 +128,9 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private readonly FairyGuiBattleControls controls;
     private readonly FairyGuiSettingsPanel settings;
     private readonly Func<Sprite, NTexture> texture;
-    private readonly GComponent view, joystick;
+    private readonly GComponent view, joystick, stickInput;
+    private readonly Vector2 baseSize, handleSize;
+    private readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
     private readonly EngineerHealthBar engineerHealth;
     private readonly List<EngineerHealthBar> enemyHealthBars = new List<EngineerHealthBar>();
     private readonly NTexture engineerFrame, stunStar;
@@ -137,6 +141,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private readonly BattleOpening opening;
     private readonly bool hasResourceDivider;
     private readonly GObject fanPlate, buildToggle, cancel;
+    private readonly GComponent toggleInput;
+    private readonly ScaledSectorHit expandedToggleHit;
     private readonly GComponent resourcePlate;
     private readonly GObject resourceArtwork;
     private readonly Rect resourceArtworkDesign;
@@ -176,12 +182,11 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private int buildingTouch = NoTouch, spellTouch = NoTouch, joystickTouch = NoTouch;
     private int aimedSlot = -1;
     private bool draggingSpell;
-    private Vector2 stickOffset;
+    private Vector2 stickOrigin;
     private int displayedBalance = -1, displayedIncome = -1;
     public bool Expanded { get; private set; }
     internal GComponent HintRoot => view;
     internal bool OpeningComplete => opening.Settled;
-    internal GObject Stick => joystickBase;
     internal BuildingButton Camp => controls.Buildings[0];
     internal bool HasActiveTouch => buildingTouch != NoTouch || spellTouch != NoTouch || joystickTouch != NoTouch;
     internal GObject FirstSpell()
@@ -216,16 +221,9 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
                 child.name == "Text__Legacy__33")
                 child.visible = false;
         }
-        Remember(joystickBase, Anchor.BottomLeft);
-        Remember(joystickHandle, Anchor.BottomLeft);
-        // 摇杆底座整个组合沿左下安全边放置，而非留在旧模板偏内的坐标。
-        Vector2 stickShift = new Vector2(38f - authored[joystickBase].x, 551f - authored[joystickBase].y);
-        foreach (var stickArt in new GObject[] { joystickBase, joystickHandle })
-        {
-            Rect stickRect = authored[stickArt];
-            stickRect.position += stickShift;
-            authored[stickArt] = stickRect;
-        }
+        baseSize = joystickBase.size;
+        handleSize = joystickHandle.size;
+        joystickBase.visible = joystickHandle.visible = false;
         engineerFrame = texture(Resources.Load<Sprite>("FairyGUI/EngineerHealthFrame"));
         stunStar = texture(Resources.Load<Sprite>("FairyGUI/EngineerStunStar"));
         engineerHealth = new EngineerHealthBar(engineerFrame, stunStar);
@@ -256,7 +254,12 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         cancel.alpha = 1;
         cancel.visible = false;
 
-        var toggleInput = AddHit(view, BuildToggle, buildToggle, () => SetExpanded(!Expanded));
+        toggleInput = AddHit(view, BuildToggle, buildToggle, () => SetExpanded(!Expanded));
+        // 收起时整块可点。展开后按六边形边缘分隔主按钮和三个建造扇区。
+        expandedToggleHit = new ScaledSectorHit(buildToggle.size, new[] {
+            new Vector2(89,8), new Vector2(156,46), new Vector2(156,126),
+            new Vector2(89,165), new Vector2(23,126), new Vector2(23,46)
+        });
         toggleInput.onTouchBegin.Add(context =>
         {
             if (ModalOpen || context.inputEvent.button > 0) return;
@@ -290,9 +293,9 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         };
         var polygons = new[]
         {
-            new[] {new Vector2(0,200),new Vector2(5,105),new Vector2(90,0),new Vector2(195,110),new Vector2(170,190)},
-            new[] {new Vector2(0,70),new Vector2(105,0),new Vector2(190,0),new Vector2(160,160),new Vector2(105,185)},
-            new[] {new Vector2(30,0),new Vector2(100,35),new Vector2(180,120),new Vector2(65,195),new Vector2(0,155)}
+            new[] {new Vector2(0,200),new Vector2(5,105),new Vector2(90,0),new Vector2(164,100),new Vector2(164,184)},
+            new[] {new Vector2(0,60),new Vector2(85,0),new Vector2(190,0),new Vector2(164,143),new Vector2(136,128),new Vector2(70,162)},
+            new[] {new Vector2(25,0),new Vector2(100,35),new Vector2(180,120),new Vector2(65,195),new Vector2(35,156),new Vector2(0,135)}
         };
         for (int i = 0; i < buildingArt.Length; i++)
         {
@@ -302,7 +305,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             view.AddChild(buildingBadges[i]);
             var sector = sectors[i];
             sector.position += authored[fanPlate].position;
-            var hit = CreateHit(view, "BuildingInput" + i, sector, Anchor.BottomRight, polygons[i]);
+            var hit = CreateHit(view, "BuildingInput" + i, sector, Anchor.Construction, polygons[i]);
             buildingHits[i] = hit;
             hit.onTouchBegin.Add(context => StartBuilding(index, context));
             hit.onTouchMove.Add(MoveBuilding);
@@ -369,10 +372,12 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             };
         }
 
-        var stick = CreateHit(joystick, JoystickInput, authored[joystickBase], Anchor.BottomLeft);
-        stick.onTouchBegin.Add(StartJoystick);
-        stick.onTouchMove.Add(MoveJoystick);
-        stick.onTouchEnd.Add(EndJoystick);
+        // 独立放在 HUD 下面，不加入拦截建筑点击的 hits 列表。
+        stickInput = new GComponent { name = JoystickInput, opaque = true };
+        joystick.AddChild(stickInput);
+        stickInput.onTouchBegin.Add(StartJoystick);
+        stickInput.onTouchMove.Add(MoveJoystick);
+        stickInput.onTouchEnd.Add(EndJoystick);
 
         rulePresentation = new BattleRulePresentation(controls.Rules, texture, coinArt);
         for (int i = 0; i < ruleIcons.Length; i++)
@@ -420,8 +425,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         controls.Spells.ResetForBattle();
         controls.Spells.HudCancelZone = IsCancelPoint;
         if (BuildingPlace.Instance) BuildingPlace.Instance.HudCancelZone = IsCancelPoint;
-        GRoot.inst.AddChild(view);
         GRoot.inst.AddChild(joystick);
+        GRoot.inst.AddChild(view);
     }
 
     private static Rect RectOf(GObject node) => new Rect(node.x, node.y, node.width, node.height);
@@ -432,8 +437,9 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         if (name == "BuildUpgrade_10" || name == "RemoveBuild_11" || name == "NoSpell_34")
             return Anchor.TopRight;
         if (name == "FanPlate" || name == "BuildMain" || name == "CampButton_4" ||
-            name == "DarkCampButton_1" || name == "Tower_7" ||
-            name.StartsWith("Spell", StringComparison.Ordinal) ||
+            name == "DarkCampButton_1" || name == "Tower_7")
+            return Anchor.Construction;
+        if (name.StartsWith("Spell", StringComparison.Ordinal) ||
             name.StartsWith("Magic", StringComparison.Ordinal) ||
             name.StartsWith("Cooldown", StringComparison.Ordinal))
             return Anchor.BottomRight;
@@ -593,24 +599,58 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         aimedSlot = -1;
     }
 
+    private bool MovementBlocked => ModalOpen || DialogueManager.IsInputBlocked || Time.timeScale <= 0f;
+
+    // 兵营、升级标记和训练面板由 Unity 的 EventSystem 处理，仅在按下时检查。
+    private bool HasPointerHandler(Vector2 screenPoint)
+    {
+        var events = EventSystem.current;
+        if (!events) return false;
+        events.RaycastAll(new PointerEventData(events) { position = screenPoint }, pointerHits);
+        foreach (var hit in pointerHits)
+        {
+            if (ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit.gameObject) ||
+                ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject))
+                return true;
+        }
+        return false;
+    }
+
     private void StartJoystick(EventContext context)
     {
-        if (ModalOpen || joystickTouch != NoTouch || context.inputEvent.button > 0) return;
-        joystickTouch = context.inputEvent.touchId;
+        var input = context.inputEvent;
+        if (joystickTouch != NoTouch || input.button > 0 || MovementBlocked ||
+            HasPointerHandler(ScreenPoint(input))) return;
+        joystickTouch = input.touchId;
+        stickOrigin = joystick.GlobalToLocal(input.position);
         context.CaptureTouch();
-        MoveJoystick(context);
+        // 每次按下只定位一次。贴边时只内收图案，方向仍从实际触点计算。
+        Rect area = RectOf(stickInput);
+        Vector2 half = joystickBase.size * .5f;
+        var center = new Vector2(Mathf.Clamp(stickOrigin.x, area.xMin + half.x, area.xMax - half.x),
+            Mathf.Clamp(stickOrigin.y, area.yMin + half.y, area.yMax - half.y));
+        joystickBase.xy = center - half;
+        PositionJoystickHandle(Vector2.zero);
+        joystickBase.visible = joystickHandle.visible = true;
     }
 
     private void MoveJoystick(EventContext context)
     {
         if (context.inputEvent.touchId != joystickTouch) return;
-        Vector2 point = GRoot.inst.GlobalToLocal(context.inputEvent.position);
-        Vector2 offset = point - RectOf(joystickBase).center;
-        float radius = Mathf.Max(1, joystickBase.width * .35f);
-        stickOffset = Vector2.ClampMagnitude(offset, radius);
+        if (MovementBlocked) { ResetJoystick(); return; }
+        Vector2 point = joystick.GlobalToLocal(context.inputEvent.position);
+        // 把摇杆柄的半径也留在底座内，贴边拖动时不侵入系统手势区。
+        float radius = Mathf.Max(1f, (joystickBase.width - joystickHandle.width) * .5f);
+        Vector2 offset = Vector2.ClampMagnitude(point - stickOrigin, radius);
+        PositionJoystickHandle(offset);
         float deadZone = radius * .10f;
-        controls.Joystick.SetHudDirection(stickOffset.sqrMagnitude <= deadZone * deadZone
-            ? Vector2.zero : new Vector2(stickOffset.x, -stickOffset.y));
+        controls.Joystick.SetHudDirection(offset.sqrMagnitude <= deadZone * deadZone
+            ? Vector2.zero : new Vector2(offset.x, -offset.y));
+    }
+
+    private void PositionJoystickHandle(Vector2 offset)
+    {
+        joystickHandle.xy = joystickBase.xy + (joystickBase.size - joystickHandle.size) * .5f + offset;
     }
 
     private void EndJoystick(EventContext context)
@@ -622,7 +662,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private void ResetJoystick()
     {
         joystickTouch = NoTouch;
-        stickOffset = Vector2.zero;
+        PositionJoystickHandle(Vector2.zero);
+        joystickBase.visible = joystickHandle.visible = false;
         if (controls && controls.Joystick) controls.Joystick.SetHudDirection(Vector2.zero);
     }
 
@@ -668,6 +709,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         fanFrom = fanProgress;
         fanStart = Time.unscaledTime;
         Expanded = expanded;
+        toggleInput.rootContainer.hitArea = expanded ? expandedToggleHit : null;
         foreach (var hit in buildingHits) hit.visible = expanded;
         if (expanded)
         {
@@ -680,28 +722,41 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private const float DesignHeight = 824f;
     private const float MinLayoutWidth = 1500f;
     private Rect lastSafeArea, lastCapsule, viewport;
-    private float headerRight, toolOffset;
-    private float viewportScale;
+    private float headerTop, headerRight, toolOffset;
+    private float viewportScale, constructionScale;
 
     private void LayoutViewport(Rect safe, Rect capsule)
     {
         bool equipped = UserGlobalInfo.Instance?.HasMagicBackpack == true;
-        if ((safe == lastSafeArea && capsule == lastCapsule && equipped == backpackLayout) || safe.width <= 0 || safe.height <= 0) return;
+        float top = FairyGuiViewport.HeaderSafe(safe, ref capsule).yMin;
+        if ((safe == lastSafeArea && top == headerTop && capsule == lastCapsule && equipped == backpackLayout) ||
+            safe.width <= 0 || safe.height <= 0) return;
         if (viewportScale > 0 && (joystickTouch != NoTouch || buildingTouch != NoTouch ||
             spellTouch != NoTouch || toggleHeld)) CancelTouches();
         lastSafeArea = safe;
+        headerTop = top;
         lastCapsule = capsule;
         backpackLayout = equipped;
 
         float margin = 12f * Mathf.Min(safe.width / MinLayoutWidth, safe.height / DesignHeight);
         viewport = Rect.MinMaxRect(safe.xMin + margin, safe.yMin + margin, safe.xMax - margin, safe.yMax - margin);
         viewportScale = Mathf.Min(viewport.width / MinLayoutWidth, viewport.height / DesignHeight);
+        // Lift the header without changing font sizes, the skill cluster or the bottom inset.
+        viewport.yMin = headerTop + margin;
         float scale = viewportScale;
+        ApplyRect(stickInput, new Rect(safe.x, safe.y, safe.width * .5f, safe.height));
+        float stickScale = Mathf.Min(scale * ThumbScale,
+            Mathf.Min(stickInput.width / baseSize.x, stickInput.height / baseSize.y));
+        joystickBase.size = baseSize * stickScale;
+        joystickHandle.size = handleSize * stickScale;
+        // On narrower displays keep the toggle near 13% of usable width so the
+        // expanded fan leaves more of the central playfield visible.
+        constructionScale = Mathf.Clamp(viewport.width * .13f / (authored[buildToggle].width * scale), 1.1f, ThumbScale);
         // Only the right side of the header shares space with the host capsule.
         // Keep the clock centered and use the same offset for tool art and hit areas.
         headerRight = viewport.xMax;
         toolOffset = 0;
-        if (capsule.width > 0 && capsule.height > 0 && safe.Overlaps(capsule))
+        if (capsule.width > 0 && capsule.height > 0 && viewport.Overlaps(capsule))
         {
             if (capsule.yMin < viewport.yMin + 150f * scale)
                 headerRight = Mathf.Min(headerRight, capsule.xMin - margin);
@@ -769,8 +824,16 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     {
         Rect area = viewport;
         float scale = viewportScale;
+        // The fan grows left/up, away from spell slots and the gesture bar.
+        if (anchor == Anchor.Construction)
+        {
+            Vector2 pivot = new Vector2(authored[fanPlate].xMax, authored[buildToggle].yMax);
+            design = new Rect(pivot + (design.position - pivot) * constructionScale, design.size * constructionScale);
+            design.x -= 12f;
+            anchor = Anchor.BottomRight;
+        }
         bool right = anchor == Anchor.TopRight || anchor == Anchor.BottomRight;
-        bool bottom = anchor == Anchor.BottomLeft || anchor == Anchor.BottomRight;
+        bool bottom = anchor == Anchor.BottomRight;
         float x = anchor == Anchor.TopCenter ? area.center.x + (design.x - DesignWidth * .5f) * scale :
             right ? area.xMax - (DesignWidth - design.x) * scale : area.xMin + design.x * scale;
         float y = bottom ? area.yMax - (DesignHeight - design.y) * scale : area.yMin + design.y * scale;
@@ -822,7 +885,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
                 openingBook.Cancel();
             else openingBook.Tick();
         }
-        joystickHandle.xy = Fit(authored[joystickHandle], Anchor.BottomLeft).position + stickOffset;
+        if (joystickTouch != NoTouch && MovementBlocked) ResetJoystick();
         var placement = BuildingPlace.Instance;
         bool placing = placement && placement.IsPlacing;
         if (buildingTouch != NoTouch && !placing)

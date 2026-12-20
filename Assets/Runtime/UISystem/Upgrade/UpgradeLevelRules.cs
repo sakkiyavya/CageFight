@@ -88,7 +88,7 @@ public static class UpgradeLevelRules
             item == WorkshopUpgrade.DarkBarracks ? level + 1 : info.DarkBarracksLevel,
             item == WorkshopUpgrade.Sentry ? level + 1 : info.SentryTowerLevel);
         if (nextTotal > info.TotalLevel)
-            details += $"\n总等级 {nextTotal}：工程师生命上限和法术伤害提升";
+            details += $"\n总等级 {nextTotal}　工程师生命上限和法术直接伤害提升";
         ShopSecondaryDialogs.Confirm(source, affordable ? "确认升级" : (magic ? "钻石不足" : "金条不足"),
             details,
             () =>

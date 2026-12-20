@@ -61,7 +61,7 @@ def public_verify(path, sha):
                 raise RuntimeError("Public catalog content verification failed")
 
 
-def publish(client, entries, missing_error, verify=public_verify):
+def publish(client, entries, missing_error, verify=public_verify, *, missing_only=False):
     for path, sha in entries:
         key = PREFIX + path.name
         # Check again immediately before each upload; do not publish a changed build.
@@ -75,20 +75,20 @@ def publish(client, entries, missing_error, verify=public_verify):
                 raise
         same = remote is not None and remote.content_length == path.stat().st_size and remote.meta.get("sha256") == sha
         if not same:
-            # Bundle names must be immutable so older installed players keep working.
-            if remote is not None and path.suffix == ".bundle":
+            # Repairs also protect previously published catalogs and hashes.
+            if remote is not None and (missing_only or path.suffix == ".bundle"):
                 with open(path, "rb") as stream:
                     md5 = hashlib.md5(stream.read()).hexdigest()
                 if remote.etag.strip('"') == md5 and remote.content_length == path.stat().st_size:
                     same = True
                 else:
-                    raise RuntimeError("Existing bundle differs; use Append Hash bundle naming: " + path.name)
+                    raise RuntimeError("Existing object differs; use a new version or content hash: " + path.name)
             if not same:
                 client.put_object_from_file(
                     BUCKET, key, str(path), meta={"sha256": sha},
                     content_type="application/json" if path.suffix == ".json" else "application/octet-stream",
                     cache_control="public,max-age=31536000,immutable" if path.suffix == ".bundle" else "no-cache",
-                    forbid_overwrite=True if path.suffix == ".bundle" else False)
+                    forbid_overwrite=missing_only or path.suffix == ".bundle")
                 remote = client.head_object(BUCKET, key)
                 if remote.content_length != path.stat().st_size or remote.meta.get("sha256") != sha:
                     raise RuntimeError("Uploaded object verification failed")
@@ -101,6 +101,8 @@ def main():
     parser.add_argument("--manifest")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--missing-only", action="store_true",
+                        help="Repair an existing build without replacing any object, including catalog and hash")
     args = parser.parse_args()
     if args.dry_run:
         for p, _ in plan(args.manifest):
@@ -118,7 +120,7 @@ def main():
     client = tos.TosClientV2(ak, sk, ENDPOINT, "cn-beijing", connection_time=10,
                              socket_timeout=60, max_retry_count=2)
     try:
-        publish(client, entries, tos.exceptions.TosServerError)
+        publish(client, entries, tos.exceptions.TosServerError, missing_only=args.missing_only)
     finally:
         client.close()
     print("UPLOAD COMPLETE", flush=True)

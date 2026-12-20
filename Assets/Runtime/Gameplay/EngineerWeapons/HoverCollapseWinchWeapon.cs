@@ -364,7 +364,7 @@ internal sealed class HoverCollapseWinchWeapon : MonoBehaviour
     {
         var clip = takes?.Length > 0 ? takes[soundTake % takes.Length] : null;
         float gain = Tuning.volume;
-        float pitch = clip && seconds > 0f ? Mathf.Clamp(clip.length / seconds, .1f, 3f) : 1f;
+        float pitch = AudioManager.PitchForDuration(clip, seconds);
         if (!clip) { clip = fallback; gain *= fallbackGain; pitch = fallbackPitch; }
         if (clip && AudioManager.Instance)
             AudioManager.Instance.PlayEffectClip(clip, 100, source, gain, pitch);

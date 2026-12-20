@@ -82,9 +82,9 @@ public static class BattleUIValidation
     static readonly MethodInfo UpdateFairyGuiStage = typeof(FairyGUI.Stage)
         .GetMethod("InternalUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
 
-    static void SendPointer(GObject target, bool down, float x = .5f)
+    static void SendPointer(GObject target, bool down, float x = .5f, float y = .5f)
     {
-        Vector2 position = target.LocalToGlobal(new Vector2(target.width * x, target.height * .5f));
+        Vector2 position = target.LocalToGlobal(new Vector2(target.width * x, target.height * y));
         SendScreenPointer(new Vector2(position.x, Screen.height - position.y), down);
     }
 
@@ -128,8 +128,136 @@ public static class BattleUIValidation
                 hud.GetChild("RemoveInput").y == hud.GetChild("RemoveBuild_11").y &&
                 hud.GetChild("RemoveInput").y >= capsule.yMax,
                 "Level badge and demolition hit target clear the capsule at "+safe);
+            CheckBottomControls(hud, safe);
         }
+        // 20:9 host reports its menu row as a full-width top inset.
+        var phone = new Rect(0,106,2400,942);
+        fit.Invoke(layout, new object[] { phone, new Rect(2177,52,202,84) });
+        update.Invoke(layout, null);
+        Check(hud.GetChild("BG_25").y < 50 && clock.y < 106 && Mathf.Abs(clock.x - 1200) < 1 &&
+            badge.visible && badge.x + 495 * badge.scaleX < 2072 && hud.GetChild("RemoveInput").y >= 136,
+            "20:9 header docks above the inset and clears the host controls");
+        CheckBottomControls(hud, phone);
         // TickRules re-reads the actual device geometry on the next frame.
+    }
+
+    static void CheckBottomControls(GComponent hud, Rect safe)
+    {
+        var joystick = View("BattleJoystick");
+        var stick = joystick.GetChild("JoystickInput");
+        var build = hud.GetChild("BuildToggleInput");
+        var art = hud.GetChild("BuildMain");
+        var plate = joystick.GetChild("BackGround_0");
+        float scale = hud.GetChild("BG_25").width / 552f;
+        Check(stick.xy == safe.min && stick.size == new Vector2(safe.width * .5f, safe.height) &&
+            !plate.visible && plate.width >= 287f * scale &&
+            Vector2.Distance(build.xy, art.xy) < .1f && build.size == art.size && build.width >= 196f * scale,
+            "Idle joystick covers only the left half of the safe area at " + safe);
+        Check(build.y + build.height < safe.yMax && build.x + build.width < hud.GetChild("SpellFrame3").x,
+            "Thumb targets clear the gesture inset and spell slots at " + safe);
+    }
+
+    static void CheckFloatingJoystick(GComponent hud, JoyStick model)
+    {
+        var root = View("BattleJoystick");
+        var stick = root.GetChild("JoystickInput");
+        var plate = root.GetChild("BackGround_0");
+        var handle = root.GetChild("Handle_1");
+        Vector2 Center(GObject node) => node.xy + node.size * .5f;
+        bool Centered() => Vector2.Distance(Center(handle), Center(plate)) < .1f;
+        bool Idle() => !plate.visible && !handle.visible && model.InputDir == Vector2.zero;
+        float radius = (plate.width - handle.width) * .5f;
+        const float originX = .6f;
+        Check(Idle(), "Joystick hidden before input");
+        SendPointer(stick, true, originX);
+        Vector2 origin = Center(plate);
+        Check(plate.visible && handle.visible && Centered() && model.InputDir == Vector2.zero &&
+            Vector2.Distance(origin, stick.xy + new Vector2(stick.width * originX, stick.height * .5f)) < 1f,
+            "Press summons the joystick at the finger without moving the engineer");
+        SendPointer(stick, true, originX + .5f * radius / stick.width);
+        Check(model.InputDir.x > .9f && Center(plate) == origin &&
+            Vector2.Distance(Center(handle), origin + Vector2.right * radius * .5f) < 1f,
+            "Within radius only the thumb moves by the actual drag distance");
+        SendPointer(stick, true, 1.8f);
+        Check(Center(plate) == origin && model.InputDir.x > .9f &&
+            Vector2.Distance(Center(handle), origin + Vector2.right * radius) < .1f,
+            "Long drag crossing the midpoint leaves the base fixed and clamps only the thumb");
+        foreach (var name in new[] { "BuildToggleInput", "SpellInput0" })
+        {
+            var button = hud.GetChild(name);
+            Check(button.visible && FairyGUI.Stage.inst.HitTest(button.LocalToGlobal(button.size * .5f), true) == button.displayObject,
+                name + " remains hittable while moving");
+        }
+        var otherFinger = new FairyGUI.InputEvent();
+        typeof(FairyGUI.InputEvent).GetProperty("touchId").SetValue(otherFinger, 23);
+        stick.onTouchBegin.Call(otherFinger);
+        stick.onTouchMove.Call(otherFinger);
+        stick.onTouchEnd.Call(otherFinger);
+        Check(plate.visible && Center(plate) == origin && model.InputDir.x > .9f &&
+            Vector2.Distance(Center(handle), origin + Vector2.right * radius) < .1f,
+            "Second finger cannot steal, move or release the joystick");
+        SendPointer(stick, true, .8f);
+        Check(Center(plate) == origin && model.InputDir.x > .9f,
+            "Pulling back on the same side does not reverse movement");
+        SendPointer(stick, true, originX);
+        Check(Centered() && Center(plate) == origin && model.InputDir == Vector2.zero,
+            "Returning to the original press stops without releasing");
+        SendPointer(stick, true, .05f);
+        Check(Center(plate) == origin && model.InputDir.x < -.9f &&
+            Vector2.Distance(Center(handle), origin - Vector2.right * radius) < .1f,
+            "Crossing the original press reverses movement with the base fixed");
+        SendPointer(stick, false, .05f);
+        Check(Idle() && Centered(), "Release recenters the thumb, hides both sprites and stops movement");
+        SendPointer(stick,true,1.25f);
+        SendPointer(stick,true,.55f);
+        Check(Idle(), "Drag starting on the right cannot acquire movement");
+        SendPointer(stick,false,.55f);
+        SendPointer(stick,true,.01f);
+        Vector2 edge = Center(plate);
+        Check(plate.visible && plate.x >= stick.x - .01f && model.InputDir == Vector2.zero,
+            "Edge press keeps neutral input and visible artwork");
+        SendPointer(stick,true,.26f);
+        Check(model.InputDir.x > .9f && Center(plate) == edge && edge != origin, "Edge press creates a new fixed origin");
+        SendPointer(stick, true, .01f);
+        Check(Centered() && Center(plate) == edge && model.InputDir == Vector2.zero,
+            "Edge dead zone stays at the actual touch even with inset art");
+        SendPointer(stick, true, .26f);
+        var bridge = UnityEngine.Object.FindObjectOfType<FairyGuiBattleBridge>();
+        typeof(FairyGuiBattleBridge).GetMethod("OnApplicationFocus", BindingFlags.NonPublic | BindingFlags.Instance)
+            .Invoke(bridge, new object[]{ false });
+        Check(Idle() && Centered(), "Focus loss cancels the active finger");
+        SendPointer(stick,false,.26f);
+        // Keep the captured thumb clear of the opening countdown.
+        SendPointer(stick, true, .28f, .86f);
+        Vector2 nextOrigin = Center(plate);
+        Check(Centered() && Vector2.Distance(nextOrigin, stick.xy + Vector2.Scale(stick.size, new Vector2(.28f,.86f))) < 1f,
+            "New press places the base at the new finger position");
+        Capture("Battle-Press.png");
+        SendPointer(stick, true, 1.8f, .86f);
+        Check(Center(plate) == nextOrigin && model.InputDir.x > .9f,
+            "New base stays fixed through a second long drag");
+        Capture("Battle-LongDrag.png");
+        SendPointer(stick, true, .01f, .86f);
+        Check(Center(plate) == nextOrigin && model.InputDir.x < -.9f,
+            "Same press can reverse without moving the new base");
+        Capture("Battle-Reverse.png");
+        SendPointer(stick, true, .28f, .77f);
+        Check(model.InputDir.y > .9f && Center(plate) == nextOrigin, "Upward drag moves up in world space");
+        Capture("Battle-Joystick.png");
+        SendPointer(stick, false, .28f, .77f);
+        Check(Idle(), "Lower-left release returns to neutral");
+        Capture("Battle-Released.png");
+        SendPointer(stick, true, .32f, .88f);
+        SendPointer(stick, true, .32f, .995f);
+        Check(model.InputDir.y < -.9f && handle.y + handle.height <= stick.y + stick.height + .01f,
+            "Downward drag keeps the thumb above the bottom gesture inset");
+        SendPointer(stick, false, .32f, .995f);
+        foreach (var name in new[]{"SettingsInput","BookInput"})
+        {
+            var button = hud.GetChild(name);
+            Check(FairyGUI.Stage.inst.HitTest(button.LocalToGlobal(button.size * .5f),true) == button.displayObject,
+                name + " takes priority over movement");
+        }
     }
 
     static BuildingBase PlaceBuilding(GComponent hud, int slot, string name)
@@ -314,13 +442,8 @@ public static class BattleUIValidation
                 var joystick = JoyStick.Instance;
                 Check(joystick != null && joystick.isActiveAndEnabled && joystick.GetComponentInParent<Canvas>() == null,
                     "Joystick input model is independent of a Canvas");
-                var stick = View("BattleJoystick").GetChild("JoystickInput");
-                Check(stick != null, "Published joystick owns its hit target");
-                SendPointer(stick, true, .65f);
-                Check(joystick.InputDir.x > .5f, "FairyGUI pointer down moves the joystick (target: " + FairyGUI.Stage.inst.GetTouchTarget(0)?.name + ", direction: " + joystick.InputDir + ")");
-                SendPointer(stick, false, .65f);
-                Check(joystick.InputDir == Vector2.zero, "FairyGUI pointer up clears joystick input");
                 var hud=View("BattleHUD");
+                CheckFloatingJoystick(hud, joystick);
                 Check(hud.GetController("BuildFan").selectedIndex==0,"Building fan starts folded");
                 hud.GetChild("BuildToggleInput").onClick.Call();
                 Check(hud.GetController("BuildFan").selectedIndex==1,"Build button opens the three-sector fan");
@@ -337,6 +460,11 @@ public static class BattleUIValidation
             {
                 var hud=View("BattleHUD");
                 Check(hud.GetChild("FanPlate").onStage,"Expanded fan plate reaches the rendered stage");
+                var plate = hud.GetChild("FanPlate");
+                Check(plate.x + plate.width < hud.GetChild("SpellFrame3").x, "Expanded construction fan clears spells");
+                var camp = hud.GetChild("BuildingInput0");
+                Check(FairyGUI.Stage.inst.HitTest(camp.LocalToGlobal(camp.size * .5f),true) == camp.displayObject,
+                    "Leftmost construction sector takes priority over movement");
                 Capture("Battle-FanOpen.png");
                 barracks = PlaceBuilding(hud, 0, "Barracks");
                 sentry = PlaceBuilding(hud, 2, "Sentry");

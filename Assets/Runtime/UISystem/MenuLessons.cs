@@ -12,7 +12,6 @@ internal sealed class MenuLessons : IDisposable
     bool requestedPortrait, triedBook;
     int lastPage = -1;
     Lesson offered;
-    int entryLevel;
 
     internal static bool NewPlayer(UserGlobalInfo user) => user && !user.Learned(Lesson.Skip) &&
         !user.IsStageCleared(1,false) && user.UnlockedStage <= 1;
@@ -49,7 +48,7 @@ internal sealed class MenuLessons : IDisposable
             if (!resources.GetSprite("Guide_8")) resources.StartCoroutine(resources.LoadPresentationSprite("Guide_8"));
         }
         cue ??= new DoctorCue(Skip);
-        cue.Show(line,DoctorCue.Bounds(node),lower:lastPage == 10 || lastPage == 5);
+        cue.Show(line,DoctorCue.Bounds(node),lower:lastPage == 10 || lastPage == 5 || lastPage == 13);
     }
 
     internal void Hide()
@@ -76,7 +75,6 @@ internal sealed class MenuLessons : IDisposable
             Hide();
             nextPoll = 0;
             lastPage = page;
-            if (page == 5) entryLevel = user.BarracksLevel;
         }
         if (Time.unscaledTime < nextPoll)
         {
@@ -111,11 +109,20 @@ internal sealed class MenuLessons : IDisposable
         }
         var status = user.GetMineStatus();
         bool mine = !user.Learned(Lesson.Mine) && (status.GoldWhole > 0 || status.DiamondWhole > 0);
-        bool upgrade = !user.Learned(Lesson.Upgrade) && user.GoldBarCount >=
+        if (page == 5 && user.BarracksLevel > 1 && !user.Learned(Lesson.Upgrade))
+            user.Learn(Lesson.Upgrade);
+        bool upgrade = user.BarracksLevel == 1 && !user.Learned(Lesson.Upgrade) && user.GoldBarCount >=
             UpgradeLevelRules.GetUpgradeCost(UpgradeBuildingKind.Barracks,user.BarracksLevel);
-        if (page == 5 && entryLevel < user.BarracksLevel) user.Learn(Lesson.Upgrade);
+        var workshop = menu.GetChild("UpgradePage")?.asCom;
+        var tab = workshop?.GetChild("WorkshopFrame")?.asCom?.GetChild("MagicTabButton") ??
+                  workshop?.GetChild("MagicTabButton");
+        var buff = BuffTarget(menu.GetChild("MagicUpgradePage")?.asCom, user, out string hint);
         if (page == 5 && upgrade)
-            Present("金条够了！点普通兵营强化，\n提升以后每局的兵营实力。",menu.GetChild("UpgradePage")?.asCom?.GetChild("BarracksUpgradeButton"));
+            Present("点这里升级兵营，强化它训练的士兵。",workshop?.GetChild("BarracksUpgradeButton"));
+        else if (page == 5 && buff != null && tab?.touchable == true)
+            Present("点这里，切到「增益升级」。",tab);
+        else if (page == 13 && buff != null)
+            Present(hint,buff);
         else if (page == 4 && mine)
             Present("矿洞有收成了。点这里把收益领走。",menu.GetChild("MinePage")?.asCom?.GetChild("HarvestButton"));
         else if (page == 10 && !user.Learned(Lesson.Equipped))
@@ -138,9 +145,30 @@ internal sealed class MenuLessons : IDisposable
             Present("带上黄铜钥匙，去商店开木宝箱吧！",menu.GetChild("ShooppingButton"));
         else if (upgrade && CanOffer(Lesson.Upgrade))
             Present("金条够了！去强化一次普通兵营吧。",menu.GetChild("Grow_upButton"));
+        else if (buff != null && tab?.touchable == true && CanOffer(Lesson.Upgrade))
+            Present("去工坊试试「增益升级」。",menu.GetChild("Grow_upButton"));
         else if (mine && CanOffer(Lesson.Mine))
             Present("矿洞攒下了收益。去领一趟吧！",menu.GetChild("offline_incomeButton"));
         else Hide();
+    }
+
+    // The saved levels are the completion marker, including for profiles predating this cue.
+    // Only the regular confirmation dialog can change a level or spend diamonds.
+    static GObject BuffTarget(GComponent panel, UserGlobalInfo user, out string hint)
+    {
+        hint = null;
+        if (panel == null || user.AttackMagicLevel > 0 || user.DefenseMagicLevel > 0) return null;
+        var attack = panel.GetChild("AttackUpgradeButton");
+        var defense = panel.GetChild("DefenseUpgradeButton");
+        long a = UpgradeLevelRules.GetMagicUpgradeCost(UpgradeMagicKind.AttackMagic, 0);
+        long d = UpgradeLevelRules.GetMagicUpgradeCost(UpgradeMagicKind.DefenseMagic, 0);
+        if (attack?.touchable != true || !attack.visible) a = long.MaxValue;
+        if (defense?.touchable != true || !defense.visible) d = long.MaxValue;
+        long cost = Math.Min(a, d);
+        if (cost > user.DiamondCount) return null;
+        string name = a <= d ? "攻击魔法" : "防御魔法";
+        hint = cost == 0 ? $"点这里，免费把{name}升到 1 级。" : $"点这里升级{name}，需 {cost} 钻石。";
+        return a <= d ? attack : defense;
     }
 
     // Do not stack a queue of prompts on one visit to the home screen.

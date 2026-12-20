@@ -26,11 +26,12 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private static FairyGuiShopBridge _instance;
 
     private GComponent _shopView;
-    private GObject _shopBackground;
+    private GObject _shopBackground, _shopClose;
+    private float _shopCloseX, _currencyRight;
     private GComponent _shopInputSurface;
     private GComponent _shopShell;
     private FairyGuiShopMotion shopMotion;
-    private Rect _lastSafeArea;
+    private Rect _lastSafeArea, _lastCapsule;
     private float _layoutExtraHeight;
     private Vector2 _lastRootSize;
     private GTextField _goldText;
@@ -167,11 +168,11 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         FairyGuiCameraVisibility.Refresh();
 
         _lastRootSize = Vector2.zero;
-        FitShopBackground();
         _shopView.visible = true;
         _shopVisible = true;
         RefreshRecruitment();
         if (entering) shopMotion.Enter();
+        FitShopBackground();
         PositionResponsiveContent();
         return true;
     }
@@ -226,6 +227,10 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             if (closeButton == null)
                 throw new InvalidOperationException("Close button was not found in Shop/CommonShell.");
 
+            _shopClose = closeButton;
+            _shopCloseX = closeButton.x;
+            var currency = shell.GetChild("CurrencySecondary");
+            _currencyRight = currency.x + currency.width;
             closeButton.onClick.Add(HideShop);
             // The bar's opaque frame is at source Y=173..493 of 572 pixels;
             // align to that visible frame rather than the transparent image box.
@@ -293,13 +298,32 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             return;
 
         var rootSize = new Vector2(GRoot.inst.width, GRoot.inst.height);
-        Rect safe = FairyGuiViewport.RootSafe;
-        if (safe.width <= 0 || safe.height <= 0 || (_lastRootSize == rootSize && _lastSafeArea == safe))
+        Rect safe = FairyGuiViewport.Safe(new Rect(Vector2.zero, rootSize), out var capsule);
+        safe = FairyGuiViewport.HeaderSafe(safe, ref capsule);
+        if (safe.width <= 0 || safe.height <= 0 ||
+            (_lastRootSize == rootSize && _lastSafeArea == safe && _lastCapsule == capsule))
             return;
         _lastRootSize = rootSize;
         _lastSafeArea = safe;
+        _lastCapsule = capsule;
 
         float contentScale = Mathf.Min(safe.width / DesignWidth, safe.height / DesignHeight);
+        // Move only the close button when the host overlaps the shop header.
+        _shopClose.x = _shopCloseX;
+        if (capsule.width > 0 && capsule.height > 0 &&
+            capsule.yMax > safe.y + _shopClose.y * contentScale &&
+            capsule.yMin < safe.y + (_shopClose.y + _shopClose.height) * contentScale)
+        {
+            float left = safe.center.x - DesignWidth * contentScale * .5f;
+            float closeX = (capsule.xMin - left) / contentScale - _shopClose.width - 12f;
+            if (closeX >= _currencyRight + 12f)
+                _shopClose.x = Mathf.Min(_shopCloseX, closeX);
+            else
+            {
+                safe = FairyGuiViewport.AvoidCapsule(safe, capsule);
+                contentScale = Mathf.Min(safe.width / DesignWidth, safe.height / DesignHeight);
+            }
+        }
         _layoutExtraHeight = Mathf.Max(0, safe.height / contentScale - DesignHeight);
         _shopView.SetScale(contentScale, contentScale);
         _shopView.SetXY(safe.x + (safe.width - DesignWidth * contentScale) * 0.5f, safe.y);
@@ -765,18 +789,55 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
                 icon.destroyMethod = DestroyMethod.None;
             }
             _extraWeaponIcons.Add(index, icon);
-            AddShopArt(catalog, button.x + 25f, button.y + 7f, 118f, 66f).texture = icon;
+            var artLoader = AddShopArt(catalog, button.x + 25f, button.y + 7f, 118f, 66f);
+            artLoader.name = "Art" + index;
+            artLoader.texture = icon;
             var label = AddShopLabel(catalog, catalog.GetChild("Label9")?.asTextField, name);
-            label?.SetXY(button.x + 5f, button.y + 75f);
+            if (label != null)
+            {
+                label.name = "Label" + index;
+                label.SetXY(button.x + 5f, button.y + 75f);
+            }
         }
-        if (_extraWeaponIcons.Count == 0) return;
+        // 包内预置按钮不会经过上面的动态添加逻辑。模板用完后再移除，保留其余格子的图标偏移。
+        FilterWeaponCatalog(catalog, first.x, otherColumn.x, first.y, rowHeight);
         catalog.EnsureBoundsCorrect();
+        if (_extraWeaponIcons.Count == 0) return;
         _extraWeaponPreview = new GComponent { name = "ExtraWeaponPreview", touchable = false };
         page.AddChild(_extraWeaponPreview);
         _extraWeaponArt = AddShopArt(_extraWeaponPreview, 401f, 28f, 390f, 372f);
         _extraWeaponName = AddShopLabel(_extraWeaponPreview, page.GetChild("Name9")?.asTextField, "");
         AddShopLabel(_extraWeaponPreview, page.GetChild("Type9")?.asTextField, "通用武器");
         _extraWeaponDescription = AddShopLabel(_extraWeaponPreview, page.GetChild("Description9")?.asTextField, "");
+    }
+
+    private void FilterWeaponCatalog(GComponent catalog, float left, float right, float top, float rowHeight)
+    {
+        for (int slot = _weaponCatalogSelection.pageCount - 1; slot >= 0; slot--)
+        {
+            string name = _weaponCatalogSelection.GetPageName(slot);
+            int index = Array.IndexOf(EngineerWeaponEquipment.Names, name);
+            if (ShopGiftPackCatalog.WeaponGiftSource(index) == null) continue;
+            catalog.GetChild("Weapon" + index)?.Dispose();
+            catalog.GetChild("Art" + index)?.Dispose();
+            catalog.GetChild("Label" + index)?.Dispose();
+            _weaponCatalogSelection.RemovePageAt(slot);
+            _weaponPreviewSelection.RemovePage(name);
+        }
+
+        for (int slot = 0; slot < _weaponCatalogSelection.pageCount; slot++)
+        {
+            int index = Array.IndexOf(EngineerWeaponEquipment.Names, _weaponCatalogSelection.GetPageName(slot));
+            var button = catalog.GetChild("Weapon" + index);
+            if (button == null) continue;
+            float x = slot % 2 == 0 ? left : right;
+            float y = top + slot / 2 * rowHeight;
+            var art = catalog.GetChild("Art" + index);
+            var label = catalog.GetChild("Label" + index);
+            if (art != null) art.SetXY(x + (art.x - button.x), y + (art.y - button.y));
+            if (label != null) label.SetXY(x + (label.x - button.x), y + (label.y - button.y));
+            button.SetXY(x, y);
+        }
     }
 
     private static GLoader AddShopArt(GComponent parent, float x, float y, float width, float height)

@@ -7,6 +7,7 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
     public const string ResourceName = "UniversalEngineerWeaponSettings";
     public Texture2D strokes, highlights, workshopEffects;
 #if UNITY_EDITOR
+    public const string EditorAssetPath = "Assets/RemoteResource/EngineerWeapons/UniversalEngineerWeaponSettings.asset";
     static UniversalEngineerWeaponSettings editorSettings;
 #endif
 
@@ -19,8 +20,7 @@ public sealed class UniversalEngineerWeaponSettings : ScriptableObject
             // Local combat previews can run without the normal stage loader.
             if (!current)
             {
-                if (!editorSettings) editorSettings = UnityEditor.AssetDatabase.LoadAssetAtPath<UniversalEngineerWeaponSettings>(
-                    "Assets/RemoteResource/EngineerWeapons/UniversalEngineerWeaponSettings.asset");
+                if (!editorSettings) editorSettings = UnityEditor.AssetDatabase.LoadAssetAtPath<UniversalEngineerWeaponSettings>(EditorAssetPath);
                 current = editorSettings;
             }
 #endif

@@ -12,6 +12,25 @@ internal static class FairyGuiViewport
         return AvoidCapsule(safe, capsule);
     }
 
+    // Full-screen headers can wrap around the host controls. Keep the side and
+    // gesture insets, and only reclaim a top inset belonging to the capsule row.
+    internal static Rect HeaderSafe(Rect safe, ref Rect capsule)
+    {
+        var size = GRoot.inst.size;
+        if (size.x <= size.y || capsule.width <= 0 || capsule.height <= 0 ||
+            capsule.xMin < size.x * .5f || capsule.yMax > size.y * .25f)
+            return safe;
+
+        // Some hosts return just the two-button capsule, omitting the round button beside it.
+        if (capsule.width < 3f * capsule.height)
+            capsule.xMin -= 1.25f * capsule.height;
+        if (safe.yMin >= capsule.yMin && safe.yMin <= capsule.yMax)
+            safe.yMin = Mathf.Min(safe.yMin, topCutout * size.y);
+        return safe;
+    }
+
+    static float topCutout = 0f;
+
     // The host capsule occupies the upper right. Use the strip that preserves the larger board.
     internal static Rect AvoidCapsule(Rect safe, Rect capsule)
     {
@@ -109,6 +128,7 @@ internal static class FairyGuiViewport
         queriedSafeArea = Screen.safeArea;
         nextQuery = Time.unscaledTime + 3f;
         hostSafe = hostCapsule = default;
+        topCutout = 0;
         try
         {
             var system = TTSDK.TT.GetSystemInfo();
@@ -128,8 +148,17 @@ internal static class FairyGuiViewport
             if (layout == null || !layout.IsObject) return;
             float Number(string key) => (float)layout.OptGetDouble(key, layout.OptGetInt(key, -1));
             hostCapsule = Normalized(Number("left"), Number("top"), Number("right"), Number("bottom"));
-            if (hostCapsule.xMin >= .5f) nextQuery = float.PositiveInfinity;
-            else hostCapsule = default;
+            if (hostCapsule.xMin < .5f)
+            {
+                hostCapsule = default;
+                return;
+            }
+            foreach (var cutout in Screen.cutouts ?? System.Array.Empty<Rect>())
+            {
+                if (cutout.yMax >= size.y - 1 && cutout.xMax > queriedSafeArea.xMin && cutout.xMin < queriedSafeArea.xMax)
+                    topCutout = Mathf.Max(topCutout, 1f - cutout.yMin / size.y);
+            }
+            nextQuery = float.PositiveInfinity;
         }
         catch (System.Exception)
         {

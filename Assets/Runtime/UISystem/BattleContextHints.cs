@@ -218,17 +218,11 @@ internal sealed class BattleContextHints : IDisposable
             hurt = damaged;
             hurtAt = now;
             repairShown = true;
-            Once(BattleHint.Repair,"建筑受伤了！拖动左下摇杆，\n让工程师靠近它就能自动维修。",building:damaged,dismissOnAction:false);
+            Once(BattleHint.Repair,"建筑受伤了！按住左半屏拖动，\n让工程师靠近它就能自动维修。",building:damaged,dismissOnAction:false);
             return;
         }
         if (repairShown && !hurt) repairShown = false;
-        if (activeHint == BattleHint.Repair && repairShown && damaged == hurt && now-hurtAt < 2.3f)
-        {
-            world = null;
-            anchor = hud.Stick;
-            return;
-        }
-        if (activeHint == BattleHint.Repair && repairShown && damaged == hurt && now-hurtAt < 5.5f) world = hurt;
+        if (activeHint == BattleHint.Repair && repairShown && damaged == hurt && now-hurtAt < 2.3f) return;
         if (stage == 7 && StageGoalTracker.LastEnemyMainBase is GameObject enemy && enemy &&
             enemy.TryGetComponent(out BuildingBase b) && b.Level == 2 && !user.HasSeenHint(BattleHint.EnemyBase))
         {

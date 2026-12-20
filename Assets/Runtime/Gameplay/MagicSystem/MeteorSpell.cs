@@ -44,7 +44,7 @@ public sealed class MeteorSpell : MonoBehaviour, ISpellLandingPoint, ISpellWarni
         active = true;
         visual.Begin(footprint, Camera.main);
         visual.Warning(0f, 0f);
-        Play(warningChant, 35, .90f, warningChant ? Mathf.Clamp(warningChant.length / warningSeconds, .3f, 3f) : 1f);
+        Play(warningChant, 35, .90f, AudioManager.PitchForDuration(warningChant, warningSeconds, minPitch: .3f));
     }
 
     void Update()
@@ -77,9 +77,7 @@ public sealed class MeteorSpell : MonoBehaviour, ISpellLandingPoint, ISpellWarni
 
         if (impacted)
         {
-            float duration = impactSound
-                ? Mathf.Max(MeteorSpellVisual.AftermathDuration, impactSound.length)
-                : MeteorSpellVisual.AftermathDuration;
+            float duration = Mathf.Max(MeteorSpellVisual.AftermathDuration, AudioManager.LoadedLength(impactSound));
             if (age >= duration)
                 GameObjectPool.Instance.Release(gameObject);
             else if (age >= MeteorSpellVisual.AftermathDuration)

@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stageId: 1022
   chapterId: 2
-  stageType: 1
+  stageType: 2
   DefenseTime: 0
   icon: {fileID: 0}
   displayIcons:
-  - {fileID: -1175045800, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
+  - {fileID: -1185539807, guid: df5d7df01a42ac74e886791b2bb17c9b, type: 3}
+  - {fileID: 1016716682, guid: d4465650566ac7d4b929202f57b63f4f, type: 3}
   - {fileID: -327513736, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   - {fileID: -1894981418, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
-  - {fileID: 3572258, guid: 4bc78417d1072c74eb8aafb269b3a9ab, type: 3}
   objects: []
   hasFriendlyMainBaseGridPosition: 1
   friendlyMainBaseGridPosition: {x: 0, y: 3}
@@ -34,6 +34,9 @@ MonoBehaviour:
   - Mouse Barracks1
   - Mouse Dark barracks1
   - Mouse Sentry tower1
+  - Shadow Captain
+  - Shadow Guard
+  - Shadow Captain Bolt
   - Bullet-Cat Knight
   - Cat grass smoke
   audios: []
@@ -60,22 +63,13 @@ MonoBehaviour:
   enemyTeams:
   - teamId: 2
     raceId: Cat
-    engineer:
-      character: {fileID: 11400000, guid: c745029733633a44e87fab2ab0c8d4c9, type: 2}
-      spawnDelay: 12
-      engineerLevel: 20
-      weaponIndex: 2
-      weaponLevel: 16
-      useInnateSpell: 0
-      spell1: {fileID: 0}
-      spell2: {fileID: 0}
-    startGold: 7850
-    baseGoldPerSecond: 180
+    startGold: 7200
+    baseGoldPerSecond: 152
     incomeGrowth:
     - startTime: 0
-      endTime: 250
-      stepInterval: 10
-      stepAmount: 13
+      endTime: 270
+      stepInterval: 15
+      stepAmount: 8
     reserve: 0
     defenseSpendRatio: 0.4
     surplusSeconds: 10
@@ -88,44 +82,21 @@ MonoBehaviour:
     - buildingType: 1
       gridPosition: {x: 58, y: 6}
     - buildingType: 1
-      gridPosition: {x: 57, y: 3}
+      gridPosition: {x: 55, y: 3}
     - buildingType: 1
-      gridPosition: {x: 55, y: 6}
-    - buildingType: 1
-      gridPosition: {x: 54, y: 3}
-    - buildingType: 2
-      gridPosition: {x: 52, y: 6}
-    - buildingType: 2
-      gridPosition: {x: 51, y: 3}
-    - buildingType: 2
-      gridPosition: {x: 49, y: 6}
-    - buildingType: 2
-      gridPosition: {x: 48, y: 3}
-    - buildingType: 2
-      gridPosition: {x: 46, y: 6}
+      gridPosition: {x: 54, y: 6}
     - buildingType: 3
-      gridPosition: {x: 44, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 44, y: 2}
-    - buildingType: 3
-      gridPosition: {x: 44, y: 6}
-    - buildingType: 3
-      gridPosition: {x: 42, y: 4}
-    - buildingType: 3
-      gridPosition: {x: 42, y: 2}
+      gridPosition: {x: 55, y: 1}
     randomizeBuildOrder: 0
     buildGapRange: {x: 1.5, y: 5}
-    positionJitter: 1
-    maxBarracks: 4
-    maxDarkBarracks: 5
-    maxSentries: 5
+    positionJitter: 0
+    maxBarracks: 3
+    maxDarkBarracks: 0
+    maxSentries: 1
     troopUnlocks:
     - troop: {fileID: 11400000, guid: b04f301f7bbf438cb2ae8ead33256617, type: 2}
       unlockTime: 0
       preferred: 0
-    - troop: {fileID: 11400000, guid: 6dc9b37c30e0f8a43a43d19017f41f1f, type: 2}
-      unlockTime: 21
-      preferred: 1
     - troop: {fileID: 11400000, guid: 4d02fcf9ec994e84830f377f51e2419d, type: 2}
       unlockTime: 38
       preferred: 1
@@ -136,15 +107,19 @@ MonoBehaviour:
       unlockTime: 108
       preferred: 1
   globalRules: []
-  victoryGoldBars: 160
+  victoryGoldBars: 174
   victoryDiamonds: 60
   customNormalReward: 1
-  normalVictoryGoldBars: 77
-  normalVictoryDiamonds: 20
-  attackTimeLimit: 1200
+  normalVictoryGoldBars: 82
+  normalVictoryDiamonds: 21
+  attackTimeLimit: 0
   bossTimeLimit: 0
-  bossPrefabKey: 
-  bossGridPosition: {x: 0, y: 0}
+  bossSpawnDelay: 130
+  bossPrefabKey: Shadow Captain
+  bossGridPosition: {x: 47, y: 3}
+  spawnEnemyBaseInBossStage: 1
+  bossHealthOverride: 27000
+  bossDamageMultiplier: 0.95
   references:
     version: 2
     RefIds: []

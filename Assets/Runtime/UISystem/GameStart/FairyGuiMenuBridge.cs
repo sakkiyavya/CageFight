@@ -267,8 +267,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         description.autoSize = AutoSizeType.Shrink;
         var equip = panel.GetChild("EquipWeapon").asButton;
         ApplyWeaponEquipPlate(equip);
-        var weaponIndices = Array.FindAll(EngineerWeaponEquipment.SelectableIndices,
-            index => user.OwnsEngineerWeapon(index) || ShopGiftPackCatalog.WeaponGiftSource(index) == null);
+        var weaponIndices = EngineerWeaponEquipment.SelectableIndices;
         int optionCount = weaponIndices.Length;
         if (catalog.numChildren < optionCount)
         {
@@ -310,15 +309,18 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
                 }
             }
             Text(panel, "WeaponName", EngineerWeaponEquipment.Names[selected]);
-            Text(panel, "WeaponType", selected == EngineerWeaponEquipment.StarterCannonIndex ? "初始武器" : "通用武器");
             description.text = EngineerWeaponEquipment.Description(selected);
             bool equipped = user.EquippedEngineerWeaponIndex == selected;
             bool owned = user.OwnsEngineerWeapon(selected);
-            equip.title = equipped ? "已装备" : owned ? "装备武器" : "前往商店";
-            equip.touchable = !equipped;
-            equip.grayed = equipped;
-            if (!owned)
-                Text(panel, "WeaponType", $"未解锁 · {EngineerWeaponEquipment.UnlockDiamondPrice(selected)} 钻石");
+            var gift = ShopGiftPackCatalog.WeaponGiftSource(selected);
+            var type = panel.GetChild("WeaponType").asTextField;
+            type.autoSize = AutoSizeType.Shrink;
+            type.text = gift != null ? $"礼包「{gift.title}」" :
+                !owned ? $"未解锁 · {EngineerWeaponEquipment.UnlockDiamondPrice(selected)} 钻石" :
+                selected == EngineerWeaponEquipment.StarterCannonIndex ? "初始武器" : "通用武器";
+            equip.title = equipped ? "已装备" : owned ? "装备武器" : gift != null ? "礼包获取" : "前往商店";
+            equip.touchable = !equipped && (owned || gift == null);
+            equip.grayed = !equip.touchable;
         }
 
         for (int i = 0; i < Mathf.Min(options.Length, optionCount); i++)
@@ -354,7 +356,8 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             if (UserGlobalInfo.Instance != user) return;
             if (!user.OwnsEngineerWeapon(selected))
             {
-                if (FairyGuiShopBridge.OpenWeaponOffer(selected)) CloseWeaponPanel();
+                if (ShopGiftPackCatalog.WeaponGiftSource(selected) == null &&
+                    FairyGuiShopBridge.OpenWeaponOffer(selected)) CloseWeaponPanel();
                 return;
             }
             int previous = user.EquippedEngineerWeaponIndex;
@@ -469,6 +472,10 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             Bind(workshop, "BuildingTabButton", () => SetPage(5));
             Bind(workshop, "MagicTabButton", () => SetPage(13));
         }
+        BindWorkshopItem(workshop, "Barracks", "提高兵营的生命上限。\n训练出的士兵生命和攻击更高。");
+        BindWorkshopItem(workshop, "DarkBarracks", "提高黑暗兵营的生命上限。\n训练出的士兵生命和攻击更高。");
+        BindWorkshopItem(workshop, "Sentry", "升级哨塔，提升它的\n生命上限和攻击伤害。");
+        BindWorkshopItem(workshop, "Weapon", $"工程师武器每升一级，\n伤害加成提高 {EngineerWeaponEquipment.DamageBonusPercentPerLevel} 个百分点。");
         Bind(workshop, "BarracksUpgradeButton", () => Upgrade(UpgradeBuildingKind.Barracks));
         Bind(workshop, "DarkBarracksUpgradeButton", () => Upgrade(UpgradeBuildingKind.DarkBarracks));
         Bind(workshop, "SentryUpgradeButton", () => Upgrade(UpgradeBuildingKind.Sentry));
@@ -503,6 +510,22 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             case "Exit":Bind(Page("MagicUpgrade"),command.target,()=>SetPage(0));break;}
     }
 
+    void BindWorkshopItem(GComponent page, string key, string line)
+    {
+        var icon = page?.GetChild(key + "Icon")?.asImage;
+        var medal = page?.GetChild(key + "Medallion");
+        var title = page?.GetChild(key + "Title");
+        if (icon == null || medal == null || title == null) return;
+        // Include the level badge and title. Stop above the separate purchase button.
+        var hit = new GComponent { name = key + "Info", opaque = true };
+        hit.SetXY(Mathf.Min(medal.x, title.x), medal.y);
+        hit.SetSize(Mathf.Max(medal.x + medal.width, title.x + title.width) - hit.x,
+            title.y + title.height - hit.y);
+        page.AddChildAt(hit, page.GetChildIndex(title) + 1);
+        hit.onClick.Add(() => ShopSecondaryDialogs.StatueDialogue(this, icon.texture,
+            Texture(_services.Data.dialogueBubble), line));
+    }
+
     void BindStatue(GComponent page, string name, string line)
     {
         var statue = page.GetChild(name)?.asImage;
@@ -518,6 +541,17 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
 
     void BindWorkshopFrame(GComponent frame, bool magic)
     {
+        var badge = Page("Upgrade")?.GetChild("BarracksIcon")?.asImage;
+        var total = frame.GetChild("TotalLevel");
+        if (badge != null && total != null)
+        {
+            var hit = new GComponent { name = "TotalLevelInfo", opaque = true };
+            hit.SetXY(total.x, total.y);
+            hit.SetSize(total.width, total.height);
+            frame.AddChild(hit);
+            hit.onClick.Add(() => ShopSecondaryDialogs.StatueDialogue(this, badge.texture,
+                Texture(_services.Data.dialogueBubble), "兵营、黑暗兵营、哨塔中，\n最低等级就是总等级。\n总等级提升后，工程师生命上限\n和法术直接伤害都会提高。"));
+        }
         frame.GetController("Section").selectedIndex = magic ? 1 : 0;
         frame.GetChild(magic ? "MagicTabButton" : "BuildingTabButton").touchable = false;
         Bind(frame, magic ? "BuildingTabButton" : "MagicTabButton", () => SetPage(magic ? 5 : 13));

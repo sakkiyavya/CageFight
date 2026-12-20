@@ -92,7 +92,7 @@ internal sealed class HoverThunderKettle : MonoBehaviour
                 }
                 aim.Release();
                 nextAttack = now + w.cooldown;
-                Begin(Phase.Recovery, now, w.hitSound, w.hitSound ? w.hitSound.length : 1f);
+                Begin(Phase.Recovery, now, w.hitSound, AudioManager.LoadedLength(w.hitSound, 1f));
                 art.Recover(facing, aim.Point, 0);
                 Strike();
                 break;

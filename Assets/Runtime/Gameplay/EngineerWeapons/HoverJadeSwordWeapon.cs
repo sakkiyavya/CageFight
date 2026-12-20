@@ -452,7 +452,7 @@ internal sealed class HoverJadeSwordWeapon : MonoBehaviour
         AudioClip fallback = null, float fallbackGain = 1f, float fallbackPitch = 1f)
     {
         var clip = takes?.Length > 0 ? takes[take % takes.Length] : null;
-        float pitch = clip && phaseDuration > 0f ? Mathf.Clamp(clip.length / phaseDuration, .1f, 3f) : 1f;
+        float pitch = AudioManager.PitchForDuration(clip, phaseDuration);
         if (!clip) { clip = fallback; gain = fallbackGain; pitch = fallbackPitch; }
         if (clip && AudioManager.Instance)
             AudioManager.Instance.PlayEffectClip(clip, 100, origin, gain * Tuning.volume, pitch);

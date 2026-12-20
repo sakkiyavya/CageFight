@@ -83,7 +83,7 @@ public sealed class DarkMageEffects : MonoBehaviour
         _clockHold = hold;
         _clockStart = Time.time;
         if (_clockSound && preparation > 0f)
-            PlaySound(_clockSound, 30u, .92f, _clockSound.length / preparation);
+            PlaySound(_clockSound, 30u, .92f, AudioManager.LoadedLength(_clockSound, preparation) / preparation);
     }
 
     internal void PlayClockBurst() => PlaySound(_clockBurstSound, 24u, .95f);

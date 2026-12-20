@@ -8,7 +8,7 @@
 
 | 检查项 | 实测结果 |
 | --- | --- |
-| 逻辑与回调 | [侧边栏](Tools/SidebarRevisitCheck.cs) 16 项、[激励广告](Tools/RewardedVideoCheck.cs) 16 项、[录屏](Tools/BattleRecorderCheck.cs) 30 项、[礼包](Tools/DailyGiftCheck.ps1) 14 项、[图鉴按需加载](Tools/BookOpeningCheck.cs) 16 项，共 92 项通过。使用模拟宿主回调和测试存档，未调用真实广告或发布器 |
+| 逻辑与回调 | [侧边栏](Tools/SidebarRevisitCheck.cs) 16 项、[激励广告](Tools/RewardedVideoCheck.cs) 16 项、[录屏](Tools/BattleRecorderCheck.cs) 43 项、[礼包](Tools/DailyGiftCheck.ps1) 14 项、[图鉴按需加载](Tools/BookOpeningCheck.cs) 16 项，共 105 项通过。使用模拟宿主回调和测试存档，未调用真实广告或发布器 |
 | Unity 实际菜单 | 批处理加载 59 组已发布 FairyGUI 包，创建 `MainMenu/MenuMain`。验证入口显隐、可点击状态、目标页 `Sidebar` 和 195 × 64 的动态文字按钮。未验证手机渲染和触控 |
 | 资源与配置 | 发布资源模式通过，覆盖 123 个 UI 文件、65 个发版关卡、两款每日礼包和远程分组。默认完整审计未通过，缺少同级 UI 工程的 `../UI/settings/PackageGroup.json`，无法核对源文件引用 |
 | 本地构建 | 在隔离副本使用本地 Addressables 构建器和 TTSDK 新包体流程导出成功。521 个运行时 C# 文件和礼包资源与工作区一致。空分组 `LevelObjects` 缺少 Schema，已确认没有资源条目 |
@@ -46,6 +46,14 @@ python -B Docs/Tools/ReleaseAudit.py
 python -B Docs/Tools/CheckDouyinSize.py Builds/DouyinLean/tt-minigame --bundles Builds/DouyinLean/ServerData/Douyin-dev/WebGL
 ```
 
+检查命令默认按目录中的全部文件计量，包括 Unity 生成的 `webgl.symbols.json`。如果新格式导出包含这份调试符号，可用下列命令生成独立交付副本。目标目录须尚未创建，且位于导出目录之外。
+
+```powershell
+python -B Docs/Tools/CheckDouyinSize.py Builds/DouyinLean/tt-minigame --bundles Builds/DouyinLean/ServerData/Douyin-dev/WebGL --stage-release Builds/DouyinRelease
+```
+
+工具保留原始导出，跳过开发者工具的根目录缓存 `.dy-game-cache`，将符号另存到 `Symbols`。如果根目录脚本显式引用了符号文件，工具会停止并提示人工检查。副本通过相同的大小和资源检查后，再从新目录导入 `tt-minigame`。保留同版本的符号供排查崩溃使用。
+
 **待真机回归**　清缓存冷启动，核对背景与 Logo 清晰度、首页武器预览和商店。首次进关测试下载失败返回、重试、敌我武器和击中特效。分别从主菜单和战斗打开图鉴，测试首次加载、取消、弱网重试、翻页及招募引导。检查暗法师和流星效果，并比较第二次进入的等待时间。
 
 ## 1. 钥匙礼包改为单次激励
@@ -79,8 +87,8 @@ python -B Docs/Tools/CheckDouyinSize.py Builds/DouyinLean/tt-minigame --bundles 
 
 ### 对局生命周期
 
-- [x] 新增 [DouyinBattleRecorder.cs](../Assets/Runtime/TTSDK/DouyinBattleRecorder.cs)。每局分配独立编号，跟踪启动中、录制中、停止中、可分享、分享中和不可用状态。只保留当前局的临时路径，不写入玩家存档。所有回调校验编号，结束、超时和异常只能收尾一次。
-- [x] 在 [GameplayState](../Assets/Runtime/GameManager/ProcedureFSM/GameplayState.cs) 确认关卡初始化成功，待 [SceneFSM](../Assets/Runtime/GameManager/ProcedureFSM/SceneFSM.cs) 的加载遮罩消失后启动。检查宿主、SDK 就绪和能力支持，调用 `TT.GetGameRecorder().Start`，显式设置最长 300 秒。录制时清楚提示状态并允许关闭，不录制声音。编辑器、测试关卡、未授权或不支持时允许正常游戏。
+- [x] 开局、重试、下一关均默认关闭录屏。[SceneFSM](../Assets/Runtime/GameManager/ProcedureFSM/SceneFSM.cs) 在战场可见后启用[战斗设置](../Assets/Runtime/UISystem/FairyGuiSettingsPanel.cs)中的「开始录屏」。只有玩家点击后，[DouyinBattleRecorder](../Assets/Runtime/TTSDK/DouyinBattleRecorder.cs) 才会分配录屏编号并尝试启动。未开启时不显示录制提示或结算分享按钮。SDK 延迟就绪、广告结束、返回前台及旧回调均不会自动启动录屏。
+- [x] 每局最多录制一次，最长 300 秒，不录制声音。录制成功后显示「录制中 · 关闭」，点击即停止并放弃本局视频。只保留当前局的临时路径，不写入玩家存档。编辑器、测试关卡、未授权或不支持时允许正常游戏。
 - [x] 在 `GameplayState.Exit` 开始处统一停录。正常胜负在结算演出前调用 `Stop`，中途退出、加载失败和重开丢弃本局。启动尚未完成就退出时，防止迟到回调留下后台录制。到时自动完成与手动停止共用一次处理，已完成的片段不再调用 `Stop`。
 - [x] 战斗切后台时收尾一次，回前台不拼接不同片段。分享器引发的前后台切换不能清空正在分享的本局视频。录屏和分享均不得阻塞战斗、正常结算或存档。
 

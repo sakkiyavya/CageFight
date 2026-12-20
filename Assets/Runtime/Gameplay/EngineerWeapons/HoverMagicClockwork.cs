@@ -277,6 +277,6 @@ internal sealed class HoverMagicClockwork : MonoBehaviour
     {
         if (!clip || !AudioManager.Instance) return;
         float speed = GlobalRuleManager.WeaponDeltaTime / Mathf.Max(Time.deltaTime, .0001f);
-        AudioManager.Instance.PlayEffectClip(clip, 100, cart, Tuning.volume, Mathf.Clamp(speed * clip.length / duration, .1f, 3f));
+        AudioManager.Instance.PlayEffectClip(clip, 100, cart, Tuning.volume, AudioManager.PitchForDuration(clip, duration, speed));
     }
 }

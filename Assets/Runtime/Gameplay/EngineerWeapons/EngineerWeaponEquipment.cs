@@ -79,7 +79,9 @@ public static class EngineerWeaponEquipment
         MagicBackpackIndex, FurnaceMaskIndex, WindFanIndex, SteamRotaryCannonIndex, MagicClockworkIndex, ThunderKettleIndex };
 
     // One-time shop unlock; independent of workshop upgrade cost.
-    internal static int UnlockDiamondPrice(int index) => index switch
+    internal static int UnlockDiamondPrice(int index) => ShopProductCatalog.WeaponUnlockPrice(index);
+
+    public static int DefaultUnlockDiamondPrice(int index) => index switch
     {
         BroomIndex => 90,
         WrenchIndex => 105,

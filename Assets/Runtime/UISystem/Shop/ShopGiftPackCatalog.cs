@@ -63,13 +63,26 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
     }
 
     // 商品定义仍供礼包、图鉴和兵营读取。固定赠品从上架起就保留给原礼包，与玩家是否已达门槛无关。
-    internal static Offer GiftSource(ShopProductKind kind, string contentId)
+    public static Offer GiftSource(ShopProductKind kind, string contentId)
     {
         if (kind != ShopProductKind.Troop && kind != ShopProductKind.Engineer) return null;
         return FindGift((kind == ShopProductKind.Troop ? "troop/" : "engineer/") + contentId, -1);
     }
 
-    internal static Offer WeaponGiftSource(int index) => index < 0 ? null : FindGift(null, index);
+    // 上架礼包里的武器不单卖，包括可重复领取和多选一。与玩家是否已领取无关。
+    public static Offer WeaponGiftSource(int index)
+    {
+        if (index < 0) return null;
+        var catalog = Load();
+        if (!catalog || catalog.offers == null) return null;
+        foreach (var offer in catalog.offers)
+            if (offer != null && offer.visible && offer.weaponIndices?.Contains(index) == true)
+                return offer;
+        return null;
+    }
+
+    // 礼包之间的互斥及旧存档补发只看原来的固定赠品。
+    internal static Offer FixedWeaponGiftSource(int index) => index < 0 ? null : FindGift(null, index);
 
     private static Offer FindGift(string productId, int weaponIndex)
     {
@@ -328,7 +341,7 @@ public sealed class ShopGiftPackCatalog : ScriptableObject
         {
             var source = reward.Product != null ? GiftSource(reward.Product.kind, reward.Product.contentId)
                 : reward.Hero ? GiftSource(ShopProductKind.Troop, reward.Hero.Id)
-                : WeaponGiftSource(reward.WeaponIndex);
+                : FixedWeaponGiftSource(reward.WeaponIndex);
             return source != null && source != this;
         }
         public bool GrantsGoldenPickaxe => oneTimeClaimId == GoldenPickaxeClaimId;

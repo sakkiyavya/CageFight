@@ -182,7 +182,7 @@ public sealed class CompanionFeedback : MonoBehaviour
         if (takes == null || takes.Length == 0 || !AudioManager.Instance) return;
         var clip = takes[Mathf.Max(0, take) % takes.Length];
         if (!clip) return;
-        float pitch = duration > 0f ? Mathf.Clamp(clip.length / duration, .1f, 3f) : 1f;
+        float pitch = AudioManager.PitchForDuration(clip, duration);
         if (AudioManager.Instance.PlayEffectClip(clip, 100, origin, volume * gain, pitch)) AcceptedSounds++;
     }
     void Play(AudioClip clip, float gain)

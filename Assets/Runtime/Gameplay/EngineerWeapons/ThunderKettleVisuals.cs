@@ -94,7 +94,7 @@ internal sealed class ThunderKettleVisuals
         if (!AudioManager.Instance || !clip) return;
         float speed = GlobalRuleManager.WeaponDeltaTime / Mathf.Max(Time.deltaTime, .0001f);
         AudioManager.Instance.PlayEffectClip(clip, 100, Root, settings.volume,
-            Mathf.Clamp(speed * clip.length / duration, .1f, 3f));
+            AudioManager.PitchForDuration(clip, duration, speed));
     }
 
     public void Follow(float time)
