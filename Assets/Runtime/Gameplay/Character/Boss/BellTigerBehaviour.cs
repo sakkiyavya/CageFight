@@ -132,6 +132,14 @@ public sealed class BellTigerBehaviour : ShadowOrderBehaviour
             _rageSource.IsPermanent = true;
             _rageSource.SetDuration(float.PositiveInfinity);
         }
+        // 怒吼每次叠加的两种强化保留至退场。愤怒按 Duration 计时，巨化读取永久标记。
+        if (_roarAnger)
+        {
+            _roarAnger.IsPermanent = true;
+            _roarAnger.SetDuration(float.PositiveInfinity);
+        }
+        if (_roarGiant)
+            _roarGiant.IsPermanent = true;
         _stun.SetDuration(_victimStun);
         if (!_shock || !_warning || !_spark || !_shadow)
             Debug.LogError("寅三缺少钟波、落点、地影或发力特效，请检查 Bell Tiger 的渲染器引用。", this);
