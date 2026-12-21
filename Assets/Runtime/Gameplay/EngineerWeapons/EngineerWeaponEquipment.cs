@@ -88,7 +88,8 @@ public static class EngineerWeaponEquipment
         RivetIndex or EchoBellIndex or FireflyIndex => 110,
         ShardFanIndex or JadeSwordIndex or SlagBlunderbussIndex or MagicClockworkIndex => 135,
         StormOrbIndex or PneumaticFistIndex or WindFanIndex or ThunderKettleIndex => 165,
-        CollapseWinchIndex or FurnaceMaskIndex or SteamRotaryCannonIndex => 210,
+        CollapseWinchIndex or FurnaceMaskIndex => 210,
+        SteamRotaryCannonIndex => 600,
         MagicBackpackIndex => 260,
         _ => 0
     };

@@ -110,6 +110,7 @@ public static partial class GlobalRuleManager
     internal static int PlayerHeroIncomeBonus { get; private set; }
     private static float enemyHealthMultiplier = 1f;
     private static float enemyAttackMultiplier = 1f;
+    private static bool campaignDamageBonus;
     private static bool trainedTroopsGainFalseLife;
     private static float allMoveBonus;
     private static bool mixedSize;
@@ -123,6 +124,7 @@ public static partial class GlobalRuleManager
         activeIds.Clear();
         campaignNeutralRules.Clear();
         enemyHealthMultiplier = enemyAttackMultiplier = 1f;
+        campaignDamageBonus = false;
         PlayerHeroIncomeBonus = 0;
         trainedTroopsGainFalseLife = false;
         EnemyIncomeBonus = 0;
@@ -134,6 +136,7 @@ public static partial class GlobalRuleManager
     internal static void BeginMatch(StageConfig config, GlobalRulePool pool)
     {
         EndMatch();
+        campaignDamageBonus = StageProgression.HasCampaignDamageBonus(config);
         if (config && config.GlobalRules != null)
         {
             foreach (var rule in config.GlobalRules)
@@ -237,6 +240,14 @@ public static partial class GlobalRuleManager
 
     internal static float AttackMultiplier(int side, GameObjectType type) =>
         IsEnemy(side) && IsCharacter(type) ? enemyAttackMultiplier : 1f;
+
+    // 普通和大师使用同一关卡系数。对角色、建筑、固定伤害的 Boss 技能只结算一次。
+    internal static int CampaignDamage(int damage, int sourceSide, int targetSide)
+    {
+        if (!campaignDamageBonus || damage <= 0 || !IsEnemy(sourceSide) ||
+            targetSide <= 0 || TeamRules.IsSameAlliance(sourceSide, targetSide)) return damage;
+        return (int)System.Math.Min(int.MaxValue, (damage * 6L + 2) / 5);
+    }
 
     internal static float MoveBonus(int side, GameObjectType type) =>
         side > 0 && IsCharacter(type) ? allMoveBonus : 0f;

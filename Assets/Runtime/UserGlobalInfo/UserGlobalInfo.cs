@@ -161,7 +161,7 @@ public sealed class UserGlobalInfo : MonoBehaviour
 
     void RememberRecruit(ShopProductKind kind, string id)
     {
-        if (kind == ShopProductKind.Troop && !Learned(Lesson.Recruit | Lesson.Skip) && IsStageCleared(1,false))
+        if (kind == ShopProductKind.Troop && !Learned(Lesson.Recruit) && IsStageCleared(1,false))
             Data.tutorialTroopId = id;
     }
 
@@ -901,8 +901,10 @@ public sealed class UserGlobalInfo : MonoBehaviour
     public bool HasSuperMinecart => Data.claimedGiftPackIds?.Contains(ShopGiftPackCatalog.SuperMinecartClaimId) == true;
     public float CurrentMineDiamondPerHour => MineDiamondPerHour +
         (HasGoldenPickaxe ? ShopGiftPackCatalog.GoldenPickaxeDiamondBonus : 0);
-    /// <summary>基础矿仓可存储的产量小时数。矿车额外容量按资源数量计算。</summary>
-    public const float MineCapHours = 8f;
+    // 基础容量独立于时产。原 480 金条和 96 钻石的 60%，按整份资源四舍五入。
+    public const int BaseMineGoldCapacity = 288;
+    public const int BaseMineDiamondCapacity = 58;
+    private const int PickaxeBonusHours = 8;
 
     /// <summary>矿洞当前累积状态的只读快照。</summary>
     public readonly struct MineStatus
@@ -935,18 +937,20 @@ public sealed class UserGlobalInfo : MonoBehaviour
     {
         var snapshot = Data;
         int extraCapacity = HasSuperMinecart ? ShopGiftPackCatalog.SuperMinecartCapacityBonus : 0;
-        double goldCapacity = MineGoldPerHour * MineCapHours + extraCapacity;
+        double goldCapacity = BaseMineGoldCapacity + extraCapacity;
         double diamondRate = CurrentMineDiamondPerHour;
-        double diamondCapacity = diamondRate * MineCapHours + extraCapacity;
+        double diamondCapacity = BaseMineDiamondCapacity + extraCapacity +
+            (diamondRate - MineDiamondPerHour) * PickaxeBonusHours;
         if (snapshot.mineLastCollectUtc <= 0)
         {
             snapshot.mineLastCollectUtc = now;
             return new MineStatus(snapshot.mineGoldPending, snapshot.mineDiamondPending, goldCapacity, diamondCapacity);
         }
         double elapsedHours = Math.Max(0, now - snapshot.mineLastCollectUtc) / 3600.0;
+        // 旧存档在购买矿具时已经结算的待收量可以超出新上限，领走前不再增长。
         return new MineStatus(
-            Math.Min(goldCapacity, snapshot.mineGoldPending + elapsedHours * MineGoldPerHour),
-            Math.Min(diamondCapacity, snapshot.mineDiamondPending + elapsedHours * diamondRate),
+            Math.Min(Math.Max(goldCapacity, snapshot.mineGoldPending), snapshot.mineGoldPending + elapsedHours * MineGoldPerHour),
+            Math.Min(Math.Max(diamondCapacity, snapshot.mineDiamondPending), snapshot.mineDiamondPending + elapsedHours * diamondRate),
             goldCapacity,
             diamondCapacity);
     }

@@ -33,7 +33,7 @@ public sealed partial class FairyGuiShopBridge
             var card = page.GetChild("RecruitSlot" + (i + 1))?.asCom;
             if (card == null) continue;
             recruitCards[i] = card;
-            recruitNames[i] = RecruitLabel(card, 8, 14, 209, 42, 23, true);
+            recruitNames[i] = RecruitLabel(card, 8, 12, 209, 44, 28, true);
             var icon = new GLoader { fill = FillType.Scale, align = AlignType.Center,
                 verticalAlign = VertAlignType.Middle, touchable = false };
             icon.SetXY(32, 55);
@@ -48,14 +48,15 @@ public sealed partial class FairyGuiShopBridge
             diamond.SetSize(28, 28);
             card.AddChild(diamond);
             recruitDiamondIcons[i] = diamond;
-            var price = RecruitLabel(card, 0, 0, 160, 30, 23, true);
+            var price = RecruitLabel(card, 0, 0, 160, 34, 26, true);
             price.singleLine = true;
             price.autoSize = AutoSizeType.Both;
             recruitPrices[i] = price;
             var button = card.GetChild("BuyButton")?.asCom;
             if (button == null) continue;
             recruitButtons[i] = button;
-            recruitActions[i] = RecruitLabel(button, 0, 0, 191, 75, 26, true);
+            recruitActions[i] = RecruitLabel(button, 0, 0, 191, 75, 30, true);
+            FairyGuiViewport.PadButton(button, 12, 8);
             button.onClick.Add(() => ConfirmRecruitment(index));
         }
 
@@ -78,10 +79,10 @@ public sealed partial class FairyGuiShopBridge
         recruitRefresh = page.GetChild("RefreshButton");
         if (recruitRefresh?.asCom is GComponent refresh)
         {
-            recruitRefreshText = RecruitLabel(refresh, 0, refresh.height - 8, refresh.width, 30, 18, true);
+            recruitRefreshText = RecruitLabel(refresh, 0, refresh.height - 13, refresh.width, 34, 23, true);
             refresh.onClick.Add(ConfirmRefresh);
         }
-        recruitStatus = RecruitLabel(page, 910, 669, 640, 42, 22, true);
+        recruitStatus = RecruitLabel(page, 910, 688, 640, 42, 26, true);
 
         recruitTabs.onChanged.Add(() => { CloseRecruitDialog(); RefreshRecruitment(); });
     }
@@ -117,8 +118,10 @@ public sealed partial class FairyGuiShopBridge
         }
 
         int left = batch == null ? 0 : Mathf.Clamp(DailyRecruitment.DailyLimit - batch.refreshes, 0, DailyRecruitment.DailyLimit);
+        bool empty = batch != null && batch.offers.Count == 0;
+        recruitStatus.y = empty ? 310 : 688;
         recruitStatus.text = !string.IsNullOrEmpty(recruitNotice) ? recruitNotice
-            : batch != null && batch.offers.Count == 0 ? "暂无可招募兵种" : "";
+            : empty ? "暂无可招募兵种" : "";
         if (recruitRefresh != null)
         {
             bool configured = !string.IsNullOrWhiteSpace(ShopProductCatalog.RecruitRefreshAdUnitId);

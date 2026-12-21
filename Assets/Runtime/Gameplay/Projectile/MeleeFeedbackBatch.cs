@@ -34,8 +34,19 @@ internal sealed class MeleeFeedbackBatch : MonoBehaviour
             instance = new GameObject("Melee attack effects").AddComponent<MeleeFeedbackBatch>();
             instance.mesh = new SpellVfxMesh(instance.transform, material, null, 11);
         }
+        else instance.mesh.RestoreMaterial(material);
 
         instance.Add(style, cue, position, facing.x < 0f ? Vector3.left : Vector3.right);
+    }
+
+    internal static void ReleaseStage()
+    {
+        view = null;
+        viewFrame = -1;
+        if (!instance) return;
+        instance.gameObject.SetActive(false);
+        Destroy(instance.gameObject);
+        instance = null;
     }
 
     private static bool IsNearView(Vector3 position)

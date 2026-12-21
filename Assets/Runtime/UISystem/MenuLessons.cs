@@ -11,25 +11,40 @@ internal sealed class MenuLessons : IDisposable
     GObject target;
     bool requestedPortrait, triedBook;
     int lastPage = -1;
-    Lesson offered;
+    Lesson offered, current;
 
-    internal static bool NewPlayer(UserGlobalInfo user) => user && !user.Learned(Lesson.Skip) &&
+    internal static bool NewPlayer(UserGlobalInfo user) => user &&
         !user.IsStageCleared(1,false) && user.UnlockedStage <= 1;
 
-    internal void Route(GObject target, bool ready)
+    internal void Route(GObject mode, GObject next, bool ready)
     {
-        if (target == null || !NewPlayer(UserGlobalInfo.Instance)) { Hide(); return; }
-        Present(ready ? "准备好了？点这里出战！" : "先从第一关开始，点这里选关。",target);
+        var user = UserGlobalInfo.Instance;
+        if (!user || user.IsStageCleared(8,false)) { Hide(); return; }
+        // 切换本身不限进度。只在未选关时介绍，不打断已经选好关卡的玩家。
+        if (!ready && !user.Learned(Lesson.Mode))
+        {
+            Present(GlobalRuleManager.IsMasterMode
+                ? "点这里切回普通模式。\n通关普通关，就能挑战对应的大师关。"
+                : "点这里切换普通模式和大师模式。\n通关普通关，就能挑战对应的大师关。",
+                mode, Lesson.Mode, lower:true);
+            if (Time.unscaledTime - since < 4.5f) return;
+            user.Learn(Lesson.Mode);
+        }
+        if (!NewPlayer(user) || user.Learned(Lesson.Entry)) { Hide(); return; }
+        if (GlobalRuleManager.IsMasterMode)
+            Present("先点这里切回普通模式，再挑战第一关。",mode,Lesson.Entry,lower:true);
+        else Present(ready ? "准备好了？点这里出战！" : "先从第一关开始，点这里选关。",next,Lesson.Entry,lower:true);
     }
 
     void Skip()
     {
-        UserGlobalInfo.Instance?.Learn(Lesson.Skip);
+        if (current != 0) UserGlobalInfo.Instance?.Learn(current);
         Hide();
     }
 
-    void Present(string line, GObject node)
+    void Present(string line, GObject node, Lesson topic, bool lower = false)
     {
+        current = topic;
         if (last != line || node != target)
         {
             last = line;
@@ -48,12 +63,13 @@ internal sealed class MenuLessons : IDisposable
             if (!resources.GetSprite("Guide_8")) resources.StartCoroutine(resources.LoadPresentationSprite("Guide_8"));
         }
         cue ??= new DoctorCue(Skip);
-        cue.Show(line,DoctorCue.Bounds(node),lower:lastPage == 10 || lastPage == 5 || lastPage == 13);
+        cue.Show(line,DoctorCue.Bounds(node),lower:lower || lastPage == 10 || lastPage == 5 || lastPage == 13);
     }
 
     internal void Hide()
     {
         cue?.Hide();
+        current = 0;
         last = null;
         target = null;
     }
@@ -61,7 +77,7 @@ internal sealed class MenuLessons : IDisposable
     internal void Tick(GComponent menu, FairyGuiBookPresenter book)
     {
         var user = UserGlobalInfo.Instance;
-        if (!user || user.Learned(Lesson.Skip) || ShopSecondaryDialogs.IsOpen ||
+        if (!user || ShopSecondaryDialogs.IsOpen ||
             user.IsStageCleared(8,false) || (FairyGuiShopBridge.CoversMenu && !FairyGuiShopBridge.IsOpen))
         {
             Hide();
@@ -78,14 +94,15 @@ internal sealed class MenuLessons : IDisposable
         }
         if (Time.unscaledTime < nextPoll)
         {
-            if (last != null) Present(last,target);
+            if (last != null) Present(last,target,current);
             return;
         }
         nextPoll = Time.unscaledTime+.18f;
         var shop = FairyGuiShopBridge.TutorialShell;
         if (NewPlayer(user))
         {
-            if (page == 0) Present("指挥官，实验场准备好了！\n点这里，去守住第一座大本营。",menu.GetChild("BeginButton"));
+            if (page == 0 && !user.Learned(Lesson.Entry))
+                Present("指挥官，实验场准备好了！\n点这里，去守住第一座大本营。",menu.GetChild("BeginButton"),Lesson.Entry);
             else Hide();
             return;
         }
@@ -94,9 +111,9 @@ internal sealed class MenuLessons : IDisposable
         if (page == -2 && chest && shop != null)
         {
             if (shop.GetController("CategoryTabs").selectedIndex != 2)
-                Present("黄铜钥匙能开木宝箱。点「宝箱」看看。",shop.GetChild("Category3"));
+                Present("黄铜钥匙能开木宝箱。点「宝箱」看看。",shop.GetChild("Category3"),Lesson.Chest);
             else Present("点开木宝箱查看奖励。\n确认开启才会消耗钥匙。",
-                shop.GetChild("ChestPage")?.asCom?.GetChild("WoodChestOffer")?.asCom?.GetChild("OpenChest"));
+                shop.GetChild("ChestPage")?.asCom?.GetChild("WoodChestOffer")?.asCom?.GetChild("OpenChest"),Lesson.Chest);
             return;
         }
         var product = user.TutorialTroop;
@@ -118,15 +135,15 @@ internal sealed class MenuLessons : IDisposable
                   workshop?.GetChild("MagicTabButton");
         var buff = BuffTarget(menu.GetChild("MagicUpgradePage")?.asCom, user, out string hint);
         if (page == 5 && upgrade)
-            Present("点这里升级兵营，强化它训练的士兵。",workshop?.GetChild("BarracksUpgradeButton"));
+            Present("点这里升级兵营，强化它训练的士兵。",workshop?.GetChild("BarracksUpgradeButton"),Lesson.Upgrade);
         else if (page == 5 && buff != null && tab?.touchable == true)
-            Present("点这里，切到「增益升级」。",tab);
+            Present("点这里，切到「增益升级」。",tab,Lesson.BuffUpgrade);
         else if (page == 13 && buff != null)
-            Present(hint,buff);
+            Present(hint,buff,Lesson.BuffUpgrade);
         else if (page == 4 && mine)
-            Present("矿洞有收成了。点这里把收益领走。",menu.GetChild("MinePage")?.asCom?.GetChild("HarvestButton"));
+            Present("矿洞有收成了。点这里把收益领走。",menu.GetChild("MinePage")?.asCom?.GetChild("HarvestButton"),Lesson.Mine);
         else if (page == 10 && !user.Learned(Lesson.Equipped))
-            Present("先选一张法术卡，再点这里装备或卸下。",menu.GetChild("SpellPage")?.asCom?.GetChild("ConfirmSpell"));
+            Present("先选一张法术卡，再点这里装备或卸下。",menu.GetChild("SpellPage")?.asCom?.GetChild("ConfirmSpell"),Lesson.Equipped);
         else if (page != 0) Hide();
         // 提示只展示一次。打开图鉴时仍可定位新兵，完成 Recruit 引导。
         else if (product != null && (!user.Learned(Lesson.RecruitPrompt) ||
@@ -138,17 +155,17 @@ internal sealed class MenuLessons : IDisposable
                 "新成员报到" : $"{product.recruitTrainingLevel} 级{building}可训练";
             string name = book?.FindAcquisition(product)?.displayName;
             if (string.IsNullOrWhiteSpace(name)) name = product.recruitName;
-            Present($"「{name}」{source}。\n去图鉴看看它的属性！",menu.GetChild("Hand_bookButton"));
+            Present($"「{name}」{source}。\n去图鉴看看它的属性！",menu.GetChild("Hand_bookButton"),Lesson.Recruit);
             user.Learn(Lesson.RecruitPrompt);
         }
         else if (chest && CanOffer(Lesson.Chest))
-            Present("带上黄铜钥匙，去商店开木宝箱吧！",menu.GetChild("ShooppingButton"));
+            Present("带上黄铜钥匙，去商店开木宝箱吧！",menu.GetChild("ShooppingButton"),Lesson.Chest);
         else if (upgrade && CanOffer(Lesson.Upgrade))
-            Present("金条够了！去强化一次普通兵营吧。",menu.GetChild("Grow_upButton"));
-        else if (buff != null && tab?.touchable == true && CanOffer(Lesson.Upgrade))
-            Present("去工坊试试「增益升级」。",menu.GetChild("Grow_upButton"));
+            Present("金条够了！去强化一次普通兵营吧。",menu.GetChild("Grow_upButton"),Lesson.Upgrade);
+        else if (buff != null && tab?.touchable == true && CanOffer(Lesson.BuffUpgrade))
+            Present("去工坊试试「增益升级」。",menu.GetChild("Grow_upButton"),Lesson.BuffUpgrade);
         else if (mine && CanOffer(Lesson.Mine))
-            Present("矿洞攒下了收益。去领一趟吧！",menu.GetChild("offline_incomeButton"));
+            Present("矿洞攒下了收益。去领一趟吧！",menu.GetChild("offline_incomeButton"),Lesson.Mine);
         else Hide();
     }
 
@@ -157,7 +174,8 @@ internal sealed class MenuLessons : IDisposable
     static GObject BuffTarget(GComponent panel, UserGlobalInfo user, out string hint)
     {
         hint = null;
-        if (panel == null || user.AttackMagicLevel > 0 || user.DefenseMagicLevel > 0) return null;
+        if (panel == null || user.Learned(Lesson.BuffUpgrade) ||
+            user.AttackMagicLevel > 0 || user.DefenseMagicLevel > 0) return null;
         var attack = panel.GetChild("AttackUpgradeButton");
         var defense = panel.GetChild("DefenseUpgradeButton");
         long a = UpgradeLevelRules.GetMagicUpgradeCost(UpgradeMagicKind.AttackMagic, 0);

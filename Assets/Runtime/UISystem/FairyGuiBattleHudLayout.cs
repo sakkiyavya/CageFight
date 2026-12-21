@@ -183,6 +183,8 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
     private int aimedSlot = -1;
     private bool draggingSpell;
     private Vector2 stickOrigin;
+    private BuildingTraining pendingCamp;
+    private float campPressTime;
     private int displayedBalance = -1, displayedIncome = -1;
     public bool Expanded { get; private set; }
     internal GComponent HintRoot => view;
@@ -601,26 +603,35 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
 
     private bool MovementBlocked => ModalOpen || DialogueManager.IsInputBlocked || Time.timeScale <= 0f;
 
-    // 兵营、升级标记和训练面板由 Unity 的 EventSystem 处理，仅在按下时检查。
-    private bool HasPointerHandler(Vector2 screenPoint)
+    internal bool InMovementArea(Vector2 screenPoint) =>
+        stickInput.onStage && RectOf(stickInput).Contains(
+            joystick.GlobalToLocal(new Vector2(screenPoint.x, Screen.height - screenPoint.y)));
+
+    // 只允许普通兵营与移动共用手势，升级/拆除标记和原生面板优先。
+    private bool CanStartMovement(Vector2 screenPoint, out BuildingTraining camp)
     {
+        camp = null;
         var events = EventSystem.current;
-        if (!events) return false;
+        if (!events) return true;
         events.RaycastAll(new PointerEventData(events) { position = screenPoint }, pointerHits);
         foreach (var hit in pointerHits)
         {
-            if (ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit.gameObject) ||
-                ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject))
-                return true;
+            if (ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit.gameObject)) return false;
+            var target = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject);
+            if (!target) continue;
+            if (target != hit.gameObject || !target.TryGetComponent(out BuildingTraining building)) return false;
+            if (!camp) camp = building;
         }
-        return false;
+        return true;
     }
 
     private void StartJoystick(EventContext context)
     {
         var input = context.inputEvent;
+        var point = ScreenPoint(input);
         if (joystickTouch != NoTouch || input.button > 0 || MovementBlocked ||
-            HasPointerHandler(ScreenPoint(input))) return;
+            FairyGuiBattleBridge.BlocksWorldPointer(point) || !CanStartMovement(point, out pendingCamp)) return;
+        campPressTime = Time.unscaledTime;
         joystickTouch = input.touchId;
         stickOrigin = joystick.GlobalToLocal(input.position);
         context.CaptureTouch();
@@ -631,7 +642,7 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
             Mathf.Clamp(stickOrigin.y, area.yMin + half.y, area.yMax - half.y));
         joystickBase.xy = center - half;
         PositionJoystickHandle(Vector2.zero);
-        joystickBase.visible = joystickHandle.visible = true;
+        joystickBase.visible = joystickHandle.visible = !pendingCamp;
     }
 
     private void MoveJoystick(EventContext context)
@@ -639,6 +650,12 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         if (context.inputEvent.touchId != joystickTouch) return;
         if (MovementBlocked) { ResetJoystick(); return; }
         Vector2 point = joystick.GlobalToLocal(context.inputEvent.position);
+        if (pendingCamp)
+        {
+            if (WithinTapSlop(point)) return;
+            pendingCamp = null; // 不可逆，反向拖回起点也只归中。
+        }
+        joystickBase.visible = joystickHandle.visible = true;
         // 把摇杆柄的半径也留在底座内，贴边拖动时不侵入系统手势区。
         float radius = Mathf.Max(1f, (joystickBase.width - joystickHandle.width) * .5f);
         Vector2 offset = Vector2.ClampMagnitude(point - stickOrigin, radius);
@@ -653,17 +670,36 @@ public sealed class FairyGuiBattleHudLayout : IDisposable
         joystickHandle.xy = joystickBase.xy + (joystickBase.size - joystickHandle.size) * .5f + offset;
     }
 
+    // 按安全区短边计算，避免同一手势在高分屏上变得过于敏感。
+    private bool WithinTapSlop(Vector2 point)
+    {
+        float threshold = Mathf.Min(stickInput.height * .018f, joystickBase.width * .1f);
+        return (point - stickOrigin).sqrMagnitude < threshold * threshold;
+    }
+
     private void EndJoystick(EventContext context)
     {
-        if (context.inputEvent.touchId != joystickTouch) return;
+        var input = context.inputEvent;
+        if (input.touchId != joystickTouch) return;
+        var camp = pendingCamp;
+        bool tap = camp && !MovementBlocked && !FairyGuiPointer.WasCanceled(joystickTouch) &&
+            Time.unscaledTime - campPressTime <= BuildingTraining.TapSeconds &&
+            WithinTapSlop(joystick.GlobalToLocal(input.position)) &&
+            !FairyGuiBattleBridge.BlocksWorldPointer(ScreenPoint(input)) &&
+            CanStartMovement(ScreenPoint(input), out var released) && released == camp;
         ResetJoystick();
+        if (tap) camp.SelectForTraining();
     }
 
     private void ResetJoystick()
     {
+        pendingCamp = null;
         joystickTouch = NoTouch;
-        PositionJoystickHandle(Vector2.zero);
-        joystickBase.visible = joystickHandle.visible = false;
+        if (FairyGuiMotion.IsAlive(joystickBase) && FairyGuiMotion.IsAlive(joystickHandle))
+        {
+            PositionJoystickHandle(Vector2.zero);
+            joystickBase.visible = joystickHandle.visible = false;
+        }
         if (controls && controls.Joystick) controls.Joystick.SetHudDirection(Vector2.zero);
     }
 

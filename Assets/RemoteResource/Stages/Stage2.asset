@@ -15,7 +15,7 @@ MonoBehaviour:
   stageId: 2
   chapterId: 1
   stageType: 0
-  DefenseTime: 100
+  DefenseTime: 180
   requireFullDefenseTime: 0
   icon: {fileID: 0}
   displayIcons:
@@ -147,16 +147,6 @@ MonoBehaviour:
   enemyTeams:
   - teamId: 2
     raceId: mouse_race_1
-    engineer:
-      character: {fileID: 11400000, guid: 0e359c575c3bb31408b11a6003834e75, type: 2}
-      spawnDelay: 0
-      engineerLevel: 2
-      weaponIndex: 1
-      weaponLevel: 2
-      useInnateSpell: 1
-      spell1: {fileID: 0}
-      spell2: {fileID: 0}
-      spell3: {fileID: 0}
     startGold: 2000
     baseGoldPerSecond: 100
     incomeGrowth:

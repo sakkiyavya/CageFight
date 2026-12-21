@@ -78,6 +78,20 @@ internal sealed class FairyGuiHomeLayout
         Panel("WeaponPage");
         Panel("HelpPage", "ReturnHelpAction0");
 
+        // Keep the original upgrade cards but use the space between them for
+        // the amount, label and tap target. Both tabs share the same board.
+        var workshop = view.GetChild("UpgradePage")?.asCom;
+        foreach (string key in new[] { "Barracks", "DarkBarracks", "Sentry", "Weapon" })
+        {
+            FairyGuiViewport.MinimumFont(workshop?.GetChild(key + "Title"), 31);
+            FairyGuiViewport.PadButton(workshop?.GetChild(key + "UpgradeButton"), 16, 10);
+        }
+        FairyGuiViewport.PadButton(view.GetChild("DailyLoginPage")?.asCom?.GetChild("ClaimButton"), 14, 9);
+        FairyGuiViewport.PadButton(view.GetChild("SidebarPage")?.asCom?.GetChild("OK_3"), 14, 8);
+        // The similarly named buttons on MenuMain are editor previews.
+        foreach (string page in new[] { "SettingsPage", "DailyLoginPage", "SidebarPage" })
+            FairyGuiViewport.PadButton(view.GetChild(page)?.asCom?.GetChild("CloseButton"), 10, 10);
+
         // Home controls stay visible behind the panels. Catch taps outside the active board.
         var firstPanel = view.GetChild("SettingsPage");
         if (firstPanel != null)
@@ -104,10 +118,21 @@ internal sealed class FairyGuiHomeLayout
     {
         readonly List<Entry> entries = new List<Entry>();
         readonly List<(GObject node, Vector2 origin)> shades = new List<(GObject, Vector2)>();
+        readonly float maxScale;
         Rect bounds;
 
         internal PanelLayout(GComponent menu, string[] names)
         {
+            // These smaller boards share a full-screen 1920x824 canvas with
+            // their close buttons. Measure and place the visible group together.
+            switch (names[0])
+            {
+                case "DailyLoginPage":
+                case "SidebarPage": maxScale = 1.38f; break;
+                case "UpgradePage": maxScale = 1.26f; break;
+                case "SettingsPage": maxScale = 1.12f; break;
+                default: maxScale = 1f; break;
+            }
             foreach (string name in names)
             {
                 var node = menu.GetChild(name);
@@ -142,12 +167,13 @@ internal sealed class FairyGuiHomeLayout
         {
             if (bounds.width <= 0 || bounds.height <= 0) return;
             const float padding = 16f;
-            float scale = Mathf.Min(1f, Mathf.Min((safe.width - 2 * padding) / bounds.width,
+            float scale = Mathf.Min(maxScale, Mathf.Min((safe.width - 2 * padding) / bounds.width,
                 (safe.height - 2 * padding) / bounds.height));
             if (scale <= 0) return;
-            float left = Mathf.Clamp(bounds.center.x * (1 - scale),
+            Vector2 center = maxScale > 1f ? safe.center : bounds.center;
+            float left = Mathf.Clamp(center.x - bounds.center.x * scale,
                 safe.xMin + padding - bounds.xMin * scale, safe.xMax - padding - bounds.xMax * scale);
-            float top = Mathf.Clamp(bounds.center.y * (1 - scale),
+            float top = Mathf.Clamp(center.y - bounds.center.y * scale,
                 safe.yMin + padding - bounds.yMin * scale, safe.yMax - padding - bounds.yMax * scale);
             foreach (var item in entries) item.Place(left, top, scale);
             foreach (var shade in shades)

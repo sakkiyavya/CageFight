@@ -29,8 +29,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private float _retryAt;
     private Vector2 _lastSize;
     private Rect _lastSafe;
-    private float _backRightInset;
-    private Vector2 _modePosition, _fittedModePosition;
+    private Vector2 _fittedModePosition, _mapPosition, _backPosition;
+    private float _detailSpace;
     private bool _plateLoading;
     private float _plateRetryAt;
     private NTexture _numberPlate;
@@ -110,8 +110,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             notice.ShowTip(_view, _slots[slot < _slots.Count ? slot : 0], "加载失败，请重试", 4f);
         }
         if (_loader != null && _loader.CurrentChapter == 1 && _slots.Count > 0 && ConfigAt(0)?.stageId == 1 &&
-            !GlobalRuleManager.IsMasterMode && _chapters?.IsOpen != true)
-            tutorial.Route(_selected ? DetailPart("Start") : _slots[0], _selected != null);
+            _chapters?.IsOpen != true && !_modeFlipActive && !fsm.IsTransitioning)
+            tutorial.Route(_modeButton, _selected ? DetailPart("Start") : _slots[0], _selected != null);
         else tutorial.Hide();
         if (Time.unscaledTime >= _nextProgressRefresh || _lastProgressMaster != GlobalRuleManager.IsMasterMode)
         {
@@ -135,12 +135,10 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
                 throw new InvalidOperationException("请重新发布含 MainRoute 的 StageSelect 包。");
             _clickEffect = new StageSelectClickEffect(_view);
             _modeButton = _view.GetChild("ModeButton").asButton;
-            _modePosition = _modeButton.xy;
             _modeButton.changeStateOnClick = false;
             _normalCoin = _modeButton.GetChild("NormalLantern")?.asImage;
             _masterCoin = _modeButton.GetChild("MasterLantern")?.asImage;
-            if (_normalCoin != null) _normalCoin.SetPivot((130f - _normalCoin.x) / _normalCoin.width, (154.5f - _normalCoin.y) / _normalCoin.height);
-            if (_masterCoin != null) _masterCoin.SetPivot((130f - _masterCoin.x) / _masterCoin.width, (154.5f - _masterCoin.y) / _masterCoin.height);
+            LayoutModeButton();
             foreach (string name in new[] { "NormalPulse", "MasterPulse", "MasterNotice" })
             {
                 var oldEffect = _modeButton.GetChild(name);
@@ -148,7 +146,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             }
             _modeButton.onClick.Add(ToggleMode);
             var backButton = _view.GetChild("Back");
-            _backRightInset = _view.sourceWidth - backButton.x - backButton.width;
+            FairyGuiViewport.PadButton(backButton, 9, 6);
+            FairyGuiViewport.PadButton(_view.GetChild("ChooseChapter"), 10, 6);
             backButton.onClick.Add(Back);
             backButton.touchable = true;
             _view.GetChild("Previous")?.Dispose();
@@ -208,6 +207,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     {
         int index = _slots.Count;
         _slots.Add(button);
+        FairyGuiViewport.MinimumFont(button.GetChild("title"), 31);
         button.visible = false;
         UIClickFeedback.SetCue(button, ClickCue.Stage);
         button.onClick.Add(() => SelectSlot(index));
@@ -263,7 +263,8 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             int i = _slots.Count;
             var button = UIPackage.CreateObject("StageSelect", "StageSlot").asCom;
             button.name = "StageSlot" + i;
-            button.SetXY(_slots[6].x + (i - 6) * 148, _slots[i % 2 == 0 ? 0 : 1].y);
+            // Leave the next number plate fully outside the initial scroll mask.
+            button.SetXY(1060 + (i - 7) * 148, _slots[i % 2 == 0 ? 0 : 1].y);
             _track.AddChild(button);
             BindSlot(button);
         }
@@ -317,7 +318,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             StageConfig config = ConfigAt(slot);
             if (config == null) continue;
             bool available = IsAvailable(info, config, master);
-            _slots[slot].touchable = available || !master;
+            _slots[slot].touchable = true; // 锁定关也能点出真实解锁条件。
             Controller progress = _slots[slot].asCom.GetController("Progress");
             if (progress == null) continue;
             bool cleared = IsClearedInMode(info, config.stageId, master);
@@ -339,7 +340,9 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         notice.Reset();
         if (!IsAvailable(UserGlobalInfo.Instance, config, GlobalRuleManager.IsMasterMode))
         {
-            if (config != null && !GlobalRuleManager.IsMasterMode)
+            if (config != null && GlobalRuleManager.IsMasterMode)
+                notice.Locked(_view, _slots[slot], $"请先通关普通 {_chapter}-{slot + 1}");
+            else if (config != null)
             {
                 var previous = slot > 0 ? ConfigAt(slot - 1) : null;
                 string message = previous != null && previous.stageId == config.stageId - 1
@@ -408,13 +411,25 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
     private void ConfigureDetails()
     {
         var hint = DetailPart("Hint").asTextField;
+        hint.autoSize = AutoSizeType.Shrink;
+        foreach (string name in new[] { "StageTitle", "StageType", "Hint", "EnemyTitle" })
+        {
+            var field = DetailPart(name);
+            field.x = 38;
+            field.width = 374;
+            FairyGuiViewport.MinimumFont(field, name == "StageTitle" ? 44 : name == "Hint" ? 30 : 32);
+        }
+        var start = DetailPart("Start");
+        start.SetScale(1.18f, 1.18f);
+        start.x = 55;
+        FairyGuiViewport.PadButton(start, 10, 5);
         DetailPart("StageType").asTextField.autoSize = AutoSizeType.Shrink;
         for (int i = 0; i < _enemyNames.Length; i++)
         {
             var label = new GTextField { name = "EnemyName" + i, touchable = false,
                 autoSize = AutoSizeType.Shrink, singleLine = true,
                 align = AlignType.Center, verticalAlign = VertAlignType.Middle };
-            label.SetSize(156, 34);
+            label.SetSize(178, 38);
             label.textFormat = hint.textFormat;
             hint.parent.AddChild(label);
             _enemyNames[i] = label;
@@ -466,7 +481,7 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
                 _selected.stageType == UserGlobalInfo.StageType.Attack ? "进攻关" : "首领关";
         bool normal = !GlobalRuleManager.IsMasterMode;
         var kind = DetailPart("StageType").asTextField;
-        kind.y = normal ? 127 : 142;
+        kind.y = (normal ? 119 : 134) - _detailSpace * .7f;
         kind.text = type;
         var hint = DetailPart("Hint").asTextField;
         hint.text = _selected == null ? "请点击卷轴上的关卡" : normal ? Objective(_selected) : "";
@@ -489,10 +504,10 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
             var label = _enemyNames[i];
             label.visible = normal && i < count && !string.IsNullOrEmpty(label.text);
             bool single = count % 2 == 1 && i == count - 1;
-            float center = single ? 225 : 135 + i % 2 * 170;
-            int size = normal && count > 2 ? 80 : 110;
+            float center = single ? 225 : 130 + i % 2 * 190;
+            float size = count > 2 ? (normal ? 86 : 118) + _detailSpace * .35f : 134 + _detailSpace * .45f;
             icon.SetSize(size, size);
-            icon.SetXY(center - size * .5f, count <= 2 ? 346 : 312 + i / 2 * 118);
+            icon.SetXY(center - size * .5f, count <= 2 ? 335 : 303 + i / 2 * (127 + _detailSpace * .5f));
             label.SetXY(center - label.width * .5f, icon.y + size);
         }
     }
@@ -528,6 +543,38 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         if (_numberPlate == null) yield break;
         for (int i = 0; i < _slots.Count; i++)
             StagePart("StagePlate", i).asLoader.texture = _numberPlate;
+    }
+
+    // 横排保留原图的翻转轴和状态控制器，图案、文字和间隙共用同一块触控区。
+    private void LayoutModeButton()
+    {
+        _modeButton.SetSize(410, 180);
+        _modeButton.opaque = true;
+        foreach (var coin in new[] { _normalCoin, _masterCoin })
+        {
+            if (coin == null) continue;
+            coin.SetPivot(.5f, .5f);
+            float scale = 180f / Mathf.Max(coin.width, coin.height);
+            coin.SetSize(coin.width * scale, coin.height * scale);
+            coin.SetXY(90 - coin.width * .5f, 90 - coin.height * .5f);
+            coin.touchable = false;
+        }
+        foreach (string badge in new[] { "NormalBadge", "MasterBadge" })
+        {
+            var label = _modeButton.GetChild(badge).asTextField;
+            label.SetXY(174, 50);
+            label.SetSize(232, 80);
+            label.singleLine = true;
+            label.touchable = false;
+            label.color = new Color32(255, 237, 192, 255);
+            FairyGuiViewport.MinimumFont(label, 46);
+        }
+        var edge = new GGraph { touchable = false, x = 80, y = 41 };
+        var inset = new GGraph { touchable = false, x = 84, y = 45 };
+        edge.DrawRoundRect(330, 98, new Color32(191, 137, 61, 255), new[] { 18f, 18f, 18f, 18f });
+        inset.DrawRoundRect(322, 90, new Color32(58, 33, 20, 255), new[] { 15f, 15f, 15f, 15f });
+        _modeButton.AddChildAt(edge, 0);
+        _modeButton.AddChildAt(inset, 1);
     }
 
     private void ToggleMode()
@@ -631,12 +678,13 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
         if (safe.width <= 0 || safe.height <= 0) return;
         if (_lastSize == size && _lastSafe == safe)
         {
-            ApplyModeSafePosition();
+            KeepRouteAnchors();
             return;
         }
         _lastSize = size;
         _lastSafe = safe;
-        // Fit the authored canvas in the safe area and keep the close button inset from the viewport edge.
+        // The chapter overlay retains the published canvas. Lay out the route
+        // and the details independently inside its safe local coordinates.
         float designWidth = _view.sourceWidth > 0 ? _view.sourceWidth : 1920f;
         float designHeight = _view.sourceHeight > 0 ? _view.sourceHeight : 824f;
         float scale = Mathf.Min(safe.width / designWidth, safe.height / designHeight);
@@ -646,27 +694,52 @@ public sealed class FairyGuiStageSelectBridge : MonoBehaviour
 
         Vector2 localMin = _view.GlobalToLocal(root.LocalToGlobal(safe.min));
         Vector2 localMax = _view.GlobalToLocal(root.LocalToGlobal(safe.max));
-        var backButton = _view.GetChild("Back");
-        backButton.x = localMax.x - _backRightInset - backButton.width;
+        float extra = Mathf.Clamp(-localMin.y, 0, 285);
+        float left = Mathf.Max(-120, localMin.x);
+        float routeScale = (1200 - left) / _track.width;
+        float trackY = 180 + extra * .06f;
+        _track.SetXY(left + 100, trackY);
+        _track.SetScale(routeScale, routeScale);
+        _mapPosition = new Vector2(left + 14, 100 - extra * .6f);
+        _view.GetChild("Map").SetSize(1340 - left, 653 + extra * 1.22f);
+        var chapter = _view.GetChild("ChooseChapter");
+        chapter.SetScale(1.27f, 1.27f);
+        chapter.SetXY(left + 86, _mapPosition.y - 86);
+        float modeScale = Mathf.Min(1.16f, (trackY - 10 - localMin.y) / _modeButton.height);
+        _modeButton.SetScale(modeScale, modeScale);
+        _fittedModePosition = new Vector2(1270 - _modeButton.width * modeScale,
+            trackY - 5 - _modeButton.height * modeScale);
+        _backPosition = new Vector2(localMax.x - 105, 22 - extra * .7f);
+        var guide = _view.GetChild("GuideDialogue");
+        // The speech bubble extends below the published component's height.
+        var bubble = guide.asCom.GetChild("DialogueBubble");
+        float guideHeight = Mathf.Max(guide.height, bubble.y + bubble.height);
+        float guideScale = Mathf.Min(1.12f, (localMax.y - trackY - 380 * routeScale - 12) / guideHeight);
+        guide.SetScale(guideScale, guideScale);
+        guide.SetXY(left + 50, localMax.y - guideHeight * guideScale - 6);
+        KeepRouteAnchors();
 
-        // 宽屏不能依靠画面顶端的剩余空带；把灯笼缩回安全区，保留底缘，避免挡住路线。
-        if (_view.GetChild("ModeButton") is GObject modeButton)
-        {
-            float y = Mathf.Max(_modePosition.y, localMin.y + 10f);
-            float modeScale = Mathf.Clamp01((_modePosition.y + modeButton.height - y) / modeButton.height);
-            modeButton.SetScale(modeScale, modeScale);
-            _fittedModePosition = new Vector2(
-                _modePosition.x + modeButton.width * (1f - modeScale) * .5f, y);
-            ApplyModeSafePosition();
-        }
+        // DetailEnter/DetailRefresh animate the panel itself. Fit its contents
+        // without replacing those transitions or moving its hit targets separately.
+        _detailSpace = Mathf.Min(102, extra * .68f);
+        var paper = DetailPart("Details");
+        paper.SetXY(-32, -39 - _detailSpace);
+        paper.SetSize(505, 766 + 2 * _detailSpace);
+        DetailPart("StageTitle").y = 49 - _detailSpace * .84f;
+        DetailPart("Hint").y = 170 - _detailSpace * .5f;
+        DetailPart("EnemyTitle").y = 239 - _detailSpace * .18f;
+        DetailPart("Divider").y = 285 - _detailSpace * .13f;
+        DetailPart("Start").y = 565 + _detailSpace;
+        RefreshDetails();
         FitViewportBackground(_view);
     }
 
-    private void ApplyModeSafePosition()
+    private void KeepRouteAnchors()
     {
-        // 发布包的进退场动画仍会写下旧坐标，保留淡入淡出但不让它移出安全区。
-        if (_view.GetChild("ModeButton") is GObject mode && mode.xy != _fittedModePosition)
-            mode.xy = _fittedModePosition;
+        // The published entrance timeline writes the original XY values.
+        _modeButton.xy = _fittedModePosition;
+        _view.GetChild("Map").xy = _mapPosition;
+        _view.GetChild("Back").xy = _backPosition;
     }
 
     // Only the decorative background bleeds beyond the design canvas. Controls

@@ -49,7 +49,10 @@ public class BuildingHealth : MonoBehaviour, ICollide
     private SpriteRenderer _bodyRenderer;                                     // 建筑本体渲染器（闪红用）。
     private BuildingBase _buildingBase;                                       // 建筑生命周期组件（拖拽预览判定）。
     private Coroutine _hitEffectCoroutine;                                    // 当前受击闪红与晃动协程。
-    private Color _flashOriginalColor;                                        // 闪红前建筑本体的原始颜色。
+    private Color _bodyTint, _appliedTint;
+    private bool _hasTint;
+    private EngineerController _repairer;
+    private float _repairGlow;
     private bool _flashActive;                                                // 闪红是否生效中。
     private Vector3 _shakeBasePos;                                            // 晃动前建筑的世界坐标。
     private bool _shakeActive;                                                // 晃动是否生效中。
@@ -125,6 +128,7 @@ public class BuildingHealth : MonoBehaviour, ICollide
     private void OnDisable()
     {
         // 池化回收/建筑失效：停止受击表现并恢复颜色与位置。
+        _repairer = null;
         StopHitEffect();
         if (_deathEffectCoroutine != null)
         {
@@ -301,6 +305,7 @@ public class BuildingHealth : MonoBehaviour, ICollide
         }
 
         HideHealthBar();
+        _repairer = null;
         StopHitEffect();
 
         CaptureDeathPose();
@@ -393,16 +398,8 @@ public class BuildingHealth : MonoBehaviour, ICollide
                 AudioManager.Instance.PlayEffectClip(clip, 32, transform);
         }
 
-        // 闪红：记录受击前的原始颜色（不覆盖升级蓝/拆除红等既有着色），随后置为闪红色。
-        if (_bodyRenderer != null)
-        {
-            if (!_flashActive)
-            {
-                _flashOriginalColor = _bodyRenderer.color;
-                _flashActive = true;
-            }
-            _bodyRenderer.color = hitFlashColor;
-        }
+        _flashActive = true;
+        RefreshBodyTint();
 
         // 晃动与闪红共用一个协程；特效进行中不重开（重开会把当前偏移坐标当作新基准）。
         _hitEffectCoroutine = StartCoroutine(HitEffectCoroutine());
@@ -440,14 +437,10 @@ public class BuildingHealth : MonoBehaviour, ICollide
                 _shakeActive = false;
             }
 
-            // 闪红结束恢复原始颜色。
-            // 仅当当前颜色仍是闪红色时才恢复：闪红期间若被其它系统改写（退出拆除红、升级蓝等），
-            // 不得用过期捕获色覆盖新颜色（否则建筑会永久卡在红色）。
             if (_flashActive && elapsed >= hitFlashDuration)
             {
-                if (_bodyRenderer != null && _bodyRenderer.color == hitFlashColor)
-                    _bodyRenderer.color = _flashOriginalColor;
                 _flashActive = false;
+                RefreshBodyTint();
             }
 
             yield return null;
@@ -475,13 +468,43 @@ public class BuildingHealth : MonoBehaviour, ICollide
             transform.position = _shakeBasePos;
             _shakeActive = false;
         }
-        if (_flashActive && _bodyRenderer != null)
-        {
-            // 与协程内恢复同一规则：只有当前仍是闪红色才恢复，不覆盖期间的其它着色。
-            if (_bodyRenderer.color == hitFlashColor)
-                _bodyRenderer.color = _flashOriginalColor;
-            _flashActive = false;
-        }
+        _flashActive = false;
+        RefreshBodyTint();
+    }
+
+    // 由建筑统一叠加闪红和维修光。工程师不能把闪红当作维修前的底色保存。
+    internal void BeginRepairGlow(EngineerController source)
+    {
+        if (isActiveAndEnabled && !IsPlacementPreview && !IsDead()) _repairer = source;
+    }
+
+    internal void SetRepairGlow(EngineerController source, float glow)
+    {
+        if (_repairer != source) return;
+        _repairGlow = glow;
+        RefreshBodyTint();
+    }
+
+    internal void EndRepairGlow(EngineerController source)
+    {
+        if (_repairer != source) return;
+        _repairer = null;
+        RefreshBodyTint();
+    }
+
+    private void RefreshBodyTint()
+    {
+        if (!_bodyRenderer) return;
+        // 选中、升级可改变底色。仅改变透明度的拆除动画不能把临时闪红写成底色。
+        var current = _bodyRenderer.color;
+        _appliedTint.a = current.a;
+        if (!_hasTint || current != _appliedTint) _bodyTint = current;
+        else _bodyTint.a = current.a;
+        _hasTint = _flashActive || _repairer;
+        _appliedTint = _flashActive ? hitFlashColor : _repairer
+            ? Color.Lerp(_bodyTint, _repairer.buildingHealColor, _repairGlow) : _bodyTint;
+        _appliedTint.a = _bodyTint.a;
+        _bodyRenderer.color = _appliedTint;
     }
     #endregion
 

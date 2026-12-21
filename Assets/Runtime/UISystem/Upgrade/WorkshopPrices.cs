@@ -10,7 +10,7 @@ public enum WorkshopUpgrade
 public sealed class WorkshopPrices : ScriptableObject
 {
     public const string ResourceName = "WorkshopPrices";
-    public const int DefaultBase = 100;
+    public const int DefaultBase = 110;
 
     [Serializable]
     public struct LevelPrice

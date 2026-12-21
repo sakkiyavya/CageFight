@@ -8,6 +8,7 @@ internal sealed class FirstBattleLesson
     readonly FairyGuiBattleHudLayout hud;
     readonly DoctorCue cue;
     Step step;
+    BuildingTraining highlightedCamp;
     TroopTrainingSlot slot;
     float resumeScale, waitingSince, cheerUntil, incomeUntil;
     Vector3 site;
@@ -29,6 +30,8 @@ internal sealed class FirstBattleLesson
 
     internal bool BlocksWorld(Vector2 screen) => step != Step.Free &&
         (step != Step.Camp || !cue.Target.Contains(DoctorCue.Point(screen)));
+    internal bool IsCampTarget(BuildingTraining target) =>
+        Paused && step == Step.Camp && cue.Locked && target && highlightedCamp == target;
     internal bool AllowsBuilding(int index) => step == Step.Free || (step == Step.Drag && index == 0);
     internal bool AllowsSlot(TroopTrainingSlot target) => step == Step.Free || (step == Step.Train && target == slot);
     internal bool Paused => resumeScale > 0;
@@ -36,6 +39,7 @@ internal sealed class FirstBattleLesson
     internal void Release()
     {
         step = Step.Free;
+        highlightedCamp = null;
         slot = null;
         if (Paused && Time.timeScale == 0) Time.timeScale = resumeScale;
         resumeScale = 0;
@@ -101,6 +105,7 @@ internal sealed class FirstBattleLesson
     }
 
     internal bool Celebrating => Time.unscaledTime < cheerUntil;
+    internal void DismissCelebration() => cheerUntil = 0;
 
     internal bool Tick(StageConfig stage, float age, UserGlobalInfo user, BuildingTraining camp, bool constructing,
         bool dragging, bool failed)
@@ -176,7 +181,11 @@ internal sealed class FirstBattleLesson
                     instruction += $"\n维护费每秒 {slot.Troop.Upkeep} 金币，只从收入里扣。";
                 Require(Step.Train,instruction,DoctorCue.Slot(slot));
             }
-            else Require(Step.Camp,"兵营建好了。点一下它，安排训练！",Building(camp));
+            else
+            {
+                highlightedCamp = camp;
+                Require(Step.Camp,"兵营建好了。点一下它，安排训练！",Building(camp));
+            }
         }
         else
         {

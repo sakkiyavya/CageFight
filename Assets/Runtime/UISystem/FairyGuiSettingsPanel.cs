@@ -7,13 +7,20 @@ public sealed class FairyGuiSettingsPanel : MonoBehaviour
     private GComponent modal;
     private GComponent settings;
     private GComponent help;
+    private GComponent confirmation;
     private GComponent page;
+    private GTextField recordingClock;
+    private float resumeScale;
+    private int lastRecordingSecond;
 
     internal bool IsOpen => modal != null;
 
     internal bool Open()
     {
-        if (IsOpen || !FairyGuiPackageLoader.EnsureReady("MenuPanels"))
+        var fsm = SceneFSM.Instance;
+        if (IsOpen || !isActiveAndEnabled || !fsm || fsm.IsTransitioning ||
+            fsm.CurrentStateEnum != GameState.Gameplay || DialogueManager.IsInputBlocked ||
+            !FairyGuiPackageLoader.EnsureReady("MenuPanels"))
             return false;
 
         settings = UIPackage.CreateObject("MenuPanels", "SettingsPanel")?.asCom;
@@ -22,7 +29,7 @@ public sealed class FairyGuiSettingsPanel : MonoBehaviour
         var openHelp = settings?.GetChild("HelpButton");
         var exitBattle = settings?.GetChild("ReturnToMenuButton");
         var closeHelp = help?.GetChild("Action0");
-        if (close == null || openHelp == null || exitBattle == null || closeHelp == null)
+        if (close == null || openHelp == null || exitBattle == null || closeHelp == null || !CreateConfirmation())
         {
             Dismiss();
             Debug.LogError("[FairyGuiSettingsPanel] Battle settings or help controls are missing.");
@@ -32,21 +39,93 @@ public sealed class FairyGuiSettingsPanel : MonoBehaviour
         BindAudioToggles(settings);
         if (DouyinBattleRecorder.CanStartRecording)
             AddRecordingButton(openHelp.asButton);
-        close.onClick.Add(() => FairyGuiMotion.Close(settings, Dismiss));
+        close.onClick.Add(Back);
         openHelp.onClick.Add(() => FairyGuiMotion.Close(settings, () => Show(help)));
-        closeHelp.onClick.Add(() => FairyGuiMotion.Close(help, () => Show(settings)));
-        exitBattle.onClick.Add(ReturnToMenu);
+        closeHelp.onClick.Add(Back);
+        exitBattle.onClick.Add(() => FairyGuiMotion.Close(settings, () => Show(confirmation)));
         FairyGuiMotion.Install(settings);
         FairyGuiMotion.Install(help);
+        FairyGuiMotion.Install(confirmation);
 
         var root = GRoot.inst;
         modal = new GComponent { name = "BattleSettings", opaque = true, sortingOrder = 10000 };
         modal.SetSize(root.width, root.height);
         modal.AddRelation(root, RelationType.Size);
         root.AddChild(modal);
+        settings.GetChild("Title").text = "战斗已暂停";
+        lastRecordingSecond = -1;
+        RefreshRecordingClock();
         Show(settings);
         FairyGuiCameraVisibility.Refresh();
+        FairyGuiBattleBridge.SuspendHintsForSettings();
+        resumeScale = Time.timeScale;
+        Time.timeScale = 0f;
         return true;
+    }
+
+    private bool CreateConfirmation()
+    {
+        // 复用设置页的底板、按钮和原生动效。原“返回主菜单”的位置改成取消，防止连点误退。
+        confirmation = UIPackage.CreateObject("MenuPanels", "SettingsPanel")?.asCom;
+        var confirm = confirmation?.GetChild("HelpButton")?.asButton;
+        var cancel = confirmation?.GetChild("ReturnToMenuButton")?.asButton;
+        var close = confirmation?.GetChild("CloseButton");
+        if (confirm == null || cancel == null || close == null) return false;
+        confirmation.name = "ExitConfirmation";
+        confirmation.GetChild("Title").text = "退出本局？";
+        confirmation.GetChild("SoundToggle").visible = confirmation.GetChild("MusicToggle").visible = false;
+        void Message(string name, string line)
+        {
+            var label = confirmation.GetChild(name);
+            label.width = confirmation.width - label.x * 2;
+            label.text = line;
+        }
+        Message("SoundLabel", "返回主菜单后");
+        Message("MusicLabel", "本局进度不会保留");
+        confirm.name = "ConfirmExit";
+        confirm.title = "确认退出";
+        confirm.onClick.Add(ReturnToMenu);
+        cancel.name = "CancelExit";
+        cancel.title = "取消";
+        cancel.onClick.Add(Back);
+        close.onClick.Add(Back);
+        return true;
+    }
+
+    private void RefreshRecordingClock()
+    {
+        int seconds = DouyinBattleRecorder.RecordingSeconds;
+        if (seconds == lastRecordingSecond) return;
+        lastRecordingSecond = seconds;
+        if (seconds < 0)
+        {
+            if (recordingClock != null) recordingClock.visible = false;
+            return;
+        }
+
+        if (recordingClock == null)
+        {
+            // 独占标题与音效行之间的空隙，避免较宽的数字被标题框或关闭按钮截掉。
+            var title = settings.GetChild("Title").asTextField;
+            recordingClock = new GTextField
+            {
+                name = "RecordingClock", touchable = false, singleLine = true,
+                align = AlignType.Center, verticalAlign = VertAlignType.Middle, autoSize = AutoSizeType.Shrink,
+                textFormat = new TextFormat { font = title.textFormat.font, size = 34, color = title.color }
+            };
+            recordingClock.SetSize(title.width, 54);
+            recordingClock.SetXY(title.x, title.y + title.height + 5);
+            settings.AddChild(recordingClock);
+        }
+        recordingClock.visible = true;
+        recordingClock.text = $"录屏中  {seconds / 60:00}:{seconds % 60:00}";
+    }
+
+    private void Back()
+    {
+        if (page == null || !page.touchable) return;
+        if (page == settings) FairyGuiMotion.Close(settings, Dismiss);
+        else FairyGuiMotion.Close(page, () => Show(settings));
     }
 
     private void AddRecordingButton(GButton helpButton)
@@ -89,13 +168,8 @@ public sealed class FairyGuiSettingsPanel : MonoBehaviour
         }
 
         Fit();
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            if (page == help)
-                FairyGuiMotion.Close(help, () => Show(settings));
-            else
-                FairyGuiMotion.Close(settings, Dismiss);
-        }
+        RefreshRecordingClock();
+        if (Input.GetKeyDown(KeyCode.Escape)) Back();
     }
 
     private void Show(GComponent next)
@@ -116,17 +190,22 @@ public sealed class FairyGuiSettingsPanel : MonoBehaviour
     private void ReturnToMenu()
     {
         var fsm = SceneFSM.Instance;
-        if (!fsm || fsm.IsTransitioning || fsm.CurrentStateEnum != GameState.Gameplay) return;
+        if (!IsOpen || page != confirmation || !page.touchable ||
+            !fsm || fsm.IsTransitioning || fsm.CurrentStateEnum != GameState.Gameplay) return;
         Dismiss();
         fsm.LoadState(GameState.Menu);
     }
 
     internal void Dismiss()
     {
+        if (resumeScale > 0f && Time.timeScale == 0f) Time.timeScale = resumeScale;
+        resumeScale = 0f;
         modal?.Dispose();
         if (settings != null && !settings.isDisposed) settings.Dispose();
         if (help != null && !help.isDisposed) help.Dispose();
-        modal = page = settings = help = null;
+        if (confirmation != null && !confirmation.isDisposed) confirmation.Dispose();
+        recordingClock = null;
+        modal = page = settings = help = confirmation = null;
     }
 
     private void OnDisable() => Dismiss();

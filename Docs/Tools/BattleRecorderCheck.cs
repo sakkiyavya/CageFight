@@ -80,10 +80,15 @@ static class BattleRecorderCheck
             "double tap while waiting for recorder");
         Recorder.Started();
         Expect(Recording.IsRecording && !Recorder.Audio && Recorder.Limit == 300, "start parameters");
-        Tick(300);
+        Time.timeScale = 0;
+        Tick(7);
+        Expect(Recording.RecordingSeconds == 7 && Recording.IsRecording, "paused battle still records real time");
+        Time.timeScale = 1;
+        Tick(293);
+        Expect(Recording.RecordingSeconds == 300, "recorder limit includes settings time");
         Recorder.Duration = 300000;
         Recorder.TimedOut("ttfile://temp/first");
-        Expect(!Recording.IsRecording && !Recording.CanShare(first), "timeout while still playing");
+        Expect(!Recording.IsRecording && Recording.RecordingSeconds == -1 && !Recording.CanShare(first), "timeout while still playing");
         Recording.EndBattle(true);
         Expect(Recorder.Stops == 0 && Recording.CanShare(first) && TT.Shares == 0, "no duplicate stop or automatic share");
 
@@ -226,6 +231,8 @@ namespace UnityEngine
     public static class Time
     {
         public static double realtimeSinceStartupAsDouble;
+        public static float timeScale = 1;
+        public static float deltaTime => unscaledDeltaTime * timeScale;
         public static float unscaledDeltaTime => 1;
     }
     public static class Mathf { public static float Min(float a, float b) => Math.Min(a, b); }

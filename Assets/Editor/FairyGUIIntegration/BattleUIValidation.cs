@@ -16,8 +16,9 @@ public static class BattleUIValidation
     static double deadline, next;
     static int step;
     static int frame;
-    static GameObject training;
+    static TroopTrainingPanel training;
     static int expectedCoins;
+    static float runningScale, pausedAt, pausedRemaining;
     static bool firstClear;
     static BuildingBase barracks, sentry;
     static readonly List<string> results = new List<string>();
@@ -230,8 +231,10 @@ public static class BattleUIValidation
         // Keep the captured thumb clear of the opening countdown.
         SendPointer(stick, true, .28f, .86f);
         Vector2 nextOrigin = Center(plate);
-        Check(Centered() && Vector2.Distance(nextOrigin, stick.xy + Vector2.Scale(stick.size, new Vector2(.28f,.86f))) < 1f,
-            "New press places the base at the new finger position");
+        Vector2 expected = stick.xy + Vector2.Scale(stick.size, new Vector2(.28f,.86f));
+        expected.y = Mathf.Min(expected.y, stick.y + stick.height - plate.height * .5f);
+        Check(Centered() && Vector2.Distance(nextOrigin, expected) < 1f,
+            "New press places the base at the new finger position within the safe area");
         Capture("Battle-Press.png");
         SendPointer(stick, true, 1.8f, .86f);
         Check(Center(plate) == nextOrigin && model.InputDir.x > .9f,
@@ -258,6 +261,46 @@ public static class BattleUIValidation
             Check(FairyGUI.Stage.inst.HitTest(button.LocalToGlobal(button.size * .5f),true) == button.displayObject,
                 name + " takes priority over movement");
         }
+    }
+
+    static void CheckTrainingGesture(BuildingBase barracks)
+    {
+        var camera = Camera.main;
+        var original = camera.transform.position;
+        var camp = barracks.GetComponent<BuildingTraining>();
+        var stick = View("BattleJoystick");
+        var plate = stick.GetChild("BackGround_0");
+        var model = JoyStick.Instance;
+        try
+        {
+            // Put the actual collider under the movement surface, regardless of the
+            // first vacant grid cell found by PlaceBuilding. No game logic is moved.
+            var center = camp.GetComponent<BoxCollider2D>().bounds.center;
+            var target = new Vector3(.31f, .54f, camera.WorldToViewportPoint(center).z);
+            camera.transform.position += center - camera.ViewportToWorldPoint(target);
+            Vector2 p = camera.WorldToScreenPoint(center);
+            var far = Vector2.right * (.24f * Screen.width);
+            SendScreenPointer(p, true);
+            SendScreenPointer(p + Vector2.right * 3, true);
+            Check(!camp.Selected && !plate.visible && model.InputDir == Vector2.zero,
+                "A press and minor jitter over a barracks defer training");
+            SendScreenPointer(p + far, true);
+            var origin = plate.xy;
+            Check(plate.visible && !camp.Selected && model.InputDir.x > .9f,
+                "Dragging over a barracks takes movement ownership");
+            SendScreenPointer(p - far, true);
+            Check(plate.xy == origin && model.InputDir.x < -.9f, "Reversal keeps the camp press origin");
+            SendScreenPointer(p, true);
+            SendScreenPointer(p, false);
+            Check(!camp.Selected && !plate.visible && model.InputDir == Vector2.zero,
+                "Dragging back to the barracks before release cannot open training");
+            SendScreenPointer(p, true);
+            Check(!camp.Selected, "A new tap still waits for release");
+            SendScreenPointer(p + Vector2.right * 3, false);
+            training = UnityEngine.Object.FindObjectOfType<TroopTrainingPanel>();
+            Check(camp.Selected && training, "Short tap selects the original building on release");
+        }
+        finally { camera.transform.position = original; }
     }
 
     static BuildingBase PlaceBuilding(GComponent hud, int slot, string name)
@@ -486,8 +529,7 @@ public static class BattleUIValidation
                 Check(Enumerable.Range(0,3).All(i=>!hud.GetChild("BuildingInput"+i).visible),
                     "Fold immediately disables the FairyGUI building targets");
                 Coins.Instance.GainCoins(7); expectedCoins = Coins.Instance.CurrentCoins;
-                training = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/RemoteResource/Prefabricated body/UI/TroopTrainingPanel.prefab"));
-                training.SetActive(true);
+                CheckTrainingGesture(barracks);
                 step = 20; next = EditorApplication.timeSinceStartup + .5; return;
             }
             if (step == 20)
@@ -498,13 +540,13 @@ public static class BattleUIValidation
                     "Coin income reaches the published HUD text");
                 Check(View("BattleTraining") != null && View("BattleTraining").numChildren == 30, "Pooled training prefab binds all 30 graphics");
                 ExportPreview("BattleTraining");
-                training.SetActive(false);
+                training.Close();
                 step = 21; next = EditorApplication.timeSinceStartup + .5; return;
             }
             if (step == 21)
             {
                 Check(!View("BattleTraining").visible, "Training presentation hides when its native controller closes");
-                UnityEngine.Object.Destroy(training);
+                training = null;
                 step = 28; next = EditorApplication.timeSinceStartup + 3; return;
             }
             if (step == 28)
@@ -558,22 +600,66 @@ public static class BattleUIValidation
             }
             if (step == 5)
             {
-                if (fsm.CurrentStateEnum != GameState.Gameplay || View("BattleHUD") == null) return;
+                if (fsm.CurrentStateEnum != GameState.Gameplay || View("BattleHUD") == null || Time.timeScale <= 0f) return;
                 Check(GRoot.inst.GetChildren().Count(c=>c.resourceURL == UIPackage.GetItemURL("Battle","BattleHUD")) == 1, "Second battle creates exactly one HUD");
+                runningScale = Time.timeScale;
                 Click(View("BattleHUD").GetChild("SettingsInput"));
                 step = 22; next = EditorApplication.timeSinceStartup + .3; return;
             }
-            if (step == 22)
+            if (step == 22 || (step >= 30 && step <= 36))
             {
                 var settings = GRoot.inst.GetChild("BattleSettings")?.asCom;
-                if (settings == null) return;
-                Click(settings.GetChildAt(0).asCom.GetChild("ReturnToMenuButton"));
+                if (step == 34)
+                {
+                    if (settings != null) return;
+                    Check(Time.timeScale == runningScale && Time.time > pausedAt &&
+                        UnityEngine.Object.FindObjectOfType<StageGoalTracker>().RemainingSeconds < pausedRemaining,
+                        "Closing settings resumes the battle clock at the previous speed");
+                    Click(View("BattleHUD").GetChild("SettingsInput"));
+                    step = 35; next = EditorApplication.timeSinceStartup + .4; return;
+                }
+                if (settings == null || settings.numChildren != 1) return;
+                var page = settings.GetChildAt(0).asCom;
+                Check(Time.timeScale == 0f && fsm.CurrentStateEnum == GameState.Gameplay,
+                    "Settings flow remains paused at step " + step);
+                if (step == 22)
+                {
+                    pausedAt = Time.time;
+                    pausedRemaining = UnityEngine.Object.FindObjectOfType<StageGoalTracker>().RemainingSeconds;
+                    expectedCoins = Coins.Instance.CurrentCoins;
+                    Capture("Settings-Paused.png");
+                    Click(page.GetChild("HelpButton"));
+                    step = 30; next = EditorApplication.timeSinceStartup + 1.3; return;
+                }
+                if (step <= 33)
+                {
+                    Check(Time.time == pausedAt && Coins.Instance.CurrentCoins == expectedCoins &&
+                        UnityEngine.Object.FindObjectOfType<StageGoalTracker>().RemainingSeconds == pausedRemaining,
+                        "Settings, help and exit prompt freeze battle time and income at step " + step);
+                }
+                if (step == 32 || step == 36)
+                    Check(page.name == "ExitConfirmation" && page.GetChild("ConfirmExit") != null &&
+                        page.GetChild("CancelExit") != null, "Returning to the menu needs an explicit second click");
+                if (step == 32) Capture("Settings-Confirm.png");
+                Click(page.GetChild(step switch
+                {
+                    30 => "Action0",
+                    32 => "CancelExit",
+                    33 => "CloseButton",
+                    36 => "ConfirmExit",
+                    _ => "ReturnToMenuButton"
+                }));
+                if (step != 36)
+                {
+                    step++; next = EditorApplication.timeSinceStartup + .5; return;
+                }
                 step = 6; next = EditorApplication.timeSinceStartup + 2; return;
             }
             if (step == 6)
             {
                 Check(fsm.CurrentStateEnum == GameState.Menu && View("BattleHUD") == null &&
-                    GRoot.inst.GetChild("BattleSettings") == null, "Settings exit tears down the second battle");
+                    GRoot.inst.GetChild("BattleSettings") == null && Time.timeScale == runningScale,
+                    "Confirmed exit tears down the second battle and releases pause");
                 var menu = View("MenuMain", "MainMenu");
                 Check(menu != null && menu.visible, "Settings exit restores the published main menu");
                 Click(menu.GetChild("BeginButton"));

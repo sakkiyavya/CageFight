@@ -178,7 +178,7 @@ public static class DamageComputor
                 (engineeringOnly ? Math.Max(0, f.initialDamage) : 0)
             : attack;
         f.finalDamage = ApplyMitigation(
-            (int)Math.Clamp(Math.Round(effectivePower * multiplier), 0d, int.MaxValue), targetProp);
+            (int)Math.Clamp(Math.Round(effectivePower * multiplier), 0d, int.MaxValue), targetProp, f.side);
         return f;
     }
 
@@ -187,10 +187,10 @@ public static class DamageComputor
     {
         float multiplier = GlobalRuleManager.DuelDamage(source) * source.damageMultiplier * (1f + source.AngerDamageBonus) * target.damageTakenMultiplier;
         float effectivePower = HasBuildingTrait(target) ? power * .5f : power;
-        return ApplyMitigation(Mathf.Max(0, LevelScale.RoundStat(effectivePower * multiplier)), target);
+        return ApplyMitigation(Mathf.Max(0, LevelScale.RoundStat(effectivePower * multiplier)), target, source.side);
     }
 
-    private static int ApplyMitigation(int damage, GameObjectProperty targetProp)
+    private static int ApplyMitigation(int damage, GameObjectProperty targetProp, int sourceSide)
     {
         // 目标免伤（护甲 Buff 提供）：在全部乘算修正后直接扣除，最低为 0。
         if (targetProp != null && targetProp.armor > 0)
@@ -199,6 +199,9 @@ public static class DamageComputor
         // 目标最终伤害减免（勇气 Buff 提供）：在结算最后按比例乘算，最低为 0。
         if (targetProp != null && targetProp.damageReduction > 0f)
             damage = Mathf.Max(0, Mathf.RoundToInt(damage * (1f - targetProp.damageReduction)));
+
+        if (targetProp != null)
+            damage = GlobalRuleManager.CampaignDamage(damage, sourceSide, targetProp.side);
 
         // 坚毅格挡：目标还有格挡次数时，本次伤害变为 1 点（层消耗与击退免疫由 CharacterHealth 处理）。
         if (damage > 0 && targetProp != null && targetProp.blockHits > 0)

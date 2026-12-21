@@ -36,10 +36,23 @@ internal sealed class SpellImpactBatch : MonoBehaviour
 
     internal static void Prepare(Material material)
     {
-        if (instance || !material) return;
+        if (!material) return;
+        if (instance)
+        {
+            instance.mesh.RestoreMaterial(material);
+            return;
+        }
         instance = new GameObject("Spell contacts").AddComponent<SpellImpactBatch>();
         instance.mesh = new SpellVfxMesh(instance.transform, material, null, 12);
         instance.enabled = false;
+    }
+
+    internal static void ReleaseStage()
+    {
+        if (!instance) return;
+        instance.gameObject.SetActive(false);
+        Destroy(instance.gameObject);
+        instance = null;
     }
 
     internal static void Show(SpellImpactStyle style, Vector3 position, Vector3 direction, int target = 0)

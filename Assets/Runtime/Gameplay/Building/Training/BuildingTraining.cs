@@ -4,12 +4,12 @@ using UnityEngine.EventSystems;
 /// <summary>
 /// 兵营/精英兵营的训练组件：点击建筑打开兵种选择面板、选中后建筑变绿，
 /// 左上角显示所选兵种头像与冷却遮罩，冷却结束后在建筑正中间召唤指定数量的兵种并持续循环产出。
-/// 训练状态归本组件所有；点击走 EventSystem（IPointerDownHandler），命中建筑根物体上的 BoxCollider2D。
+/// 训练状态归本组件所有；移动区由摇杆仲裁点按，其他位置由 EventSystem 处理。
 /// 本组件不创建运行时对象、不操作相机或射线器：头像角标与冷却遮罩由兵营预制体预先配置。
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(GameObjectProperty))]
-public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
+public sealed class BuildingTraining : MonoBehaviour, IPointerClickHandler, IDragHandler
 {
     [Header("兵种列表")]
     [SerializeField] private TroopDefinition[] troops = new TroopDefinition[0];
@@ -167,14 +167,21 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     }
 
     #region 点击与选中
-    /// <summary>点击处理：命中建筑根物体上的 BoxCollider2D（由预制体配置）时打开训练面板。</summary>
-    public void OnPointerDown(PointerEventData eventData)
+    internal const float TapSeconds = .35f;
+
+    // 移动区以外仍走原生物理点击。开始拖动后即使回到同一碰撞盒也不能选中。
+    public void OnDrag(PointerEventData eventData) => eventData.eligibleForClick = false;
+
+    public void OnPointerClick(PointerEventData eventData)
     {
-        if (FairyGuiBattleBridge.BlocksWorldPointer(eventData.position)) return;
-        RaycastResult raycast = eventData.pointerPressRaycast;
-        if (raycast.gameObject == null) return;
-        if (raycast.gameObject != gameObject) return;
-        HandleBuildingClicked();
+        if (eventData.button != PointerEventData.InputButton.Left ||
+            eventData.pointerPressRaycast.gameObject != gameObject ||
+            // 首战强引导暂停了摇杆接管，只有被高亮的兵营继续接收原生短点。
+            (FairyGuiBattleBridge.InMovementArea(eventData.pressPosition) && !FairyGuiBattleBridge.IsCampTarget(this)) ||
+            FairyGuiBattleBridge.BlocksWorldPointer(eventData.pressPosition) ||
+            FairyGuiBattleBridge.BlocksWorldPointer(eventData.position) ||
+            Time.unscaledTime - eventData.clickTime > TapSeconds || FairyGuiPointer.WasCanceled(eventData.pointerId)) return;
+        SelectForTraining();
     }
 
     /// <summary>
@@ -182,8 +189,10 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerDownHandler
     /// 施工完成（BuildingBase 框架状态，未完成的建筑不响应）时打开训练面板。
     /// 队伍规则：玩家只能操作队伍 1 的建筑（敌方/队友建筑不响应）。
     /// </summary>
-    private void HandleBuildingClicked()
+    internal void SelectForTraining()
     {
+        if (!isActiveAndEnabled || DialogueManager.IsInputBlocked ||
+            (Time.timeScale <= 0f && !FairyGuiBattleBridge.IsCampTarget(this))) return;
         if (upgradeCoinMark && upgradeCoinMark.activeInHierarchy) return;
         if (!buildingBase || !buildingBase.IsCompleted) return;
         if (prop == null || prop.side != 1) return;

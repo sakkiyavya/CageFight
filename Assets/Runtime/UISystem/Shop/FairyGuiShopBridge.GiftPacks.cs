@@ -102,7 +102,9 @@ public sealed partial class FairyGuiShopBridge
                 {
                     var label = action.GetChild("title")?.asTextField;
                     if (label != null) label.autoSize = AutoSizeType.Shrink;
-                    var condition = RecruitLabel(card, 13, 173, 254, 36, 21, true);
+                    FairyGuiViewport.MinimumFont(label, 30);
+                    FairyGuiViewport.PadButton(action, 8, 10);
+                    var condition = RecruitLabel(card, 13, 173, 254, 36, 24, true);
                     condition.name = "UnlockCondition";
                     condition.singleLine = true;
                     condition.autoSize = AutoSizeType.Shrink;

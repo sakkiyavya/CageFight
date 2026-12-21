@@ -72,6 +72,12 @@ internal sealed class SpellVfxMesh
 
     public void SetProperties(MaterialPropertyBlock properties) => renderer.SetPropertyBlock(properties);
 
+    // 共享批次可能比某个 Addressables 材质实例存活更久。只补回丢失的绑定。
+    public void RestoreMaterial(Material material)
+    {
+        if (!renderer.sharedMaterial && material) renderer.sharedMaterial = material;
+    }
+
     public void Hide() => renderer.enabled = false;
     public void Dispose() => Object.Destroy(mesh);
 

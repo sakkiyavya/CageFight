@@ -109,9 +109,8 @@ public class EngineerController : MonoBehaviour, ICollide
 
     static readonly Collider2D[] healHits = new Collider2D[64];
     readonly HashSet<BuildingHealth> healedThisTick = new HashSet<BuildingHealth>();
-    readonly HashSet<SpriteRenderer> glowingThisTick = new HashSet<SpriteRenderer>();
-    readonly Dictionary<SpriteRenderer, Color> glowingBuildings = new Dictionary<SpriteRenderer, Color>();
-    readonly List<SpriteRenderer> stoppedGlowing = new List<SpriteRenderer>();
+    HashSet<BuildingHealth> glowingThisTick = new HashSet<BuildingHealth>();
+    HashSet<BuildingHealth> glowingBuildings = new HashSet<BuildingHealth>();
 
     SpriteRenderer sprite;
     Animator animator;
@@ -201,7 +200,6 @@ public class EngineerController : MonoBehaviour, ICollide
         StopAllBuildingGlow();
         glowingThisTick.Clear();
         healedThisTick.Clear();
-        stoppedGlowing.Clear();
 
         // 归还治疗粒子宿主到对象池，避免每次启用重复创建。
         if (healParticles) healParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -406,9 +404,8 @@ public class EngineerController : MonoBehaviour, ICollide
             SpriteRenderer renderer = health.GetComponentInChildren<SpriteRenderer>();
             if (renderer)
             {
-                glowingThisTick.Add(renderer);
-                if (!glowingBuildings.ContainsKey(renderer))
-                    glowingBuildings.Add(renderer, renderer.color);
+                glowingThisTick.Add(health);
+                health.BeginRepairGlow(this);
                 EmitHealParticle(renderer);
             }
         }
@@ -418,32 +415,21 @@ public class EngineerController : MonoBehaviour, ICollide
     void UpdateBuildingHealGlow()
     {
         float glow = (.5f + .5f * Mathf.Sin(Time.time * buildingHealGlowSpeed)) * buildingHealGlow;
-        foreach (var item in glowingBuildings)
-        {
-            if (!item.Key) continue;
-            Color color = Color.Lerp(item.Value, buildingHealColor, glow);
-            color.a = item.Value.a;
-            item.Key.color = color;
-        }
+        foreach (var building in glowingBuildings)
+            if (building) building.SetRepairGlow(this, glow);
     }
 
     void SyncBuildingGlow()
     {
-        stoppedGlowing.Clear();
-        foreach (var item in glowingBuildings)
-            if (!item.Key || !glowingThisTick.Contains(item.Key)) stoppedGlowing.Add(item.Key);
-        for (int i = 0; i < stoppedGlowing.Count; i++)
-        {
-            SpriteRenderer renderer = stoppedGlowing[i];
-            if (renderer) renderer.color = glowingBuildings[renderer];
-            glowingBuildings.Remove(renderer);
-        }
+        foreach (var building in glowingBuildings)
+            if (building && !glowingThisTick.Contains(building)) building.EndRepairGlow(this);
+        (glowingBuildings, glowingThisTick) = (glowingThisTick, glowingBuildings);
     }
 
     void StopAllBuildingGlow()
     {
-        foreach (var item in glowingBuildings)
-            if (item.Key) item.Key.color = item.Value;
+        foreach (var building in glowingBuildings)
+            if (building) building.EndRepairGlow(this);
         glowingBuildings.Clear();
     }
 

@@ -1253,6 +1253,10 @@ public class ResourceManager : MonoBehaviour
         CurrentState = ResourceState.Unloading;
         Debug.Log("[ResourceManager] 开始卸载关卡资源...");
 
+        // 换关复用场景，这两个特效批次不在对象池中，材质和碎片却属于即将释放的关卡包。
+        MeleeFeedbackBatch.ReleaseStage();
+        SpellImpactBatch.ReleaseStage();
+
         // 空闲实例仍引用关卡 AssetBundle 中的贴图、动画等资源。
         // 释放句柄前移除这些实例，下一局使用重新加载的预制体。
         var pool = GameObjectPool.Instance;

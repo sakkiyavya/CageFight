@@ -26,6 +26,8 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
         internal bool Ended;
         internal double StartedAt;
         internal int ElapsedMs;
+        // 设置只暂停战斗，平台录制的时长按真实时间计算，停止后不计入编码等待。
+        internal int LiveMs => (int)((Time.realtimeSinceStartupAsDouble - StartedAt) * 1000);
         internal float Remaining = CallbackTimeout;
         internal string Path;
     }
@@ -44,6 +46,7 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
     public static long CurrentId => instance ? instance.current?.Id ?? 0 : 0;
     internal static bool CanStartRecording => instance && instance.canStart;
     public static bool IsRecording => instance && instance.current?.Phase == Phase.Recording;
+    internal static int RecordingSeconds => IsRecording ? Math.Min(MaxSeconds, instance.current.LiveMs / 1000) : -1;
     public static bool IsSharing => instance && instance.shareRequest != 0;
 
     static bool HasResult(long id, Phase phase) =>
@@ -200,7 +203,7 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
     {
         if (capturing != clip || clip.Phase == Phase.Stopping) return;
         if (clip.Phase == Phase.Recording)
-            clip.ElapsedMs = (int)((Time.realtimeSinceStartupAsDouble - clip.StartedAt) * 1000);
+            clip.ElapsedMs = clip.LiveMs;
         clip.Phase = Phase.Stopping;
         clip.Remaining = CallbackTimeout;
         Notify();
@@ -221,8 +224,7 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
         if (capturing != clip) return;
         if (current != clip) { capturing = null; return; }
         // 自然达到平台时限也会返回视频，结算时无需再次 Stop。
-        int ms = clip.Phase == Phase.Recording
-            ? (int)((Time.realtimeSinceStartupAsDouble - clip.StartedAt) * 1000) : clip.ElapsedMs;
+        int ms = clip.Phase == Phase.Recording ? clip.LiveMs : clip.ElapsedMs;
         try
         {
             int duration = recorder.GetRecordDuration();
@@ -362,6 +364,7 @@ public sealed class DouyinBattleRecorder : MonoBehaviour
     internal static bool CanStartRecording => false;
     internal static bool TryStartRecording() => false;
     public static bool IsRecording => false;
+    internal static int RecordingSeconds => -1;
     public static bool IsSharing => false;
     public static bool IsReady(long id) => false;
     public static bool IsPreparing(long id) => false;

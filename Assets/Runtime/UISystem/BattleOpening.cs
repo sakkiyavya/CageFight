@@ -40,7 +40,7 @@ internal sealed class BattleOpening : IDisposable
         // The doctor calls out the same objective in the first playable lesson.
         var player = UserGlobalInfo.Instance;
         if (stage.stageId == 1 && MenuLessons.NewPlayer(player) &&
-            !GlobalRuleManager.IsMasterMode && !player.Learned(Lesson.Skip | Lesson.FirstSquad))
+            !GlobalRuleManager.IsMasterMode && !player.Learned(Lesson.SkipFirstBattle | Lesson.FirstSquad))
             age = End;
         timed = goal.HasCountdown;
         string objective = Objective(stage.stageType, timed, goal.HasEnemyBase);

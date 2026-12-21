@@ -43,14 +43,18 @@ internal sealed class BattleContextHints : IDisposable
     }
 
     internal bool BlocksWorld(Vector2 point) => first.BlocksWorld(point);
+    internal bool IsCampTarget(BuildingTraining target) => first.IsCampTarget(target);
     internal float FirstInterval(BuildingTraining source,float seconds) => first.FirstInterval(source,seconds);
     internal bool AllowsBuilding(int index) => first.AllowsBuilding(index);
     internal bool AllowsSlot(TroopTrainingSlot target) => first.AllowsSlot(target);
 
     void Skip()
     {
+        var user = UserGlobalInfo.Instance;
+        if (user && SceneFSM.Instance?.CurrentStageConfig?.stageId == 1 && !user.Learned(Lesson.FirstSquad))
+            user.Learn(Lesson.SkipFirstBattle);
+        first.DismissCelebration();
         Suspend();
-        UserGlobalInfo.Instance?.Learn(Lesson.Skip);
     }
 
     internal void Suspend()
@@ -113,7 +117,7 @@ internal sealed class BattleContextHints : IDisposable
             return;
         }
         if (!stage || !user || stage.stageId < 1 || stage.stageId > 8 || GlobalRuleManager.IsMasterMode ||
-            user.Learned(Lesson.Skip) || user.IsStageCleared(stage.stageId,false))
+            (stage.stageId == 1 && user.Learned(Lesson.SkipFirstBattle)) || user.IsStageCleared(stage.stageId,false))
         {
             Suspend();
             return;
@@ -178,7 +182,7 @@ internal sealed class BattleContextHints : IDisposable
 
     void Repaired(BuildingHealth target)
     {
-        if (!repairShown || target != hurt || !UserGlobalInfo.Instance || UserGlobalInfo.Instance.Learned(Lesson.Skip)) return;
+        if (!repairShown || target != hurt || !UserGlobalInfo.Instance) return;
         UserGlobalInfo.Instance.Learn(Lesson.Repair);
         repairShown = false;
         Tell("血量涨回来了！\n这才是工程师的本职工作。",building:target);

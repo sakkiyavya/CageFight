@@ -299,7 +299,7 @@ internal sealed partial class BattleResultPresentation : FairyGuiPanelEffects
         var player = UserGlobalInfo.Instance;
         var stage = SceneFSM.Instance?.CurrentStageConfig;
         if (player && stage && stage.stageId >= 1 && stage.stageId <= 8 &&
-            !GlobalRuleManager.IsMasterMode && !player.Learned(Lesson.Skip))
+            !GlobalRuleManager.IsMasterMode)
         {
             bool defeat = defeatReason != BattleDefeatReason.None;
             Lesson lesson = defeat ? Lesson.Defeat : Lesson.Rewards;

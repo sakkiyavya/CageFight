@@ -14,6 +14,11 @@ public static class StageProgression
     const int LastMouseStage = 35;
     const int LastCatStage = FirstCatStage + 29;
 
+    // 只覆盖两章正式关卡。调试关、预留章节和两章各自的前四关沿用基础强度。
+    internal static bool HasCampaignDamageBonus(StageConfig stage) => stage &&
+        ((stage.chapterId == 1 && stage.stageId >= 5 && stage.stageId <= LastMouseStage) ||
+         (stage.chapterId == CatChapter && stage.stageId >= FirstCatStage + 4 && stage.stageId <= LastCatStage));
+
     public static bool IsCatCampaignOpen(UserGlobalInfo info)
     {
         return info != null && (info.IsStageCleared(CatUnlockStage, false) || info.UnlockedStage > CatUnlockStage);

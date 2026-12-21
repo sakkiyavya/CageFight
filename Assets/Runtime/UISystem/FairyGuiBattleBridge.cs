@@ -54,6 +54,13 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
     string pendingHero;
     float pendingHeroUntil;
 
+    internal static bool InMovementArea(Vector2 screenPoint) =>
+        instance != null && instance.hud != null && instance.hud.InMovementArea(screenPoint);
+
+    internal static bool IsCampTarget(BuildingTraining target) =>
+        instance != null && !instance.EntryGuideOpen && instance.hud?.ModalOpen == false &&
+        instance.contextHints?.IsCampTarget(target) == true;
+
     internal static bool BlocksWorldPointer(Vector2 screenPoint) =>
         instance != null && (instance.EntryGuideOpen || instance.contextHints?.BlocksWorld(screenPoint) == true || (instance.hud != null && instance.hud.BlocksWorldPoint(screenPoint)));
 
@@ -64,6 +71,9 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
 
     internal static bool IsEntryGuideOpen => instance != null && instance.EntryGuideOpen;
 
+    // 首战教学可能持有暂停。在设置记录原速前先释放它，避免下一帧提示隐藏时意外恢复战斗。
+    internal static void SuspendHintsForSettings() => instance?.contextHints?.Suspend();
+
     private bool EntryGuideOpen => hud?.OpeningRuleVisible == true || (entryGuide && entryGuide.IsBattleGuidePlaying);
 
     internal static void CancelActiveInput()
@@ -71,6 +81,7 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         if (instance != null) instance.hud?.CancelTouches();
     }
     float nextScan;
+    TroopTrainingPanel boundTrainingPanel;
     bool active;
     Camera overlayBase, overlayCamera;
     CameraRenderType previousCameraType;
@@ -140,8 +151,6 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
             }
             if (hud != null && !hud.TickRules(suspended)) ShowEntryGuide(fsm.CurrentStageConfig);
             hud?.Update();
-            if (hud != null)
-                contextHints?.Tick(fsm.CurrentStageConfig, hud.ModalOpen || DialogueManager.IsInputBlocked || suspended);
         }
         else
         {
@@ -153,8 +162,16 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         }
         for (int i = pages.Count - 1; i >= 0; i--)
             if (pages[i].source == null) { DisposePage(pages[i]); pages.RemoveAt(i); }
-        if (Time.unscaledTime >= nextScan) { nextScan = Time.unscaledTime + .25f; Scan(); }
+        // 首次点击才会实例化训练面板。先同步显示，再计算高亮，避免出现指向空地的手势。
+        if (Time.unscaledTime >= nextScan || boundTrainingPanel != TroopTrainingPanel.Instance)
+        {
+            boundTrainingPanel = TroopTrainingPanel.Instance;
+            nextScan = Time.unscaledTime + .25f;
+            Scan();
+        }
         foreach (var page in pages) UpdatePage(page);
+        if (hud != null)
+            contextHints?.Tick(fsm.CurrentStageConfig, hud.ModalOpen || DialogueManager.IsInputBlocked || suspended);
         if (hud != null || pages.Count > 0) FairyGuiCameraVisibility.Refresh();
     }
 
@@ -178,7 +195,7 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
             stage.stageId < 1 || stage.stageId > 8 ||
             fsm.CurrentStateEnum != GameState.Gameplay || fsm.IsTransitioning ||
             GlobalRuleManager.IsMasterMode || player.IsStageCleared(stage.stageId,false) ||
-            player.Learned(Lesson.Skip) || player.FirstSpellGuideSeen ||
+            player.FirstSpellGuideSeen ||
             bridge.EntryGuideOpen || DialogueManager.IsInputBlocked || Time.timeScale <= 0f)
             return;
 
@@ -489,6 +506,7 @@ public sealed class FairyGuiBattleBridge : MonoBehaviour
         foreach (var texture in textures.Values) texture.Dispose();
         textures.Clear();
         nextScan = 0;
+        boundTrainingPanel = null;
     }
     void OnDestroy()
     {

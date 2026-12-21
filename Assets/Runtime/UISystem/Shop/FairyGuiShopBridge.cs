@@ -20,8 +20,6 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
     private const string ShopSerifFontAlias = "Noto Serif SC SemiBold";
     private const int DesignWidth = 1920;
     private const int DesignHeight = 824;
-    private static readonly float[] CategoryBaseY = { 221, 310, 401, 491 };
-    private static readonly string[] ResponsivePageNames = { "RecruitPage", "ChestPage", "SpellPage" };
 
     private static FairyGuiShopBridge _instance;
 
@@ -228,7 +226,11 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
                 throw new InvalidOperationException("Close button was not found in Shop/CommonShell.");
 
             _shopClose = closeButton;
-            _shopCloseX = closeButton.x;
+            _shopClose.y = 0;
+            _shopCloseX = DesignWidth - closeButton.width - 22;
+            var title = shell.GetChild("TitleSign");
+            title.x = -24;
+            title.SetScale(.88f, .88f);
             var currency = shell.GetChild("CurrencySecondary");
             _currencyRight = currency.x + currency.width;
             closeButton.onClick.Add(HideShop);
@@ -244,6 +246,16 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
             BindCatChest("WoodChestOffer", false);
             BindCatChest("CrystalChestOffer", true);
             BindGiftPacks();
+            for (int i = 1; i <= 4; i++)
+            {
+                var tab = shell.GetChild("Category" + i);
+                tab.x = 36;
+                tab.SetScale(1.16f, 1.16f);
+                FairyGuiViewport.PadButton(tab, 8, 9);
+            }
+            FairyGuiViewport.PadButton(shell.GetChild("AddPrimary"), 13, 13);
+            FairyGuiViewport.PadButton(shell.GetChild("AddSecondary"), 13, 13);
+            FairyGuiViewport.PadButton(_spellPage?.GetChild("Buy"), 10, 12);
             FairyGuiMotion.Install(_shopView);
             shopMotion = new FairyGuiShopMotion(_shopView, shell);
             return true;
@@ -272,7 +284,7 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         field.SetSize(132, 42);
         TextFormat format = field.textFormat;
         format.font = ShopRuntimeFontName;
-        format.size = 26;
+        format.size = 30;
         format.color = new Color(1f, 0.93f, 0.72f, 1f);
         format.bold = false;
         format.outline = 0;
@@ -340,6 +352,51 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         Vector2 localOrigin = _shopBackground.parent.GlobalToLocal(globalOrigin);
         _shopBackground.SetSize(width / contentScale, height / contentScale);
         _shopBackground.SetXY(localOrigin.x, localOrigin.y);
+        LayoutHomeShelf();
+    }
+
+    // The gift list is scrollable. Increase the viewport itself on taller screens
+    // so the player sees another row instead of larger clipped cards.
+    private void LayoutHomeShelf()
+    {
+        var tabs = _shopShell.GetChild("HomeTabBar").asCom;
+        const float shelfWidth = 1510, shelfLeft = 360, tabOrigin = 556;
+        float top = 124 + _layoutExtraHeight * .16f;
+        tabs.y = top;
+        float tabScale = Mathf.Min(1.34f, 1.27f + _layoutExtraHeight / 1600);
+        float tabX = 550 - tabOrigin;
+        foreach (string name in new[] { "bundleTab", "engineerTab", "weaponTab" })
+        {
+            var tab = tabs.GetChild(name);
+            tab.SetScale(tabScale, tabScale);
+            tab.SetXY(tabX, 0);
+            tabX += 318 * tabScale;
+            FairyGuiViewport.PadButton(tab, 5, 6);
+        }
+
+        float shelfTop = 54 * tabScale + 10;
+        float space = DesignHeight + _layoutExtraHeight - top - shelfTop - 26;
+        float scale = shelfWidth / 1420;
+        float height = Mathf.Min(960, space / scale);
+        var frame = tabs.GetChild("BundleScrollFrame").asCom;
+        frame.SetXY(shelfLeft - tabOrigin, shelfTop);
+        frame.SetScale(scale, scale);
+        frame.height = height;
+        frame.GetChild("Back").height = frame.GetChild("Binding").height = height;
+        frame.GetChild("Leather").height = height - 10;
+        var list = tabs.GetChild("BundlePage");
+        list.SetXY(frame.x + 17 * scale, frame.y + 14 * scale);
+        list.SetScale(scale, scale);
+        list.height = height - 28;
+
+        foreach (string name in new[] { "EngineerShopPage", "EngineerWeaponShopPage" })
+        {
+            var page = tabs.GetChild(name);
+            float k = Mathf.Min(shelfWidth / page.width, space / page.height);
+            page.SetScale(k, k);
+            page.SetXY(shelfLeft - tabOrigin + (shelfWidth - page.width * k) * .5f,
+                shelfTop + Mathf.Min(44, (space - page.height * k) * .5f));
+        }
     }
 
     private void PositionResponsiveContent()
@@ -347,33 +404,40 @@ public sealed partial class FairyGuiShopBridge : MonoBehaviour
         if (_shopShell == null)
             return;
 
-        // Header stays at the safe-area top. The counter follows the bottom,
-        // while navigation and merchandise use the additional tablet height.
-        var homeTabs = _shopShell.GetChild("HomeTabBar");
-        if (homeTabs != null) homeTabs.y = 174f + _layoutExtraHeight * .5f;
+        float height = DesignHeight + _layoutExtraHeight;
         GObject counter = _shopShell.GetChild("Counter");
         if (counter != null)
             counter.y = 322 + _layoutExtraHeight + (shopMotion?.CounterOffset ?? 0);
 
-        for (int i = 0; i < CategoryBaseY.Length; i++)
+        float gap = Mathf.Min(137, 108 + _layoutExtraHeight * .08f);
+        for (int i = 0; i < 4; i++)
         {
             GObject category = _shopShell.GetChild("Category" + (i + 1));
             if (category != null)
-                category.y = CategoryBaseY[i] + _layoutExtraHeight * 0.45f;
+                category.y = 202 + _layoutExtraHeight * .32f + i * gap;
         }
 
         shopMotion?.PositionMarker();
-        foreach (string pageName in ResponsivePageNames)
-        {
-            GObject page = _shopShell.GetChild(pageName);
-            if (page != null)
-                page.y = _layoutExtraHeight * 0.5f;
-        }
-
+        // Fit the occupied artwork, leaving the header and the navigation rail
+        // outside each shelf. Card and chest animations keep their local space.
         GComponent recruit = _shopShell.GetChild("RecruitPage")?.asCom;
+        FitMerchandise(recruit, 1230, 137, 594, 1.27f, height);
+        FitMerchandise(_shopShell.GetChild("ChestPage"), 1165, 135, 530, 1.29f, height);
+        FitMerchandise(_spellPage, 1202, 135, 510, 1.24f, height);
         GObject sign = recruit?.GetChild("RecruitInfoSign");
         if (sign != null)
-            sign.y = 557 + _layoutExtraHeight * 0.5f;
+            sign.SetXY((176 - recruit.x) / recruit.scaleX - sign.width * .5f,
+                (height - 20 - recruit.y) / recruit.scaleY - sign.height);
+    }
+
+    private static void FitMerchandise(GObject page, float centerX, float top, float artHeight, float maxScale, float height)
+    {
+        if (page == null) return;
+        float scale = Mathf.Min(maxScale, (height - 190) / artHeight);
+        float y = 162 + (height - 190 - artHeight * scale) * .5f;
+        page.SetScale(scale, scale);
+        page.SetXY(1118 - centerX * scale + page.pivotX * page.width * (scale - 1),
+            y - top * scale + page.pivotY * page.height * (scale - 1));
     }
 
     internal static void RegisterShopFont()

@@ -70,7 +70,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         _firstClearSpellGuideFlow = null;
         SetPage(0);
         var user = UserGlobalInfo.Instance;
-        if (user && !user.Learned(Lesson.Skip)) user.Learn(Lesson.Rewards);
+        if (user) user.Learn(Lesson.Rewards);
         var rewards = firstRewards;
         firstRewards = null;
         ShopSecondaryDialogs.Reveal(this, "首通奖励",

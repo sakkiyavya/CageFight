@@ -4,6 +4,30 @@ using UnityEngine;
 /// <summary>Maps Unity and host safe areas into a top-left-origin UI viewport.</summary>
 internal static class FairyGuiViewport
 {
+    // Expand only the input surface into the gap between controls. The button's
+    // own pressed/selected art and pivot remain in its authored coordinates.
+    private sealed class PaddedHit : IHitTest
+    {
+        readonly float x, y;
+        public PaddedHit(float x, float y) { this.x = x; this.y = y; }
+        public bool HitTest(Rect rect, Vector2 point) =>
+            point.x >= -x && point.x < rect.width + x && point.y >= -y && point.y < rect.height + y;
+    }
+
+    internal static void PadButton(GObject button, float x, float y)
+    {
+        if (button is GComponent component && component.rootContainer.hitArea == null)
+            component.rootContainer.hitArea = new PaddedHit(x, y);
+    }
+
+    internal static void MinimumFont(GObject label, int size)
+    {
+        if (!(label is GTextField text) || text.textFormat.size >= size) return;
+        var format = text.textFormat;
+        format.size = size;
+        text.textFormat = format;
+    }
+
     internal static Rect RootSafe => Controls(new Rect(Vector2.zero, GRoot.inst.size));
 
     internal static Rect Controls(Rect viewport)

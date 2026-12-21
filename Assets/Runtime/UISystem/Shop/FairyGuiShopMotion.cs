@@ -69,7 +69,7 @@ internal sealed class FairyGuiShopMotion : FairyGuiPanelEffects
     internal void PositionMarker()
     {
         var tab = categories[tabs.selectedIndex];
-        marker.SetXY(tab.x + tab.width - 3, tab.y + (tab.height - marker.height) * .5f);
+        marker.SetXY(tab.x + tab.width * tab.scaleX - 3, tab.y + (tab.height * tab.scaleY - marker.height) * .5f);
         marker.alpha = tab.alpha;
     }
 
