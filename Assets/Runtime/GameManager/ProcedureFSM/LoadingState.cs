@@ -35,6 +35,7 @@ public class LoadingState : SceneStateBase
         Debug.Log($"[LoadingState] Loading resources for stage: {CurrentStageConfig.stageId}");
         // 与关卡资源并行加载。操作界面就绪之前不能创建战场、开始计时或刷兵。
         FairyGuiPackageLoader.EnsureReady("Battle");
+        FairyGuiPackageLoader.EnsureMenuPages();
         BookProgress.RegisterCatalog(bookCatalog);
         bool hasGuide = GuideDialoguePlayer.HasBattleGuide(CurrentStageConfig) ||
             GlobalRuleManager.DrawsCampaignNeutralRule(CurrentStageConfig);
@@ -44,6 +45,14 @@ public class LoadingState : SceneStateBase
             Debug.LogError("[LoadingState] Failed to start resource loading.");
             RecoverFromLoadFailure();
             yield break;
+        }
+
+        // LoadStageResources has already reset the stage cache and started its
+        // coroutine. Loading the selected equipment here overlaps the two queues.
+        if (playerLoadout)
+        {
+            while (!playerLoadout.IsReady) yield return null;
+            yield return playerLoadout.PreloadGameplayResources();
         }
 
         while (ResourceManager.Instance.CurrentState == ResourceState.Loading)
@@ -79,12 +88,6 @@ public class LoadingState : SceneStateBase
             }
         }
 
-        if (playerLoadout)
-        {
-            while (!playerLoadout.IsReady) yield return null;
-            yield return playerLoadout.PreloadGameplayResources();
-        }
-
         string friendlyMainBasePrefabKey = playerLoadout
             ? playerLoadout.SelectedRaceMainBasePrefabKey
             : string.Empty;
@@ -96,11 +99,9 @@ public class LoadingState : SceneStateBase
                 yield return ResourceManager.Instance.PreloadGameObjectWithDependencies(key);
         }
 
-        // 兵种资源按“本局实际出现的种族”动态预载（自动扫描兵种预制体携带的全部依赖，含音效）：
-        // 玩家所选种族 + 每支敌方队伍。敌方队伍遵循 troopUnlocks 规则：
-        // 列表为空 = 本局全兵种可用 → 整族预载；填写了具体兵种 = 本局只能生产列表内兵种 → 只预载白名单。
+        // 友方预载拥有和关卡试用的兵种。敌方始终按该队的关卡白名单处理。
         if (playerLoadout && playerLoadout.TryGetSelectedRace(out RaceDefinition playerRace))
-            TroopPreloader.PreloadRaceTroops(playerRace.Id);
+            TroopPreloader.PreloadRaceTroops(playerRace.Id, playerOwnedOnly: true);
         if (CurrentStageConfig.enemyTeams != null)
         {
             for (int i = 0; i < CurrentStageConfig.enemyTeams.Count; i++)
@@ -139,7 +140,7 @@ public class LoadingState : SceneStateBase
             }
         }
         float uiDeadline = Time.unscaledTime + BattleUiTimeout;
-        while (!FairyGuiPackageLoader.EnsureReady("Battle"))
+        while (!FairyGuiPackageLoader.EnsureReady("Battle") || !FairyGuiPackageLoader.EnsureMenuPages())
         {
             if (Time.unscaledTime >= uiDeadline)
             {
@@ -149,6 +150,9 @@ public class LoadingState : SceneStateBase
             }
             yield return null;
         }
+        // Troop preload callbacks may still be fetching projectiles, animations and sounds
+        // from split bundles. Let them finish before the match starts, outside the UI timeout.
+        while (ResourceManager.Instance.HasPendingStageAssets) yield return null;
         GlobalRuleManager.BeginMatch(CurrentStageConfig, rulePool);
         if (hasGuide)
         {

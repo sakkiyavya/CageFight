@@ -15,7 +15,7 @@ public static class FairyGuiMotion
     static readonly string[] MenuPages={"","SettingsPage","ShopPage","BookPage","MinePage","UpgradePage","DailyLoginPage","SidebarPage","StageSelectPage","RacePage","SpellPage","EngineerPage","HelpPage","MagicUpgradePage","WeaponPage"};
     public static void Install(GComponent root,bool menu=false)
         => Install(root,menu,null);
-    internal static void Install(GComponent root,bool menu,FairyGuiCampMotion camp)
+    internal static void Install(GComponent root,bool menu,FairyGuiCampMotion camp, Action<int> openPage = null)
     {
         if(root==null||Scopes.TryGetValue(root,out _))return;
         var scope=new Scope(root,menu,camp);Scopes.Add(root,scope);scope.Scan(root);
@@ -33,7 +33,11 @@ public static class FairyGuiMotion
                 button.relatedController=null;
                 // These two commands use the FSM and the separate shop presenter.
                 if(button.name=="BeginButton"||button.name=="ShooppingButton")continue;
-                button.onClick.Add(()=>NavigateMenu(root,target));
+                button.onClick.Add(() =>
+                {
+                    if (openPage != null) openPage(target);
+                    else NavigateMenu(root, target);
+                });
             }
             controller.onChanged.Add(()=>
             {

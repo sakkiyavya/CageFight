@@ -114,6 +114,10 @@ public static class FairyGuiAddressablesSetup
                     }
                     entry.address = path;
                     entry.SetLabel(label, true, true, false);
+                    // Home embeds Shop currency/weapon icons but no secondary panel artwork.
+                    if (path == AssetFolder + "/Shop_atlas0.png" || path == AssetFolder + "/Shop_fui.bytes" ||
+                        path == AssetFolder + "/MenuPanels_fui.bytes")
+                        entry.SetLabel("home_" + package, true, true, false);
                     added++;
                     sb.AppendLine("ADD " + path + "  [" + label + "]");
                 }

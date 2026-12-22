@@ -67,13 +67,24 @@ public class ResourceManager : MonoBehaviour
     [SerializeField] private List<string> commonSprites = new List<string> { "Build Animation_6", "State1 AP_1", "State1 AP_32", "State1 AP_6", "Bullet3 AP_1", "Buff1 AP_0" };
 
     private int _stageGeneration;
+    private sealed class StageRequest
+    {
+        public UnityEngine.Object Result;
+        public bool Done;
+    }
+
+    private readonly Dictionary<ResourceDependency, StageRequest> _loadingAssets =
+        new Dictionary<ResourceDependency, StageRequest>();
     // One shared combat bundle serves both teams. Keep the handle while cached sprites and materials can outlive a stage.
     private AsyncOperationHandle<UniversalEngineerWeaponSettings> _weapons;
+    private AsyncOperationHandle<AudioClip> _chapterMusic;
+    private string _chapterMusicKey;
     internal UniversalEngineerWeaponSettings WeaponSettings =>
         _weapons.IsValid() && _weapons.Status == AsyncOperationStatus.Succeeded ? _weapons.Result : null;
 
     public ResourceState CurrentState { get; private set; } = ResourceState.None;                                                           // 当前关卡资源加载或卸载所处的阶段。
     public bool IsLoadoutRegistryReady => loadoutDefinitionRegistry != null;
+    internal bool HasPendingStageAssets => _loadingAssets.Count != 0;
     private bool loadingRegistries = false;
 
     public event Action OnLoadComplete;                                                                                                     // 当前关卡所需资源全部进入缓存后触发。
@@ -106,7 +117,7 @@ public class ResourceManager : MonoBehaviour
 
     private IEnumerator AwaitCompletion(AsyncOperationHandle handle)
     {
-        yield return handle;
+        if (!handle.IsDone) yield return handle;
         _pendingHandles.Remove(handle);
     }
 
@@ -235,6 +246,7 @@ public class ResourceManager : MonoBehaviour
         ReleaseOwnedHandles(_presentationSpriteHandles);
         ReleaseOwnedHandles(_registryHandles);
         if (_weapons.IsValid()) Addressables.Release(_weapons);
+        if (_chapterMusic.IsValid()) Addressables.Release(_chapterMusic);
         _persistentAudioDict.Clear();
         if (Instance == this)
             Instance = null;
@@ -271,13 +283,17 @@ public class ResourceManager : MonoBehaviour
     /// <returns>等待所有注册表 Addressables 请求依次完成的协程。</returns>
     private IEnumerator LoadAllRegistriesRuntime()
     {
-        yield return LoadRegistryRuntime<PrefabRegistry>(r           => prefabRegistry = r);
-        yield return LoadRegistryRuntime<TextureRegistry>(r          => textureRegistry = r);
-        yield return LoadRegistryRuntime<AudioRegistry>(r            => audioRegistry = r);
-        yield return LoadRegistryRuntime<AnimationClipRegistry>(r    => animationClipRegistry = r);
-        yield return LoadRegistryRuntime<AnimatorControllerRegistry>(r => animatorControllerRegistry = r);
-        yield return LoadRegistryRuntime<SpriteRegistry>(r           => spriteRegistry = r);
-        yield return LoadRegistryRuntime<LoadoutDefinitionRegistry>(r => loadoutDefinitionRegistry = r);
+        // These registries share their bundles and have no ordering dependencies.
+        yield return LoadTogether(new List<IEnumerator>
+        {
+            LoadRegistryRuntime<PrefabRegistry>(r => prefabRegistry = r),
+            LoadRegistryRuntime<TextureRegistry>(r => textureRegistry = r),
+            LoadRegistryRuntime<AudioRegistry>(r => audioRegistry = r),
+            LoadRegistryRuntime<AnimationClipRegistry>(r => animationClipRegistry = r),
+            LoadRegistryRuntime<AnimatorControllerRegistry>(r => animatorControllerRegistry = r),
+            LoadRegistryRuntime<SpriteRegistry>(r => spriteRegistry = r),
+            LoadRegistryRuntime<LoadoutDefinitionRegistry>(r => loadoutDefinitionRegistry = r)
+        }, stageBound: false);
 
         // 初始化已加载的 Registry
         prefabRegistry?.Initialize();
@@ -345,31 +361,81 @@ public class ResourceManager : MonoBehaviour
         return _persistentAudioDict.TryGetValue(key, out res) ? res : null;
     }
 
-    private IEnumerator PreloadPersistentAudios()
+    private IEnumerator PreloadPersistentAudios(bool combat = false)
     {
         if (persistentAudios == null) yield break;
-        while (audioRegistry == null) yield return null;
-        audioRegistry.Initialize();
-
+        while (loadingRegistries) yield return null;
+        audioRegistry?.Initialize();
+        var jobs = new List<IEnumerator>();
         foreach (string key in persistentAudios)
         {
-            if (string.IsNullOrEmpty(key) || _persistentAudioDict.ContainsKey(key)) continue;
-            IResourceLocation location = null;
-            yield return ResolveResourceLocation(key, ResolveRegisteredKey<AudioClip>(key), typeof(AudioClip), result => location = result);
-            if (location == null) continue;
-            var handle = Addressables.LoadAssetAsync<AudioClip>(location);
-            yield return AwaitOwnedOperation(handle);
-            if (handle.Status == AsyncOperationStatus.Succeeded)
-            {
-                _persistentAudioDict[key] = handle.Result;
-                _persistentAudioHandles.Add(handle);
-            }
-            else
-            {
-                Debug.LogError($"[ResourceManager] 持久音频加载失败：{key}");
-                if (handle.IsValid()) Addressables.Release(handle);
-            }
+            bool menuClip = key == "Cage door" || key == "Begin";
+            if (menuClip == combat || string.IsNullOrEmpty(key) || _persistentAudioDict.ContainsKey(key)) continue;
+            jobs.Add(LoadPersistentAudio(key));
         }
+        yield return LoadTogether(jobs, stageBound: false);
+    }
+
+    private IEnumerator LoadPersistentAudio(string key)
+    {
+        IResourceLocation location = null;
+        yield return ResolveResourceLocation(key, ResolveRegisteredKey<AudioClip>(key), typeof(AudioClip), result => location = result);
+        if (location == null) yield break;
+        var handle = Addressables.LoadAssetAsync<AudioClip>(location);
+        yield return AwaitOwnedOperation(handle);
+        if (handle.Status == AsyncOperationStatus.Succeeded)
+        {
+            _persistentAudioDict[key] = handle.Result;
+            _persistentAudioHandles.Add(handle);
+        }
+        else
+        {
+            Debug.LogError($"[ResourceManager] 持久音频加载失败：{key}");
+            if (handle.IsValid()) Addressables.Release(handle);
+        }
+    }
+
+    // Wait for the home frame. No stage is selected, spawned or advanced by this work.
+    internal IEnumerator WarmBattleAssets()
+    {
+        yield return null;
+        if (!SceneFSM.Instance || SceneFSM.Instance.CurrentStateEnum != GameState.Menu) yield break;
+        FairyGuiPackageLoader.EnsureReady("StageSelect");
+        FairyGuiPackageLoader.EnsureReady("Battle");
+        yield return null;
+        if (CurrentState != ResourceState.None) yield break;
+        BeginWeaponLoad();
+        // Only predict chapter one for a new campaign. Returning players may select either chapter.
+        if (UserGlobalInfo.Instance && !UserGlobalInfo.Instance.IsStageCleared(1, false))
+            PrepareChapterMusic(SceneFSM.Instance?.BattleMusicKey);
+    }
+
+    private void BeginWeaponLoad()
+    {
+        if (_weapons.IsValid() && _weapons.Status == AsyncOperationStatus.Failed)
+        {
+            Addressables.Release(_weapons);
+            _weapons = default;
+        }
+        if (!_weapons.IsValid())
+            _weapons = Addressables.LoadAssetAsync<UniversalEngineerWeaponSettings>(UniversalEngineerWeaponSettings.ResourceName);
+    }
+
+    // Retain at most one track. The normal stage request uses the same Addressables location,
+    // including its usual fallback and stage-scoped reference, even if a speculative load failed.
+    private void PrepareChapterMusic(string key)
+    {
+#if !UNITY_EDITOR
+        if (_chapterMusic.IsValid())
+        {
+            if (_chapterMusicKey == key && _chapterMusic.Status != AsyncOperationStatus.Failed) return;
+            Addressables.Release(_chapterMusic);
+            _chapterMusic = default;
+        }
+        _chapterMusicKey = key;
+        if (!string.IsNullOrEmpty(key))
+            _chapterMusic = Addressables.LoadAssetAsync<AudioClip>(ResolveRegisteredKey<AudioClip>(key));
+#endif
     }
 
     /// <summary>
@@ -502,21 +568,7 @@ public class ResourceManager : MonoBehaviour
             yield break;
         }
 
-        IResourceLocation location = null;
-        yield return ResolveResourceLocation(key, reference, typeof(GameObject), result => location = result);
-        if (location == null) yield break;
-        var handle = Addressables.LoadAssetAsync<GameObject>(location);
-        yield return AwaitOwnedOperation(handle);
-        if (handle.Status == AsyncOperationStatus.Succeeded)
-        {
-            _gameObjectDict[key] = handle.Result;
-            _handlesToRelease.Add(handle);
-        }
-        else
-        {
-            Debug.LogError($"[ResourceManager] 预载预制体失败：{key}", this);
-            if (handle.IsValid()) Addressables.Release(handle);
-        }
+        yield return CoLoadExtraResource<GameObject>(key, null);
     }
 
     /// <summary>
@@ -646,9 +698,8 @@ public class ResourceManager : MonoBehaviour
         // Updating here would delay entry and could mix in-memory assets from different versions.
         if (generation != _stageGeneration) yield break;
 
-        // Start on first battle, alongside the level requests. Never prefetch combat audio on the menu.
-        if (!_weapons.IsValid())
-            _weapons = Addressables.LoadAssetAsync<UniversalEngineerWeaponSettings>(UniversalEngineerWeaponSettings.ResourceName);
+        BeginWeaponLoad();
+        PrepareChapterMusic(battleMusicKey);
 
         // 初始化所有已配置的注册表
         if (prefabRegistry != null) prefabRegistry.Initialize();
@@ -660,7 +711,7 @@ public class ResourceManager : MonoBehaviour
 
         // A logical name may identify different types. Include the type in every
         // stage request key so (for example) a sound cannot replace a prefab.
-        var requests = new Dictionary<ResourceDependency, object>();
+        var requests = new HashSet<ResourceDependency>();
         AddStageRequests<GameObject>(requests, MergeKeys(stage.prefabs, commonPrefabs));
         AddStageRequests<AudioClip>(requests, MergeKeys(stage.audios, commonAudios));
         if (!string.IsNullOrEmpty(battleMusicKey))
@@ -685,41 +736,9 @@ public class ResourceManager : MonoBehaviour
             }
         }
 
-        var validLocations = new Dictionary<ResourceDependency, IResourceLocation>();
-        foreach (var kvp in requests)
-        {
-            string key = kvp.Key.Key;
-#if UNITY_EDITOR
-            // 保留精灵直接引用快路径，避免多图切片被错误解析为主对象。
-            if (kvp.Key.ResourceType == typeof(Sprite) && spriteRegistry != null)
-            {
-                Sprite editorSprite = spriteRegistry.GetAsset(key);
-                if (editorSprite != null)
-                {
-                    CacheLoadedAsset(key, editorSprite);
-                    continue;
-                }
-            }
-#endif
-            IResourceLocation location = null;
-            yield return ResolveResourceLocation(key, kvp.Value, kvp.Key.ResourceType, result => location = result);
-            if (generation != _stageGeneration) yield break;
-            if (location != null) validLocations.Add(kvp.Key, location);
-        }
-        // Each typed load keeps its bundle dependencies alive for the stage.
-        foreach (var request in validLocations)
-        {
-            if (generation != _stageGeneration) yield break;
-            var key = request.Key.Key;
-            var type = request.Key.ResourceType;
-            var location = request.Value;
-            if (type == typeof(GameObject)) yield return LoadStageAsset<GameObject>(key, location, generation);
-            else if (type == typeof(AudioClip)) yield return LoadStageAsset<AudioClip>(key, location, generation);
-            else if (type == typeof(Texture2D)) yield return LoadStageAsset<Texture2D>(key, location, generation);
-            else if (type == typeof(AnimationClip)) yield return LoadStageAsset<AnimationClip>(key, location, generation);
-            else if (type == typeof(RuntimeAnimatorController)) yield return LoadStageAsset<RuntimeAnimatorController>(key, location, generation);
-            else if (type == typeof(Sprite)) yield return LoadStageAsset<Sprite>(key, location, generation);
-        }
+        // Resolve and load in the same worker. Do not wait for every location
+        // before the first request, or block unrelated requests on a large bundle.
+        yield return LoadTogether(new List<IEnumerator> { LoadDependencies(requests), PreloadPersistentAudios(combat: true) });
 
         if (generation != _stageGeneration) yield break;
         if (!_weapons.IsDone) yield return _weapons;
@@ -740,38 +759,47 @@ public class ResourceManager : MonoBehaviour
         Debug.Log("[ResourceManager] 关卡预加载完成！");
         OnLoadComplete?.Invoke();
     }
-    private void AddStageRequests<T>(Dictionary<ResourceDependency, object> requests, IEnumerable<string> keys) where T : UnityEngine.Object
+    private static void AddStageRequests<T>(HashSet<ResourceDependency> requests, IEnumerable<string> keys)
+        where T : UnityEngine.Object
     {
         foreach (string key in keys)
             AddStageRequest<T>(requests, key);
     }
 
-    private void AddStageRequest<T>(Dictionary<ResourceDependency, object> requests, string key)
+    private static void AddStageRequest<T>(HashSet<ResourceDependency> requests, string key)
         where T : UnityEngine.Object
     {
         if (!string.IsNullOrWhiteSpace(key))
-            requests[new ResourceDependency(typeof(T), key)] = ResolveRegisteredKey<T>(key);
+            requests.Add(new ResourceDependency(typeof(T), key));
     }
 
-    private IEnumerator LoadStageAsset<T>(string key, IResourceLocation location, int generation) where T : UnityEngine.Object
+    // WebGL runs on the main thread. Keep a small sliding window of independent
+    // operations while Addressables applies its own limit to network transfers.
+    internal IEnumerator LoadTogether(List<IEnumerator> jobs, bool stageBound = true)
     {
-        var handle = Addressables.LoadAssetAsync<T>(location);
-        yield return AwaitOwnedOperation(handle);
-        if (generation != _stageGeneration)
+        if (jobs.Count == 0) yield break;
+        int generation = _stageGeneration;
+        int next = 0;
+        int workers = Math.Min(8, jobs.Count);
+        int remaining = workers;
+        IEnumerator Worker()
         {
-            if (handle.IsValid()) Addressables.Release(handle);
-            yield break;
+            try
+            {
+                while (next < jobs.Count && (!stageBound || generation == _stageGeneration))
+                    yield return jobs[next++];
+            }
+            finally { remaining--; }
         }
-        if (handle.Status == AsyncOperationStatus.Succeeded)
-        {
-            _handlesToRelease.Add(handle);
-            CacheLoadedAsset(key, handle.Result);
-        }
-        else
-        {
-            Debug.LogError($"[ResourceManager] 加载 {typeof(T).Name} 失败！Key: {key}");
-            if (handle.IsValid()) Addressables.Release(handle);
-        }
+        for (int i = 0; i < workers; ++i) StartCoroutine(Worker());
+        while (remaining > 0 && (!stageBound || generation == _stageGeneration)) yield return null;
+    }
+
+    private IEnumerator LoadDependencies(IEnumerable<ResourceDependency> requests)
+    {
+        var jobs = new List<IEnumerator>();
+        foreach (var request in requests) jobs.Add(CoLoadResourceDependency(request));
+        return LoadTogether(jobs);
     }
     #endregion
 
@@ -790,21 +818,24 @@ public class ResourceManager : MonoBehaviour
         var pending = new Queue<ResourceDependency>();
         var visited = new HashSet<ResourceDependency>();
         pending.Enqueue(new ResourceDependency(typeof(GameObject), prefabKey));
-
-        while (pending.Count > 0)
+        int generation = _stageGeneration;
+        var wave = new List<ResourceDependency>();
+        var scan = new ResourceDependencyScanContext();
+        while (pending.Count > 0 && generation == _stageGeneration)
         {
-            ResourceDependency dependency = pending.Dequeue();
-            if (!visited.Add(dependency))
-                continue;
-
-            yield return CoLoadResourceDependency(dependency);
-
-            if (dependency.ResourceType != typeof(GameObject))
-                continue;
-
-            GameObject prefab = GetGameObject(dependency.Key);
-            if (prefab != null)
-                QueuePrefabResourceDependencies(prefab, pending, new ResourceDependencyScanContext());
+            wave.Clear();
+            while (pending.Count > 0)
+            {
+                var dependency = pending.Dequeue();
+                if (visited.Add(dependency)) wave.Add(dependency);
+            }
+            yield return LoadDependencies(wave);
+            if (generation != _stageGeneration) yield break;
+            foreach (var dependency in wave)
+            {
+                if (dependency.ResourceType == typeof(GameObject))
+                    QueuePrefabResourceDependencies(GetGameObject(dependency.Key), pending, scan);
+            }
         }
     }
 
@@ -1109,35 +1140,45 @@ public class ResourceManager : MonoBehaviour
         }
 #endif
 
-        IResourceLocation location = null;
-        yield return ResolveResourceLocation(key, ResolveRegisteredKey<T>(key), typeof(T), result => location = result);
-        if (generation != _stageGeneration || location == null)
+        // The same projectile, unit or sound can be requested by the stage,
+        // loadout and both teams. Share one acquisition and preserve all callbacks.
+        var dependency = new ResourceDependency(typeof(T), key);
+        if (_loadingAssets.TryGetValue(dependency, out var active))
         {
-            onComplete?.Invoke(null);
+            while (!active.Done && generation == _stageGeneration) yield return null;
+            onComplete?.Invoke(generation == _stageGeneration ? active.Result as T : null);
             yield break;
         }
-
-        var handle = Addressables.LoadAssetAsync<T>(location);
-        yield return AwaitOwnedOperation(handle);
-        if (generation != _stageGeneration)
+        var request = new StageRequest();
+        _loadingAssets.Add(dependency, request);
+        try
         {
-            if (handle.IsValid()) Addressables.Release(handle);
-            onComplete?.Invoke(null);
-            yield break;
+            IResourceLocation location = null;
+            yield return ResolveResourceLocation(key, ResolveRegisteredKey<T>(key), typeof(T), result => location = result);
+            if (generation == _stageGeneration && location != null)
+            {
+                var handle = Addressables.LoadAssetAsync<T>(location);
+                yield return AwaitOwnedOperation(handle);
+                if (generation == _stageGeneration && handle.Status == AsyncOperationStatus.Succeeded)
+                {
+                    _handlesToRelease.Add(handle);
+                    CacheLoadedAsset(key, handle.Result);
+                    request.Result = handle.Result;
+                }
+                else
+                {
+                    if (generation == _stageGeneration)
+                        Debug.LogError($"[ResourceManager] 加载额外资源失败！Key: {key}, Type: {typeof(T)}");
+                    if (handle.IsValid()) Addressables.Release(handle);
+                }
+            }
         }
-
-        if (handle.Status == AsyncOperationStatus.Succeeded)
+        finally
         {
-            _handlesToRelease.Add(handle);
-            CacheLoadedAsset(key, handle.Result);
-            onComplete?.Invoke(handle.Result);
+            request.Done = true;
+            if (generation == _stageGeneration) _loadingAssets.Remove(dependency);
         }
-        else
-        {
-            Debug.LogError($"[ResourceManager] 加载额外资源失败！Key: {key}, Type: {typeof(T)}");
-            if (handle.IsValid()) Addressables.Release(handle);
-            onComplete?.Invoke(null);
-        }
+        onComplete?.Invoke(generation == _stageGeneration ? request.Result as T : null);
     }
 
     /// <summary>按泛型类型把加载结果写入对应缓存字典。</summary>
@@ -1249,6 +1290,7 @@ public class ResourceManager : MonoBehaviour
         }
 
         unchecked { _stageGeneration++; }
+        _loadingAssets.Clear();
         RemoteStartup.Instance?.HideLoading(this);
         CurrentState = ResourceState.Unloading;
         Debug.Log("[ResourceManager] 开始卸载关卡资源...");

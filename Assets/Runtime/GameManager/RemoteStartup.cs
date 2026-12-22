@@ -51,11 +51,12 @@ public sealed class RemoteStartup : MonoBehaviour
     private Text progressText;
     private Image progressTrack;
     private RectTransform progressFill;
+    private RectTransform startupNotice;
     private int lastPercent = -1;
     private StartupLabel shownLabel = StartupLabel.Loading;
     private Button retryButton;
     private GameObject retryEvents;
-    private AsyncOperationHandle<IList<Object>> assets;
+    private AsyncOperationHandle<EngineerWeaponPreview> previewHandle;
     internal EngineerWeaponPreview WeaponPreview { get; private set; }
     private AsyncOperationHandle<SceneInstance> menu;
     private readonly HashSet<object> loadingOwners = new HashSet<object>();
@@ -198,7 +199,7 @@ public sealed class RemoteStartup : MonoBehaviour
         retryButton.transform.SetParent(loadingContent, false);
         var retryRect = (RectTransform)retryButton.transform;
         retryRect.sizeDelta = new Vector2(180, 55);
-        retryRect.anchoredPosition = new Vector2(0, -285);
+        retryRect.anchoredPosition = new Vector2(0, -171);
         retryButton.targetGraphic = retryButton.GetComponent<Image>();
         var retryText = CreateLabel("Retry label", retryButton.transform, Vector2.zero, StartupLabel.Retry);
         retryText.color = Color.black;
@@ -230,7 +231,7 @@ public sealed class RemoteStartup : MonoBehaviour
             AnimateBranding(0);
         }
 
-        progressText = CreateText("Download progress", loadingContent, new Vector2(86, -278), new Vector2(86, 36));
+        progressText = CreateText("Download progress", loadingContent, new Vector2(86, -143), new Vector2(86, 36));
         if (startupFont) progressText.font = startupFont;
         progressText.color = statusText.color = new Color32(255, 239, 199, 255);
         foreach (var graphic in new Graphic[] { statusText, progressText })
@@ -243,7 +244,7 @@ public sealed class RemoteStartup : MonoBehaviour
 
         progressTrack = ProgressImage("Progress track", loadingContent, progressRim);
         progressTrack.rectTransform.sizeDelta = new Vector2(510, 30);
-        progressTrack.rectTransform.anchoredPosition = new Vector2(0, -318);
+        progressTrack.rectTransform.anchoredPosition = new Vector2(0, -184);
         progressFill = ProgressImage("Progress fill", progressTrack.transform, progressAmber).rectTransform;
         progressFill.pivot = new Vector2(0, .5f);
         progressFill.anchorMin = progressFill.anchorMax = new Vector2(0, .5f);
@@ -251,6 +252,61 @@ public sealed class RemoteStartup : MonoBehaviour
         progressFill.sizeDelta = new Vector2(0, 14);
         progressGlint = StartupGlint.Create(progressFill, false);
         progressGlint.enabled = false;
+        CreateStartupNotice();
+    }
+
+    // This screen is drawn before Addressables is available. Use only the bundled
+    // startup font and age mark, including when the connection fails.
+    private void CreateStartupNotice()
+    {
+        var panel = ProgressImage("Startup notice", loadingContent, null);
+        startupNotice = panel.rectTransform;
+        startupNotice.sizeDelta = new Vector2(872, 132);
+        startupNotice.anchoredPosition = new Vector2(0, -279);
+        panel.color = new Color32(19, 13, 15, 218);
+
+        void Rule(float x, float y, float width)
+        {
+            var line = ProgressImage("Gold rule", startupNotice, null);
+            line.color = new Color32(197, 144, 76, 185);
+            line.rectTransform.sizeDelta = new Vector2(width, 2);
+            line.rectTransform.anchoredPosition = new Vector2(x, y);
+        }
+
+        void NoticeText(string id, string value, float x, float y, int size, Color32 color)
+        {
+            var text = CreateText(id, startupNotice, new Vector2(x, y), new Vector2(718, 40));
+            text.font = startupFont;
+            text.fontSize = size;
+            text.color = color;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.text = value;
+        }
+
+        Rule(0, 65, 872);
+        Rule(0, -65, 872);
+        var badge = new GameObject("12+ 适龄提示", typeof(RectTransform), typeof(UnityEngine.UI.RawImage))
+            .GetComponent<UnityEngine.UI.RawImage>();
+        badge.transform.SetParent(startupNotice, false);
+        badge.raycastTarget = false;
+        badge.texture = Resources.Load<Texture2D>("StartupAge12");
+        badge.rectTransform.anchoredPosition = new Vector2(-374, 0);
+        if (badge.texture)
+            badge.rectTransform.sizeDelta = new Vector2(116f * badge.texture.width / badge.texture.height, 116);
+        else
+        {
+            badge.enabled = false;
+            NoticeText("Age fallback", "12+", -374, 0, 42, Color.white);
+        }
+
+        const float center = 54;
+        Rule(center - 208, 39, 215);
+        Rule(center + 208, 39, 215);
+        NoticeText("Advice heading", "健康游戏忠告", center, 39, 26, new Color32(255, 211, 137, 255));
+        var ivory = new Color32(255, 245, 219, 255);
+        NoticeText("Advice line 1", "抵制不良游戏，拒绝盗版游戏。　注意自我保护，谨防受骗上当。", center, 1, 24, ivory);
+        NoticeText("Advice line 2", "适度游戏益脑，沉迷游戏伤身。　合理安排时间，享受健康生活。", center, -36, 24, ivory);
     }
 
     private static UnityEngine.UI.Image ProgressImage(string name, Transform parent, Sprite sprite)
@@ -269,7 +325,7 @@ public sealed class RemoteStartup : MonoBehaviour
         shownLabel = label;
         bool showPercent = !complete && (label == StartupLabel.Downloading || label == StartupLabel.Loading);
         statusText.uvRect = LabelUv(label);
-        statusText.rectTransform.anchoredPosition = new Vector2(showPercent ? -36 : 0, complete || failed ? -210 : -278);
+        statusText.rectTransform.anchoredPosition = new Vector2(showPercent ? -36 : 0, complete ? -210 : failed ? -117 : -143);
         if (progressText) progressText.gameObject.SetActive(showPercent);
     }
 
@@ -346,71 +402,67 @@ public sealed class RemoteStartup : MonoBehaviour
         Addressables.Release(initialize);
         if (!initialized) { Fail(error); yield break; }
 
-        // Resolve explicitly: an absent label must fail instead of silently entering an incomplete menu.
-        var locations = Addressables.LoadResourceLocationsAsync(PreloadLabel, typeof(Object));
-        yield return locations;
-        if (locations.Status != AsyncOperationStatus.Succeeded || locations.Result.Count == 0)
+        // StartupPreload is also the published level index. Loading every object
+        // with that label eagerly decoded the two campaigns and unused legacy art.
+        // Fetch only the visible weapon preview and the FairyGUI home layout here.
+        previewHandle = Addressables.LoadAssetAsync<EngineerWeaponPreview>("EngineerWeaponPreview");
+        FairyGuiMenuBridge.PrepareHome();
+        while (!previewHandle.IsDone)
         {
-            error = locations.OperationException?.Message ?? "StartupPreload label is empty. Rebuild Addressables.";
-            Addressables.Release(locations);
-            Fail(error);
-            yield break;
-        }
-        SetStartupProgress(StartupLabel.Downloading, 0f);
-        // Keep one load handle so platforms without a disk cache fetch each bundle only once.
-        assets = Addressables.LoadAssetsAsync<Object>(locations.Result, null, true);
-        while (!assets.IsDone)
-        {
-            var status = assets.GetDownloadStatus();
-            var label = status.TotalBytes > status.DownloadedBytes ? StartupLabel.Downloading : StartupLabel.Loading;
-            SetStartupProgress(label, status.TotalBytes > 0 ? status.Percent : assets.PercentComplete);
+            ShowOperationProgress(previewHandle, .03f, .17f);
             yield return null;
         }
-        Addressables.Release(locations);
-        if (assets.Status != AsyncOperationStatus.Succeeded)
+        WeaponPreview = previewHandle.Status == AsyncOperationStatus.Succeeded ? previewHandle.Result : null;
+        if (!WeaponPreview || !WeaponPreview.IsComplete())
         {
-            error = assets.OperationException?.Message;
-            Addressables.Release(assets);
-            assets = default;
+            error = previewHandle.OperationException?.Message ?? "工程师武器预览资源不完整，请检查 EngineerWeaponPreview。";
+            WeaponPreview = null;
+            Addressables.Release(previewHandle);
+            previewHandle = default;
             Fail(error);
             yield break;
         }
 
-        // The preload handle owns the preview textures for the lifetime of the menu.
-        WeaponPreview = null;
-        foreach (var asset in assets.Result)
-            if (asset is EngineerWeaponPreview preview) { WeaponPreview = preview; break; }
-        if (!WeaponPreview || !WeaponPreview.IsComplete())
-        {
-            WeaponPreview = null;
-            Addressables.Release(assets);
-            assets = default;
-            Fail("工程师武器预览资源不完整，请检查 StartupPreload。");
-            yield break;
-        }
-
-        openingTime = coverTime;
-        SetStartupProgress(StartupLabel.Opening, 1f);
-        // No menu GameObject exists before the preloading operation above succeeds.
+        // Activate only after the preview is valid: menu Awake can query it.
         menu = Addressables.LoadSceneAsync(MenuAddress, LoadSceneMode.Single, true);
-        yield return menu;
+        while (!menu.IsDone)
+        {
+            ShowOperationProgress(menu, .20f, .73f);
+            yield return null;
+        }
         if (menu.Status != AsyncOperationStatus.Succeeded)
         {
             WeaponPreview = null;
             error = menu.OperationException?.Message;
             Addressables.Release(menu);
             menu = default;
-            Addressables.Release(assets);
-            assets = default;
+            Addressables.Release(previewHandle);
+            previewHandle = default;
             Fail(error);
             yield break;
         }
+        openingTime = coverTime;
+        SetStartupProgress(StartupLabel.Opening, .96f);
         yield return null;
-        // Keep the startup cover visible while the menu attaches its UI and restores its portrait.
+        // The menu bridge and portrait have separate leases. A full bar means
+        // both are ready, including after a failed download and retry.
         while (loadingOwners.Count > 0)
             yield return null;
 
+        SetStartupProgress(StartupLabel.Opening, 1f);
         FinishStartup();
+        var resources = ResourceManager.Instance;
+        if (resources) resources.StartCoroutine(resources.WarmBattleAssets());
+    }
+
+    private void ShowOperationProgress(AsyncOperationHandle operation, float start, float weight)
+    {
+        var status = operation.GetDownloadStatus();
+        bool downloading = status.TotalBytes > status.DownloadedBytes;
+        float fraction = status.TotalBytes > 0 ? status.Percent : operation.PercentComplete;
+        // Unity can discover further dependencies during a load. Never move backwards.
+        SetStartupProgress(downloading ? StartupLabel.Downloading : StartupLabel.Loading,
+            Mathf.Max(lastPercent / 100f, start + weight * fraction));
     }
 
     private void FinishStartup()
@@ -427,6 +479,7 @@ public sealed class RemoteStartup : MonoBehaviour
         Destroy(progressText.gameObject);
         Destroy(progressTrack.gameObject);
         Destroy(retryButton.gameObject);
+        Destroy(startupNotice.gameObject);
         startupLogo = null;
         startupFont = null;
         progressRim = progressAmber = null;
@@ -479,7 +532,7 @@ public sealed class RemoteStartup : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         if (coverMaterial) Destroy(coverMaterial);
-        if (assets.IsValid()) Addressables.Release(assets);
+        if (previewHandle.IsValid()) Addressables.Release(previewHandle);
         if (menu.IsValid()) Addressables.Release(menu);
     }
 }

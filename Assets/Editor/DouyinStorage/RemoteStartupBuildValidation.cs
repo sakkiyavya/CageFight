@@ -65,6 +65,17 @@ public sealed class RemoteStartupBuildValidation : IPreprocessBuildWithReport
             var menu = settings.FindAssetEntry(AssetDatabase.AssetPathToGUID("Assets/Scenes/ToolTest 1.unity"));
             if (menu == null || menu.address != RemoteStartup.MenuAddress || menu.labels.Contains(RemoteStartup.PreloadLabel))
                 errors.Add("菜单场景地址必须是 StartupMenuScene，且不能带 StartupPreload 资源标签。");
+            foreach (string file in new[] { "Shop_fui.bytes", "Shop_atlas0.png", "MenuPanels_fui.bytes" })
+            {
+                string path = "Assets/FairyGUI/" + file;
+                var entry = settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path));
+                string label = "home_" + file.Split('_')[0];
+                if (entry == null || !entry.labels.Contains(label) || entry.address != path)
+                    errors.Add($"首页资源地址或 {label} 标签缺失，请重新配置 FairyGUI 资源：{path}");
+            }
+            if (!settings.groups.Where(g => g != null).SelectMany(g => g.entries)
+                .Any(e => e.address == "EngineerWeaponPreview"))
+                errors.Add("首页需要 EngineerWeaponPreview 地址。");
             var buildPath = settings.profileSettings.GetProfileDataByName("Remote.BuildPath");
             var loadPath = settings.profileSettings.GetProfileDataByName("Remote.LoadPath");
             if (buildPath == null || loadPath == null)

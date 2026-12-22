@@ -23,6 +23,9 @@ public static class FairyGuiPackageLoader
         public bool Failed;
         public float RetryAt;
         public bool OwnsPackage;
+        public bool Deferred;
+        public AsyncOperationHandle<IList<Texture2D>> Art;
+        public readonly Dictionary<string, PackageItem> Waiting = new Dictionary<string, PackageItem>();
         public AsyncOperationHandle<IList<UnityEngine.Object>> Handle;
         public Action<AsyncOperationHandle<IList<UnityEngine.Object>>> Completion;
         public readonly Dictionary<string, Texture2D> Textures =
@@ -98,6 +101,19 @@ public static class FairyGuiPackageLoader
 #endif
         }
 
+        // The home page embeds the other pages, even while they are invisible.
+        // Let FairyGUI create its normal sized atlas placeholders. SetItemAsset
+        // updates all their existing subtextures without rebuilding the menu.
+        public void LoadMenuAtlas(string name, string extension, Type type, PackageItem item)
+        {
+            if (_state.Textures.TryGetValue(name, out var texture))
+                item.owner.SetItemAsset(item, texture, DestroyMethod.None);
+            else if (_state.Deferred)
+                _state.Waiting[name] = item;
+            else
+                Debug.LogError("[FairyGuiPackageLoader] 包内缺少图集：" + name + extension);
+        }
+
         public object Load(string name, string extension, Type type, out DestroyMethod destroyMethod)
         {
             destroyMethod = DestroyMethod.None;
@@ -156,9 +172,12 @@ public static class FairyGuiPackageLoader
             if (state.Completion != null) state.Handle.Completed -= state.Completion;
             Addressables.Release(state.Handle);
         }
+        if (state.Art.IsValid()) Addressables.Release(state.Art);
+        state.Art = default;
         state.Handle = default;
         state.Completion = null;
         state.Textures.Clear();
+        state.Waiting.Clear();
     }
 
     /// <summary>包是否已加入 UIPackage 并可直接创建对象。</summary>
@@ -168,41 +187,81 @@ public static class FairyGuiPackageLoader
     /// 确保包可用。尚未加载时会在后台发起 Addressables 请求并返回 false，
     /// 调用方应下一帧重试（现有的 bridge 都有重试循环）。
     /// </summary>
-    public static bool EnsureReady(string package)
-    {
-        if (UIPackage.GetByName(package) != null) return true;
+    public static bool EnsureReady(string package) => EnsureReady(package, false);
 
-        if (!States.TryGetValue(package, out PackageState state))
+    internal static bool EnsureHomeLayout(string package) => EnsureReady(package, true);
+
+    static bool EnsureReady(string package, bool layoutOnly)
+    {
+        States.TryGetValue(package, out var state);
+        if (UIPackage.GetByName(package) != null)
+            return layoutOnly || state == null || !state.Deferred || EnsureMenuArt(package, state);
+        if (state == null || state.Ready || (state.Failed && Time.unscaledTime >= state.RetryAt))
         {
-            BeginLoad(package);
-            return false;
-        }
-        if (state.Ready)
-        {
-            // The package was removed outside this loader; its cached atlas is no longer usable.
-            ReleaseState(state);
-            States.Remove(package);
-            BeginLoad(package);
-            return false;
-        }
-        if (state.Failed && Time.unscaledTime >= state.RetryAt)
-        {
-            States.Remove(package);
-            BeginLoad(package);
+            if (state != null)
+            {
+                ReleaseState(state);
+                States.Remove(package);
+            }
+            BeginLoad(package, layoutOnly);
         }
         return false;
     }
 
+    internal static bool EnsureMenuPages()
+    {
+        bool panels = EnsureReady("MenuPanels");
+        bool shop = EnsureReady("Shop");
+        return panels && shop;
+    }
+
+    static bool EnsureMenuArt(string package, PackageState state)
+    {
+        if (!state.Art.IsValid())
+        {
+            if (Time.unscaledTime < state.RetryAt) return false;
+            state.Art = Addressables.LoadAssetsAsync<Texture2D>("fgui_" + package, null, true);
+        }
+        if (!state.Art.IsDone) return false;
+        if (state.Art.Status == AsyncOperationStatus.Succeeded)
+        {
+            foreach (var texture in state.Art.Result)
+                if (texture) state.Textures[texture.name] = texture;
+            foreach (var pair in state.Waiting)
+            {
+                if (!state.Textures.TryGetValue(pair.Key, out var texture))
+                {
+                    Debug.LogError("[FairyGuiPackageLoader] 菜单图集缺失：" + pair.Key);
+                    return false;
+                }
+                pair.Value.owner.SetItemAsset(pair.Value, texture, DestroyMethod.None);
+            }
+            state.Waiting.Clear();
+            state.Deferred = false;
+            Debug.Log("[FairyGuiPackageLoader] " + package + " 完整图集就绪");
+            return true;
+        }
+        Debug.LogError("[FairyGuiPackageLoader] 菜单图集加载失败：" + package);
+        Addressables.Release(state.Art);
+        state.Art = default;
+        state.RetryAt = Time.unscaledTime + 2f;
+        return false;
+    }
+
     /// <summary>立刻发起加载（重复调用无副作用）。</summary>
-    public static void BeginLoad(string package)
+    public static void BeginLoad(string package) => BeginLoad(package, false);
+
+    static void BeginLoad(string package, bool layoutOnly)
     {
         if (States.ContainsKey(package)) return;
-        var state = new PackageState();
+        bool defer = layoutOnly && (package == "Shop" || package == "MenuPanels");
+        var state = new PackageState { Deferred = defer };
         States[package] = state;
-        Debug.Log("[FairyGuiPackageLoader] 请求远程包 " + package);
+        string label = (defer ? "home_" : "fgui_") + package;
+        Debug.Log("[FairyGuiPackageLoader] 请求远程包 " + label);
 
         AsyncOperationHandle<IList<UnityEngine.Object>> handle =
-            Addressables.LoadAssetsAsync<UnityEngine.Object>("fgui_" + package, null, true);
+            Addressables.LoadAssetsAsync<UnityEngine.Object>(label, null, true);
         state.Handle = handle;
         state.Completion = operation => Complete(package, state, operation);
         handle.Completed += state.Completion;
@@ -236,11 +295,13 @@ public static class FairyGuiPackageLoader
             if (UIPackage.GetByName(package) == null)
             {
                 var resolver = new ResourceResolver(state, package, description);
-                UIPackage.AddPackage(description, package, resolver.Load);
+                if (state.Deferred) UIPackage.AddPackage(description, package, resolver.LoadMenuAtlas);
+                else UIPackage.AddPackage(description, package, resolver.Load);
                 state.OwnsPackage = true;
             }
             state.Ready = true;
-            Debug.Log("[FairyGuiPackageLoader] " + package + " 就绪（纹理 " + state.Textures.Count + " 张）");
+            Debug.Log("[FairyGuiPackageLoader] " + package + (state.Deferred ? " 首页布局" : "") +
+                " 就绪（纹理 " + state.Textures.Count + " 张）");
         }
         catch (Exception error)
         {

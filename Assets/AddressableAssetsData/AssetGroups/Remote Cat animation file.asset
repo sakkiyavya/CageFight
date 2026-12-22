@@ -20,27 +20,32 @@ MonoBehaviour:
   - m_GUID: 07462b908f01a2b43bf68476cee84edf
     m_Address: Fork apprentice-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0b54bcd96eda3a746879dc5459379677
     m_Address: Fat Cat AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0b9308da80c402e40af5eb113b6405f4
     m_Address: Fork apprentice
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0c6677738fc1fee4ea2ff61c1773b1d0
     m_Address: Championship AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0d428394d64ef7f45b10124a74c3feb0
     m_Address: Fork apprentice-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0eda3bc39e0bae447b684382e2a8f59d
     m_Address: Cat Mom-move
@@ -55,7 +60,8 @@ MonoBehaviour:
   - m_GUID: 10e293109a7f3d140b887d36c174fe05
     m_Address: Lightning Cat AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 130be4c3a2fbb0147b367a4784ab5f03
     m_Address: Cat Mix AC
@@ -70,22 +76,26 @@ MonoBehaviour:
   - m_GUID: 178e2100b40233347ab5de64d2425acd
     m_Address: Thunderstorm cat-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1b2ca54203feb174b976b60c71026dff
     m_Address: Hungry-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1ff3ffef71931e6459274e11ec4a63cc
     m_Address: Connect Master-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 23dd215cbccc31e49897f62fbb7530cc
     m_Address: Fat Cat-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2ab6af03afd5e3f4d88f9c06bb2c6711
     m_Address: Cat Mix-attack
@@ -105,12 +115,14 @@ MonoBehaviour:
   - m_GUID: 325234e165f3132449b10e7bd0279d2d
     m_Address: Iron Wall Guard-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 34e9919e09f34db45b8e32e613d5f6e0
     m_Address: General Cat-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3bfc5a024efe8824aa13578df19e47d5
     m_Address: Alien Cat-move
@@ -120,37 +132,44 @@ MonoBehaviour:
   - m_GUID: 3f09dc32cafeedc4aa83fe0f1c978857
     m_Address: Dark cat-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 41119b6ce8d46bc4ab8a30c041e16b14
     m_Address: Iron Wall Guard-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 459056020f1d9c0449791bf0640ddf5e
     m_Address: Cat apprentice-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 483a170210a99704a99edcd7cb556144
     m_Address: Flame cat-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4870da82a8afc294a8cd141054f98fc1
     m_Address: Cat apprentice-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 48ec2fe00d83a9443b2bad534b409444
     m_Address: Water breath cat-MOVE
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 498a5b5e39295ff4099a93640be2dee2
     m_Address: Flame cat-attck
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4bb49f5e9230ba44f80a82daa16692c2
     m_Address: Alien Cat-attack
@@ -165,7 +184,8 @@ MonoBehaviour:
   - m_GUID: 4f8023a0789b27c4aa6ef4ee8ced3563
     m_Address: General Cat AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 54cc5a62c1c950a4cb966159fd815b9b
     m_Address: Ruifa AC
@@ -175,7 +195,8 @@ MonoBehaviour:
   - m_GUID: 5720b85460791424f81a0d373b6cd881
     m_Address: Great Master AC mirror
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 597e4789c41e44c49a9a3ca7398ece9f
     m_Address: Assets/RemoteResource/Animation/Cat/Picture/Ruifa M-move.anim
@@ -185,32 +206,38 @@ MonoBehaviour:
   - m_GUID: 5d8137df34cfb9d47a0033f993202d8c
     m_Address: Dark cat-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6106e239c91c5854886d135163e94fb6
     m_Address: Messenger of order-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 637f3d26297ad184fb2308b88e801d0b
     m_Address: General Cat-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6701b845cc9631642adb773112a62860
     m_Address: Thunderstorm cat AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6ba65887819d21a459362f3f8217bcd2
     m_Address: Water breath cat-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6c914abe598644c43892d24e8e36302e
     m_Address: Cat Bonze AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 73b18af4de600aa4baaf201f9c0115cc
     m_Address: Happy Cat AC
@@ -225,12 +252,14 @@ MonoBehaviour:
   - m_GUID: 81f13f086c0769a479cad3dd48aa728d
     m_Address: Cat son AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 84733e9a412582a459eedd50871a0efc
     m_Address: Iron Wall Guard AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8508216f00a3eae4c922208db97e0570
     m_Address: Ruifa-move
@@ -240,37 +269,44 @@ MonoBehaviour:
   - m_GUID: 8730e37266a605048ab4d8e1cd4d23b7
     m_Address: Cat soldier-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 87af0f45547bf3c4791e8be55f1132a0
     m_Address: Cat Bonze-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 87dc051fa7726ef40988ae2aca15ff5a
     m_Address: Championship-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 91438580909d0aa46b6a014ab1ece83f
     m_Address: Messenger of order AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9c23143ec7b735540a7d22ab27609afa
     m_Address: Hungry-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9ff5516d6d2ccaf42a5b4466eeb42e38
     m_Address: Flame cat AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a26747c303dbae245b4e1851f9a4cc70
     m_Address: Championship-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a269bdea22c433b4b8c4b3ab4b469d77
     m_Address: Assets/RemoteResource/Animation/Cat/Picture/Ruifa M AC.controller
@@ -285,12 +321,14 @@ MonoBehaviour:
   - m_GUID: aa2507e322d810c4a952cd88e7d080a4
     m_Address: Water breath cat AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: af1e691ce13b8e2428286bd0fb23cb07
     m_Address: Cat apprentice AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b310c4a026e1c5a43a5768de8370eff4
     m_Address: Happy Cat
@@ -300,17 +338,20 @@ MonoBehaviour:
   - m_GUID: ba050e5d06a13744f84c469209ed43fc
     m_Address: Lightning Cat-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bc70dce5200fc0b449cba6d251e1ec2c
     m_Address: Fat Cat-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bdad97b2c8d68ba47841090bff8ebea6
     m_Address: Lightning Cat-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bdadcade3a1bbfe438f688703cea70cb
     m_Address: Banana cat-move
@@ -320,37 +361,44 @@ MonoBehaviour:
   - m_GUID: be49eae21d4c5b34aa99b45d34dcaef6
     m_Address: Cat son-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bef728ffac999e94daa6a02a79af9432
     m_Address: Hungry AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c01a262ec5a303e47b525b494493a48f
     m_Address: Connect Master AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c305e5920d815644baaada42726a6c22
     m_Address: Great Master mirror-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c7076bb9fa17a8f46b3c3273221709be
     m_Address: Cat Bonze-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ca78db446e188b841aa7530b0e11dc1f
     m_Address: Cat son-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ce6e92adaa126444ba6b63e401823fbf
     m_Address: Great Master mirror-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ce7c056671fed0049ba38b04a19f2aca
     m_Address: Banana cat-attack
@@ -365,12 +413,14 @@ MonoBehaviour:
   - m_GUID: cf3d7b808247ae7449a4c321f84567b6
     m_Address: Messenger of order-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cfbc61e524682a34d99ba34d5a48fef6
     m_Address: Connect Master-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_guard
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d37abded08401ca44a44980c5eb100d5
     m_Address: Cat Mix-move
@@ -385,12 +435,14 @@ MonoBehaviour:
   - m_GUID: dd66b0650d78a1f41b8f1a6e0cc6efde
     m_Address: Thunderstorm cat-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e066db6d495e02a458f3e0b6147b9778
     m_Address: Cat soldier-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e367673da39fc674fb5c4de81e6b0eba
     m_Address: Assets/RemoteResource/Animation/Cat/Picture/Ruifa M-attack.anim
@@ -410,12 +462,14 @@ MonoBehaviour:
   - m_GUID: f049f9c3eb8434d449d9be984f683708
     m_Address: Dark cat AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f29ca6ee2da9d09409f43506801c2372
     m_Address: Cat soldier AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_soldier
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f6a3ad1e6c26a8f4bb139ba8cd73ef62
     m_Address: Alien Kitten-attack
@@ -435,47 +489,56 @@ MonoBehaviour:
   - m_GUID: ed0585a8170ebff48b50d74d9c508e40
     m_Address: Srsti-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_heroes
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 138fd866ed56c784183522bf0b5e7a2e
     m_Address: Srsti-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_heroes
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9533587065c62fe46a6ce3026e574d4b
     m_Address: Srsti AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_heroes
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 925345daea5da8449a309ccddb107fd3
     m_Address: Rune Summoner-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_heroes
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 689c39f2cfa08084982d36617543b5f6
     m_Address: Rune Summoner-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_heroes
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a557fdad1d056294aabdca38afe41969
     m_Address: Rune Summoner AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_heroes
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b1d20dfd60a3ad94a98fbdbb982fa77f
     m_Address: Udaya AC
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_heroes
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8bc48019a33e9f24a937b67c226277e4
     m_Address: Udaya-attack
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_heroes
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 186a59cee5ae2644298bf9a8d9396f1d
     m_Address: Udaya-move
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_cat_heroes
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}

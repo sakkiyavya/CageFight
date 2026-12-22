@@ -219,13 +219,13 @@ public class StageConfigLoader : MonoBehaviour
     /// 从已上架的 StartupPreload 目录读取关卡，按全局编号排序后筛选章节。
     /// 编辑器与发布版共用目录，地址缺口不会导致后续章节消失。
     /// </summary>
-    /// <returns>逐个等待 Addressables 加载操作完成的协程。</returns>
+    /// <returns>按已发布的类型化地址批量读取，保留失败重试和已成功的关卡。</returns>
     private IEnumerator LoadConfigs()
     {
         // Use the same published catalog in Editor and Player. Scanning every project
         // asset exposed unpublished tool drafts only in Editor; sequential key probing
         // also hid later chapters whenever an earlier address was missing.
-        var query = Addressables.LoadResourceLocationsAsync("StartupPreload", typeof(StageConfig));
+        var query = Addressables.LoadResourceLocationsAsync(RemoteStartup.PreloadLabel, typeof(StageConfig));
         _pending = query;
         yield return query;
         if (query.Status != AsyncOperationStatus.Succeeded)
@@ -237,26 +237,36 @@ public class StageConfigLoader : MonoBehaviour
         }
         var locations = new List<UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation>(query.Result);
         ReleasePending();
-        bool complete = true;
-        foreach (var location in locations)
+        // All stages share a small bundle. Keep one owning handle instead of waiting
+        // at least one frame per level, including when the bundle is already resident.
+        bool complete = false;
+        if (locations.Count > 0)
         {
-            var assetHandle = Addressables.LoadAssetAsync<StageConfig>(location);
-            _pending = assetHandle;
-            yield return assetHandle;
-            if (assetHandle.Status != AsyncOperationStatus.Succeeded || assetHandle.Result == null)
+            var batch = Addressables.LoadAssetsAsync<StageConfig>(locations, null, false);
+            _pending = batch;
+            yield return batch;
+            complete = batch.Status == AsyncOperationStatus.Succeeded;
+            int previousCount = _allConfigs.Count;
+            for (int i = 0; i < locations.Count; i++)
             {
-                Debug.LogError($"[StageConfigLoader] 加载关卡失败：{location.PrimaryKey}");
-                ReleasePending(); complete = false; continue;
+                var config = batch.Result != null && i < batch.Result.Count ? batch.Result[i] : null;
+                if (!config)
+                {
+                    Debug.LogError($"[StageConfigLoader] 加载关卡失败：{locations[i].PrimaryKey}");
+                    complete = false;
+                    continue;
+                }
+                if (config.stageId < 1 || !StageProgression.IsChapterIncluded(Mathf.Max(1, config.chapterId))
+                    || _allConfigs.Exists(c => c.stageId == config.stageId)) continue;
+                _allConfigs.Add(config);
+                GuideDialoguePlayer.Preload(config);
             }
-            var config = assetHandle.Result;
-            if (config.stageId < 1 || !StageProgression.IsChapterIncluded(Mathf.Max(1, config.chapterId))
-                || _allConfigs.Exists(c => c.stageId == config.stageId))
+            if (_allConfigs.Count > previousCount)
             {
-                ReleasePending(); continue;
+                _handles.Add(batch);
+                _pending = default;
             }
-            _handles.Add(assetHandle); _pending = default;
-            _allConfigs.Add(config);
-            GuideDialoguePlayer.Preload(config);
+            else ReleasePending();
         }
 #if UNITY_EDITOR
         // Chapter three remains editable and available in the explicit no-save preview.

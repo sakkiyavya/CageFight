@@ -248,9 +248,19 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerClickHandler, IDra
 #if UNITY_EDITOR
         if (HasEditorTrainingOverride(troop)) return true;
 #endif
-        return TeamRules.IsEnemySide(side) || (side == 1 && IsStageTrialTroop(troop)) ||
-            !(troop.RequiresOwnership || ShopProductCatalog.RequiresRecruitment(troop.Id)) ||
-            (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsTroopOwned(troop.Id));
+        return TeamRules.IsEnemySide(side) || (side == 1 && IsStageTrialTroop(troop)) || IsAvailableToPlayer(troop);
+    }
+
+    private static bool IsAvailableToPlayer(TroopDefinition troop) =>
+        !(troop.RequiresOwnership || ShopProductCatalog.RequiresRecruitment(troop.Id)) ||
+        (UserGlobalInfo.Instance != null && UserGlobalInfo.Instance.IsTroopOwned(troop.Id));
+
+    internal static bool ShouldPreloadForPlayer(TroopDefinition troop)
+    {
+#if UNITY_EDITOR
+        if (UnlockAllPlayerTraining) return true;
+#endif
+        return !UserGlobalInfo.Instance || IsAvailableToPlayer(troop) || IsStageTrialTroop(troop);
     }
 
     private static bool IsStageTrialTroop(TroopDefinition troop)
@@ -483,8 +493,10 @@ public sealed class BuildingTraining : MonoBehaviour, IPointerClickHandler, IDra
     {
         if (!ResourceManager.Instance) return;
 
-        foreach (TroopDefinition troop in troops)
-            TroopPreloader.Preload(troop);
+        // Stage loading already preloads both teams. Pooled buildings are enabled
+        // before their side is assigned, so do not load the entire roster here.
+        if (!SceneFSM.Instance || !SceneFSM.Instance.CurrentStageConfig)
+            foreach (TroopDefinition troop in troops) TroopPreloader.Preload(troop);
 
         ResourceManager.Instance.LoadExtraResourceAsync<GameObject>(panelPrefabKey);
     }

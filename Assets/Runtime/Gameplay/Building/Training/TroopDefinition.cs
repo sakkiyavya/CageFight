@@ -148,14 +148,14 @@ public static class TroopPreloader
             ResourceManager.Instance.LoadExtraResourceAsync<Sprite>(troop.AnimationSpriteKey);
     }
 
-    /// <summary>预载某种族全部兵营（普通/黑暗）可训练的兵种资源。</summary>
-    public static void PreloadRaceTroops(string raceId)
+    /// <summary>预载普通和黑暗兵营。玩家排除未获得且本局不可试用的兵种。</summary>
+    public static void PreloadRaceTroops(string raceId, bool playerOwnedOnly = false)
     {
         if (string.IsNullOrEmpty(raceId) || ResourceManager.Instance == null)
             return;
 
-        PreloadBuildingTroops(raceId, BuildingType.Barracks);
-        PreloadBuildingTroops(raceId, BuildingType.DarkBarracks);
+        PreloadBuildingTroops(raceId, BuildingType.Barracks, playerOwnedOnly);
+        PreloadBuildingTroops(raceId, BuildingType.DarkBarracks, playerOwnedOnly);
     }
 
     /// <summary>
@@ -219,7 +219,7 @@ public static class TroopPreloader
         }
     }
 
-    private static void PreloadBuildingTroops(string raceId, BuildingType type)
+    private static void PreloadBuildingTroops(string raceId, BuildingType type, bool playerOwnedOnly)
     {
         GameObject prefab = BuildingButton.TryResolveBuilding(raceId, type);
         if (prefab == null)
@@ -233,7 +233,8 @@ public static class TroopPreloader
         for (int i = 0; i < troops.Length; i++)
         {
             TroopDefinition troop = troops[i];
-            if (troop && !troop.HeroOnly && !troop.StageEnemyOnly)
+            if (troop && !troop.HeroOnly && !troop.StageEnemyOnly &&
+                (!playerOwnedOnly || BuildingTraining.ShouldPreloadForPlayer(troop)))
                 Preload(troop);
         }
     }

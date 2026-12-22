@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -166,35 +167,33 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
     /// </summary>
     public IEnumerator PreloadGameplayResources()
     {
-        if (!IsReady || !ResourceManager.Instance) yield break;
+        var resources = ResourceManager.Instance;
+        if (!IsReady || !resources) yield break;
+        var jobs = new List<IEnumerator>();
+        var spells = new HashSet<SpellDefinition>();
+        void AddSpell(SpellDefinition spell)
+        {
+            if (!spell || !spells.Add(spell)) return;
+            jobs.Add(resources.LoadRegisteredGameObject(spell.CastPrefabKey));
+            jobs.Add(resources.LoadRegisteredSprite(spell.IconKey));
+            if (spell.ShowWarningCircle) jobs.Add(resources.LoadRegisteredSprite(spell.WarningCircleKey));
+        }
 
         if (TryGetSelectedEngineer(out EngineerDefinition engineer))
         {
-            yield return ResourceManager.Instance.LoadRegisteredGameObject(engineer.PrefabKey);
-            if (ResourceManager.Instance.TryGetSpell(engineer.InnateSpellId, out SpellDefinition innate))
-            {
-                yield return ResourceManager.Instance.LoadRegisteredGameObject(innate.CastPrefabKey);
-                yield return ResourceManager.Instance.LoadRegisteredSprite(innate.IconKey);
-                if (innate.ShowWarningCircle)
-                    yield return ResourceManager.Instance.LoadRegisteredSprite(innate.WarningCircleKey);
-            }
+            jobs.Add(resources.LoadRegisteredGameObject(engineer.PrefabKey));
+            if (resources.TryGetSpell(engineer.InnateSpellId, out SpellDefinition innate)) AddSpell(innate);
         }
-
         if (TryGetSelectedRace(out RaceDefinition race))
-            yield return ResourceManager.Instance.LoadRegisteredGameObject(race.RuntimeEffectPrefabKey);
+            jobs.Add(resources.LoadRegisteredGameObject(race.RuntimeEffectPrefabKey));
 
         string mainBase = StageObjectInstantiator.ResolveRaceMainBaseKey(SelectedRaceMainBasePrefabKey);
         if (!string.IsNullOrWhiteSpace(mainBase))
-            yield return ResourceManager.Instance.PreloadGameObjectWithDependencies(mainBase);
-
+            jobs.Add(resources.PreloadGameObjectWithDependencies(mainBase));
         for (int slot = 1; slot <= userGlobalInfo.SelectableSpellCount; slot++)
-            if (TryGetGameplaySpell(slot, out SpellDefinition spell))
-            {
-                yield return ResourceManager.Instance.LoadRegisteredGameObject(spell.CastPrefabKey);
-                yield return ResourceManager.Instance.LoadRegisteredSprite(spell.IconKey);
-                if (spell.ShowWarningCircle)
-                    yield return ResourceManager.Instance.LoadRegisteredSprite(spell.WarningCircleKey);
-            }
+            if (TryGetGameplaySpell(slot, out SpellDefinition spell)) AddSpell(spell);
+
+        yield return resources.LoadTogether(jobs);
     }
 
     /// <summary>主菜单只需要当前存档的选装资源，完整目录在打开选装页时加载。</summary>

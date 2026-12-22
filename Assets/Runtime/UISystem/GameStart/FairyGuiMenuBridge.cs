@@ -46,6 +46,16 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
     PresentationMap _map;
     readonly FairyGuiEngineerIdle _engineerIdle = new FairyGuiEngineerIdle();
     static readonly string[] MenuPackages = { "Shop", "MenuPanels", "MainMenu" };
+    Action _pendingPage;
+    float _pageDeadline;
+
+    internal static bool PrepareHome()
+    {
+        bool ready = true;
+        foreach (var package in MenuPackages)
+            if (!FairyGuiPackageLoader.EnsureHomeLayout(package)) ready = false;
+        return ready;
+    }
     [Serializable] sealed class PresentationMap { public Panel[] panels; }
     [Serializable] sealed class Panel { public string name; public Visual[] visuals; public Command[] actions; }
     [Serializable] sealed class Visual { public string target,path; }
@@ -90,6 +100,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         var fsm = SceneFSM.Instance;
         if (fsm == null || fsm.CurrentStateEnum != GameState.Menu)
         {
+            _pendingPage = null;
             RemoteStartup.Instance?.HideLoading(this);
             if (_visible) Hide();
             return;
@@ -98,13 +109,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         if (_view == null)
         {
             RemoteStartup.GetForStageLoading()?.ShowLoading(this, immediate: true);
-            bool ready = true;
-            foreach (string package in MenuPackages)
-            {
-                if (!FairyGuiPackageLoader.EnsureReady(package))
-                    ready = false;
-            }
-            if (!ready || fsm.IsTransitioning || Time.unscaledTime < _retryAt) return;
+            if (!PrepareHome() || fsm.IsTransitioning || Time.unscaledTime < _retryAt) return;
             if (!EnsureView())
             {
                 _retryAt = Time.unscaledTime + 1f;
@@ -119,6 +124,17 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             _visible = true;
             FairyGuiCameraVisibility.Refresh();
             RemoteStartup.Instance?.HideLoading(this);
+        }
+        if (_pendingPage != null)
+        {
+            bool ready = FairyGuiPackageLoader.EnsureMenuPages();
+            if (!ready && Time.unscaledTime < _pageDeadline && !Input.GetKeyDown(KeyCode.Escape)) return;
+            var open = _pendingPage;
+            _pendingPage = null;
+            RemoteStartup.Instance?.HideLoading(this);
+            _view.touchable = true;
+            if (ready) open();
+            else if (Time.unscaledTime >= _pageDeadline) Notice("界面加载超时，请重试");
         }
         ShowFirstClearSpellGuide(fsm);
         if (_openingBook.Active)
@@ -169,20 +185,21 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             var map=Resources.Load<TextAsset>("FairyGUI/MenuMigrationMap");if(map!=null)_map=JsonUtility.FromJson<PresentationMap>(map.text);
             BookProgress.RegisterCatalog(_services.Data.bookCatalog);
             Bind(_view,"BeginButton",OpenStageSelect);
-            Bind(_view,"ShooppingButton",()=>{SetPage(0);FairyGuiShopBridge.Open();});
+            Bind(_view, "ShooppingButton", () => OpenWhenReady(() => { SetPage(0); FairyGuiShopBridge.Open(); }));
             _homeLayout = _view.GetChild("RaceHeader") == null ? null : new FairyGuiHomeLayout(_view);
             _showcase = _view.GetChild("HomeShowcase")?.asCom;
             _idleActor = _homeLayout == null ? _view.GetChild("EngineerButton")?.asCom : _showcase?.GetChild("Actor")?.asCom;
             _idleWeaponAnchor = _showcase?.GetChild("WeaponAnchor");
             Bind(_showcase, "Actor", () => { if (HomeShowcaseVisible) SetPage(11); });
             var topBar = _homeLayout != null ? _view.GetChild("TopBar").asCom : FairyGuiMenuTopBar.Install(_view);
-            Bind(topBar,"Get_Coin_8",()=>RewardedAd(false));Bind(topBar,"Get_Diamond_10",()=>RewardedAd(true));
-            _openWeaponPanel = () => { if (HomeShowcaseVisible) OpenWeaponPanel(); };
-            Bind(_view, "OpenEngineerWeapons", OpenWeaponPanel);
+            Bind(topBar, "Get_Coin_8", () => OpenWhenReady(() => RewardedAd(false)));
+            Bind(topBar, "Get_Diamond_10", () => OpenWhenReady(() => RewardedAd(true)));
+            _openWeaponPanel = () => { if (HomeShowcaseVisible) OpenWhenReady(OpenWeaponPanel); };
+            Bind(_view, "OpenEngineerWeapons", () => OpenWhenReady(OpenWeaponPanel));
             BindCamp();BindUpgrades();BindLoadouts();BindBook();
             foreach(string name in new[]{"Book","Upgrade","Engineer","Race","Spell"})
             {Bind(Page(name),"CloseButton",()=>SetPage(0));Bind(Page(name),"ReturnToMenuButton",()=>SetPage(0));}
-            FairyGuiMotion.Install(_view,true,_homeLayout?.Camp);
+            FairyGuiMotion.Install(_view, true, _homeLayout?.Camp, SetPage);
             BindSidebar();
             return true;
         }
@@ -198,7 +215,29 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         throw new InvalidOperationException("Chinese SDF font not loaded");
     }
     GComponent Page(string name)=>_view.GetChild(name+"Page")?.asCom;
-    void SetPage(int page){ReleaseWeaponPanel();FairyGuiMotion.NavigateMenu(_view,page);_refreshAt=0;}
+    // Keep the original click while the heavy subpage atlases are still loading.
+    // BeginButton only needs StageSelect and can bypass this wait.
+    void OpenWhenReady(Action open)
+    {
+        if (_pendingPage != null) return;
+        if (FairyGuiPackageLoader.EnsureMenuPages()) { open(); return; }
+        _pendingPage = open;
+        _pageDeadline = Time.unscaledTime + StageSelectLoadTimeout;
+        _view.touchable = false;
+        RemoteStartup.GetForStageLoading()?.ShowLoading(this, immediate: true);
+    }
+
+    void SetPage(int page)
+    {
+        void Open()
+        {
+            ReleaseWeaponPanel();
+            FairyGuiMotion.NavigateMenu(_view, page);
+            _refreshAt = 0;
+        }
+        if (page == 0) Open();
+        else OpenWhenReady(Open);
+    }
     void OpenStageSelect()
     {
         SetPage(0);
@@ -221,6 +260,9 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
             if (FairyGuiPackageLoader.EnsureReady("StageSelect"))
             {
                 if (loadingShown) _noticeUntil = 0f;
+                // Battle settings, the book and reward popups use both packages.
+                // Fetch their remaining art while the player selects a level.
+                FairyGuiPackageLoader.EnsureMenuPages();
                 SceneFSM.Instance.OpenStageSelect();
                 break;
             }
@@ -1010,7 +1052,7 @@ public sealed class FairyGuiMenuBridge : MonoBehaviour
         // The authored button otherwise changes MenuPage before the remote artwork is ready.
         var button = _view.GetChild("Hand_bookButton").asButton;
         button.relatedController = null;
-        button.onClick.Add(() => _openingBook.Begin(OpenBook));
+        button.onClick.Add(() => OpenWhenReady(() => _openingBook.Begin(OpenBook)));
         _view.onRemovedFromStage.Add(_openingBook.Cancel);
         _bookPresenter = null;
     }

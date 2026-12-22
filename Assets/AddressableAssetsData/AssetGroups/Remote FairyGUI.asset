@@ -52,6 +52,7 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - fgui_Shop
+    - home_Shop
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6b2090c315d45394abbf279c9e73f39e
     m_Address: Assets/FairyGUI/MainMenu_atlas0.png
@@ -64,6 +65,7 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - fgui_Shop
+    - home_Shop
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9a515c9c7cf9b544499834f8cfbb57f6
     m_Address: Assets/FairyGUI/StageSelect_fui.bytes
@@ -748,6 +750,7 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - fgui_MenuPanels
+    - home_MenuPanels
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e424fde5dbef8a54fbba16ec090a2961
     m_Address: Assets/FairyGUI/StageSelect_atlas0.png

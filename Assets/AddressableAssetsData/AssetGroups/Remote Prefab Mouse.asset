@@ -20,7 +20,8 @@ MonoBehaviour:
   - m_GUID: 0cd7d657c9af42f488e760d1edc2929c
     m_Address: Skunk
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_scout
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 10528c98401bdbe4b994ba6ae3e25eb4
     m_Address: Transparent
@@ -30,47 +31,56 @@ MonoBehaviour:
   - m_GUID: 1dae026f91d7b664caa3514f2fafd9fc
     m_Address: Fortress
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_heavy
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 223c653ff237bd842ad5670b6bb3bdc4
     m_Address: Miner rat
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_miner
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 25fed55ed2d4a604b96d35975e1aaa81
     m_Address: Horrible monster
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_boss
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2cfeed87b559e154a86bc950b758abbb
     m_Address: Miaosuan
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2e9de8b1868bf324c9038a78ad8db0ad
     m_Address: BOOM bro
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_scout
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3de346e3f65eedc49b28aa6f91945722
     m_Address: cheese
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_miner
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5aca7eb3b1f68474e9239eadf1b6457d
     m_Address: Mouse eyes
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 81bdf19e5b1b9164ba11a6ffd3d50a94
     m_Address: Harm eyebrow
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_scout
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 960960b670f10c44eabde4d075d07908
     m_Address: Loser cannon
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_heavy
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9a6dac29750016049acfc71314c3b8c1
     m_Address: Invincible
@@ -80,17 +90,20 @@ MonoBehaviour:
   - m_GUID: 9fa379f4013be0744827776a979b1953
     m_Address: Scavenger
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_scout
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a545b8373557c8842b911fc3d0221ada
     m_Address: Shenji
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: aa8bdb5214272e849b7192e717b40ca4
     m_Address: TextTest
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_miner
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ad9ff266bdcc3be438877815831cca36
     m_Address: jierui
@@ -100,17 +113,20 @@ MonoBehaviour:
   - m_GUID: b77d231d484ef9e41a519ddea20b3003
     m_Address: B-39
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_heavy
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b9b25a2ab6f688f4ab1a10cbf83e167d
     m_Address: Miner head
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_scout
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ba86cbd8608ca544f8814d9a3ec40294
     m_Address: Board friend
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c422b498c00e6bb4da9897579762c068
     m_Address: Damb ass
@@ -120,27 +136,32 @@ MonoBehaviour:
   - m_GUID: d66d72b76dfd553449292bbc2694209e
     m_Address: Boulder
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_heavy
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e0e4c43c925fe454291f6c8e7654ecca
     m_Address: Dice hand
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e8e3ce429376a5d4ab44cf047497eb40
     m_Address: Huge monster
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_heavy
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ed092a6df613cd64692fef2d8e4ff85a
     m_Address: BabaDoctorC1
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_magic
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ff5cbd22eb42f5245b20b70f98e254f3
     m_Address: Three hand
     m_ReadOnly: 0
-    m_SerializedLabels: []
+    m_SerializedLabels:
+    - pack_rat_scout
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: fd925235a4b76c34f8565d97364da12c, type: 2}
