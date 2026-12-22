@@ -8,7 +8,8 @@ internal enum Lesson
     // 旧存档的全局跳过位仅沿用为首战跳过，不屏蔽主界面或后续关卡。
     SkipFirstBattle = 1, FirstSquad = 2, Repair = 4, Defeat = 8, Rewards = 16,
     Chest = 32, Recruit = 64, Upgrade = 128, Mine = 256, Graduate = 512,
-    Equipped = 1024, RecruitPrompt = 2048, Entry = 4096, Mode = 8192, BuffUpgrade = 16384
+    Equipped = 1024, RecruitPrompt = 2048, Entry = 4096, Mode = 8192, BuffUpgrade = 16384,
+    StagePick = 32768
 }
 
 /// <summary>All guide geometry is expressed in GRoot coordinates. Only the four shutters and skip button receive input.</summary>

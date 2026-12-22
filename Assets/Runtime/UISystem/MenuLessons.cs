@@ -20,29 +20,31 @@ internal sealed class MenuLessons : IDisposable
     {
         var user = UserGlobalInfo.Instance;
         if (!user || user.IsStageCleared(8,false)) { Hide(); return; }
-        // 切换本身不限进度。只在未选关时介绍，不打断已经选好关卡的玩家。
-        if (!ready && !user.Learned(Lesson.Mode))
-        {
-            Present(GlobalRuleManager.IsMasterMode
-                ? "点这里切回普通模式。\n通关普通关，就能挑战对应的大师关。"
-                : "点这里切换普通模式和大师模式。\n通关普通关，就能挑战对应的大师关。",
-                mode, Lesson.Mode, lower:true);
-            if (Time.unscaledTime - since < 4.5f) return;
-            user.Learn(Lesson.Mode);
-        }
-        if (!NewPlayer(user) || user.Learned(Lesson.Entry)) { Hide(); return; }
-        if (GlobalRuleManager.IsMasterMode)
-            Present("先点这里切回普通模式，再挑战第一关。",mode,Lesson.Entry,lower:true);
-        else Present(ready ? "准备好了？点这里出战！" : "先从第一关开始，点这里选关。",next,Lesson.Entry,lower:true);
+        if (!ready && RouteOnce(user, Lesson.Mode, mode,
+                "点这里切换普通模式和大师模式。\n通关普通关，就能挑战对应的大师关。", 4.5f)) return;
+        if (GlobalRuleManager.IsMasterMode || !NewPlayer(user) || user.Learned(Lesson.Entry)) { Hide(); return; }
+        if (ready) Present("准备好了？点这里出战！",next,Lesson.Entry,lower:true);
+        else if (!RouteOnce(user, Lesson.StagePick, next, "先从第一关开始，点这里选关。", 8f)) Hide();
+    }
+
+    // 第一次实际显示就记入存档。后续帧只更新当前气泡，翻转或切页打断后不重播。
+    bool RouteOnce(UserGlobalInfo user, Lesson topic, GObject node, string text, float duration)
+    {
+        if (current == topic && target == node && Time.unscaledTime - since < duration)
+            return Present(text, node, topic, lower:true);
+        if (user.Learned(topic)) return false;
+        if (!Present(text, node, topic, lower:true)) { Hide(); return false; }
+        user.Learn(topic);
+        return true;
     }
 
     void Skip()
     {
-        if (current != 0) UserGlobalInfo.Instance?.Learn(current);
+        if (current != 0) UserGlobalInfo.Instance?.Learn(current == Lesson.StagePick ? Lesson.Entry : current);
         Hide();
     }
 
-    void Present(string line, GObject node, Lesson topic, bool lower = false)
+    bool Present(string line, GObject node, Lesson topic, bool lower = false)
     {
         current = topic;
         if (last != line || node != target)
@@ -54,7 +56,7 @@ internal sealed class MenuLessons : IDisposable
         if (Time.unscaledTime-since > 8 || node == null || node.isDisposed || !node.onStage || !node.visible)
         {
             cue?.Hide();
-            return;
+            return false;
         }
         var resources = ResourceManager.Instance;
         if (!requestedPortrait && resources)
@@ -64,6 +66,7 @@ internal sealed class MenuLessons : IDisposable
         }
         cue ??= new DoctorCue(Skip);
         cue.Show(line,DoctorCue.Bounds(node),lower:lower || lastPage == 10 || lastPage == 5 || lastPage == 13);
+        return true;
     }
 
     internal void Hide()
