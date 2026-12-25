@@ -29,6 +29,7 @@ internal sealed class CatCombatFieldVisual : MonoBehaviour
 
     internal bool PrepareMesh()
     {
+        if (!material) material = CatAttackArt.Ink;
         if (!material) return false;
         mesh ??= CatAttackArt.Create(transform, material, oldSprite, style == Style.ThunderGuard ? 1 : 0);
         return true;

@@ -88,20 +88,36 @@ public class LoadingState : SceneStateBase
             }
         }
 
-        string friendlyMainBasePrefabKey = playerLoadout
-            ? playerLoadout.SelectedRaceMainBasePrefabKey
-            : string.Empty;
-        yield return PreloadAvailableHeroes(CurrentStageConfig, friendlyMainBasePrefabKey);
-        if (CurrentStageConfig.friendlyStartingSentries?.Count > 0)
+        var manager = ResourceManager.Instance;
+        var race = manager.BattleRace;
+        if (playerLoadout && (!race || !CheckBuildings(race)))
         {
-            string key = StageObjectInstantiator.ResolvePlayerBuildingKey(BuildingType.Sentry);
-            if (!string.IsNullOrEmpty(key))
-                yield return ResourceManager.Instance.PreloadGameObjectWithDependencies(key);
+            Debug.LogError($"[LoadingState] 种族建筑未就绪，已取消进关。存档={UserGlobalInfo.Instance?.SelectedRaceId} 本局={race?.Id}");
+            RecoverFromLoadFailure(GameState.Menu);
+            yield break;
         }
-
-        // 友方预载拥有和关卡试用的兵种。敌方始终按该队的关卡白名单处理。
-        if (playerLoadout && playerLoadout.TryGetSelectedRace(out RaceDefinition playerRace))
-            TroopPreloader.PreloadRaceTroops(playerRace.Id, playerOwnedOnly: true);
+        string friendlyMainBasePrefabKey = StageObjectInstantiator.ResolveRaceMainBaseKey(
+            playerLoadout ? playerLoadout.SelectedRaceMainBasePrefabKey : string.Empty);
+        yield return PreloadAvailableHeroes(CurrentStageConfig, friendlyMainBasePrefabKey);
+        if (race)
+        {
+            TroopPreloader.PreloadRaceTroops(race.Id, playerOwnedOnly: true);
+            var barracks = BuildingButton.TryResolveBuilding(race.Id, BuildingType.Barracks).GetComponent<BuildingTraining>();
+            yield return manager.LoadStartingTroops(barracks);
+            var starter = barracks.GetOwnedTroop(1, 0);
+            if (starter && !manager.GetGameObject(starter.PrefabKey))
+            {
+                // A transient failure must not consume the first production cycle.
+                yield return manager.PreloadGameObjectWithDependencies(starter.PrefabKey);
+                if (!manager.GetGameObject(starter.PrefabKey))
+                {
+                    Debug.LogError($"[LoadingState] 初始兵种加载失败：{race.Id} / {starter.PrefabKey}");
+                    RecoverFromLoadFailure();
+                    yield break;
+                }
+            }
+            Debug.Log($"[LoadingState] 玩家种族={race.Id} 大本营={friendlyMainBasePrefabKey} 兵营={barracks.name} 哨塔={StageObjectInstantiator.ResolvePlayerBuildingKey(BuildingType.Sentry)}");
+        }
         if (CurrentStageConfig.enemyTeams != null)
         {
             for (int i = 0; i < CurrentStageConfig.enemyTeams.Count; i++)
@@ -170,6 +186,18 @@ public class LoadingState : SceneStateBase
         }
 
         SceneFSM.Instance.LoadState(GameState.Gameplay);
+    }
+
+    private static bool CheckBuildings(RaceDefinition race)
+    {
+        foreach (var type in new[] { BuildingType.MainBase, BuildingType.Sentry, BuildingType.Barracks, BuildingType.DarkBarracks })
+        {
+            var prefab = BuildingButton.TryResolveBuilding(race.Id, type);
+            if (!prefab || !prefab.GetComponent<BuildingBase>()) return false;
+            if ((type == BuildingType.Barracks || type == BuildingType.DarkBarracks) &&
+                !prefab.GetComponent<BuildingTraining>()) return false;
+        }
+        return true;
     }
 
     private IEnumerator PreloadAvailableHeroes(StageConfig stage, string friendlyMainBaseKey)

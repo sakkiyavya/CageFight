@@ -340,6 +340,12 @@ public class ResourceManager : MonoBehaviour
 
     
     #region 缓存资源查询
+    // One loadout for the whole match. Enemy teams still use their own race IDs.
+    internal RaceDefinition BattleRace { get; private set; }
+    internal string PlayerRaceId => BattleRace ? BattleRace.Id : UserGlobalInfo.Instance?.SelectedRaceId;
+
+    internal void BindBattleRace(RaceDefinition race) => BattleRace = race;
+
     /// <summary>
     /// 从当前关卡的预制体缓存中按资源键查询对象。
     /// </summary>
@@ -795,6 +801,22 @@ public class ResourceManager : MonoBehaviour
         while (remaining > 0 && (!stageBound || generation == _stageGeneration)) yield return null;
     }
 
+    // Join cold-start requests before the player can open the barracks.
+    internal IEnumerator LoadStartingTroops(BuildingTraining barracks)
+    {
+        var requests = new HashSet<ResourceDependency>();
+        foreach (var troop in barracks.Troops)
+        {
+            if (!troop || troop.HeroOnly || troop.StageEnemyOnly || troop.UnlockLevel != 1 ||
+                !BuildingTraining.ShouldPreloadForPlayer(troop)) continue;
+            AddStageRequest<GameObject>(requests, troop.PrefabKey);
+            AddStageRequest<Sprite>(requests, troop.IconKey);
+            AddStageRequest<RuntimeAnimatorController>(requests, troop.AnimatorControllerKey);
+            AddStageRequest<Sprite>(requests, troop.AnimationSpriteKey);
+        }
+        yield return LoadDependencies(requests);
+    }
+
     private IEnumerator LoadDependencies(IEnumerable<ResourceDependency> requests)
     {
         var jobs = new List<IEnumerator>();
@@ -904,6 +926,10 @@ public class ResourceManager : MonoBehaviour
             if (!IsUnitySerializedField(field))
                 continue;
 
+            // TroopPreloader applies ownership, stage trials and enemy whitelists.
+            // Scanning the entire barracks roster here would bypass those filters.
+            if (owner is BuildingTraining && field.FieldType == typeof(TroopDefinition[]))
+                continue;
             ScanResourceDependencyValue(field.GetValue(owner), context, pending);
         }
     }
@@ -1295,7 +1321,9 @@ public class ResourceManager : MonoBehaviour
         CurrentState = ResourceState.Unloading;
         Debug.Log("[ResourceManager] 开始卸载关卡资源...");
 
-        // 换关复用场景，这两个特效批次不在对象池中，材质和碎片却属于即将释放的关卡包。
+        BattleRace = null;
+        // Destroy scene-owned batches before releasing their Addressables materials.
+        CatMagicImpact.ReleaseStage();
         MeleeFeedbackBatch.ReleaseStage();
         SpellImpactBatch.ReleaseStage();
 

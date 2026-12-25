@@ -36,6 +36,7 @@ internal sealed class SpellImpactBatch : MonoBehaviour
 
     internal static void Prepare(Material material)
     {
+        material = SpellVfxMesh.BatchMaterial(material);
         if (!material) return;
         if (instance)
         {

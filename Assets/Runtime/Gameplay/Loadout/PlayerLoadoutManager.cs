@@ -184,12 +184,15 @@ public sealed class PlayerLoadoutManager : MonoBehaviour
             jobs.Add(resources.LoadRegisteredGameObject(engineer.PrefabKey));
             if (resources.TryGetSpell(engineer.InnateSpellId, out SpellDefinition innate)) AddSpell(innate);
         }
-        if (TryGetSelectedRace(out RaceDefinition race))
+        if (TryGetSelectedRace(out RaceDefinition race) && race.Buildings != null && userGlobalInfo.CanSelectRace(race.Id))
+        {
+            resources.BindBattleRace(race);
             jobs.Add(resources.LoadRegisteredGameObject(race.RuntimeEffectPrefabKey));
-
-        string mainBase = StageObjectInstantiator.ResolveRaceMainBaseKey(SelectedRaceMainBasePrefabKey);
-        if (!string.IsNullOrWhiteSpace(mainBase))
-            jobs.Add(resources.PreloadGameObjectWithDependencies(mainBase));
+            // A stage's authored prefab list may only contain the enemy's buildings.
+            foreach (var entry in race.Buildings)
+                if (entry != null && entry.buildingType != BuildingType.None)
+                    jobs.Add(resources.PreloadGameObjectWithDependencies(entry.prefabKey));
+        }
         for (int slot = 1; slot <= userGlobalInfo.SelectableSpellCount; slot++)
             if (TryGetGameplaySpell(slot, out SpellDefinition spell)) AddSpell(spell);
 

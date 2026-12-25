@@ -26,7 +26,8 @@ internal sealed class LightningBeamRuntime : MonoBehaviour
         var legacyRenderer = GetComponent<SpriteRenderer>();
         Material material = lightningMaterial ? lightningMaterial :
             legacyRenderer ? legacyRenderer.sharedMaterial : null;
-        if (legacyRenderer) legacyRenderer.enabled = false;
+        if (!material) material = CatAttackArt.Ink;
+        if (legacyRenderer && material) legacyRenderer.enabled = false;
         if (material) mesh = CatAttackArt.Create(transform, material, legacyRenderer, 4);
     }
 

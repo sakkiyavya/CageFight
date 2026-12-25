@@ -5,6 +5,27 @@ using UnityEngine.Rendering;
 // One transparent mesh per pooled spell instance. All positions supplied in world space.
 internal sealed class SpellVfxMesh
 {
+    // The shared batches use vertex colors and optionally one atlas, not
+    // SpriteRenderer per-instance data. Keep these materials local to the client.
+    static Material solid, cat;
+    internal static Material BatchMaterial(Material fallback, Texture atlas = null)
+    {
+        var cached = atlas ? cat : solid;
+        if (cached && (!atlas || cached.mainTexture == atlas))
+            return cached;
+        var shader = Resources.Load<Shader>("CombatMesh");
+        if (!shader || !shader.isSupported) return fallback;
+        var result = new Material(shader) { name = atlas ? "Cat combat ink" : "Combat strokes" };
+        if (atlas)
+        {
+            result.mainTexture = atlas;
+            if (cat) Object.Destroy(cat);
+            cat = result;
+        }
+        else solid = result;
+        return result;
+    }
+
     const int DefaultIndexBudget = 1800;
     readonly int baseIndexBudget;
     int indexBudget;
@@ -72,10 +93,10 @@ internal sealed class SpellVfxMesh
 
     public void SetProperties(MaterialPropertyBlock properties) => renderer.SetPropertyBlock(properties);
 
-    // 共享批次可能比某个 Addressables 材质实例存活更久。只补回丢失的绑定。
+    // 共享批次可能比某个 Addressables 材质实例存活更久。
     public void RestoreMaterial(Material material)
     {
-        if (!renderer.sharedMaterial && material) renderer.sharedMaterial = material;
+        if (material && renderer.sharedMaterial != material) renderer.sharedMaterial = material;
     }
 
     public void Hide() => renderer.enabled = false;

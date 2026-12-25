@@ -109,7 +109,10 @@ internal sealed class FairyGuiRaceRoster
             card.GetController("Equipped").selectedIndex = !race.PreviewOnly && info.SelectedRaceId == race.Id ? 1 : 0;
             if (descriptionRaceId == race.Id) description = race.Description ?? string.Empty;
         }
-        story.text = description;
+        // Engineers are equipped separately and do not identify the building roster.
+        string deployed = info.SelectedRaceId switch { "Cat" => "猫族", "mouse_race_1" => "鼠族", _ => null };
+        story.text = deployed == null || descriptionRaceId != info.SelectedRaceId
+            ? description : $"{description}　出战：{deployed}（建筑和兵种随种族切换，工程师独立）";
     }
 
     void AddCards(IReadOnlyList<RaceDefinition> definitions)

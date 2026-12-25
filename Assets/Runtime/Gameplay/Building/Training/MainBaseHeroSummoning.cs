@@ -33,7 +33,7 @@ public sealed class MainBaseHeroSummoning : MonoBehaviour
         && building && !building.IsPlacementPreview && building.Level >= RequiredLevel
         && StageObjectInstantiator.LastFriendlyMainBase == gameObject
         && UserGlobalInfo.Instance && !string.IsNullOrWhiteSpace(raceId)
-        && string.Equals(UserGlobalInfo.Instance.SelectedRaceId, raceId, StringComparison.OrdinalIgnoreCase);
+        && string.Equals(ResourceManager.Instance?.PlayerRaceId, raceId, StringComparison.OrdinalIgnoreCase);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     internal static void ResetForStage()

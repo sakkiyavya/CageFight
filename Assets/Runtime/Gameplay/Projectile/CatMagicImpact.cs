@@ -21,12 +21,15 @@ internal sealed class CatMagicImpact : MonoBehaviour
     internal static void Emit(Material material, Vector3 point, Color tint, float radius, Vector3 direction = default,
         CatAttackArt.Mark mark = CatAttackArt.Mark.Break)
     {
+        var ink = CatAttackArt.Ink;
+        if (ink) material = ink;
         if (!material) return;
         if (!instance)
         {
             instance = new GameObject("Cat magic impacts").AddComponent<CatMagicImpact>();
             instance.mesh = CatAttackArt.Create(instance.transform, material, null, 9);
         }
+        else instance.mesh.RestoreMaterial(material);
         instance.Add(new Hit { Point = point, Direction = direction, Tint = tint, Mark = mark, Radius = radius, Started = Time.time });
     }
 
@@ -112,7 +115,13 @@ internal sealed class CatMagicImpact : MonoBehaviour
         }
     }
 
-
+    internal static void ReleaseStage()
+    {
+        if (!instance) return;
+        instance.gameObject.SetActive(false);
+        Destroy(instance.gameObject);
+        instance = null;
+    }
 
     private void OnDestroy()
     {

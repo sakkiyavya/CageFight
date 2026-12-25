@@ -209,7 +209,7 @@ public static class StageObjectInstantiator
             return true;
 
         var info = UserGlobalInfo.Instance;
-        var prefab = BuildingButton.TryResolveBuilding(info ? info.SelectedRaceId : null, BuildingType.Sentry);
+        var prefab = BuildingButton.TryResolveBuilding(ResourceManager.Instance.PlayerRaceId, BuildingType.Sentry);
         if (!prefab || !prefab.TryGetComponent(out GameObjectProperty template) ||
             !prefab.GetComponent<BuildingBase>())
         {
@@ -262,7 +262,7 @@ public static class StageObjectInstantiator
         if (UserGlobalInfo.Instance == null || ResourceManager.Instance == null)
             return fallbackKey;
 
-        string raceId = UserGlobalInfo.Instance.SelectedRaceId;
+        string raceId = ResourceManager.Instance.PlayerRaceId;
         if (string.IsNullOrEmpty(raceId) ||
             !ResourceManager.Instance.TryGetRace(raceId, out RaceDefinition race) ||
             race == null || race.Buildings == null)

@@ -28,7 +28,9 @@ internal sealed class MeleeFeedbackBatch : MonoBehaviour
 
     internal static void Show(Material material, TroopMeleeFeedback.Style style, Cue cue, Vector3 position, Vector3 facing)
     {
-        if (!material || !IsNearView(position)) return;
+        if (!IsNearView(position)) return;
+        material = SpellVfxMesh.BatchMaterial(material);
+        if (!material) return;
         if (!instance)
         {
             instance = new GameObject("Melee attack effects").AddComponent<MeleeFeedbackBatch>();

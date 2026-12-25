@@ -56,6 +56,7 @@ internal sealed class CatProjectileVisual : MonoBehaviour
 
     internal void Begin()
     {
+        if (!material) material = CatAttackArt.Ink;
         if (!material) return;
         if (oldSprite) oldSprite.enabled = false;
         started = Time.time;

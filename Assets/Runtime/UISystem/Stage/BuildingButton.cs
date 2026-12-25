@@ -27,24 +27,19 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
 
     /// <summary>
     /// 解析本按钮本次点击要生成的建筑预制体：
-    /// 优先取当前所选种族的同类型变体（种族→建筑→兵种链），未配置/未预载时回落默认预制体。
+    /// 已指定种族时禁止回落到场景默认兵营，避免整套训练名单跨族。
     /// </summary>
     private GameObject ResolvePrefab(bool warnIfMissing = true)
     {
-        if (buildingType != BuildingType.None && UserGlobalInfo.Instance != null)
-        {
-            GameObject raceBuilding = TryResolveBuilding(
-                UserGlobalInfo.Instance.SelectedRaceId, buildingType, warnIfMissing);
-            if (raceBuilding != null)
-                return raceBuilding;
-        }
-
-        return targetBuilding;
+        if (buildingType == BuildingType.None) return targetBuilding;
+        var resources = ResourceManager.Instance;
+        string raceId = resources ? resources.PlayerRaceId : UserGlobalInfo.Instance?.SelectedRaceId;
+        return string.IsNullOrEmpty(raceId) ? targetBuilding : TryResolveBuilding(raceId, buildingType, warnIfMissing);
     }
 
     /// <summary>
     /// 按队伍种族解析建筑变体预制体：从种族定义的 buildings 表中按建筑类型取资源键，
-    /// 经 ResourceManager 取得预制体；未配置/未找到时返回 null（调用方回落默认预制体）。
+    /// 经 ResourceManager 取得预制体；未配置/未找到时返回 null。
     /// 玩家侧传 SelectedRaceId；阶段 3 的敌方 AI 传对应队伍的种族 ID，共用同一条链。
     /// </summary>
     public static GameObject TryResolveBuilding(string raceId, BuildingType type, bool warnIfMissing = true)
@@ -67,10 +62,15 @@ public class BuildingButton : UISystemBase, IPointerDownHandler, IPointerUpHandl
                 return null;
 
             GameObject prefab = ResourceManager.Instance.GetGameObject(entry.prefabKey);
+            if (prefab && prefab.name != entry.prefabKey)
+            {
+                if (warnIfMissing) Debug.LogError($"[BuildingButton] {raceId} 请求 {entry.prefabKey}，实际为 {prefab.name}");
+                return null;
+            }
             if (prefab == null && warnIfMissing)
             {
                 Debug.LogWarning(
-                    $"[BuildingButton] 种族 {raceId} 的建筑类型 {type} 预制体未预载：{entry.prefabKey}，回落默认建筑。");
+                    $"[BuildingButton] 种族 {raceId} 的建筑类型 {type} 预制体未预载：{entry.prefabKey}，已取消建造。");
             }
             return prefab;
         }

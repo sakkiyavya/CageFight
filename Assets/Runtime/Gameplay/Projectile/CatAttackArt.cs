@@ -7,15 +7,23 @@ internal static class CatAttackArt
 
     private static Material bundledInk;
 
+    // A remote prefab can carry another copy of the atlas with the same name.
+    // Never retain that bundle-owned material in the shared impact batch.
+    internal static Material Ink
+    {
+        get
+        {
+            if (!bundledInk || !bundledInk.mainTexture)
+                bundledInk = Resources.Load<Material>("CatAttackInk");
+            return bundledInk && bundledInk.mainTexture
+                ? SpellVfxMesh.BatchMaterial(bundledInk, bundledInk.mainTexture) : null;
+        }
+    }
+
     internal static SpellVfxMesh Create(Transform parent, Material material, SpriteRenderer sorting, int order)
     {
-        // Cached remote prefabs can still carry the old untextured trail material.
-        if (!material || !material.mainTexture || material.mainTexture.name != "CatAttackInk")
-        {
-            if (!bundledInk) bundledInk = Resources.Load<Material>("CatAttackInk");
-            if (bundledInk) material = bundledInk;
-        }
-        return new SpellVfxMesh(parent, material, sorting, order, new Vector2(.5f, .13f));
+        var ink = Ink;
+        return new SpellVfxMesh(parent, ink ? ink : material, sorting, order, new Vector2(.5f, .13f));
     }
 
     internal static void Stamp(SpellVfxMesh mesh, Mark mark, Vector3 center, Vector3 axis,
